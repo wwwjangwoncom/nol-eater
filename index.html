@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOL-EATER — Stop shipping silent AI lies.</title>
+<meta name="description" content="NOL-EATER is an MIT open-source deterministic replay engine: catch silent AI simulation bugs (NOL_INCOMPLETE_TICKS), localize failed ticks in ≤5 probes without a model call, and reuse unchanged nodes locally. Built in Korea.">
+<meta name="theme-color" content="#06070b">
+<link rel="canonical" href="https://wwwjangwoncom.github.io/nol-eater/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NOL-EATER">
+<meta property="og:url" content="https://wwwjangwoncom.github.io/nol-eater/">
+<meta property="og:title" content="NOL-EATER — Stop shipping silent AI lies.">
+<meta property="og:description" content="MIT open source · Built in Korea · Zero extra LLM calls. Catch tick 300 of 400 reported as 100% cleared. 25/25 trace localization. Reproducible with one command.">
+<meta property="og:image" content="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/docs/mammoth-strike/02-tokyo-27m-rampage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kmn6404">
+<meta name="twitter:title" content="NOL-EATER — Stop shipping silent AI lies.">
+<meta name="twitter:description" content="MIT open source · Built in Korea · Zero extra LLM calls.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/docs/mammoth-strike/02-tokyo-27m-rampage.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd28a'/%3E%3Cstop offset='1' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M9 22 L23 10' stroke='%2307080c' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='22' r='3.4' fill='%2307080c'/%3E%3Ccircle cx='23' cy='10' r='3.4' fill='%2307080c'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --bg:#06070b;
+  --bg-2:#0b0d14;
+  --surface:rgba(255,255,255,.035);
+  --surface-2:rgba(255,255,255,.055);
+  --border:rgba(255,255,255,.09);
+  --border-strong:rgba(255,255,255,.16);
+  --text:#f3f5fa;
+  --muted:#98a2b6;
+  --muted-2:#737d92;
+  --amber:#ffb347;
+  --amber-2:#f59e0b;
+  --amber-soft:#ffd9a0;
+  --ice:#7dd3fc;
+  --ice-2:#38bdf8;
+  --green:#6ee7a8;
+  --red:#fb7185;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --radius:16px;
+  --container:1120px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(62rem 38rem at 10% -10%, rgba(255,179,71,.15), transparent 62%),
+    radial-gradient(54rem 36rem at 94% 0%, rgba(125,211,252,.11), transparent 62%),
+    radial-gradient(46rem 32rem at 50% 46%, rgba(255,179,71,.045), transparent 65%);
+}
+body::after{
+  content:"";
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.032) 1px, transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 85% 62% at 50% 0%, #000 18%, transparent 78%);
+  mask-image:radial-gradient(ellipse 85% 62% at 50% 0%, #000 18%, transparent 78%);
+}
+img{max-width:100%;display:block}
+a{color:var(--ice);text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+code,pre{font-family:var(--mono)}
+::selection{background:rgba(255,179,71,.32);color:#fff}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:6px}
+.container{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:clamp(1.1rem,4vw,2rem)}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:200;background:var(--amber);color:#180f02;padding:.7rem 1rem;border-radius:0 0 10px 0;font-weight:700}
+.skip-link:focus{left:0}
+[hidden]{display:none!important}
+
+/* ---------- Nav ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(6,7,11,.72);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{display:flex;align-items:center;gap:1.5rem;height:66px}
+.brand{display:inline-flex;align-items:center;gap:.65rem;color:var(--text);font-weight:800;letter-spacing:-.01em;font-size:1.02rem;text-decoration:none!important}
+.brand svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 4px 12px rgba(245,158,11,.35))}
+.brand-tag{
+  font-family:var(--mono);font-size:.66rem;font-weight:600;letter-spacing:.04em;
+  color:var(--amber-soft);background:rgba(255,179,71,.1);
+  border:1px solid rgba(255,179,71,.25);border-radius:999px;padding:.18rem .5rem;margin-left:.15rem;
+}
+.nav-links{display:flex;align-items:center;gap:1.6rem;margin-left:auto;list-style:none;padding:0;margin-block:0}
+.nav-links a{color:#c3cad8;font-size:.9rem;font-weight:500;text-decoration:none}
+.nav-links a:hover{color:#fff}
+.nav-cta{
+  display:inline-flex;align-items:center;gap:.45rem;margin-left:.25rem;
+  border:1px solid var(--border-strong);border-radius:10px;padding:.46rem .8rem;
+  background:var(--surface);color:var(--text)!important;font-size:.86rem;font-weight:600;text-decoration:none!important;
+}
+.nav-cta:hover{background:var(--surface-2);border-color:rgba(255,179,71,.45)}
+.nav-cta svg{width:16px;height:16px}
+
+/* ---------- Reveal ---------- */
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;padding:clamp(3.2rem,7vw,5.6rem) 0 0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(2rem,5vw,4rem);align-items:center}
+.badge{
+  display:inline-flex;align-items:center;gap:.55rem;margin:0 0 1.35rem;
+  font-size:.79rem;font-weight:600;letter-spacing:.02em;color:var(--amber-soft);
+  background:rgba(255,179,71,.08);border:1px solid rgba(255,179,71,.26);
+  border-radius:999px;padding:.44rem .9rem;
+}
+.badge .pulse{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 rgba(255,179,71,.6);animation:pulse 2.4s ease-out infinite;flex:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,179,71,.55)}70%{box-shadow:0 0 0 8px rgba(255,179,71,0)}100%{box-shadow:0 0 0 0 rgba(255,179,71,0)}}
+.hero h1{
+  margin:0 0 1.25rem;
+  font-size:clamp(2.45rem,6.1vw,4.5rem);
+  line-height:1.03;letter-spacing:-.045em;font-weight:800;
+  text-wrap:balance;
+}
+.hero h1 .grad{
+  background:linear-gradient(100deg,#ffe0ad 0%,#ffb347 46%,#7dd3fc 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lede{font-size:clamp(1.02rem,1.6vw,1.16rem);line-height:1.65;color:#b7c0d1;max-width:37rem;margin:0 0 1.9rem}
+.lede strong{color:#eef2f9;font-weight:650}
+.cta-row{display:flex;flex-wrap:wrap;gap:.85rem;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;
+  font-family:var(--sans);font-size:.95rem;font-weight:700;letter-spacing:-.005em;
+  border-radius:12px;padding:.88rem 1.3rem;cursor:pointer;text-decoration:none!important;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;
+  border:1px solid transparent;line-height:1.2;
+}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{
+  background:linear-gradient(180deg,#ffca7a 0%,#f5a524 100%);
+  color:#1c1203;
+  box-shadow:0 10px 28px rgba(245,158,11,.26),inset 0 1px 0 rgba(255,255,255,.42);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(245,158,11,.34),inset 0 1px 0 rgba(255,255,255,.42)}
+.btn-ghost{
+  color:#dff4ff;background:rgba(125,211,252,.06);border-color:rgba(125,211,252,.32);
+}
+.btn-ghost:hover{background:rgba(125,211,252,.13);border-color:rgba(125,211,252,.55);transform:translateY(-2px)}
+.cta-sub{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:1rem 0 0;font-size:.83rem;color:var(--muted)}
+.cta-sub a{color:#cfe7f7;text-decoration:underline;text-decoration-color:rgba(125,211,252,.4)}
+.cta-sub a:hover{color:#fff}
+.cta-sub .sep{color:var(--muted-2)}
+
+/* Terminal */
+.hero-visual{position:relative;min-width:0}
+.hero-visual::before{
+  content:"";position:absolute;inset:-12% -8% -6% -8%;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 55% at 60% 40%, rgba(255,179,71,.2), transparent 70%);
+  filter:blur(28px);
+}
+.terminal{
+  border-radius:16px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.11);
+  background:linear-gradient(180deg,rgba(17,20,30,.94),rgba(8,10,16,.97));
+  box-shadow:0 34px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,179,71,.05) inset;
+}
+.term-bar{display:flex;align-items:center;gap:.45rem;padding:.72rem .95rem;border-bottom:1px solid var(--border);background:rgba(255,255,255,.025)}
+.term-bar .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+.term-title{margin-left:.55rem;font-family:var(--mono);font-size:.72rem;color:#8791a6;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term-body{
+  margin:0;padding:1.05rem 1.2rem 1.15rem;
+  font-family:var(--mono);font-size:.775rem;line-height:1.78;color:#d8deea;
+  overflow-x:auto;white-space:pre;-webkit-overflow-scrolling:touch;
+  tab-size:2;
+}
+.term-body .t-dim{color:#7a859b}
+.term-body .t-amber{color:#ffc472;font-weight:600}
+.term-body .t-ice{color:#8edcff;font-weight:600}
+.term-body .t-green{color:#76eba9;font-weight:600}
+.term-body .t-red{color:#ff8a9b;font-weight:700}
+.term-body .t-ok{color:#76eba9;font-weight:700}
+.term-body .t-cmd{color:#fff;font-weight:700}
+.term-body .t-prompt{color:var(--amber);font-weight:700}
+.terminal-note{margin:.85rem .2rem 0;font-size:.76rem;color:var(--muted-2);line-height:1.55}
+.terminal-note code{color:#aab6ca;font-size:.72rem}
+
+.hero-stats{
+  margin-top:clamp(3rem,6vw,4.6rem);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(4,1fr);
+}
+.stat{padding:1.05rem 1.2rem;border-left:1px solid var(--border)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat-k{display:block;font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.13em;color:var(--muted-2);margin-bottom:.28rem}
+.stat-v{font-size:.97rem;font-weight:650;color:#e7ecf5}
+.stat-v em{font-style:normal;color:var(--amber);font-family:var(--mono);font-weight:600}
+
+/* ---------- Sections ---------- */
+.section{padding:clamp(4.4rem,9vw,7.4rem) 0;position:relative}
+.section-head{max-width:46rem;margin-bottom:clamp(2rem,4vw,3rem)}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.6rem;margin:0 0 .85rem;
+  font-family:var(--mono);font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);
+}
+.eyebrow::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,var(--amber),transparent)}
+.eyebrow.ice{color:var(--ice)}
+.eyebrow.ice::before{background:linear-gradient(90deg,var(--ice),transparent)}
+h2{margin:0 0 .95rem;font-size:clamp(1.85rem,3.7vw,2.75rem);line-height:1.12;letter-spacing:-.032em;font-weight:800;text-wrap:balance}
+.section-lede{margin:0;font-size:clamp(.98rem,1.4vw,1.08rem);line-height:1.68;color:#a8b2c4;max-width:42rem}
+
+/* Quickstart */
+.quick-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1.4rem;align-items:stretch}
+.cmd-card{
+  border:1px solid var(--border);border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+  padding:1.15rem 1.2rem 1.2rem;display:flex;flex-direction:column;justify-content:center;min-width:0;
+  box-shadow:0 24px 60px rgba(0,0,0,.35);
+}
+.cmd-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem}
+.cmd-lang{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
+.copy-btn{
+  display:inline-flex;align-items:center;gap:.4rem;
+  font-family:var(--mono);font-size:.74rem;font-weight:600;color:#cfd7e5;
+  background:rgba(255,255,255,.06);border:1px solid var(--border-strong);border-radius:9px;
+  padding:.38rem .7rem;cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+.copy-btn:hover{background:rgba(255,179,71,.12);border-color:rgba(255,179,71,.45);color:#fff}
+.copy-btn svg{width:14px;height:14px}
+.copy-btn.copied{background:rgba(110,231,168,.14);border-color:rgba(110,231,168,.5);color:#b8f5d2}
+.cmd{margin:0;padding:1.05rem 1.1rem;border-radius:12px;background:rgba(4,5,9,.72);border:1px solid rgba(255,255,255,.06);overflow-x:auto}
+.cmd code{font-size:.86rem;line-height:1.7;color:#eef3fb;white-space:pre-wrap;word-break:break-word}
+.cmd .c-prompt{color:var(--amber);font-weight:700;user-select:none}
+.cmd .c-and{color:var(--ice)}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;margin:1rem 0 0;padding:0}
+.chips li{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:#b8c3d6;background:rgba(255,255,255,.045);border:1px solid var(--border);border-radius:999px;padding:.28rem .62rem}
+.demo-card{
+  margin:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;
+  background:rgba(255,255,255,.025);display:flex;flex-direction:column;
+}
+.demo-card img{width:100%;height:auto;aspect-ratio:1120/630;object-fit:cover;border-bottom:1px solid var(--border)}
+.demo-card figcaption{padding:.7rem .95rem;font-size:.78rem;color:var(--muted);line-height:1.5}
+.demo-card figcaption strong{color:#dbe2ee;font-weight:600}
+.quick-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.4rem}
+.qm{border:1px solid var(--border);border-radius:12px;padding:.95rem 1rem;background:rgba(255,255,255,.02);font-size:.85rem;color:#a9b3c5;line-height:1.6;min-width:0}
+.qm strong{display:block;color:#e8edf5;font-size:.78rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.3rem;font-weight:600}
+.qm a{color:#b9e3fa;text-decoration:underline;text-decoration-color:rgba(125,211,252,.35)}
+.qm code{font-size:.76rem;color:#c7d2e4;word-break:break-all}
+.mini-copy{display:inline-flex;align-items:center;gap:.3rem;vertical-align:middle;margin-left:.3rem;font-family:var(--mono);font-size:.68rem;color:#cfd7e5;background:rgba(255,255,255,.06);border:1px solid var(--border-strong);border-radius:7px;padding:.2rem .5rem;cursor:pointer}
+.mini-copy:hover{background:rgba(255,179,71,.12);border-color:rgba(255,179,71,.45)}
+.mini-copy.copied{background:rgba(110,231,168,.14);border-color:rgba(110,231,168,.5);color:#b8f5d2}
+
+/* ---------- Proof ---------- */
+#proof{padding-top:clamp(3.6rem,7vw,5.6rem)}
+.proof-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15rem}
+.proof-card{
+  position:relative;display:flex;flex-direction:column;
+  border:1px solid var(--border);border-radius:18px;padding:1.5rem 1.4rem 1.35rem;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.014));
+  overflow:hidden;min-width:0;
+  transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+.proof-card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent,var(--amber)),transparent 78%);
+  opacity:.85;
+}
+.proof-card:hover{border-color:var(--border-strong);transform:translateY(-3px);box-shadow:0 22px 50px rgba(0,0,0,.38)}
+.proof-card.c1{--accent:var(--red)}
+.proof-card.c2{--accent:var(--ice)}
+.proof-card.c3{--accent:var(--amber)}
+.card-tag{display:flex;align-items:center;gap:.5rem;margin:0 0 1rem;font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.tag-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);flex:none}
+.card-code{margin:0 0 .8rem;font-family:var(--mono);font-size:clamp(1.16rem,1.55vw,1.42rem);font-weight:700;letter-spacing:-.015em;color:#ffd9a0;word-break:break-word}
+.card-big{margin:0 0 .25rem;font-size:3.6rem;line-height:.98;font-weight:800;letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums}
+.card-big span{color:var(--ice);font-size:.62em;letter-spacing:-.02em;font-weight:750}
+.card-timings{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .35rem;margin:0 0 .35rem;font-size:clamp(1.32rem,1.85vw,1.62rem);font-weight:800;letter-spacing:-.035em;line-height:1.15;font-variant-numeric:tabular-nums;color:#fff}
+.card-timings small{font-size:.56em;font-weight:600;color:var(--muted);margin-left:1px;letter-spacing:0}
+.card-timings .arrow{color:var(--muted-2);font-weight:400;font-size:.8em}
+.card-timings .green{color:var(--green)}
+.card-sub{margin:0 0 .8rem;font-size:.84rem;color:#c2cbda;font-family:var(--mono);letter-spacing:-.01em}
+.card-sub strong{color:var(--ice);font-weight:700}
+.card-desc{margin:0 0 1.1rem;font-size:.9rem;line-height:1.62;color:#a9b3c6}
+.card-desc strong{color:#e6ecf5;font-weight:650}
+.card-mini{margin:auto 0 0;padding-top:.9rem;border-top:1px dashed rgba(255,255,255,.1);font-size:.745rem;line-height:1.58;color:var(--muted-2)}
+.card-mini code{color:#a9bad0;font-size:.72rem}
+.card-mini strong{color:#c6d0e0}
+
+/* Card 1 ticks visual */
+.ticks{margin:.2rem 0 1rem}
+.ticks-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.68rem;margin-bottom:.4rem}
+.ticks-labels .ok{color:var(--ice)}
+.ticks-labels .bad{color:var(--red)}
+.ticks-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.ticks-done{background:linear-gradient(90deg,rgba(56,189,248,.55),rgba(125,211,252,.85));height:100%}
+.ticks-miss{background:repeating-linear-gradient(135deg,rgba(251,113,133,.9) 0 5px,rgba(251,113,133,.38) 5px 10px);height:100%;border-left:1px solid rgba(251,113,133,.9)}
+.ticks-scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.63rem;color:var(--muted-2);margin-top:.35rem}
+.ticks-scale span:nth-child(2){margin-left:auto;margin-right:22%}
+.card-foot{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1rem}
+.pill{font-family:var(--mono);font-size:.68rem;font-weight:600;border-radius:999px;padding:.28rem .62rem;border:1px solid;white-space:nowrap}
+.pill.bad{color:#ffb3be;border-color:rgba(251,113,133,.38);background:rgba(251,113,133,.09);text-decoration:line-through;text-decoration-color:rgba(251,113,133,.7)}
+.pill.ok{color:#b8f5d2;border-color:rgba(110,231,168,.4);background:rgba(110,231,168,.08)}
+.pill.ok::before{content:"✓ ";font-weight:700}
+
+/* Card 2 trace bars */
+.trace-bars{display:flex;align-items:flex-end;gap:4px;height:56px;padding-top:4px;margin:0 0 1rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.trace-bars i{flex:1;min-width:3px;height:calc(var(--p) / 5 * 100%);border-radius:3px 3px 0 0;background:linear-gradient(180deg,#9be2ff,#38bdf8);opacity:.92}
+.trace-bars i.low{opacity:.55}
+.trace-cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.62rem;color:var(--muted-2);margin:-.7rem 0 1rem}
+
+/* Card 3 replay bars */
+.replay-bars{display:flex;flex-direction:column;gap:.55rem;margin:.1rem 0 1.1rem}
+.rb{display:grid;grid-template-columns:5.4rem minmax(0,1fr) auto;align-items:center;gap:.6rem}
+.rb-label{font-size:.73rem;color:var(--muted);white-space:nowrap}
+.rb-track{height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;border:1px solid rgba(255,255,255,.05)}
+.rb-fill{display:block;height:100%;border-radius:999px;min-width:4px}
+.rb-fill.full{width:100%;background:linear-gradient(90deg,#fbbf24,#ffd28a)}
+.rb-fill.sel{width:31.59%;background:linear-gradient(90deg,#38bdf8,#9be2ff)}
+.rb-fill.reuse{width:1.65%;background:linear-gradient(90deg,#34d399,#a7f3d0)}
+.rb-val{font-family:var(--mono);font-size:.74rem;color:#dbe3ef;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rb-val strong{font-weight:700}
+.rb-val.amber strong{color:var(--amber)}
+.rb-val.ice strong{color:var(--ice)}
+.rb-val.green strong{color:var(--green)}
+.replay-foot{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1rem}
+
+/* ---------- Honest limits ---------- */
+.limits-section{padding-top:0}
+.limits-box{
+  position:relative;border:1px solid rgba(255,179,71,.24);border-radius:20px;
+  background:linear-gradient(140deg,rgba(255,179,71,.085),rgba(255,179,71,.02) 55%,rgba(125,211,252,.035));
+  padding:clamp(1.6rem,3.4vw,2.4rem);
+  overflow:hidden;
+}
+.limits-box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--amber),rgba(255,179,71,.15))}
+.limits-head{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:1.3rem}
+.shield{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(255,179,71,.13);border:1px solid rgba(255,179,71,.3);display:grid;place-items:center;color:var(--amber)}
+.shield svg{width:22px;height:22px}
+.limits-head h2{margin:0 0 .3rem;font-size:clamp(1.5rem,2.6vw,2rem);letter-spacing:-.025em}
+.limits-head p{margin:0;color:#b0b9ca;font-size:.93rem;line-height:1.6}
+.limits-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1.8rem}
+.limits-list li{position:relative;padding-left:1.15rem;font-size:.885rem;line-height:1.65;color:#c3cbda}
+.limits-list li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--amber);opacity:.85}
+.limits-list code{font-size:.8rem;color:#ffd9a0;background:rgba(255,179,71,.08);padding:.08rem .32rem;border-radius:5px;word-break:break-word}
+.limits-list strong{color:#eef2f9;font-weight:650}
+.limits-foot{margin:1.25rem 0 0;padding-top:1rem;border-top:1px dashed rgba(255,179,71,.2);font-size:.8rem;color:var(--muted);line-height:1.6}
+.limits-foot a{color:#ffe0ad;text-decoration:underline;text-decoration-color:rgba(255,179,71,.4)}
+
+/* ---------- Mammoth Strike ---------- */
+.mammoth{
+  position:relative;
+  border-top:1px solid rgba(255,179,71,.14);
+  border-bottom:1px solid rgba(255,179,71,.1);
+  background:
+    radial-gradient(70% 50% at 50% 0%, rgba(255,140,60,.14), transparent 65%),
+    radial-gradient(55% 45% at 8% 65%, rgba(255,179,71,.07), transparent 70%),
+    radial-gradient(55% 45% at 92% 40%, rgba(190,90,255,.06), transparent 70%);
+  overflow:hidden;
+}
+.mammoth-head{text-align:center;max-width:50rem;margin:0 auto 1.7rem}
+.mammoth-head .eyebrow.justify{justify-content:center}
+.mammoth-head .eyebrow.justify::after{content:"";width:22px;height:1px;background:linear-gradient(270deg,var(--amber),transparent)}
+.game-title{
+  margin:.1rem 0 .35rem;
+  font-size:clamp(2.7rem,7vw,5.1rem);line-height:.95;font-weight:900;letter-spacing:.015em;
+  background:linear-gradient(180deg,#fff0cc 0%,#ffc061 48%,#c9761d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 20px 60px rgba(255,160,60,.16);
+  filter:drop-shadow(0 6px 24px rgba(255,150,40,.18));
+}
+.tagline{
+  margin:0 0 1.25rem;
+  font-family:var(--mono);font-size:clamp(.72rem,1.35vw,.92rem);font-weight:600;
+  letter-spacing:.28em;text-indent:.28em;color:#ffd9a0;
+}
+.steam-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.8rem;font-weight:600;color:#dfe5f0;letter-spacing:.01em;
+  border:1px solid rgba(255,255,255,.17);border-radius:999px;padding:.42rem .9rem;
+  background:rgba(6,7,11,.55);margin-bottom:1.25rem;
+}
+.steam-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px var(--ice)}
+.mammoth-head .section-lede{margin-inline:auto;max-width:40rem;color:#c0c8d7}
+.mammoth-copy{
+  max-width:48rem;margin:0 auto 2.4rem;text-align:center;
+  font-size:.93rem;line-height:1.72;color:#9fa9bc;
+}
+.mammoth-copy code{font-size:.82em;color:#ffd9a0;background:rgba(255,179,71,.08);padding:.1rem .35rem;border-radius:5px;word-break:break-word}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem}
+.shot{
+  display:block;margin:0;position:relative;overflow:hidden;border-radius:15px;
+  border:1px solid rgba(255,255,255,.11);background:#0a0b10;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+  text-decoration:none!important;color:inherit;
+  transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+.shot:hover{border-color:rgba(255,179,71,.5);transform:translateY(-3px);box-shadow:0 30px 70px rgba(0,0,0,.56),0 0 0 1px rgba(255,179,71,.18)}
+.shot .frame{position:relative;overflow:hidden;aspect-ratio:1917/1078;background:linear-gradient(135deg,#141018,#0b0c11)}
+.shot img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.shot:hover img{transform:scale(1.035)}
+.shot .zoom{
+  position:absolute;right:.7rem;top:.7rem;width:30px;height:30px;border-radius:8px;
+  display:grid;place-items:center;color:#fff;background:rgba(6,7,11,.62);border:1px solid rgba(255,255,255,.18);
+  opacity:0;transition:opacity .2s ease;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.shot:hover .zoom,.shot:focus-visible .zoom{opacity:1}
+.shot .zoom svg{width:15px;height:15px}
+.shot figcaption{display:flex;gap:.65rem;align-items:baseline;padding:.72rem .9rem .78rem;font-size:.81rem;line-height:1.5;color:#b6c0d1}
+.shot .num{font-family:var(--mono);font-size:.68rem;color:var(--amber);letter-spacing:.06em;flex:none}
+.gallery-note{margin:1.2rem 0 0;text-align:center;font-size:.76rem;color:var(--muted-2)}
+
+/* ---------- Footer ---------- */
+footer{border-top:1px solid var(--border);padding:clamp(2.8rem,6vw,4rem) 0 2.2rem;background:rgba(4,5,9,.5)}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.75fr) minmax(0,.85fr);gap:2.4rem;margin-bottom:2.6rem}
+.foot-brand .brand{margin-bottom:.9rem}
+.foot-tag{margin:0 0 1rem;font-size:.93rem;color:#c4ccda;font-weight:550;letter-spacing:-.01em}
+.foot-patec{margin:0;font-size:.79rem;line-height:1.65;color:var(--muted-2);max-width:31rem}
+.foot-col h3{margin:.3rem 0 .85rem;font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2)}
+.foot-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55rem}
+.foot-col a{color:#c4ccda;font-size:.86rem;display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}
+.foot-col a:hover{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,179,71,.5)}
+.foot-col a svg{width:14px;height:14px;opacity:.65;flex:none}
+.foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;padding-top:1.3rem;border-top:1px solid var(--border);font-size:.74rem;color:var(--muted-2);font-family:var(--mono);letter-spacing:.01em}
+
+/* ---------- Lightbox ---------- */
+.lightbox{
+  position:fixed;inset:0;z-index:120;display:grid;place-items:center;
+  background:rgba(3,4,7,.93);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  padding:clamp(1rem,4vw,2.5rem);
+}
+.lb-figure{margin:0;max-width:min(1200px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:.75rem}
+.lb-figure img{width:100%;height:auto;max-height:82vh;object-fit:contain;border-radius:12px;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.lb-figure figcaption{text-align:center;font-size:.85rem;color:#cbd3e0;padding-inline:1rem}
+.lb-close{
+  position:fixed;top:1rem;right:1rem;width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);color:#fff;
+  font-size:1.4rem;line-height:1;cursor:pointer;display:grid;place-items:center;
+}
+.lb-close:hover{background:rgba(255,179,71,.25);border-color:rgba(255,179,71,.6)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1040px){
+  .hero-grid{grid-template-columns:1fr;gap:2.6rem}
+  .hero-visual{max-width:720px}
+  .proof-grid{grid-template-columns:1fr;gap:1rem}
+  .proof-card{padding:1.4rem 1.35rem}
+  .trace-bars{max-width:420px}
+  .replay-bars{max-width:460px}
+  .limits-list{grid-template-columns:1fr}
+  .quick-grid{grid-template-columns:1fr}
+  .demo-card img{aspect-ratio:16/9}
+  .quick-more{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:1.8rem}
+  .foot-brand{grid-column:1/-1}
+}
+@media (max-width:860px){
+  .nav-links li:not(:last-child){display:none}
+  .nav-links{gap:0}
+  .brand-tag{display:none}
+}
+@media (max-width:720px){
+  .hero{padding-top:2.5rem}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .stat{padding:.9rem 1rem;border-left:0;border-top:1px solid var(--border)}
+  .stat:nth-child(-n+2){border-top:0}
+  .stat:nth-child(even){border-left:1px solid var(--border)}
+  .stat:first-child{padding-left:0}
+  .stat:nth-child(2){padding-left:1rem}
+  .stat:nth-child(3){padding-left:0}
+  .gallery{grid-template-columns:1fr}
+  .hero h1{letter-spacing:-.038em}
+  .term-body{font-size:.71rem;padding:.95rem 1rem}
+  .limits-head{flex-direction:column;gap:.7rem}
+  .foot-grid{grid-template-columns:1fr;gap:1.6rem}
+  .foot-bottom{flex-direction:column}
+}
+@media (max-width:480px){
+  .btn{width:100%;justify-content:center}
+  .cta-row{gap:.65rem}
+  .card-big{font-size:3rem}
+  .rb{grid-template-columns:4.4rem minmax(0,1fr) auto;gap:.45rem}
+  .rb-label{font-size:.68rem}
+  .rb-val{font-size:.68rem}
+  .tagline{letter-spacing:.18em;text-indent:.18em}
+  .nav-inner{height:60px;gap:.8rem}
+  .nav-cta{padding:.4rem .62rem;font-size:.8rem}
+  .nav-cta span{display:none}
+  .term-title{font-size:.65rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="NOL-EATER — back to top">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffd28a"/>
+            <stop offset="1" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="8" fill="url(#brandGrad)"/>
+        <path d="M9 22 L23 10" stroke="#07080c" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="9" cy="22" r="3.4" fill="#07080c"/>
+        <circle cx="23" cy="10" r="3.4" fill="#07080c"/>
+      </svg>
+      NOL-EATER
+      <span class="brand-tag">selfhost-03b</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#proof">Proof</a></li>
+      <li><a href="#quickstart">Quickstart</a></li>
+      <li><a href="#mammoth">Mammoth Strike</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li>
+        <a class="nav-cta" href="https://github.com/wwwjangwoncom/nol-eater" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="badge"><span class="pulse" aria-hidden="true"></span>MIT Open Source · Built in Korea · Zero Extra LLM Calls</p>
+        <h1>Stop shipping <span class="grad">silent AI lies.</span></h1>
+        <p class="lede">By day, overseas sales at a 5-person Korean rolling mill firm (PATEC). By night, building <strong>Mammoth Strike</strong> &amp; open-sourcing <strong>NOL-EATER</strong>.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/wwwjangwoncom/nol-eater" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+            Download / Clone NOL-EATER
+          </a>
+          <a class="btn btn-ghost" href="https://dev.to/wwwjangwoncom/my-ai-simulation-scored-100-cleared-after-silently-skipping-100-ticks-573k" target="_blank" rel="noopener">
+            Read the Bug Story (Dev.to)
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+        </div>
+        <p class="cta-sub">
+          <a href="https://github.com/wwwjangwoncom/nol-eater/archive/refs/heads/main.zip">↓ Source .zip (main)</a>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>MIT License</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>Node 24 · 0 API keys · $0 paid calls</span>
+        </p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="terminal" role="group" aria-label="Excerpt of the selfhost-03b replay receipt produced by node bench.mjs">
+          <div class="term-bar" aria-hidden="true">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="term-title">selfhost-03b — replay receipt</span>
+          </div>
+<pre class="term-body"><span class="t-prompt">$</span> <span class="t-cmd">node bench.mjs</span>
+<span class="t-dim">Grader SHA-256</span> 16bfda02…5b21208
+<span class="t-dim">03b</span> | linux x64 Node v24.24.0 | 7 examples | 12 warm trials
+
+<span class="t-dim">Full vs Targeted vs Restore (median ms)</span>
+  <span class="t-amber">246.29</span> / <span class="t-ice">94.75</span> / <span class="t-green">5.66</span>
+  Full/Targeted <span class="t-amber">2.60×</span> | Full/Restore <span class="t-green">43.52×</span> | proofs matched
+
+<span class="t-dim">Silent bug blocked</span> | 300/400 ticks, 100% cleared
+  → <span class="t-red">NOL_INCOMPLETE_TICKS</span>
+<span class="t-dim">Trace localization</span> | <span class="t-ice">25/25</span> | maxProbes <span class="t-ice">5</span> | undo true
+<span class="t-dim">Local replay</span> | additional LLM calls <span class="t-green">0</span> | paid API <span class="t-green">$0</span>
+  measured token savings unknown
+
+<span class="t-ok">✓ PASS</span> 25 slots, 72 equivalent, 300 covered,
+  301 and 400 correctly rejected</pre>
+        </div>
+        <p class="terminal-note">Output excerpt from the receipt included in the repository (<code>RESULTS.md</code> / <code>results.json</code>), Linux x64 · Node v24.24.0.</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="hero-stats" role="list" aria-label="selfhost-03b receipt facts">
+        <div class="stat" role="listitem"><span class="stat-k">Showcase examples</span><span class="stat-v"><em>7</em> replayed</span></div>
+        <div class="stat" role="listitem"><span class="stat-k">Warm trials</span><span class="stat-v"><em>12</em> paired</span></div>
+        <div class="stat" role="listitem"><span class="stat-k">Extra LLM calls</span><span class="stat-v"><em>0</em> · paid API $0</span></div>
+        <div class="stat" role="listitem"><span class="stat-k">Grader SHA-256</span><span class="stat-v">pinned &amp; checked</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= QUICKSTART ================= -->
+  <section class="section" id="quickstart">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">30-second start</p>
+        <h2>Clone it. Run it. Check it yourself.</h2>
+        <p class="section-lede">One command replays every claim on this page from the repository root. Node 24, no account, no API key. A failed assertion stops the run.</p>
+      </div>
+
+      <div class="quick-grid">
+        <div class="cmd-card reveal">
+          <div class="cmd-head">
+            <span class="cmd-lang">bash · quickstart</span>
+            <button class="copy-btn" type="button" data-copy="git clone https://github.com/wwwjangwoncom/nol-eater.git &amp;&amp; cd nol-eater &amp;&amp; node bench.mjs" aria-label="Copy the NOL-EATER quickstart command">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+          <pre class="cmd"><code><span class="c-prompt">$</span> git clone https://github.com/wwwjangwoncom/nol-eater.git <span class="c-and">&amp;&amp;</span> cd nol-eater <span class="c-and">&amp;&amp;</span> node bench.mjs</code></pre>
+          <ul class="chips" aria-label="Requirements">
+            <li>Node 24</li>
+            <li>0 API keys</li>
+            <li>$0 paid calls</li>
+            <li>MIT License</li>
+            <li>Linux · macOS · Windows</li>
+          </ul>
+        </div>
+
+        <figure class="demo-card reveal">
+          <img src="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/demo.gif" alt="30-second animated replay of the included selfhost-03b results" width="1120" height="630" loading="lazy" decoding="async">
+          <figcaption><strong>30-second replay</strong> of the included results — <code>demo.gif</code>. The GIF is a fixed rendering of the receipt; the interactive HTML reloads your results.</figcaption>
+        </figure>
+      </div>
+
+      <div class="quick-more">
+        <div class="qm reveal">
+          <strong>Read the evidence</strong>
+          <a href="https://github.com/wwwjangwoncom/nol-eater/blob/main/RESULTS.md" target="_blank" rel="noopener">Replay receipt</a> and
+          <a href="https://github.com/wwwjangwoncom/nol-eater/blob/main/results.json" target="_blank" rel="noopener">raw samples</a>.
+          A failed assertion stops the run — use only the output of a successful run.
+        </div>
+        <div class="qm reveal">
+          <strong>Watch it interactively</strong>
+          Run <code>python -m http.server 8080 --bind 127.0.0.1 --directory .</code> from the repo root <button class="mini-copy" type="button" data-copy="python -m http.server 8080 --bind 127.0.0.1 --directory ." aria-label="Copy local playback command"><span class="copy-label">copy</span></button>, then open <code>http://127.0.0.1:8080/demo-split/</code>.
+        </div>
+        <div class="qm reveal">
+          <strong>Try to break it</strong>
+          The <a href="https://github.com/wwwjangwoncom/nol-eater/blob/main/LEADERBOARD.md" target="_blank" rel="noopener">$0 Public Challenge</a> is open: beat the locked grader with lower cost, faster targeted replay, and zero silent bugs via PR.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROOF ================= -->
+  <section class="section" id="proof">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow ice">Verified · selfhost-03b</p>
+        <h2>Three numbers. Zero model calls.</h2>
+        <p class="section-lede">Only what the included benchmark actually measured, reproducible with <code>node bench.mjs</code>. Every limit is written right below — read those before believing the numbers.</p>
+      </div>
+
+      <div class="proof-grid">
+        <!-- Card 1 -->
+        <article class="proof-card c1 reveal">
+          <p class="card-tag"><span class="tag-dot" aria-hidden="true"></span>Silent bug blocked</p>
+          <h3 class="card-code">NOL_INCOMPLETE_TICKS</h3>
+          <p class="card-desc">A 25-slot battle simulation stopped at <strong>tick 300 of 400</strong> — and the old run still reported <strong>100% of buildings cleared</strong>. No error, no warning. The guard now refuses the partial run.</p>
+          <div class="ticks" aria-hidden="true">
+            <div class="ticks-labels"><span class="ok">300 ticks executed</span><span class="bad">100 ticks skipped</span></div>
+            <div class="ticks-bar"><span class="ticks-done" style="width:75%"></span><span class="ticks-miss" style="width:25%"></span></div>
+            <div class="ticks-scale"><span>tick 1</span><span>300</span><span>400</span></div>
+          </div>
+          <div class="card-foot">
+            <span class="pill bad">Before · “100% cleared”</span>
+            <span class="pill ok">After · rejected</span>
+          </div>
+          <p class="card-mini"><code>PASS 25 slots, 72 equivalent, 300 covered, 301 and 400 correctly rejected</code></p>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="proof-card c2 reveal">
+          <p class="card-tag"><span class="tag-dot" aria-hidden="true"></span>Trace localization</p>
+          <h3 class="card-big">25<span>/25</span></h3>
+          <p class="card-sub">max <strong>5</strong> probes · no source diff · no model call</p>
+          <p class="card-desc">One missing tick was injected at each of 25 positions in turn. Only recorded cursor checkpoints guided the diagnosis — sources were never compared. Every edit was undone, addresses checked, and the final output matched the baseline.</p>
+          <div class="trace-bars" aria-hidden="true">
+            <i style="--p:5" title="Ticks 1–16: 5 probes"></i>
+            <i style="--p:5" title="Ticks 17–32: 5 probes"></i>
+            <i style="--p:5" title="Ticks 33–48: 5 probes"></i>
+            <i style="--p:5" title="Ticks 49–64: 5 probes"></i>
+            <i style="--p:5" title="Ticks 65–80: 5 probes"></i>
+            <i style="--p:5" title="Ticks 81–96: 5 probes"></i>
+            <i class="low" style="--p:4" title="Ticks 97–112: 4 probes"></i>
+            <i style="--p:5" title="Ticks 113–128: 5 probes"></i>
+            <i style="--p:5" title="Ticks 129–144: 5 probes"></i>
+            <i class="low" style="--p:4" title="Ticks 145–160: 4 probes"></i>
+            <i style="--p:5" title="Ticks 161–176: 5 probes"></i>
+            <i style="--p:5" title="Ticks 177–192: 5 probes"></i>
+            <i class="low" style="--p:4" title="Ticks 193–208: 4 probes"></i>
+            <i style="--p:5" title="Ticks 209–224: 5 probes"></i>
+            <i style="--p:5" title="Ticks 225–240: 5 probes"></i>
+            <i class="low" style="--p:4" title="Ticks 241–256: 4 probes"></i>
+            <i style="--p:5" title="Ticks 257–272: 5 probes"></i>
+            <i style="--p:5" title="Ticks 273–288: 5 probes"></i>
+            <i class="low" style="--p:4" title="Ticks 289–304: 4 probes"></i>
+            <i style="--p:5" title="Ticks 305–320: 5 probes"></i>
+            <i style="--p:5" title="Ticks 321–336: 5 probes"></i>
+            <i class="low" style="--p:4" title="Ticks 337–352: 4 probes"></i>
+            <i style="--p:5" title="Ticks 353–368: 5 probes"></i>
+            <i style="--p:5" title="Ticks 369–384: 5 probes"></i>
+            <i class="low" style="--p:4" title="Ticks 385–400: 4 probes"></i>
+          </div>
+          <div class="trace-cap" aria-hidden="true"><span>25 tick slots → 25/25 located</span><span>max 5 probes</span></div>
+          <p class="card-mini"><strong>Stated assumption:</strong> one persistent, non-cancelling deficit in a linear chain. A later correction can hide it.</p>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="proof-card c3 reveal">
+          <p class="card-tag"><span class="tag-dot" aria-hidden="true"></span>Local bundle verifier replay</p>
+          <h3 class="card-timings">
+            <span>322.32<small>ms</small></span><span class="arrow" aria-hidden="true">→</span>
+            <span>101.82<small>ms</small></span><span class="arrow" aria-hidden="true">→</span>
+            <span class="green">5.33<small>ms</small></span>
+          </h3>
+          <p class="card-sub"><strong>3.17×</strong> selective · <strong>60.5×</strong> unchanged reuse</p>
+          <div class="replay-bars">
+            <div class="rb"><span class="rb-label">Full replay</span><span class="rb-track"><span class="rb-fill full"></span></span><span class="rb-val amber"><strong>322.32 ms</strong></span></div>
+            <div class="rb"><span class="rb-label">Selective</span><span class="rb-track"><span class="rb-fill sel"></span></span><span class="rb-val ice"><strong>101.82 ms</strong></span></div>
+            <div class="rb"><span class="rb-label">Unchanged</span><span class="rb-track"><span class="rb-fill reuse"></span></span><span class="rb-val green"><strong>5.33 ms</strong></span></div>
+          </div>
+          <div class="replay-foot">
+            <span class="pill ok">Selective · 3.17×</span>
+            <span class="pill ok">Unchanged reuse · 60.5×</span>
+          </div>
+          <p class="card-desc">Recorded 7-example showcase bundle: full replay → only affected nodes re-execute → unchanged nodes are reused inside the local verifier.</p>
+          <p class="card-mini"><strong>Not an LLM billing multiplier.</strong> These are local replay latencies (archived Node medians from the receipt), explicitly not an end-to-end LLM bill; local compute and electricity are unpriced. Current 03b run on Linux x64 · Node v24.24.0: <code>246.29 / 94.75 / 5.66 ms</code> (2.60× / 43.52×).</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HONEST LIMITS ================= -->
+  <section class="section limits-section" id="limits">
+    <div class="container">
+      <div class="limits-box reveal">
+        <div class="limits-head">
+          <span class="shield" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6l-8-3z"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>
+          </span>
+          <div>
+            <h2>Honest Limits</h2>
+            <p>What this is not. Same list as the repository README — no hype, so you can judge the claims before cloning.</p>
+          </div>
+        </div>
+        <ul class="limits-list">
+          <li><strong>Trusted in-memory JS graphs and generated media only.</strong> <code>POST /api/bundle/verify</code> provides no general sandbox or arbitrary-code safety guarantee. External state, imports and real I/O are outside this test.</li>
+          <li><strong>Seven showcase examples measure replay latency only.</strong> Neither the entire IDE nor AI bills inherit these ratios. Shortest JS used fewer tokens in part of an earlier single-task comparison. No paid AI billing, native OS picker, completed download or live Bevy game was verified.</li>
+          <li><strong>Trace collection and filtering are linear.</strong> Binary search assumes one persistent, non-cancelling deficit in a linear chain. A later correction can hide it.</li>
+          <li><strong>Run 8 historical coverage:</strong> 634 raw entries, 571 unique. <code>A_native</code> (<code>native_nol</code>) has 7 raw. <code>A_foreign_js</code> (<code>sandbox_foreign_js</code>) has 169 raw, 154 unique. The generic Rust path still has 392 unsupported cases. These counts are separate from the seven showcase examples.</li>
+          <li><strong>The runner checks the grader hash and prior evidence file.</strong> It does not rerun the grader or the full 56-test suite. The native isolation test runs only with the matching local binary.</li>
+          <li><strong>No invoice comparison.</strong> The USD example uses a made-up rate for arithmetic only ($1/1M tokens × 1000 assumed avoided tokens = $0.001, unmeasured). Local compute and electricity are unpriced. Archive numbers are historical; the current 03b run is reported separately.</li>
+        </ul>
+        <p class="limits-foot">Full wording lives in the <a href="https://github.com/wwwjangwoncom/nol-eater/blob/main/README.md" target="_blank" rel="noopener">README</a> and <a href="https://github.com/wwwjangwoncom/nol-eater/blob/main/RESULTS.md" target="_blank" rel="noopener">replay receipt</a>. If any number here disagrees with the receipt, the receipt wins.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAMMOTH STRIKE ================= -->
+  <section class="section mammoth" id="mammoth">
+    <div class="container">
+      <div class="mammoth-head reveal">
+        <p class="eyebrow justify">The game behind the bug</p>
+        <h2 class="game-title">MAMMOTH STRIKE</h2>
+        <p class="tagline">EXTINCTION WAS A SAFETY MEASURE.</p>
+        <div><span class="steam-badge">Steam page coming soon</span></div>
+        <p class="section-lede">A 3D city-smashing game heading to Steam. You are a woolly mammoth that grows past 27 metres, leads up to five calves, and brings down Tokyo one building at a time.</p>
+      </div>
+
+      <p class="mammoth-copy reveal">NOL-EATER grew out of building Mammoth Strike across Antigravity, Codex, GPT, and Gemini. The 400-tick battle simulation in this repository is the game's constellation edition — <code>projects/mammoth_strike_constellation.nolproj</code> keeps its state in 25 tick slots of 16 ticks each. Shorten the slots and the old run still reports 100% cleared at tick 300 of 400. That silent skip is the case <code>NOL_INCOMPLETE_TICKS</code> now rejects.</p>
+
+      <div class="gallery">
+        <figure class="reveal">
+          <a class="shot" href="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/docs/mammoth-strike/01-title-tokyo-snow.jpg" target="_blank" rel="noopener" data-caption="Title screen — Snow mammoth and calves, Tokyo">
+            <span class="frame">
+              <img src="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/docs/mammoth-strike/01-title-tokyo-snow.jpg" alt="Mammoth Strike title screen: EXTINCTION WAS A SAFETY MEASURE. Snow mammoth and calves in front of a Tokyo pagoda at dusk." width="1917" height="1078" loading="lazy" decoding="async">
+              <span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <figcaption><span class="num">01</span>Title screen — Snow mammoth and calves, Tokyo</figcaption>
+          </a>
+        </figure>
+
+        <figure class="reveal">
+          <a class="shot" href="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/docs/mammoth-strike/02-tokyo-27m-rampage.jpg" target="_blank" rel="noopener" data-caption="27.4 m, 3161% power, 5/5 calves — ROAR! Houses shaken: 13, thrown: 24">
+            <span class="frame">
+              <img src="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/docs/mammoth-strike/02-tokyo-27m-rampage.jpg" alt="A 27.4 metre Snow mammoth rampages through Tokyo streets: 3161% power, 5/5 calves, ROAR! Houses shaken: 13, thrown: 24." width="1917" height="1078" loading="lazy" decoding="async">
+              <span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <figcaption><span class="num">02</span>27.4 m, 3161% power, 5/5 calves — ROAR! Houses shaken: 13, thrown: 24</figcaption>
+          </a>
+        </figure>
+
+        <figure class="reveal">
+          <a class="shot" href="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/docs/mammoth-strike/03-stage7-tokyo-briefing.jpg" target="_blank" rel="noopener" data-caption="7. Tokyo — “Here they built toys that look like me. I will show them the real thing.”">
+            <span class="frame">
+              <img src="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/docs/mammoth-strike/03-stage7-tokyo-briefing.jpg" alt="Stage 7 Tokyo briefing: Here they built toys that look like me. I will show them the real thing. Bring down 160 buildings." width="1917" height="1078" loading="lazy" decoding="async">
+              <span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <figcaption><span class="num">03</span>7. Tokyo — “Here they built toys that look like me. I will show them the real thing.”</figcaption>
+          </a>
+        </figure>
+
+        <figure class="reveal">
+          <a class="shot" href="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/docs/mammoth-strike/04-minigames.jpg" target="_blank" rel="noopener" data-caption="Mini games — 5 of 8 found">
+            <span class="frame">
+              <img src="https://raw.githubusercontent.com/wwwjangwoncom/nol-eater/main/docs/mammoth-strike/04-minigames.jpg" alt="Mini games menu with 5 of 8 games found: Calf tower, Power skipping, Balloon ride, Stamp or spare, Whirling trunk." width="1917" height="1078" loading="lazy" decoding="async">
+              <span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <figcaption><span class="num">04</span>Mini games — 5 of 8 found</figcaption>
+          </a>
+        </figure>
+      </div>
+      <p class="gallery-note">Screenshots from the current Windows build. Steam page coming soon — there is no store link yet.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top" aria-label="NOL-EATER — back to top">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+              <linearGradient id="brandGrad2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffd28a"/>
+                <stop offset="1" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+            <rect width="32" height="32" rx="8" fill="url(#brandGrad2)"/>
+            <path d="M9 22 L23 10" stroke="#07080c" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="9" cy="22" r="3.4" fill="#07080c"/>
+            <circle cx="23" cy="10" r="3.4" fill="#07080c"/>
+          </svg>
+          NOL-EATER
+        </a>
+        <p class="foot-tag">Think once. Reuse deterministically. Catch silent bugs before they ship.</p>
+        <p class="foot-patec">Built in Korea. Day job: overseas sales at PATEC, a five-person Korean firm trading and retrofitting used rolling mills, slitters and metal processing lines. Views are personal; no client or company confidential information is shared here.</p>
+      </div>
+
+      <nav class="foot-col" aria-label="Project links">
+        <h3>Project</h3>
+        <ul>
+          <li><a href="https://github.com/wwwjangwoncom/nol-eater" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub · wwwjangwoncom/nol-eater</a></li>
+          <li><a href="https://github.com/wwwjangwoncom/nol-eater/archive/refs/heads/main.zip">Source ZIP (main)</a></li>
+          <li><a href="https://github.com/wwwjangwoncom/nol-eater/blob/main/RESULTS.md" target="_blank" rel="noopener">Replay receipt</a></li>
+          <li><a href="https://github.com/wwwjangwoncom/nol-eater/blob/main/LEADERBOARD.md" target="_blank" rel="noopener">$0 Public Challenge</a></li>
+        </ul>
+      </nav>
+
+      <nav class="foot-col" aria-label="Elsewhere links">
+        <h3>Elsewhere</h3>
+        <ul>
+          <li><a href="https://dev.to/wwwjangwoncom/my-ai-simulation-scored-100-cleared-after-silently-skipping-100-ticks-573k" target="_blank" rel="noopener">Dev.to · the bug story</a></li>
+          <li><a href="https://dev.to/wwwjangwoncom" target="_blank" rel="noopener">Dev.to · @wwwjangwoncom</a></li>
+          <li><a href="https://x.com/kmn6404" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L1.2 2h6.4l4.4 5.8L18.9 2zm-1.1 18h1.7L7.1 3.8H5.3L17.8 20z"/></svg>X · @kmn6404</a></li>
+          <li><a href="https://www.reddit.com/r/gamedevscreens/comments/1yu22rn/extinction_was_a_safety_measure_building_mammoth/" target="_blank" rel="noopener">Reddit · r/gamedevscreens</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 wwwjangwoncom · MIT License</span>
+      <span>selfhost-03b · single static page · zero CDN dependencies</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview" hidden>
+  <button class="lb-close" type="button" aria-label="Close preview">×</button>
+  <figure class="lb-figure">
+    <img id="lb-img" src="" alt="">
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+</div>
+
+<span id="copy-status" class="skip-link" aria-live="polite" role="status"></span>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- Copy to clipboard ---- */
+  var status = document.getElementById('copy-status');
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    var label = btn.querySelector('.copy-label') || btn;
+    var original = label.textContent;
+    var timer = null;
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      copyText(text).then(function (ok) {
+        if (!ok) { if (status) status.textContent = 'Copy failed — select the command manually.'; return; }
+        btn.classList.add('copied');
+        label.textContent = btn.classList.contains('mini-copy') ? 'copied' : 'Copied!';
+        if (status) status.textContent = 'Copied to clipboard.';
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          btn.classList.remove('copied');
+          label.textContent = original;
+        }, 1700);
+      });
+    });
+  });
+
+  /* ---- Screenshot lightbox ---- */
+  var lightbox = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-cap');
+  var lbClose = lightbox ? lightbox.querySelector('.lb-close') : null;
+  var lastTrigger = null;
+
+  function openLightbox(link) {
+    var full = link.getAttribute('href');
+    var img = link.querySelector('img');
+    lbImg.src = full;
+    lbImg.alt = img ? img.alt : '';
+    lbCap.textContent = link.getAttribute('data-caption') || '';
+    lastTrigger = link;
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (lbClose) lbClose.focus();
+  }
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    lbImg.src = '';
+    document.body.style.overflow = '';
+    if (lastTrigger) lastTrigger.focus();
+  }
+  if (lightbox) {
+    document.querySelectorAll('a.shot').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        openLightbox(link);
+      });
+    });
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+    if (lbClose) lbClose.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  }
+
+  /* ---- Scroll reveal ---- */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>
