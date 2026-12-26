@@ -1,0 +1,35 @@
+# NOL-EATER · selfhost 03b
+
+**Think once. Reuse deterministically. Catch silent bugs before they ship.**
+
+[Public challenge](LEADERBOARD.md) · Permanent credits open for the first verified entry.
+
+## Honest Limits
+
+- The replay worker tests trusted in-memory JS graphs and generated media. POST /api/bundle/verify provides no general sandbox or arbitrary-code safety guarantee. External state, imports and real I/O are outside this test.
+- Seven showcase examples measure replay latency only. Neither the entire IDE nor AI bills inherit these ratios. Shortest JS used fewer tokens in part of an earlier single-task comparison. No paid AI billing, native OS picker, completed download or live Bevy game was verified.
+- Trace collection and filtering are linear. Binary search assumes one persistent, non-cancelling deficit in a linear chain. A later correction can hide it.
+- Run 8 historical coverage has 634 raw entries and 571 unique entries. A_native (native_nol) has 7 raw. A_foreign_js (sandbox_foreign_js) has 169 raw and 154 unique. The generic Rust path still has 392 unsupported cases. These counts are separate from the seven showcase examples.
+- The runner checks the grader hash and prior evidence file. It does not rerun the grader or the full 56-test suite. The native isolation test runs only with the matching local binary.
+
+## 30-second start
+
+This repository holds the 03b source and evidence tree (`src/`, `NOL_TASK/`, `projects/`) together with the launch kit. Run from the repository root with Node 24. No account or API key is needed.
+
+```sh
+node bench.mjs
+```
+
+Read [the receipt](RESULTS.md) and [raw samples](results.json). A failed assertion stops the run. Use only the output of a successful run. The original handoff commit alone lacks untracked inputs.
+
+![30-second replay of the included results](demo.gif)
+
+For interactive playback run `python -m http.server 8080 --bind 127.0.0.1 --directory .` from the repository root. Open http://127.0.0.1:8080/demo-split/ and press Play. The GIF is a fixed rendering of the included receipt. The HTML reloads your results. Playback stretches the recorded phases for readability.
+
+## What changed?
+
+1. Change a shared chart color. NOL_TASK/impact_benchmark.mjs exercises the same verification worker as the endpoint, without HTTP or UI overhead. Two warm workers alternate order and roles across 12 edits. Four of seven examples run. All seven output fingerprints must match full replay. Restoring the original reuses all seven within the session. Zero additional model calls. The two cold samples are separate.
+2. Shorten each of 25 slots from 16 ticks to 12 in memory. The old project returns 100% buildings cleared at tick 300 of 400. The current aggregation checks progress. The coverage test accepts 300 and rejects 301 and 400. Separately, geo_native.mjs uses a WeakMap per universe to prevent plan collisions. Windows branch testing checks 12 universes across four rounds.
+3. NOL_TASK/trace_localize.mjs injects one missing tick at each position in turn. Only recorded cursors guide diagnosis. The harness checks the answer against the injected position, undoes each edit, checks addresses and compares final output.
+
+The historical WebView2 sample used DataTransfer in a temporary copy. It is a single UI observation. The hypothetical USD example uses a made-up rate for arithmetic only. Local compute and electricity are unpriced.

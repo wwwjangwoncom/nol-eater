@@ -1,0 +1,49 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>NOL-EATER · Replay lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d15;color:#eff4ff;font:1.4vw system-ui}main{width:94%;margin:3vw auto}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:1vw}b,small,button,code{font:600 1.18vw monospace;letter-spacing:.045em}small,footer{color:#aab8d2}h1{font-size:3.4vw;letter-spacing:-.045em;margin:.65vw 0 1.6vw}section{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw}article{--c:#ffb477;background:#111a28;border:1px solid #2d3b52;border-radius:1vw;padding:1.9vw}article+article{--c:#60efce}b,strong{color:var(--c,#60efce)}strong{font:700 4.5vw monospace;display:block;margin:1vw 0;letter-spacing:-.06em}p{margin:.9vw 0;min-height:2vw}i{display:block;height:.62vw;background:var(--c,#60efce);border-radius:1vw}hr{border:0;border-top:1px solid #304055;margin:1.65vw 0}code{display:block;font-size:1.59vw;color:var(--c);margin-bottom:.8vw}footer{margin:1.5vw 0;font-size:1.2vw}button{background:#1a2a40;border:1px solid #475773;color:white;border-radius:.45vw;padding:.65vw 1.3vw;cursor:pointer}button:first-child{background:#60efce;color:#081723}button:disabled{opacity:.55}#track{background:#243047;height:.35vw;margin-top:1.4vw}#bar{height:100%;width:0}span{font:1.3vw monospace}#status{color:#ffb477}
+</style>
+<main><header><b>NOL-EATER / 03b</b><small id=host>Loading local receipt…</small></header>
+<h1 id=title>What happens after one edit?</h1>
+<section><article><b>BASELINE &nbsp; / &nbsp; FULL REPLAY</b><strong id=full>—</strong><i></i><p id=left></p><hr>
+<code id=old></code><p id=loss></p><hr><code id=chain></code><p id=problem></p></article>
+<article><b>03b &nbsp; / &nbsp; IMPACT REPLAY</b><strong id=fast>—</strong><i id=ratio></i><p id=right></p><hr>
+<code id=guard></code><p id=blocked></p><hr><code id=probe></code><p id=found></p></article></section>
+<div id=track><i id=bar></i></div>
+<footer><nav><button disabled id=play>Play</button><button disabled id=pause>Pause</button><button disabled id=reset>Reset</button></nav><small id=status></small><span id=clock>00 / 30 s</span></footer>
+<small id=note>Recorded results · playback time is illustrative</small></main>
+<script>
+const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v
+fetch('../results.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+ const m=d.impact.medians,g=d.guard.before,t=d.trace,a=t.results.find(x=>x.probes===t.max)
+ if(!a||!t.undo||!d.guard.after||![m.all,m.targeted,m.restore].every(x=>x>0))throw Error()
+ const ms=v=>v.toFixed(2)+' ms'
+ put('host',d.host+' · '+d.count+' examples · median of '+d.impact.times.all.length)
+ put('full',ms(m.all));put('left','Rerun every example after the chart edit.')
+ put('note','Recorded results · illustrative timing · trusted in-memory JS only · archived 03b restore '+ms(d.archive.node.restore))
+ let time=0,start,frame
+ function draw(s){
+  const bug=s>=7,trace=s>=14,back=s>=23
+  put('title',back?'Undo the edit. Reuse the original.':trace?'Find the first missing tick.':bug?'A perfect score hid an incomplete run.':'One chart edit. Same output proofs.')
+  const v=back?m.restore:m.targeted
+  put('fast',ms(v));el('ratio').style.width=Math.min(100,100*v/m.all)+'%'
+  put('right',back?'Restore · all results reused · no LLM call':'Only affected examples run · '+d.ratios[0].toFixed(2)+'× speedup')
+  put('old',bug?'PRE-GUARD / '+g.clearPct+'% cleared':'TEST / Tick coverage')
+  put('loss',bug?g.actual+' of '+g.requested+' ticks ran. The score looked complete.':'Does the score prove the run finished?')
+  put('guard',bug?d.guard.after:'CHECK / Compare progress')
+  put('blocked',bug?'Blocked · '+(g.requested-g.actual)+' ticks missing':'Match the final cursor to the request.')
+  put('chain',trace?'FAULT / '+a.name:'TRACE / Linear chain')
+  put('problem',trace?'One persistent deficit per trial.':'Which step first lost progress?')
+  const n=Math.min(a.probes,1+Math.floor((s-14)/1.3))
+  put('probe',trace?'PROBES / '+n+' of '+a.probes:'SEARCH / Cursor checkpoints')
+  put('found',trace?(n<a.probes?'Comparing recorded progress…':t.detected+'/'+t.results.length+' located · Undo matched'):'No source diff during diagnosis.')
+  put('status',back?'Restore verified':trace?'03 / Localize':bug?'02 / Guard':'01 / Replay')
+  put('clock',String(Math.floor(s)).padStart(2,'0')+' / 30 s');el('bar').style.width=s/30*100+'%'
+ }
+ function stop(){cancelAnimationFrame(frame);el('play').disabled=false;el('pause').disabled=true}
+ function tick(now){time=Math.min(30,(now-start)/1000);draw(time);if(time<30)frame=requestAnimationFrame(tick);else stop()}
+ el('play').onclick=()=>{if(time>=30)time=0;start=performance.now()-1000*time;el('play').disabled=true;el('pause').disabled=false;frame=requestAnimationFrame(tick)}
+ el('pause').onclick=stop;el('reset').onclick=()=>{stop();draw(time=0)}
+ el('reset').disabled=false;el('reset').click()
+}).catch(()=>put('status','Serve launch-kit over HTTP and check results.json'))
+</script></html>

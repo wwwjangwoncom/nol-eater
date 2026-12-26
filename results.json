@@ -1,0 +1,204 @@
+{
+  "host": "linux x64 Node v24.24.0",
+  "grader": "16bfda027a3ddbf27634c1bc19e044d8105df149a62517d4d360f9c9c5b21208",
+  "verifiedSha256": "3b6bc52019a3a564895098d6f3a0a96c208b782e363f227b8c959c82d5bdf574",
+  "count": 7,
+  "impact": {
+    "digest": "f2821db8e1665a376ce5c06010f61dcf020df2b2c91b26c475aff9deb745febb",
+    "cold": [
+      482.433579,
+      556.7937820000001
+    ],
+    "times": {
+      "all": [
+        257.68905100000006,
+        224.47961399999997,
+        236.03675399999997,
+        230.33713899999998,
+        245.3007190000003,
+        255.8329749999998,
+        271.91566699999976,
+        242.93127000000004,
+        236.94844799999964,
+        252.74339499999996,
+        247.28161100000034,
+        277.26272599999993
+      ],
+      "targeted": [
+        87.48352,
+        85.45140200000014,
+        91.76362299999982,
+        99.3264949999998,
+        115.76421400000004,
+        90.06084699999974,
+        81.06235900000001,
+        98.5001769999999,
+        104.53038000000015,
+        97.91330500000004,
+        83.44830000000002,
+        97.74465600000076
+      ],
+      "restore": [
+        5.070855999999935,
+        4.5418489999999565,
+        5.845931000000064,
+        5.589398000000074,
+        7.120197999999618,
+        5.4919700000000375,
+        5.497048000000177,
+        5.358580999999958,
+        6.168529999999919,
+        5.728086000000076,
+        11.675970000000234,
+        5.877102000000377
+      ]
+    },
+    "medians": {
+      "all": 246.29116500000032,
+      "targeted": 94.75413950000029,
+      "restore": 5.658742000000075
+    },
+    "speedup": 2.5992654917202804
+  },
+  "ratios": [
+    2.5992654917202804,
+    43.52401381791166
+  ],
+  "guard": {
+    "before": {
+      "actual": 300,
+      "requested": 400,
+      "clearPct": 100
+    },
+    "after": "NOL_INCOMPLETE_TICKS"
+  },
+  "tick": "PASS 25 slots, 72 equivalent, 300 covered, 301 and 400 correctly rejected",
+  "trace": {
+    "detected": 25,
+    "max": 5,
+    "undo": true,
+    "results": [
+      {
+        "name": "Ticks 1-16",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 17-32",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 33-48",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 49-64",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 65-80",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 81-96",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 97-112",
+        "probes": 4
+      },
+      {
+        "name": "Ticks 113-128",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 129-144",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 145-160",
+        "probes": 4
+      },
+      {
+        "name": "Ticks 161-176",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 177-192",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 193-208",
+        "probes": 4
+      },
+      {
+        "name": "Ticks 209-224",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 225-240",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 241-256",
+        "probes": 4
+      },
+      {
+        "name": "Ticks 257-272",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 273-288",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 289-304",
+        "probes": 4
+      },
+      {
+        "name": "Ticks 305-320",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 321-336",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 337-352",
+        "probes": 4
+      },
+      {
+        "name": "Ticks 353-368",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 369-384",
+        "probes": 5
+      },
+      {
+        "name": "Ticks 385-400",
+        "probes": 4
+      }
+    ]
+  },
+  "native": "SKIP (native binary absent)",
+  "archive": {
+    "node": {
+      "all": 322.31764999999973,
+      "targeted": 101.81824999999981,
+      "restore": 5.327800000000252
+    },
+    "web": [
+      636.7,
+      173.1,
+      5.6
+    ]
+  },
+  "model": {
+    "source": "illustrative scenario",
+    "date": "2026-12-26",
+    "usdPerMillion": 1,
+    "assumedAvoidedTokens": 1000,
+    "usd": 0.001
+  },
+  "receipt": "Grader SHA-256 16bfda027a3ddbf27634c1bc19e044d8105df149a62517d4d360f9c9c5b21208\nNOL_TASK/verified_56.txt present\n03b | linux x64 Node v24.24.0 | 7 examples | 12 warm trials\nFull vs Targeted vs Restore (median ms) 246.29 / 94.75 / 5.66\nFull/Targeted 2.60x | Full/Restore 43.52x | proofs matched\nSilent bug blocked | 300/400 ticks, 100% cleared -> NOL_INCOMPLETE_TICKS\nTrace localization | 25/25 | maxProbes 5 | undo true\nNative isolation | SKIP (native binary absent)\nLocal replay | additional LLM calls 0 | paid API $0 | measured token savings unknown\nArchive only | Node medians (ms) 322.32 / 101.82 / 5.33 | WebView2 sample (ms) 636.7 / 173.1 / 5.6\nMODEL ASSUMPTION (price/1M tokens, source date) | $1/1M | illustrative 2026-12-26 | 1000 assumed avoided = $0.001 (unmeasured)\n"
+}
