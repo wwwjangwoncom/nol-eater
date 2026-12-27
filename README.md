@@ -80,3 +80,39 @@ The 400-tick battle simulation in this repository is that game's constellation e
 | 7. Tokyo — "Here they built toys that look like me. I will show them the real thing." | Mini games — 5 of 8 found |
 
 Screenshots are from the current Windows build. **Steam page coming soon.**
+
+## Ticket #9 experimental native/QA preview
+
+This source-only extension is **not a release**. The two existing pinned arithmetic examples support native f64 calculation in C++17 and Rust (compile locally with an installed compiler). Python's standard-library adapter validates the pinned graph, sends exact binary64 operands as hex, invokes the native binary, and hashes the canonical numeric result. The JS oracle remains independent; the native backends do not implement the general NOL engine or independent hashing. No runtime LLM, remote API, dependency installation or automatic compiler download. Native binaries are local build artifacts, not distributed.
+
+```sh
+python3 build_native.py cpp
+python3 build_native.py rust
+python3 nol.py run demo.double.v1 --input '{"version":"1.0.0","value":7}' --backend cpp
+python3 nol.py run demo.double.v1 --input '{"version":"1.0.0","value":7}' --backend rust
+```
+
+If a compiler/binary is absent: explicit UNSUPPORTED (nonzero exit), never fallback. Windows C++ can use g++ or a Developer Command Prompt with cl on PATH. Do not trust arbitrary binary manifests: build from reviewed source.
+
+```sh
+python3 nol.py list --all
+python3 nol.py list --qa
+python3 nol.py inspect qa.verify.manifest.v1
+python3 nol.py run qa.verify.manifest.v1 --input '{"expected":[],"observed":[]}'
+python3 nol.py run qa.validate.contract.v1 --input '{"schema":{"value":"number"},"value":{"value":2}}'
+python3 nol.py run qa.dedup.ids.v1 --input '{"records":[{"id":"A"},{"id":"A"}]}'
+python3 nol.py run notion.ticket.validate.v1 --input '{"id":"T9","speaker":"닷짱아","type":"보고","status":"진행","message":"검토 중","evidence":[],"claims":[]}'
+```
+
+QA operations are Python-only, caller-supplied data checks. Manifest validates metadata, no file traversal; ticket validates evidence *references*, not authenticity of real-world facts or free-text claims; duplicate checks apply to internal data IDs, not social targets. No automated posting, targeting, engagement farming, or detection evasion. Legacy `list` retains two nodes for JS/MCP compatibility; QA discoverability uses `list --qa` or `list --all`.
+
+Run tests:
+```sh
+NOL_NATIVE_BACKENDS=cpp,rust python3 src/tests/test_ticket09_native_qa.py
+python3 src/tests/test_ticket07_python_cli.py
+node src/tests/test_ticket07_cli_mcp.mjs
+```
+
+On Windows PowerShell: set `$env:NOL_NATIVE_BACKENDS="cpp,rust"` and use `python` if `python3` unavailable.
+
+Windows verification: Rust and MSVC C++ built from source; 44 inputs across both arithmetic examples matched JS/Python/Rust/C++ result and canonical SHA-256. 7 tests passed, 1 expected skip (missing-Rust branch verified on Linux). This is a two-example preview, not four general-purpose engines or a release; the full product regression gate remains unresolved.

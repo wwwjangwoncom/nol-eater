@@ -5,6 +5,9 @@ import json
 import math
 import re
 import sys
+import os
+import struct
+import subprocess
 import time
 from pathlib import Path
 
@@ -12,6 +15,21 @@ ROOT = Path(__file__).resolve().parent
 PIN = "112e52ef5c3460e43a02f9cc2f2f3009973c15fcf4a1f00a91d5892c6b674c87"
 CORE_PIN = "ceff6f2e88d047e7b1cc7a0d1e5b4fcd80434d90f44c14a63ecc3cca067f178b"
 UNIVERSE = "NOL-EATER CLI verified examples"
+QA_FILE = ROOT / "src/cli/qa_nodes.py"
+QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
+
+def qa_registry():
+    import types
+    try:
+        source = QA_FILE.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    except (OSError,UnicodeError):
+        fail("INTEGRITY","Cannot read pinned QA source")
+    if sha(source) != QA_PIN:
+        fail("INTEGRITY", "QA source SHA-256 mismatch")
+    module = types.ModuleType("nol_qa")
+    exec(compile(source,str(QA_FILE),"exec"),module.__dict__)
+    return module
+
 
 
 class CLIError(Exception):
@@ -100,7 +118,45 @@ def number_text(value):
     return sign + digits[0] + ("." + digits[1:] if len(digits) > 1 else "") + "e" + ("+" if exp >= 0 else "-") + str(abs(exp))
 
 
-def run(node_id, data):
+def native_arithmetic(backend, op, value, operand):
+    path = ROOT / "src" / "cli" / "native"
+    program = path / "bin" / ("nol_" + backend + (".exe" if os.name == "nt" else ""))
+    source = path / ("nol_rust.rs" if backend == "rust" else "nol_cpp.cpp")
+    if not program.is_file():
+        fail("UNSUPPORTED", f"{backend} backend not built; use python3 build_native.py {backend}")
+    try:
+        manifest = json.loads((path / "bin" / (backend + ".json")).read_text(encoding="utf-8"))
+        if manifest != {"source_sha256": sha(source.read_bytes()), "binary_sha256": sha(program.read_bytes())}:
+            fail("INTEGRITY", "Native source/binary manifest mismatch")
+        reply = subprocess.run([str(program), op, struct.pack(">d",value).hex(), struct.pack(">d",operand).hex()],
+                               capture_output=True, text=True, timeout=5, check=False, shell=False)
+        if reply.returncode != 0:
+            fail("EXECUTION", "Native execution failed: finite numeric result required")
+        text = reply.stdout.strip()
+        if not re.fullmatch(r"[0-9a-f]{16}", text):
+            fail("EXECUTION", "Malformed native result")
+        return struct.unpack(">d", bytes.fromhex(text))[0]
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        fail("EXECUTION", "Native backend unavailable or invalid: " + str(exc))
+
+
+def run(node_id, data, backend="python"):
+    if backend not in ("python", "rust", "cpp"):
+        fail("UNSUPPORTED", "Unknown backend")
+    if not node_id.startswith("demo."):
+        qa = qa_registry()
+        if node_id not in qa.IDS:
+            fail("UNKNOWN_NODE", "Node is not in pinned registries")
+        if backend != "python":
+            fail("UNSUPPORTED", "QA nodes support only Python")
+        start=time.perf_counter()
+        try:
+            result=qa.run(node_id,data)
+        except (ValueError,TypeError,OverflowError,RecursionError) as exc:
+            fail("SCHEMA",str(exc))
+        canonical=json.dumps(result,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False)
+        return dict(node_id=node_id,result={"type":"object","value":result},result_sha256=sha(canonical),
+                    duration_ms=round((time.perf_counter()-start)*1000,3),backend="python-qa",extra_llm_calls=0)
     node = get(node_id)
     if not isinstance(data, dict):
         fail("SCHEMA", "Input must be an object")
@@ -126,21 +182,31 @@ def run(node_id, data):
         fail("UNSUPPORTED", "Unsupported pinned source or port contract")
     start = time.perf_counter()
     operand = float(match.group(2))
-    result = value + operand if match.group(1) == "+" else value * operand
+    if backend == "python":
+        result = value + operand if match.group(1) == "+" else value * operand
+    else:
+        result = native_arithmetic(backend, match.group(1), value, operand)
     if not math.isfinite(result):
         fail("EXECUTION", "Execution failed: finite numeric result required")
     duration = round((time.perf_counter() - start) * 1000, 3)
     canonical = number_text(result)
     return dict(node_id=node_id, result=dict(type="number", value=result),
                 result_sha256=sha(canonical), duration_ms=duration,
-                backend="python-pinned", extra_llm_calls=0)
+                backend=backend + "-pinned", extra_llm_calls=0)
 
 
 def parse_json(value):
     def reject_constant(_):
         raise ValueError("Non-JSON constant")
+    def unique_keys(pairs):
+        result={}
+        for key,item in pairs:
+            if key in result:
+                raise ValueError("Duplicate JSON key")
+            result[key]=item
+        return result
     try:
-        return json.loads(value, parse_int=float, parse_float=float, parse_constant=reject_constant)
+        return json.loads(value, parse_int=float, parse_float=float, parse_constant=reject_constant, object_pairs_hook=unique_keys)
     except ValueError:
         fail("JSON", "Input must be valid JSON")
 
@@ -148,11 +214,24 @@ def parse_json(value):
 def main(args):
     if args == ["list"]:
         return dict(registry_sha256=PIN, universe=UNIVERSE, nodes=[describe(n) for n in registry()])
+    if args in (["list","--qa"],["list","--all"]):
+        qa=qa_registry()
+        nodes=[qa.describe(n) for n in qa.IDS]
+        if args[-1]=="--all":
+            nodes=[describe(n) for n in registry()]+nodes
+        return {"qa_source_sha256":QA_PIN,"nodes":nodes}
     if len(args) == 2 and args[0] == "inspect":
-        return describe(get(args[1]))
+        if args[1].startswith("demo."):
+            return describe(get(args[1]))
+        qa=qa_registry()
+        if args[1] not in qa.IDS:
+            fail("UNKNOWN_NODE","Node is not in pinned registries")
+        return qa.describe(args[1])
     if len(args) == 4 and args[0] == "run" and args[2] == "--input":
         return run(args[1], parse_json(args[3]))
-    fail("USAGE", "Usage: nol list | nol inspect <node-id> | nol run <node-id> --input <json>")
+    if len(args) == 6 and args[0] == "run" and args[2] == "--input" and args[4] == "--backend":
+        return run(args[1], parse_json(args[3]), args[5])
+    fail("USAGE", "Usage: nol list | nol inspect <node-id> | nol run <node-id> --input <json> [--backend python|rust|cpp]")
 
 
 if __name__ == "__main__":
