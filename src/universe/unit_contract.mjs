@@ -4,9 +4,10 @@ export function contract(node){
  const inputs=new Map()
  let output
  for(const line of tags(node?.source)){
-  const m=line.trim().match(/^\/\/\s*@nol-(in|out)\s+([\w.-]+)(?:\s+([\w.-]+))?$/)
+  const m=line.trim().match(/^\/\/\s*@nol-(in|out)\s+([\w.-]+(?:@\^?[\d.]+)?)(?:\s+([\w.-]+))?$/)
   if(!m)throw Error('NOL_UNIT: malformed declaration '+line)
   const [,dir,unit,port='']=m
+  parseUnit(unit,dir==='in')
   if(dir==='out'){
    if(port||output)throw Error('NOL_UNIT: ambiguous output')
    output=unit
@@ -37,8 +38,28 @@ function index(edges){
  }
  return incoming
 }
+// Stable numeric triples only. Legacy unit names (including dots) remain opaque.
+function parseUnit(unit,input){
+ const [name,version]=unit.split('@')
+ if(!version)return {name}
+ const range=version.startsWith('^')
+ const parts=version.slice(range?1:0).split('.')
+ if((range&&!input)||parts.length!==3||parts.some(x=>!/^(0|[1-9]\d*)$/.test(x)||!Number.isSafeInteger(Number(x))))
+  throw Error('NOL_UNIT: expected '+(input?'exact or caret':'exact')+' major.minor.patch in '+unit)
+ return {name,range,parts:parts.map(Number)}
+}
+function compatible(actual,expected){
+ if(actual===expected)return true
+ if(!actual||!expected.includes('@^'))return false
+ const want=parseUnit(expected,true),got=parseUnit(actual,false)
+ if(!got.parts||want.name!==got.name)return false
+ // A caret freezes through the leftmost non-zero component, including 0.x.
+ const pivot=want.parts.findIndex(x=>x!==0)
+ const diff=want.parts.findIndex((x,i)=>x!==got.parts[i])
+ return diff===-1||(pivot>=0&&diff>pivot&&got.parts[diff]>want.parts[diff])
+}
 function match(actual,expected,port){
- if(expected!==actual)throw Object.assign(Error('NOL_UNIT: '+(actual||'untyped')+' -> '+expected+' ('+(port||'input')+')'),{code:'NOL_UNIT'})
+ if(!compatible(actual,expected))throw Object.assign(Error('NOL_UNIT: '+(actual||'untyped')+' -> '+expected+' ('+(port||'input')+')'),{code:'NOL_UNIT'})
 }
 export function checkConnection(from,to,port,store,program){
  if(!to.source?.includes('@nol-in'))return

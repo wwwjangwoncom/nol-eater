@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+import readline from 'node:readline'
+import {nolList,nolInspect,nolRun,errorObject} from './src/cli/nol_core.mjs'
+const tools=[
+ {name:'nol_list',description:'List pinned local nodes and contracts.',inputSchema:{type:'object',properties:{},additionalProperties:false}},
+ {name:'nol_inspect',description:'Inspect a pinned local node.',inputSchema:{type:'object',properties:{node_id:{type:'string'}},required:['node_id'],additionalProperties:false}},
+ {name:'nol_run',description:'Run a pinned local node using the GUI core engine.',inputSchema:{type:'object',properties:{node_id:{type:'string'},input:{type:'object'}},required:['node_id','input'],additionalProperties:false}}
+]
+const send=x=>process.stdout.write(JSON.stringify(x)+'\n')
+const rpcError=(id,code,message)=>({jsonrpc:'2.0',id,error:{code,message}})
+async function handle(req){
+ if(!req||req.jsonrpc!=='2.0'||typeof req.method!=='string')return rpcError(req?.id??null,-32600,'Invalid Request')
+ const {id,method,params={}}=req
+ if(id===undefined&&method==='notifications/initialized')return
+ if(id===undefined)return
+ if(method==='initialize'){
+  if(!params||typeof params!=='object')return rpcError(id,-32602,'Invalid params')
+  return {jsonrpc:'2.0',id,result:{protocolVersion:params.protocolVersion||'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'nol-local',version:'0.1.0'}}}
+ }
+ if(method==='ping')return {jsonrpc:'2.0',id,result:{}}
+ if(method==='tools/list')return {jsonrpc:'2.0',id,result:{tools}}
+ if(method==='tools/call'){
+  if(!params||typeof params!=='object'||typeof params.name!=='string')return rpcError(id,-32602,'Invalid params')
+  const a=params.arguments||{}
+  if(!a||typeof a!=='object'||Array.isArray(a))return rpcError(id,-32602,'Invalid params')
+  let result
+  try{
+   if(params.name==='nol_list'&&Object.keys(a).length===0)result=nolList()
+   else if(params.name==='nol_inspect'&&typeof a.node_id==='string'&&Object.keys(a).length===1)result=nolInspect(a.node_id)
+   else if(params.name==='nol_run'&&typeof a.node_id==='string'&&Object.keys(a).length===2&&Object.hasOwn(a,'input'))result=await nolRun(a.node_id,a.input)
+   else if(!tools.some(t=>t.name===params.name))return rpcError(id,-32602,'Unknown tool')
+   else return rpcError(id,-32602,'Invalid tool arguments')
+   return {jsonrpc:'2.0',id,result:{content:[{type:'text',text:JSON.stringify(result)}],structuredContent:result,isError:false}}
+  }catch(e){return {jsonrpc:'2.0',id,result:{content:[{type:'text',text:JSON.stringify(errorObject(e))}],structuredContent:errorObject(e),isError:true}}}
+ }
+ return rpcError(id,-32601,'Method not found')
+}
+const lines=readline.createInterface({input:process.stdin,crlfDelay:Infinity})
+for await(const line of lines){
+ let req
+ try{req=JSON.parse(line)}catch{send(rpcError(null,-32700,'Parse error'));continue}
+ try{const result=await handle(req);if(result)send(result)}
+ catch(e){send(rpcError(req?.id??null,-32603,'Internal error'))}
+}
