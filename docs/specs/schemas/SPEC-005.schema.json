@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "nol-capabilities/1"
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "capability": {
+                "enum": [
+                  "fs.read",
+                  "fs.write",
+                  "net.fetch",
+                  "exec",
+                  "payment"
+                ]
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "capability",
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "format",
+        "permissions"
+      ],
+      "additionalProperties": false
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "capability": {
+            "enum": [
+              "fs.read",
+              "fs.write",
+              "net.fetch",
+              "exec",
+              "payment"
+            ]
+          },
+          "grant": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "fs.read",
+                "fs.write",
+                "net.fetch",
+                "exec",
+                "payment"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "resource": {
+            "type": "string"
+          },
+          "allowed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "capability",
+          "grant",
+          "resource",
+          "allowed"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "approved_label": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "nol-capabilities/1"
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "capability": {
+                "enum": [
+                  "fs.read",
+                  "fs.write",
+                  "net.fetch",
+                  "exec",
+                  "payment"
+                ]
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "capability",
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "format",
+        "permissions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "label",
+    "cases",
+    "approved_label"
+  ],
+  "additionalProperties": false
+}

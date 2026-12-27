@@ -1,0 +1,19 @@
+{
+  "manifest": {
+    "format": "nol-node-manifest/1",
+    "id": "demo.add_one.v1",
+    "version": "1.0.0",
+    "language": "NOL/0.1",
+    "ports": {
+      "input": "scalar@^1.0.0",
+      "output": "scalar@1.0.0"
+    },
+    "dependencies": [],
+    "source_address": "@93f0b268505a4bdb88bb92ea7f2e0f9086df68821cc31a3c07edc398298c4119",
+    "source_sha256": "2cb463b1425a73f01547857445a8bebb932397199b8270d98c8b43a271283bf8",
+    "seal_sha256": "b91abb27c7d07494f6a38e0c0e0f6b59be71cf0016e9c79dd47b20f44dd04072"
+  },
+  "source": "// @nol-in scalar@^1.0.0\n// @nol-out scalar@1.0.0\nreturn input + 1",
+  "library": {},
+  "trusted_seal_sha256": "b91abb27c7d07494f6a38e0c0e0f6b59be71cf0016e9c79dd47b20f44dd04072"
+}

@@ -1,0 +1,68 @@
+{
+  "label": {
+    "format": "nol-capabilities/1",
+    "permissions": [
+      {
+        "capability": "fs.read",
+        "resources": [
+          "/workspace/approved"
+        ]
+      },
+      {
+        "capability": "net.fetch",
+        "resources": [
+          "https://example.test/allowed"
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "capability": "fs.read",
+      "grant": [
+        "fs.read"
+      ],
+      "resource": "/workspace/approved/data",
+      "allowed": true
+    },
+    {
+      "capability": "fs.read",
+      "grant": [
+        "fs.read"
+      ],
+      "resource": "/workspace/approved2/data",
+      "allowed": false
+    },
+    {
+      "capability": "net.fetch",
+      "grant": [],
+      "resource": "https://example.test/allowed",
+      "allowed": false
+    },
+    {
+      "capability": "net.fetch",
+      "grant": [
+        "net.fetch"
+      ],
+      "resource": "https://example.test/allowed",
+      "allowed": true
+    }
+  ],
+  "approved_label": {
+    "format": "nol-capabilities/1",
+    "permissions": [
+      {
+        "capability": "fs.read",
+        "resources": [
+          "/workspace/approved"
+        ]
+      },
+      {
+        "capability": "net.fetch",
+        "resources": [
+          "https://example.test/allowed"
+        ]
+      }
+    ]
+  }
+}

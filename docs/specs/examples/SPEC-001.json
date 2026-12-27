@@ -1,0 +1,101 @@
+{
+  "input": {
+    "version": "1.0.0",
+    "value": 7
+  },
+  "run": {
+    "node_id": "demo.double.v1",
+    "result": {
+      "type": "number",
+      "value": 14
+    },
+    "result_sha256": "8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61",
+    "duration_ms": 3.204,
+    "backend": "geometry",
+    "extra_llm_calls": 0
+  },
+  "error": {
+    "error": {
+      "code": "UNKNOWN_NODE",
+      "message": "Node is not in the pinned registry"
+    }
+  },
+  "list": {
+    "registry_sha256": "112e52ef5c3460e43a02f9cc2f2f3009973c15fcf4a1f00a91d5892c6b674c87",
+    "universe": "NOL-EATER CLI verified examples",
+    "nodes": [
+      {
+        "id": "demo.add_one.v1",
+        "name": "Add one",
+        "description": "Adds one to a finite number.",
+        "universe": "NOL-EATER CLI verified examples",
+        "version": "1.0.0",
+        "ports": {
+          "input": "scalar@^1.0.0",
+          "output": "scalar@1.0.0"
+        },
+        "contracts": {
+          "input": "scalar@^1.0.0",
+          "output": "scalar@1.0.0"
+        },
+        "source_sha256": "2cb463b1425a73f01547857445a8bebb932397199b8270d98c8b43a271283bf8",
+        "capabilities": {
+          "file": false,
+          "network": false,
+          "env": false,
+          "time": false,
+          "random": false,
+          "state": false
+        }
+      },
+      {
+        "id": "demo.double.v1",
+        "name": "Double",
+        "description": "Doubles a finite number.",
+        "universe": "NOL-EATER CLI verified examples",
+        "version": "1.0.0",
+        "ports": {
+          "input": "scalar@^1.0.0",
+          "output": "scalar@1.0.0"
+        },
+        "contracts": {
+          "input": "scalar@^1.0.0",
+          "output": "scalar@1.0.0"
+        },
+        "source_sha256": "ae5b938fab1dc47f2f64c549e92b1b5b6ec0c4153425246998bf11611cf287ba",
+        "capabilities": {
+          "file": false,
+          "network": false,
+          "env": false,
+          "time": false,
+          "random": false,
+          "state": false
+        }
+      }
+    ]
+  },
+  "inspect": {
+    "id": "demo.double.v1",
+    "name": "Double",
+    "description": "Doubles a finite number.",
+    "universe": "NOL-EATER CLI verified examples",
+    "version": "1.0.0",
+    "ports": {
+      "input": "scalar@^1.0.0",
+      "output": "scalar@1.0.0"
+    },
+    "contracts": {
+      "input": "scalar@^1.0.0",
+      "output": "scalar@1.0.0"
+    },
+    "source_sha256": "ae5b938fab1dc47f2f64c549e92b1b5b6ec0c4153425246998bf11611cf287ba",
+    "capabilities": {
+      "file": false,
+      "network": false,
+      "env": false,
+      "time": false,
+      "random": false,
+      "state": false
+    }
+  }
+}

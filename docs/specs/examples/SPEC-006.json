@@ -1,0 +1,32 @@
+{
+  "manifest": {
+    "format": "nol-node-manifest/1",
+    "id": "example.one",
+    "version": "1.0.0",
+    "language": "NOL/0.1",
+    "ports": {
+      "input": "scalar@^1.0.0",
+      "output": "scalar@1.0.0"
+    },
+    "dependencies": [],
+    "source_address": "@aa8e6d67d7224c2264537b148000b1467d1842d2cf8f2cdf8ffa567d5d519ce7",
+    "source_sha256": "f8d209e8167a75d58259c2a4be33a87838688937e6893c91d0558b8a360a3158",
+    "seal_sha256": "94d17f9e907bcf1fcf1658a783462f6371197c084f2a91e47e38332bd0666f66"
+  },
+  "source": "return input+1",
+  "library": {},
+  "entry": {
+    "format": "nol-signed-registry/1",
+    "node_id": "example.one",
+    "version": "1.0.0",
+    "name": "Add One",
+    "tags": [
+      "arithmetic"
+    ],
+    "visibility": "private",
+    "manifest_seal_sha256": "94d17f9e907bcf1fcf1658a783462f6371197c084f2a91e47e38332bd0666f66",
+    "key_id": "e2174ee95ccbe4c1f9185a67f40b5a6c12c2d904fcf55d48acdb957ab977c2e8",
+    "signature": "Avo/LUmrsfX5vFwDZz4ZgX7OWXi7YeadV0oclseHoTor+9d2ZEE+Jvv3oEfwUYtEFO3QINMacWilHtrXUlreDQ=="
+  },
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA0DT9FHbpow0x+FanrDrhQHqSCrgR33kWgfuiv3aajBc=\n-----END PUBLIC KEY-----\n"
+}

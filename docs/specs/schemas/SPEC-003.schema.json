@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "producer": {
+            "type": "string",
+            "pattern": "^[\\w.-]+(?:@\\d+\\.\\d+\\.\\d+)?$"
+          },
+          "consumer": {
+            "type": "string",
+            "pattern": "^[\\w.-]+(?:@\\^?\\d+\\.\\d+\\.\\d+)?$"
+          },
+          "allowed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "producer",
+          "consumer",
+          "allowed"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "cases"
+  ],
+  "additionalProperties": false
+}

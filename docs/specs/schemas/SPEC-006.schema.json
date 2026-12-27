@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "nol-node-manifest/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,128}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+        },
+        "language": {
+          "const": "NOL/0.1"
+        },
+        "ports": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string"
+            },
+            "output": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "input",
+            "output"
+          ],
+          "additionalProperties": false
+        },
+        "dependencies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^@[a-f0-9]{64}$"
+          }
+        },
+        "source_address": {
+          "type": "string",
+          "pattern": "^@[a-f0-9]{64}$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "seal_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "format",
+        "id",
+        "version",
+        "language",
+        "ports",
+        "dependencies",
+        "source_address",
+        "source_sha256",
+        "seal_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "string"
+    },
+    "library": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^@[a-f0-9]{64}$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "entry": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "nol-signed-registry/1"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "visibility": {
+          "const": "private"
+        },
+        "manifest_seal_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "key_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{86}==$"
+        }
+      },
+      "required": [
+        "format",
+        "node_id",
+        "version",
+        "name",
+        "tags",
+        "visibility",
+        "manifest_seal_sha256",
+        "key_id",
+        "signature"
+      ],
+      "additionalProperties": false
+    },
+    "public_key_pem": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest",
+    "source",
+    "library",
+    "entry",
+    "public_key_pem"
+  ],
+  "additionalProperties": false
+}
