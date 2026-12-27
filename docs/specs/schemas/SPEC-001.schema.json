@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1.0.0"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "version",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "number"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "result_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "backend": {
+          "type": "string"
+        },
+        "extra_llm_calls": {
+          "const": 0
+        }
+      },
+      "required": [
+        "node_id",
+        "result",
+        "result_sha256",
+        "duration_ms",
+        "backend",
+        "extra_llm_calls"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "list": {
+      "type": "object",
+      "properties": {
+        "registry_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "universe": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "universe": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "ports": {
+                "type": "object",
+                "properties": {
+                  "input": {
+                    "type": "string"
+                  },
+                  "output": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "input",
+                  "output"
+                ],
+                "additionalProperties": false
+              },
+              "contracts": {
+                "type": "object",
+                "properties": {
+                  "input": {
+                    "type": "string"
+                  },
+                  "output": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "input",
+                  "output"
+                ],
+                "additionalProperties": false
+              },
+              "source_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "capabilities": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "boolean"
+                  },
+                  "network": {
+                    "type": "boolean"
+                  },
+                  "env": {
+                    "type": "boolean"
+                  },
+                  "time": {
+                    "type": "boolean"
+                  },
+                  "random": {
+                    "type": "boolean"
+                  },
+                  "state": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "file",
+                  "network",
+                  "env",
+                  "time",
+                  "random",
+                  "state"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "universe",
+              "version",
+              "ports",
+              "contracts",
+              "source_sha256",
+              "capabilities"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "registry_sha256",
+        "universe",
+        "nodes"
+      ],
+      "additionalProperties": false
+    },
+    "inspect": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "universe": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "ports": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string"
+            },
+            "output": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "input",
+            "output"
+          ],
+          "additionalProperties": false
+        },
+        "contracts": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string"
+            },
+            "output": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "input",
+            "output"
+          ],
+          "additionalProperties": false
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "boolean"
+            },
+            "network": {
+              "type": "boolean"
+            },
+            "env": {
+              "type": "boolean"
+            },
+            "time": {
+              "type": "boolean"
+            },
+            "random": {
+              "type": "boolean"
+            },
+            "state": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "file",
+            "network",
+            "env",
+            "time",
+            "random",
+            "state"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "universe",
+        "version",
+        "ports",
+        "contracts",
+        "source_sha256",
+        "capabilities"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "input",
+    "run",
+    "error",
+    "list",
+    "inspect"
+  ],
+  "additionalProperties": false
+}

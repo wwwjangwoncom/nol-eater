@@ -1,0 +1,25 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {authorize,runGuarded,validateLabel} from '../reference/capability.mjs'
+import {NOL} from '../../../src/engine/runtime.mjs'
+const empty={format:'nol-capabilities/1',permissions:[]}
+const label={format:'nol-capabilities/1',permissions:[{capability:'fs.read',resources:['/workspace/approved']},{capability:'net.fetch',resources:['https://example.test/allowed']}]}
+const exec=(source,input,allow,grant,adapter,library={},approvedLabel=allow)=>runGuarded({source,input,label:allow,grant,adapter,library,approvedLabel})
+test('pure arithmetic no ambient host calls',async()=>{let calls=0;const r=await exec('return input + 1',7,empty,[],()=>{calls++});assert.equal(r.result,8);assert.equal(calls,0)})
+test('actual runtime denies ungranted bridge without invoking host',async()=>{let calls=0;await assert.rejects(NOL.execute({source:'return bridge("net.fetch", input)',input:'https://example.test/allowed',grant:[]},{bridge:()=>{calls++}}),/권한 없음/);assert.equal(calls,0)})
+test('undeclared network denied before adapter',async()=>{let calls=0;await assert.rejects(exec('return bridge("net.fetch", input)','https://example.test/allowed',empty,['net.fetch'],()=>{calls++}),{code:'CAPABILITY_DENIED'});assert.equal(calls,0)})
+test('declared network without grant denied',async()=>{await assert.rejects(exec('return bridge("net.fetch", input)','https://example.test/allowed',label,[],()=>assert.fail('called')),{code:'CAPABILITY_DENIED'})})
+test('approved exact virtual URL passes to mock adapter',async()=>{let calls=0;const r=await exec('return bridge("net.fetch", input)','https://example.test/allowed',label,['net.fetch'],(cap,arg)=>{calls++;return {cap,arg}});assert.equal(calls,1);assert.equal(r.result.arg,'https://example.test/allowed')})
+test('different network resource denied with no adapter call',async()=>{for(const x of ['https://example.test/other','https://other.test/allowed','http://example.test/allowed','https://example.test/allowed?secret=1'])await assert.rejects(exec('return bridge("net.fetch", input)',x,label,['net.fetch'],()=>assert.fail('called')),{code:'CAPABILITY_DENIED'})})
+test('fs boundary, sibling-prefix bypass and traversal denied',async()=>{for(const x of ['/workspace/approved2/file','/workspace/approved/../secret','/workspace/approved/%2e%2e/secret','/workspace//approved/file','/workspace/approved\\file','/etc/passwd'])await assert.rejects(exec('return bridge("fs.read", input)',x,label,['fs.read'],()=>assert.fail('called')),{code:'CAPABILITY_DENIED'})})
+test('fs exact descendant allowed to mock only',async()=>{const r=await exec('return bridge("fs.read", input)','/workspace/approved/file.txt',label,['fs.read'],(cap,arg)=>arg);assert.equal(r.result,'/workspace/approved/file.txt')})
+test('undeclared transitive bridge cannot hide dependency',async()=>{const dep='return bridge("net.fetch", input)',addr=await NOL.address(dep);await assert.rejects(exec('use child "'+addr+'"\nreturn child(input)','https://example.test/allowed',empty,['net.fetch'],()=>assert.fail('called'),{[addr]:dep}),{code:'CAPABILITY_DENIED'})})
+test('reserved exec and payment always denied',()=>{for(const cap of ['exec','payment'])assert.throws(()=>authorize(empty,[cap],cap,'anything'),{code:'CAPABILITY_DENIED'})})
+test('duplicate declaration, unknown cap and malformed scope rejected',()=>{for(const perm of [[...label.permissions,label.permissions[0]],[{capability:'anything',resources:['/a']}],[{capability:'fs.read',resources:['/a/../b']}]])assert.throws(()=>validateLabel({format:label.format,permissions:perm}),{code:'CAPABILITY_DENIED'})})
+test('no ambient adapter and no table/mail helper',async()=>{await assert.rejects(exec('return bridge("fs.read", input)','/workspace/approved/file',label,['fs.read'],undefined),{code:'CAPABILITY_DENIED'});await assert.rejects(exec('return table("a", "b")',null,empty,[],()=>assert.fail('called')),/표 연결 없음/)})
+test('frozen example scope decisions',()=>{const ex=JSON.parse(readFileSync('docs/specs/examples/SPEC-005.json'));for(const c of ex.cases){if(c.allowed)assert.equal(authorize(ex.label,c.grant,c.capability,c.resource,ex.approved_label),true);else assert.throws(()=>authorize(ex.label,c.grant,c.capability,c.resource,ex.approved_label),{code:'CAPABILITY_DENIED'})}})
+
+test('VM catch cannot hide denial or dispatch a later bridge',async()=>{let calls=0;const source='try { bridge("fs.read", "/workspace/outside") } catch e { let recovered = 1 }\nreturn bridge("fs.read", "/workspace/approved/file")';await assert.rejects(exec(source,null,label,['fs.read'],()=>{calls++;return 1}),{code:'CAPABILITY_DENIED'});assert.equal(calls,0)})
+
+test('request label cannot widen independent owner-approved scope',async()=>{const broadened={format:label.format,permissions:[{capability:'fs.read',resources:['/workspace']}]};await assert.rejects(exec('return bridge("fs.read", input)','/workspace/private',broadened,['fs.read'],()=>assert.fail('called'),{},label),{code:'CAPABILITY_DENIED'})})

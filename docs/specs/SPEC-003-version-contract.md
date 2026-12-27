@@ -1,0 +1,8 @@
+# SPEC-003 — Version Contract and Breaking-Change Gate
+Status: v1.0-rc description of existing stable numeric-triple unit contract gate (not full SemVer range calculus).
+
+Ports have a unit identity plus optional exact version or consumer caret range. Producers use `// @nol-out scalar@1.2.3`, consumers `// @nol-in scalar@^1.0.0`; an optional named input port follows the input unit. Version components are non-negative JS safe integers with no leading zeroes except zero. Prerelease/build metadata, wildcards, comparison sets and caret producer versions are unsupported. Legacy unversioned names match exactly; no implicit conversion.
+
+An exact requirement matches only the same identity and exact version. For a caret requirement, the actual version must have the same unit and be at least the lower bound, with components up to and including the first non-zero component frozen. All-zero lower bound permits only 0.0.0. Thus ^1.2.3 accepts 1.2.4 and 1.3.0, rejects 1.2.2 and 2.0.0; ^0.2.3 accepts 0.2.4 not 0.3.0; ^0.0.3 accepts only 0.0.3. A mismatch MUST cause NOL_UNIT at connection or execution plan validation. Untyped producers cannot satisfy typed inputs unless the engine can trace an exact identity chain. Duplicate or ambiguous inputs must fail. No metadata change can override a broken graph contract. A CLI node invocation still requires exact pinned version (SPEC-001).
+
+Examples and conformance: schemas/SPEC-003.schema.json, examples/SPEC-003.json, tests/SPEC-003.test.mjs test the actual UniverseStore gate and no graph mutation on rejection. SemVer describes interface compatibility only, never guarantees identical behavior or a passing regression.
