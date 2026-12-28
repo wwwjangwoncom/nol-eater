@@ -87,6 +87,125 @@ export const NODE_CATALOG = [
   }
 ];
 
+// Stable semantic serialization. Timing, cache residency and canvas positions never enter result proofs.
+export function canonicalJSON(value) {
+  if (value === null) return 'null';
+  if (typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
+  if (typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(canonicalJSON).join(',') + ']';
+  if (value && typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
+    return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + canonicalJSON(value[k])).join(',') + '}';
+  }
+  throw { code: 'NON_JSON_VALUE', observed: typeof value };
+}
+const digest = v => sha256Hex(canonicalJSON(v));
+const copy = v => JSON.parse(canonicalJSON(v));
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+const sortUid=(a,b)=>cmp(a.uid,b.uid);
+const sortEdge=(a,b)=>cmp(a.from,b.from)||cmp(a.to,b.to)||cmp(a.toPort||'',b.toPort||'')||cmp(a.id,b.id);
+function portsOf(d) {
+  if (Array.isArray(d.inPorts)) return d.inPorts.map(p => typeof p==='string'?{name:p,type:'any'}:p);
+  if (d.inPorts && typeof d.inPorts==='object') return Object.keys(d.inPorts).sort().map(name=>({name,type:d.inPorts[name]}));
+  return d.inType==='none'?[]:[{name:'in',type:d.inType||'any'}];
+}
+const compatible=(src,dst)=>src===dst||src==='any'||dst==='any';
+const plainObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+function matchesType(type,value){
+  if(type==='any')return value!==undefined;
+  if(type==='none')return value===undefined;
+  if(type==='number')return typeof value==='number'&&Number.isFinite(value);
+  if(type==='boolean')return typeof value==='boolean';
+  if(type==='string')return typeof value==='string';
+  if(type==='array')return Array.isArray(value);
+  if(type==='canonical_json')return plainObject(value)&&typeof value.canonical==='string';
+  if(type==='digest')return plainObject(value)&&typeof value.digest==='string'&&/^[a-f0-9]{64}$/.test(value.digest);
+  if(type==='json'||type==='summary'||type==='receipt'||type==='object')return plainObject(value);
+  return value!==undefined; // custom type names use the declared graph contract
+}
+const errorInfo=e=>({error_code:e?.code||'RUNTIME_FAULT',expected_contract:e?.expected_contract||e?.expected||null,observed_value:e?.observed_value??e?.observed??(e instanceof Error?e.message:String(e))});
+export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,targets=null}={}) {
+  const start=performance.now(), defs=new Map(catalog.map(d=>[d.id,d])), map=new Map(), incoming=new Map(), outgoing=new Map();
+  const faults=[], trace=[], node_status=Object.create(null), edge_status=Object.create(null), outputs=Object.create(null), outHashes=new Map(), invalid=new Set(), seenEdge=new Set();
+  let structural=false, executed=0, reused=0;
+  function fault(uid,code,expected=null,observed=null,extra={}){
+    const def=map.get(uid);const f={tool:'trace_localize',status:'FAULT_LOCALIZED',fault_node_uid:uid,fault_node_id:def?.defId||null,error_code:code,expected_contract:expected,observed_value:observed,upstream_node_id:null,upstream_sha256:null,runtime_llm_calls:0,...extra};
+    faults.push(f); return f;
+  }
+  const bad=(uid,code,expected,observed)=>{structural=true;if(uid!==null)invalid.add(uid);fault(uid,code,expected,observed)};
+  for(const n of [...nodes].sort(sortUid)){
+    if(!n||typeof n.uid!=='string'||!n.uid||map.has(n.uid)){bad(n?.uid??null,'DUPLICATE_OR_INVALID_NODE_UID',null,n?.uid??null);continue;}
+    map.set(n.uid,n);incoming.set(n.uid,[]);outgoing.set(n.uid,[]);node_status[n.uid]='dormant';
+    if(!defs.has(n.defId))bad(n.uid,'UNKNOWN_NODE_DEFINITION',null,n.defId);
+    try{canonicalJSON(n.params??{});}catch{bad(n.uid,'INVALID_PARAMS','JSON',null)}
+  }
+  const effective=[];
+  for(const e of [...edges].sort(sortEdge)){
+    if(!e||typeof e.id!=='string'||seenEdge.has(e.id)){bad(e?.to??null,'DUPLICATE_OR_INVALID_EDGE',null,e?.id??null);continue;}seenEdge.add(e.id);edge_status[e.id]='dormant';
+    if(!map.has(e.from)||!map.has(e.to)){bad(map.has(e.to)?e.to:null,'UNKNOWN_EDGE_ENDPOINT',null,[e.from,e.to]);edge_status[e.id]='fault';continue;}
+    const dest=defs.get(map.get(e.to).defId),src=defs.get(map.get(e.from).defId);if(!dest||!src){edge_status[e.id]='fault';continue;}
+    const ports=portsOf(dest);const port=e.toPort||(ports.length===1?ports[0].name:null);const contract=ports.find(p=>p.name===port);
+    const item={...e,toPort:port};incoming.get(e.to).push(item);outgoing.get(e.from).push(item);effective.push(item);
+    if(!contract){bad(e.to,'EXPLICIT_INPUT_PORT_REQUIRED',ports.map(p=>p.name),port);edge_status[e.id]='fault';}
+    else if(src.role!=='bug'&&!compatible(src.outType||'any',contract.type||'any')){bad(e.to,'CONTRACT_TYPE_MISMATCH',contract.type,src.outType);edge_status[e.id]='fault';}
+  }
+  const active=new Set();
+  if(targets!==null){const stack=[...targets];while(stack.length){const u=stack.pop();if(active.has(u))continue;if(!map.has(u)){bad(null,'UNKNOWN_TARGET',null,u);continue;}active.add(u);for(const e of incoming.get(u))stack.push(e.from);}}
+  else for(const e of effective){active.add(e.from);active.add(e.to);}
+  // Invalid nodes are evidence of broken graph even if no connected valid edge exists.
+  for(const u of invalid)if(map.has(u))active.add(u);
+  for(const uid of [...active].sort(cmp)){
+    if(invalid.has(uid))continue;
+    const d=defs.get(map.get(uid).defId), ins=incoming.get(uid).filter(e=>active.has(e.from)); if(!d)continue;
+    for(const p of portsOf(d)){
+      const count=ins.filter(e=>e.toPort===p.name).length;
+      if(count>1)bad(uid,'AMBIGUOUS_INPUT_PORT',p.name,count);
+      else if(!count&&!p.optional)bad(uid,'MISSING_REQUIRED_INPUT',p.name,0);
+    }
+  }
+  // Build independent weak components and deterministic Kahn order. Invalidity is local, not a global stop.
+  const components=[], visited=new Set();
+  for(const root of [...active].sort(cmp)){
+    if(visited.has(root))continue;const todo=[root], ids=[];
+    while(todo.length){const u=todo.pop();if(visited.has(u))continue;visited.add(u);ids.push(u);for(const e of [...incoming.get(u),...outgoing.get(u)]){const v=e.from===u?e.to:e.from;if(active.has(v)&&!visited.has(v))todo.push(v);}}
+    ids.sort(cmp);components.push({id:ids[0],nodes:ids});
+  }
+  const degree=new Map([...active].map(u=>[u,incoming.get(u).filter(e=>active.has(e.from)).length]));
+  let q=[...active].filter(u=>degree.get(u)===0).sort(cmp);const order=[];
+  while(q.length){const u=q.shift();order.push(u);for(const e of outgoing.get(u)){if(!active.has(e.to))continue;const n=degree.get(e.to)-1;degree.set(e.to,n);if(n===0){q.push(e.to);q.sort(cmp);}}}
+  for(const uid of [...active].sort(cmp))if(degree.get(uid)>0)bad(uid,'CYCLE_OR_CYCLE_DEPENDENT','DAG',null);
+  const skipped=(u,ins,reason)=>{node_status[u]='skipped';for(const e of ins)if(edge_status[e.id]!=='fault')edge_status[e.id]='skipped';trace.push({uid:u,node_id:map.get(u).defId,status:'SKIPPED',reason,elapsed_ms:0});};
+  for(const uid of order){
+    const n=map.get(uid),d=defs.get(n.defId),ins=incoming.get(uid).filter(e=>active.has(e.from)).sort((a,b)=>cmp(a.toPort||'',b.toPort||'')||sortEdge(a,b));
+    if(invalid.has(uid)){node_status[uid]='fault';for(const e of ins)edge_status[e.id]='fault';trace.push({uid,node_id:n.defId,status:'FAULT',error:faults.find(f=>f.fault_node_uid===uid)?.error_code||'INVALID_GRAPH',elapsed_ms:0});continue;}
+    if(ins.some(e=>!outHashes.has(e.from))){skipped(uid,ins,'UPSTREAM_UNAVAILABLE');continue;}
+    const p=portsOf(d);const provenance=ins.map(e=>({from:e.from,node_id:map.get(e.from).defId,port:e.toPort,input_sha256:outHashes.get(e.from)}));
+    const values=Object.create(null);for(const e of ins)values[e.toPort]=copy(outputs[e.from]);
+    const input=p.length===0?undefined:p.length===1?values[p[0].name]:Object.fromEntries(Object.entries(values));
+    const key=digest({uid,defId:n.defId,version:n.version??d.version??d.id,params:n.params??{},inputs:provenance});const nt=performance.now();
+    try{
+      for(const pt of p)if(Object.hasOwn(values,pt.name)&&!matchesType(pt.type||'any',values[pt.name]))throw {code:'CONTRACT_TYPE_MISMATCH',expected:pt.type,observed:typeof values[pt.name]};
+      let out, h, hit=false;
+      if(cache instanceof Map&&d.cacheable!==false&&cache.has(key)){
+        const entry=cache.get(key);if(entry&&/^[a-f0-9]{64}$/.test(entry.sha||'')&&digest(entry.value)===entry.sha){out=copy(entry.value);h=entry.sha;hit=true;}else cache.delete(key);
+      }
+      if(!hit){executed++;out=d.exec(input,copy(n.params??{}));if(!matchesType(d.outType||'any',out))throw {code:'OUTPUT_CONTRACT_TYPE_MISMATCH',expected:d.outType,observed:typeof out};out=copy(out);h=digest(out);if(cache instanceof Map&&d.cacheable!==false)cache.set(key,{sha:h,value:copy(out)});}
+      else reused++;
+      outputs[uid]=out;outHashes.set(uid,h);node_status[uid]='ok';for(const e of ins)edge_status[e.id]='active';
+      trace.push({uid,node_id:n.defId,status:hit?'REUSED':'OK',output_sha256:h,provenance,cache_key:key,elapsed_ms:+(performance.now()-nt).toFixed(3)});
+    }catch(err){
+      const info=errorInfo(err),actual=provenance.length===1?provenance[0]:null;node_status[uid]='fault';for(const e of ins)edge_status[e.id]='fault';
+      fault(uid,info.error_code,info.expected_contract||d.inType,info.observed_value,{upstream_node_id:actual?.node_id||null,upstream_sha256:actual?.input_sha256||null,upstream:provenance,elapsed_ms:+(performance.now()-nt).toFixed(3)});
+      trace.push({uid,node_id:n.defId,status:'FAULT',error:info.error_code,provenance,elapsed_ms:+(performance.now()-nt).toFixed(3)});
+    }
+  }
+  for(const uid of [...active].sort(cmp))if(!order.includes(uid)){node_status[uid]='fault';trace.push({uid,node_id:map.get(uid).defId,status:'FAULT',error:'CYCLE_OR_CYCLE_DEPENDENT',elapsed_ms:0});}
+  for(const c of components)c.status=c.nodes.some(u=>node_status[u]==='fault')?'FAULT':c.nodes.some(u=>node_status[u]==='skipped')?'HOLD':'PASS';
+  const status=structural?'INVALID_GRAPH':faults.length?'FAULT_LOCALIZED':active.size?'PASS':'NO_ACTIVE_PIPELINE';
+  const topology_sha256=digest({nodes:[...map.values()].sort(sortUid).map(n=>({uid:n.uid,defId:n.defId,version:n.version??defs.get(n.defId)?.version??n.defId,params:n.params??{}})),edges:effective.map(e=>({from:e.from,to:e.to,toPort:e.toPort})).sort(sortEdge)});
+  const semanticFaults=faults.map(({elapsed_ms,...f})=>f);
+  const result_sha256=digest({status,outputs:Object.fromEntries([...outHashes].sort(([a],[b])=>cmp(a,b))),faults:semanticFaults.map(f=>({uid:f.fault_node_uid,code:f.error_code,expected:f.expected_contract,observed:f.observed_value,upstream:f.upstream||[]})),blocked:Object.keys(node_status).filter(u=>node_status[u]==='skipped').sort(cmp)});
+  return {status,nodes_executed:executed,nodes_reused:reused,nodes_dormant:Object.values(node_status).filter(v=>v==='dormant').length,edges_active:Object.values(edge_status).filter(v=>v==='active').length,elapsed_ms:+(performance.now()-start).toFixed(3),result_sha256,topology_sha256,runtime_llm_calls:0,trace,fault:faults[0]||null,faults,components,outputs,node_status,edge_status};
+}
 export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTraceFault }) {
   const catalogMap = new Map(NODE_CATALOG.map(n => [n.id, n]));
   let nodes = [
@@ -101,6 +220,8 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
     { id: 'e3', from: 'n3', to: 'n4' }
   ];
   let pendingFrom = null;
+  let pendingTarget = null;
+  let autoFit = true;
   let dragging = null;
   let lastRun = null;
   let uidSeq = 10;
@@ -118,20 +239,17 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
   }
 
   function addNode(defId) {
-    if (nodes.length >= 6) {
-      showToast('Max 6 nodes on canvas — detach or remove one first', 'warn');
-      return null;
-    }
     const existing = nodes.find(n => n.defId === defId);
     if (existing && defId === 'bug.corrupt_schema.v1') {
       showToast('Bug node already injected on canvas', 'warn');
       return existing;
     }
-    const uid = 'n' + (++uidSeq);
+    let uid;do{uid='n'+(++uidSeq);}while(nodes.some(n=>n.uid===uid));
     const col = nodes.length % 3;
     const row = Math.floor(nodes.length / 3);
     const node = { uid, defId, x: 180 + col * 290, y: 150 + row * 190 };
     nodes.push(node);
+    lastRun=null;
     showToast(`Added ${defId} — connect ports to install`, 'install');
     draw();
     return node;
@@ -141,38 +259,29 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
     nodes = nodes.filter(n => n.uid !== uid);
     edges = edges.filter(e => e.from !== uid && e.to !== uid);
     if (pendingFrom === uid) pendingFrom = null;
+    if(pendingTarget?.uid===uid)pendingTarget=null;
+    lastRun=null;
     showToast(`Removed node ${uid} (detached all edges)`, 'detach');
     draw();
   }
 
-  function connect(fromUid, toUid) {
-    if (fromUid === toUid) return false;
-    if (edges.some(e => e.from === fromUid && e.to === toUid)) return false;
-    // Prevent simple cycle
-    const reach = new Set([toUid]);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const e of edges) {
-        if (reach.has(e.from) && !reach.has(e.to)) { reach.add(e.to); changed = true; }
-      }
-    }
-    if (reach.has(fromUid)) {
-      showToast('Cycle rejected — DAG required', 'warn');
-      return false;
-    }
-    edges.push({ id: `e_${fromUid}_${toUid}`, from: fromUid, to: toUid });
-    const a = nodes.find(n => n.uid === fromUid)?.defId || fromUid;
-    const b = nodes.find(n => n.uid === toUid)?.defId || toUid;
-    showToast(`Installed (Wired): ${a} → ${b}`, 'install');
-    draw();
-    return true;
+  function connect(fromUid,toUid,toPort=null) {
+    const from=nodes.find(n=>n.uid===fromUid),to=nodes.find(n=>n.uid===toUid);
+    if(!from||!to||fromUid===toUid)return false;
+    const source=catalogMap.get(from.defId),dest=catalogMap.get(to.defId),ports=portsOf(dest);
+    const port=toPort||(ports.length===1?ports[0].name:null),contract=ports.find(p=>p.name===port);
+    if(!contract||!compatible(source.outType||'any',contract.type||'any')){showToast('Input port or type mismatch','warn');return false;}
+    if(edges.some(e=>e.to===toUid&&(e.toPort||(ports.length===1?ports[0].name:null))===port)){showToast('Input already connected: detach first','warn');return false;}
+    const reach=new Set([toUid]);const todo=[toUid];while(todo.length){const u=todo.pop();for(const e of edges)if(e.from===u&&!reach.has(e.to)){reach.add(e.to);todo.push(e.to);}}
+    if(reach.has(fromUid)){showToast('Cycle rejected · DAG required','warn');return false;}
+    edges.push({id:`e_${fromUid}_${toUid}_${port}`,from:fromUid,to:toUid,toPort:port});lastRun=null;
+    showToast(`Installed: ${from.defId} → ${to.defId}.${port}`, 'install');draw();return true;
   }
-
   function detach(edgeId) {
     const e = edges.find(x => x.id === edgeId);
     if (!e) return;
     edges = edges.filter(x => x.id !== edgeId);
+    lastRun=null;
     const a = nodes.find(n => n.uid === e.from)?.defId || e.from;
     const b = nodes.find(n => n.uid === e.to)?.defId || e.to;
     showToast(`Detached (Uninstalled): ${a} ✕ ${b}`, 'detach');
@@ -215,6 +324,7 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
       { id: 'e3', from: 'n3', to: 'n4' }
     ];
     pendingFrom = null;
+    pendingTarget=null;
     lastRun = null;
     showToast('Pipeline reset to 4-node verified chain', 'info');
     draw();
@@ -224,103 +334,22 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
     nodes = preset.nodes.map(n => ({ ...n }));
     edges = preset.edges.map(e => ({ ...e }));
     pendingFrom = null;
+    pendingTarget=null;
     lastRun = null;
     showToast(`Loaded preset: ${preset.title}`, 'install');
     draw();
     return runPipeline();
   }
 
-  function topoOrder() {
-    const inDeg = new Map(nodes.map(n => [n.uid, 0]));
-    for (const e of edges) inDeg.set(e.to, (inDeg.get(e.to) || 0) + 1);
-    const q = nodes.filter(n => inDeg.get(n.uid) === 0).map(n => n.uid);
-    const order = [];
-    while (q.length) {
-      const u = q.shift();
-      order.push(u);
-      for (const e of edges.filter(x => x.from === u)) {
-        inDeg.set(e.to, inDeg.get(e.to) - 1);
-        if (inDeg.get(e.to) === 0) q.push(e.to);
-      }
-    }
-    return order;
-  }
-
-  function runPipeline() {
-    const tStart = performance.now();
-    const order = topoOrder();
-    const outputs = new Map();
-    const trace = [];
-    const nodeStatus = new Map();
-    const edgeStatus = new Map();
-    let fault = null;
-
-    for (const uid of order) {
-      const node = nodes.find(n => n.uid === uid);
-      const def = catalogMap.get(node.defId);
-      const incoming = edges.filter(e => e.to === uid);
-      const outgoing = edges.filter(e => e.from === uid);
-      if (def.role !== 'source' && incoming.length === 0 && outgoing.length === 0) continue;
-      if (fault) {
-        nodeStatus.set(uid, 'skipped');
-        for (const e of incoming) edgeStatus.set(e.id, 'skipped');
-        continue;
-      }
-      const upstreamVal = incoming.length ? outputs.get(incoming[incoming.length - 1].from) : undefined;
-      const nt0 = performance.now();
-      try {
-        const out = def.exec(upstreamVal);
-        const dt = performance.now() - nt0;
-        const outSha = sha256Hex(JSON.stringify(out));
-        outputs.set(uid, out);
-        nodeStatus.set(uid, 'ok');
-        for (const e of incoming) edgeStatus.set(e.id, 'active');
-        trace.push({ uid, node_id: def.id, status: 'OK', elapsed_ms: +dt.toFixed(3), output_sha256: outSha });
-      } catch (err) {
-        const dt = performance.now() - nt0;
-        nodeStatus.set(uid, 'fault');
-        for (const e of incoming) edgeStatus.set(e.id, 'fault');
-        const prevStep = trace[trace.length - 1] || null;
-        fault = {
-          tool: 'trace_localize',
-          status: 'FAULT_LOCALIZED',
-          fault_node_uid: uid,
-          fault_node_id: def.id,
-          error_code: err?.code || 'RUNTIME_FAULT',
-          expected_contract: err?.expected_contract || err?.expected || def.inType,
-          observed_value: err?.observed_value ?? err?.observed ?? String(err),
-          upstream_node_id: prevStep?.node_id || null,
-          upstream_sha256: prevStep?.output_sha256 || null,
-          elapsed_ms: +dt.toFixed(3),
-          runtime_llm_calls: 0
-        };
-        trace.push({ uid, node_id: def.id, status: 'FAULT', elapsed_ms: +dt.toFixed(3), error: fault.error_code });
-      }
-    }
-
-    const totalMs = performance.now() - tStart;
-    const finalSha = sha256Hex(JSON.stringify({ order, trace, fault }));
-    lastRun = {
-      status: fault ? 'FAULT_LOCALIZED' : 'PASS',
-      nodes_executed: trace.length,
-      edges_active: edges.length,
-      elapsed_ms: +totalMs.toFixed(3),
-      result_sha256: finalSha,
-      runtime_llm_calls: 0,
-      trace,
-      fault
-    };
+  const executionCache = new Map();
+  function runPipeline(targets=null) {
+    lastRun=executeGraph({nodes,edges,cache:executionCache,targets});
     draw();
-    if (fault) {
-      showToast(`trace_localize: FAULT at ${fault.fault_node_id}`, 'fault');
-      onTraceFault?.(fault, lastRun);
-    } else {
-      showToast(`RUN PASS · ${totalMs.toFixed(2)} ms · SHA ${finalSha.slice(0, 12)}…`, 'ok');
-      onReceipt?.(lastRun);
-    }
+    if(lastRun.fault){showToast(`${lastRun.status}: ${lastRun.fault.error_code}`, 'fault');onTraceFault?.(lastRun.fault,lastRun);}
+    else if(lastRun.status==='PASS'){showToast(`RUN PASS · ${lastRun.elapsed_ms} ms · SHA ${lastRun.result_sha256.slice(0,12)}`, 'ok');onReceipt?.(lastRun);}
+    else {showToast(lastRun.status,'warn');onReceipt?.(lastRun);}
     return lastRun;
   }
-
   function svgPoint(evt) {
     const pt = svgEl.createSVGPoint();
     pt.x = evt.clientX;
@@ -335,8 +364,7 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
 
     const statusByNode = new Map();
     if (lastRun) {
-      for (const s of lastRun.trace) statusByNode.set(s.uid, s.status === 'OK' ? 'ok' : 'fault');
-      for (const n of nodes) if (!statusByNode.has(n.uid) && lastRun.fault) statusByNode.set(n.uid, 'skipped');
+      for (const [uid,status] of Object.entries(lastRun.node_status||{})) statusByNode.set(uid,status);
     }
 
     for (const e of edges) {
@@ -347,7 +375,7 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
       const x2 = b.x - 92, y2 = b.y;
       const mx = (x1 + x2) / 2;
       const d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
-      const st = statusByNode.get(b.uid) || 'idle';
+      const st = lastRun?.edge_status?.[e.id] || 'idle';
       const path = el('path', {
         d,
         class: `wire-edge wire-${st}`,
@@ -374,44 +402,28 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
       const rect = el('rect', { x: -92, y: -34, width: 184, height: 68, rx: 12 });
       const title = el('text', { class: 'wn-title', x: 0, y: -7 }, def.short);
       const sub = el('text', { class: 'wn-sub', x: 0, y: 12 }, def.id);
-      const badgeText = st === 'fault' ? 'FAULT · TRACE' : st === 'ok' ? 'VERIFIED · 0 LLM' : def.role.toUpperCase();
+      const badgeText = st === 'dormant' ? 'DORMANT' : st === 'skipped' ? 'SKIPPED' : st === 'fault' ? 'FAULT · TRACE' : st === 'ok' ? 'VERIFIED · 0 LLM' : def.role.toUpperCase();
       const badge = el('text', { class: 'wn-badge', x: 0, y: 27 }, badgeText);
 
-      // Input port (left) & Output port (right)
-      const inPort = el('circle', {
-        class: 'wire-port port-in',
-        cx: -92, cy: 0, r: 8,
-        'data-port': 'in', 'data-uid': n.uid,
-        role: 'button', tabindex: 0, 'aria-label': `Input port of ${def.id}`
+      const ports=portsOf(def);
+      const inPorts=ports.map((p,i)=>el('circle',{
+        class:`wire-port port-in${pendingTarget?.uid===n.uid&&pendingTarget.port===p.name?' port-armed':''}`,
+        cx:-92,cy:(i-(ports.length-1)/2)*18,r:8,'data-port':'in','data-port-name':p.name,'data-uid':n.uid,
+        role:'button',tabindex:0,'aria-label':`Input port ${p.name} of ${def.id} (${p.type})`
+      }));
+      const outPort=el('circle',{
+        class:`wire-port port-out${pendingFrom===n.uid?' port-armed':''}`,cx:92,cy:0,r:8,'data-port':'out','data-uid':n.uid,
+        role:'button',tabindex:0,'aria-label':`Output port of ${def.id}`
       });
-      const outPort = el('circle', {
-        class: `wire-port port-out${pendingFrom === n.uid ? ' port-armed' : ''}`,
-        cx: 92, cy: 0, r: 8,
-        'data-port': 'out', 'data-uid': n.uid,
-        role: 'button', tabindex: 0, 'aria-label': `Output port of ${def.id}`
-      });
-
       // Detach/remove mini button
       const delBtn = el('g', { class: 'wn-del', transform: 'translate(78 -24)', role: 'button', tabindex: 0, 'aria-label': `Remove ${def.id}` });
       delBtn.append(el('circle', { r: 9 }), el('text', { x: 0, y: 3.5 }, '×'));
       delBtn.addEventListener('click', ev => { ev.stopPropagation(); removeNode(n.uid); });
 
-      outPort.addEventListener('click', ev => {
-        ev.stopPropagation();
-        pendingFrom = pendingFrom === n.uid ? null : n.uid;
-        showToast(pendingFrom ? `Wiring from ${def.id} — click target left port` : 'Wiring cancelled', 'info');
-        draw();
-      });
-
-      inPort.addEventListener('click', ev => {
-        ev.stopPropagation();
-        if (pendingFrom && pendingFrom !== n.uid) {
-          connect(pendingFrom, n.uid);
-          pendingFrom = null;
-          draw();
-        }
-      });
-
+      function onOut(ev){ev.stopPropagation();if(pendingTarget){const target=pendingTarget;pendingTarget=null;pendingFrom=null;connect(n.uid,target.uid,target.port);}else{pendingFrom=pendingFrom===n.uid?null:n.uid;showToast(pendingFrom?`Output ${def.id} armed · choose input`:'Wiring cancelled','info');}draw();}
+      outPort.addEventListener('click',onOut);
+      outPort.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onOut(ev);}});
+      inPorts.forEach((port,i)=>{function onIn(ev){ev.stopPropagation();if(pendingFrom){const from=pendingFrom;pendingFrom=null;pendingTarget=null;connect(from,n.uid,ports[i].name);}else{pendingTarget=pendingTarget?.uid===n.uid&&pendingTarget.port===ports[i].name?null:{uid:n.uid,port:ports[i].name};showToast(pendingTarget?`Input ${def.id}.${ports[i].name} armed · choose output`:'Wiring cancelled','info');}draw();}port.addEventListener('click',onIn);port.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onIn(ev);}});});
       // Drag to move node
       rect.addEventListener('pointerdown', ev => {
         const pt = svgPoint(ev);
@@ -419,12 +431,12 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
         svgEl.setPointerCapture?.(ev.pointerId);
       });
 
-      g.append(rect, title, sub, badge, inPort, outPort, delBtn);
+      g.append(rect, title, sub, badge, ...inPorts, outPort, delBtn);
       nodeLayer.append(g);
     }
 
     // Auto-frame viewBox with generous padding so 0 clipped on desktop & mobile
-    if (nodes.length) {
+    if (autoFit && nodes.length) {
       const minX = Math.min(...nodes.map(n => n.x)) - 135;
       const maxX = Math.max(...nodes.map(n => n.x)) + 135;
       const minY = Math.min(...nodes.map(n => n.y)) - 85;
@@ -458,16 +470,22 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
     }
   }
 
+  function replaceGraph(graph){
+    if(!graph||!Array.isArray(graph.nodes)||!Array.isArray(graph.edges)||graph.nodes.length>10000||graph.edges.length>50000)return false;
+    let nextNodes,nextEdges;try{nextNodes=copy(graph.nodes);nextEdges=copy(graph.edges);}catch{return false;}
+    const m=new Map();for(const n of nextNodes){if(typeof n.uid!=='string'||!n.uid||m.has(n.uid)||!catalogMap.has(n.defId)||!Number.isFinite(n.x)||!Number.isFinite(n.y))return false;m.set(n.uid,n);}
+    const keys=new Set(),targetKeys=new Set(),degrees=new Map(nextNodes.map(n=>[n.uid,0])),outs=new Map(nextNodes.map(n=>[n.uid,[]]));
+    for(const e of nextEdges){if(typeof e.id!=='string'||keys.has(e.id)||!m.has(e.from)||!m.has(e.to)||e.from===e.to)return false;keys.add(e.id);const d=catalogMap.get(m.get(e.to).defId),src=catalogMap.get(m.get(e.from).defId),ps=portsOf(d),p=e.toPort||(ps.length===1?ps[0].name:null),contract=ps.find(x=>x.name===p);const k=canonicalJSON([e.to,p]);if(!contract||targetKeys.has(k)||!compatible(src.outType||'any',contract.type||'any'))return false;targetKeys.add(k);e.toPort=p;degrees.set(e.to,degrees.get(e.to)+1);outs.get(e.from).push(e.to);}
+    const q=[...degrees].filter(([,v])=>v===0).map(([u])=>u);let count=0;while(q.length){const u=q.pop();count++;for(const v of outs.get(u)){degrees.set(v,degrees.get(v)-1);if(!degrees.get(v))q.push(v);}}if(count!==nextNodes.length)return false;
+    nodes=nextNodes;edges=nextEdges;pendingFrom=null;pendingTarget=null;lastRun=null;draw();return true;
+  }
+  function setNodeParams(uid,params){const n=nodes.find(x=>x.uid===uid);if(!n||!plainObject(params))return false;const schema=catalogMap.get(n.defId)?.parameterSchema||{};if(Object.keys(params).some(k=>!Object.hasOwn(schema,k)))return false;for(const [k,v] of Object.entries(params)){const spec=schema[k];if(spec.type==='number'&&(!Number.isFinite(v)||v<(spec.min??-Infinity)||v>(spec.max??Infinity)))return false;if(spec.type==='boolean'&&typeof v!=='boolean')return false;if(spec.type==='enum'&&!spec.values.includes(v))return false;}n.params=copy(params);lastRun=null;draw();return true;}
+  function moveNodes(moves){const list=Array.isArray(moves)?moves:Object.entries(moves||{}).map(([uid,p])=>({uid,...p}));for(const p of list){const n=nodes.find(x=>x.uid===p.uid);if(!n||!Number.isFinite(p.x)||!Number.isFinite(p.y))return false;}for(const p of list){const n=nodes.find(x=>x.uid===p.uid);n.x=p.x;n.y=p.y;}draw();return true;}
   draw();
-
   return {
-    addNode,
-    connect,
-    detach,
-    injectBugNode,
-    resetPipeline,
-    loadPreset,
-    runPipeline,
-    getState: () => ({ nodeCount: nodes.length, edgeCount: edges.length, lastRun })
+    addNode,connect,detach,removeNode,injectBugNode,resetPipeline,loadPreset,runPipeline,
+    runSubset:targets=>runPipeline(targets),replaceGraph,setNodeParams,moveNodes,render:draw,
+    setAutoFit:value=>{autoFit=!!value;if(autoFit)draw();},clearCache:()=>executionCache.clear(),
+    getState:()=>({nodeCount:nodes.length,edgeCount:edges.length,nodes:copy(nodes),edges:copy(edges),lastRun})
   };
 }

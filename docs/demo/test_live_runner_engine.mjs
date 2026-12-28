@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { executeGraph, NODE_CATALOG, createLiveRunner } from './live_runner.mjs';
+const node = (uid,defId,params={}) => ({uid,defId,params,x:0,y:0});
+const edge = (from,to,toPort) => ({id:`e_${from}_${to}_${toPort||'in'}`,from,to,...(toPort?{toPort}:{})});
+const chain = (prefix='n') => ({nodes:[node(prefix+'1','ingest.ci_log.v1'),node(prefix+'2','json.normalize.v1'),node(prefix+'3','hash.sha256.v1'),node(prefix+'4','report.receipt.v1')],edges:[edge(prefix+'1',prefix+'2'),edge(prefix+'2',prefix+'3'),edge(prefix+'3',prefix+'4')]});
+let pass=0;const check=(name,fn)=>{fn();pass++;console.log('PASS '+name)};
+const a=chain();const b=chain('m');
+const result=(g,opts={})=>executeGraph({...g,...opts});
+const statusOf=(r,id)=>r.node_status instanceof Map?r.node_status.get(id):r.node_status[id];
+check('default graph PASS',()=>{const r=result(a);assert.equal(r.status,'PASS');assert.equal(r.nodes_executed,4);assert.equal(r.runtime_llm_calls,0);assert.ok(/^[a-f0-9]{64}$/.test(r.result_sha256));});
+check('100 identical runs stable SHA',()=>{const r=result(a);for(let i=0;i<100;i++){const x=result(a);assert.equal(x.status,'PASS');assert.equal(x.result_sha256,r.result_sha256);}});
+check('100 runs with edge/node permutation stable SHA',()=>{const r=result(a);for(let i=0;i<100;i++){const len=a.nodes.length;const k=i%len;const order=[...a.nodes.slice(k),...a.nodes.slice(0,k)];if(i%2)order.reverse();const edges=i%3===0?[...a.edges].reverse():a.edges;const x=result({nodes:order,edges});assert.equal(x.status,'PASS');assert.equal(x.result_sha256,r.result_sha256);}});
+check('disconnected unused nodes dormant',()=>{const r=result({nodes:[...a.nodes,node('idle','bug.corrupt_schema.v1'),node('idleSource','ingest.ci_log.v1')],edges:a.edges});assert.equal(r.status,'PASS');assert.equal(r.nodes_executed,4);assert.equal(r.nodes_dormant,2)});
+check('broken missing input not false PASS',()=>{const r=result({nodes:a.nodes,edges:a.edges.filter(e=>e.id!==a.edges[0].id)});assert.notEqual(r.status,'PASS');});
+check('two independent pipelines both execute',()=>{const r=result({nodes:[...a.nodes,...b.nodes],edges:[...a.edges,...b.edges]});assert.equal(r.status,'PASS');assert.equal(r.nodes_executed,8)});
+check('fault isolates downstream only',()=>{const bug=node('bug','bug.corrupt_schema.v1');const g={nodes:[...a.nodes,...b.nodes,bug],edges:[...a.edges.slice(0,1),edge('n2','bug'),edge('bug','n3'),a.edges[2],...b.edges]};const r=result(g);assert.equal(r.status,'FAULT_LOCALIZED');assert.equal(r.fault.fault_node_uid,'bug');assert.equal(r.fault.upstream_node_id,'json.normalize.v1');for(const id of ['m1','m2','m3','m4'])assert.equal(String(statusOf(r,id)).toLowerCase(),'ok');assert.notEqual(String(statusOf(r,'n4')).toLowerCase(),'ok');});
+check('unported multi-input rejected',()=>{const r=result({nodes:[...a.nodes,node('other','ingest.ci_log.v1')],edges:[...a.edges,edge('other','n2')]});assert.notEqual(r.status,'PASS')});
+check('cycle rejected',()=>{const r=result({nodes:a.nodes,edges:[...a.edges,edge('n4','n1')]});assert.notEqual(r.status,'PASS')});
+check('unknown endpoint rejected',()=>{const r=result({nodes:a.nodes,edges:[...a.edges,edge('missing','n2')]});assert.notEqual(r.status,'PASS')});
+check('empty graph not PASS',()=>{assert.notEqual(result({nodes:[],edges:[]}).status,'PASS')});
+check('cache stable result SHA and selective invalidation',()=>{const cache=new Map();const x=result(a,{cache});const y=result(a,{cache});assert.equal(x.result_sha256,y.result_sha256);assert.equal(y.nodes_reused,4);const changed={nodes:a.nodes.map(n=>n.uid==='n2'?{...n,params:{marker:2}}:n),edges:a.edges};const z=result(changed,{cache});assert.ok(z.nodes_reused>=1&&z.nodes_reused<4);});
+for(const n of [7,10,100,1000])check(`scale ${n}`,()=>{const nodes=[node('s','ingest.ci_log.v1')];const edges=[];for(let i=1;i<n;i++){nodes.push(node('p'+i,'hash.sha256.v1'));edges.push(edge(i===1?'s':'p'+(i-1),'p'+i));}const r=result({nodes,edges});assert.equal(r.status,'PASS');assert.equal(r.nodes_executed,n);console.log(JSON.stringify({fixture_nodes:n,elapsed_ms:r.elapsed_ms,result_sha256:r.result_sha256}));});
+class Element {
+ constructor(){this.children=[];this.attrs={};this.events={};this.dataset={};}
+ setAttribute(k,v){this.attrs[k]=v;}append(...x){this.children.push(...x);}replaceChildren(...x){this.children=x;}
+ addEventListener(k,fn){this.events[k]=fn;}dispatch(k){this.events[k]({stopPropagation(){},preventDefault(){}});}
+}
+globalThis.document={createElementNS:()=>new Element(),createElement:()=>new Element()};
+check('editor >6 nodes, typed port replacement and rollback',()=>{const svg=new Element(),runner=createLiveRunner({svgEl:svg,paletteEl:new Element(),toastEl:new Element()});for(let i=0;i<7;i++)assert.ok(runner.addNode('hash.sha256.v1'));assert.equal(runner.getState().nodeCount,11);const original=runner.getState();const bad={nodes:original.nodes,edges:[...original.edges,edge('n4','n1')]};assert.equal(runner.replaceGraph(bad),false);assert.equal(runner.getState().edgeCount,original.edgeCount);assert.equal(runner.replaceGraph(a),true);assert.equal(runner.getState().nodeCount,4);assert.equal(runner.runPipeline().status,'PASS');assert.equal(runner.runSubset(['n2']).nodes_dormant,2);runner.setAutoFit(false);const old=svg.attrs.viewBox;runner.moveNodes([{uid:'n1',x:42,y:70}]);assert.equal(svg.attrs.viewBox,old);assert.equal(runner.getState().nodes.find(x=>x.uid==='n1').x,42);});
+check('input-first and output-first wire editor',()=>{const svg=new Element(),runner=createLiveRunner({svgEl:svg});const g={nodes:[node('x','ingest.ci_log.v1'),node('y','json.normalize.v1'),node('z','hash.sha256.v1')],edges:[]};assert.equal(runner.replaceGraph(g),true);const find=(uid,port)=>svg.children[2].children.find(n=>n.attrs['data-uid']===uid).children.find(p=>p.attrs['data-port']===port);find('y','in').dispatch('click');find('x','out').dispatch('click');assert.equal(runner.getState().edgeCount,1);find('y','out').dispatch('click');find('z','in').dispatch('click');assert.equal(runner.getState().edgeCount,2);assert.equal(runner.runPipeline().status,'PASS');assert.equal(runner.connect('x','z'),false);});
+console.log(JSON.stringify({passed:pass,failed:0,identical_runs:100,permutation_runs:100}));
