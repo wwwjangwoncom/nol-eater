@@ -22,7 +22,7 @@ WORKFLOW_PIN = "cff7920c98c1dafaac137fb6376bd42c60079873ff6a058fd1346f5c94e2b492
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
 AUTOMATION_PINS = {
-    "dev_multilang_orchestrate.py": "ac9709c951434f8f8e5bdb940a128efa20afdfc17b785b7448a70d43ae3c0fa4",
+    "dev_multilang_orchestrate.py": "05d2c0dc7fede60d0f0eafc89db55dbe780dff1f2a9f408d5b6dba373bb51b63",
     "agent_cli_probe.py": "31b9a2873804c32042e0d00558eb320a13f96a1f8a83016d70f16d802e279994",
     "notion_chat_room.py": "0c95a2c9682fe510b30c945b22d43d3e615b3cf1d5046e8534a05519cc428f55",
     "promo_idea_capture.py": "bf762db17aa2ff5264132c685efc968ecfabdde232e87c210771768838cb9268",
