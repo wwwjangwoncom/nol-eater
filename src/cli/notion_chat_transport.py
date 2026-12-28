@@ -40,6 +40,13 @@ class TransportError(Exception):
     pass
 
 
+class RowDataError(TransportError):
+    """A known, in-scope page has incomplete content; never a query/scope error."""
+    def __init__(self, page_id, field, reason):
+        super().__init__(f"Malformed Notion row {page_id}: {field} {reason}")
+        self.diagnostic={"page_id":page_id,"field":field,"reason":reason}
+
+
 def require(ok, reason):
     if not ok:
         raise TransportError(reason)
@@ -213,7 +220,7 @@ class Adapter:
         require(approval is None and journal_path is None, "Write flags only allowed for post")
         props = self.schema()
         allowed = room.speakers(args["speakers"])
-        return room.run(room.NODE,{**args,"rows":[unpack(p,allowed,props) for p in self.query(props)]})
+        return read_snapshot(args,self.query(props),allowed,props)
 
 
 def resolve_schema(data, source, *, require_dedup=False):
@@ -311,37 +318,110 @@ def rich_value(values):
 
 
 def unpack(page, allowed, props):
-    """Translate a row with a bounded field diagnostic; never invent required data."""
+    """Normalize one verified in-scope page and return explicit fallback provenance."""
     pid = identifier(page.get("id"))
     p = page.get("properties")
-    require(isinstance(p,dict), f"Malformed Notion row {pid}: missing properties")
-
+    def check(ok,field,reason):
+        if not ok: raise RowDataError(pid,field,reason)
+    check(isinstance(p,dict),"properties","missing")
     def field(name, kind, inner=None, optional=False):
         prop = p.get(props[name]["name"])
-        require(isinstance(prop,dict) and kind in prop,
-                f"Malformed Notion row {pid}: missing {name}")
+        check(isinstance(prop,dict) and kind in prop,name,"missing")
         value = prop[kind]
         if optional and value is None:
             return None
         if inner:
-            require(isinstance(value,dict) and isinstance(value.get(inner),str) and bool(value[inner].strip()),
-                    f"Malformed Notion row {pid}: empty or invalid {name}")
+            check(isinstance(value,dict) and isinstance(value.get(inner),str) and bool(value[inner].strip()),
+                  name,"empty_or_invalid")
             return value[inner]
         return value
+    def checked_stamp(value, name):
+        try:
+            return room.stamp(value)
+        except (ValueError, TypeError, OverflowError):
+            raise RowDataError(pid,name,"empty_or_invalid") from None
+    def checked_rich(name,kind):
+        try:
+            return rich_value(field(name,kind))
+        except RowDataError:
+            raise
+        except TransportError:
+            raise RowDataError(pid,name,"invalid_plain_text") from None
 
-    out = {"page_id":pid, "last_edited_time":page.get("last_edited_time"),
+    edited=checked_stamp(page.get("last_edited_time"),"last_edited_time")
+    timestamp=field("Timestamp","date")
+    fallback=None
+    if timestamp is None:
+        # Only the provider's genuinely blank date is eligible, never malformed
+        # or missing property data. Creation time is authoritative and immutable.
+        created=checked_stamp(page.get("created_time"),"created_time")
+        check(created<=edited,"created_time","after_last_edited_time")
+        ts=created
+        fallback={"page_id":pid,"field":"Timestamp","provenance":"notion_created_time_fallback",
+                  "explicit_timestamp":None,"fallback_timestamp":created}
+    else:
+        check(isinstance(timestamp,dict),"Timestamp","empty_or_invalid")
+        ts=checked_stamp(timestamp.get("start"),"Timestamp")
+    out = {"page_id":pid, "last_edited_time":edited,
            "speaker":field("Speaker","select","name"),
            "type":field("Type","select","name"),
            "status":field("Status","select","name"),
-           "timestamp":field("Timestamp","date","start"),
-           "message":rich_value(field("Message","title")),
-           "detail":rich_value(field("Detail","rich_text")),
+           "timestamp":ts,
+           "message":checked_rich("Message","title"),
+           "detail":checked_rich("Detail","rich_text"),
            "link":field("Link","url"),
            "assignee":field("Assignee","select","name",optional=True) if "Assignee" in props else None}
     try:
-        return room.normalize(out,allowed)
-    except (ValueError, TypeError, KeyError):
-        raise TransportError(f"Malformed Notion row {pid}: row values violate room contract") from None
+        return room.normalize(out,allowed),fallback
+    except (ValueError, TypeError, KeyError, OverflowError):
+        raise RowDataError(pid,"room_contract","invalid_required_value") from None
+
+
+def read_snapshot(args, pages, allowed, props):
+    """Display known valid rows without treating uncertain pages as checkpointed.
+
+    Adapter queries have already verified complete pagination, page identity and
+    scope; those errors are NOT caught here. Only row content can be quarantined.
+    """
+    valid=[];invalid=[];fallbacks=[]
+    for page in pages:
+        try:
+            row, fallback=unpack(page,allowed,props)
+            valid.append(row)
+            if fallback is not None: fallbacks.append(fallback)
+        except RowDataError as exc:
+            invalid.append(exc.diagnostic)
+    result=room.run(room.NODE,{**args,"rows":valid})
+    if not invalid and not fallbacks:
+        return result  # existing exact pure-engine output/hash for normal reads
+    # The deterministic node never receives or emits the transport-only metadata.
+    result.pop("result_sha256")
+    fallback_ids={v["page_id"] for v in fallbacks}
+    # Annotate fallback directly beside any displayed timestamp, not just a list.
+    if args["op"]=="status":
+        for row in result["pending_instructions"]:
+            if row["page_id"] in fallback_ids:
+                row["timestamp_provenance"]="notion_created_time_fallback"
+    else:
+        for change in result["changes"]:
+            if change["row"]["page_id"] in fallback_ids:
+                change["row"]["timestamp_provenance"]="notion_created_time_fallback"
+    result.update(snapshot_complete=not invalid, queried_row_count=len(pages),
+                  valid_row_count=len(valid), invalid_row_count=len(invalid),
+                  invalid_rows=sorted(invalid,key=lambda x:x["page_id"]),
+                  timestamp_fallbacks=sorted(fallbacks,key=lambda x:x["page_id"]))
+    if invalid:
+        result.update(automation_safe=False)
+        if args["op"]=="poll":
+            # Preserve exact caller cursor/seen. Valid observations stay visible
+            # separately; no action/acknowledgement can consume partial changes.
+            result.update(advisory_observed_changes=result["changes"],
+                          advisory_observed_count=result["count"],
+                          changes=[],count=0,cursor=args["cursor"],seen=args.get("seen",{}),
+                          quiet=False,should_fire=False,checkpoint_safe=False)
+        else:
+            result["counts_partial"]=True
+    return room.seal(result)
 
 
 def source_input(request, source):
@@ -380,6 +460,7 @@ def main():
             transport=None if preview else HTTPS(os.environ.get("NOL_NOTION_TOKEN"))
             result=Adapter(source,allow,transport).run(request,approval=ns.approve_sha256,journal_path=ns.journal)
         print(json.dumps(result,ensure_ascii=False))
+        if result.get("snapshot_complete") is False: return 3
         return 1 if result.get("quiet") else 0
     except TransportError as e:
         print(str(e),file=sys.stderr)

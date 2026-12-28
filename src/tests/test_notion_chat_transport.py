@@ -157,20 +157,96 @@ class Transport(unittest.TestCase):
                     row=page(P2)
                     row["properties"][name][kind]=None
                     self.replies=[schema(),listing([page()],"cursor"),listing([row])]
-                    with self.assertRaisesRegex(n.TransportError,"Malformed Notion row "+P2+".*"+name):
-                        self.a.run(op)
+                    result=self.a.run(op)
+                    self.assertFalse(result["snapshot_complete"])
+                    self.assertFalse(result["automation_safe"])
+                    self.assertEqual(result["valid_row_count"],1)
+                    diagnostic=result["invalid_rows"][0]
+                    self.assertEqual(diagnostic["page_id"],P2)
+                    self.assertEqual(diagnostic["field"],"created_time" if name=="Timestamp" else name)
         row=page()
         row["properties"]["Assignee"]["select"]=None
         self.replies=[schema(),listing([row])]
         self.assertEqual(self.a.run(STATUS)["assignee_counts"],{"UNASSIGNED":1})
         del row["properties"]["Assignee"]
         self.replies=[schema(),listing([row])]
-        with self.assertRaisesRegex(n.TransportError,"missing Assignee"):
-            self.a.run(POLL)
+        result=self.a.run(POLL)
+        self.assertFalse(result["snapshot_complete"])
+        self.assertEqual(result["invalid_rows"][0]["field"],"Assignee")
         s=schema()
         del s[2]["properties"]["Assignee"]
         self.replies=[s,listing([row])]
         self.assertEqual(self.a.run(STATUS)["assignee_counts"],{"UNASSIGNED":1})
+
+    def test_legacy_blank_timestamp_uses_server_creation_with_provenance(self):
+        legacy=page(P2,t="2026-12-28T01:00:00Z")
+        legacy["properties"]["Timestamp"]["date"]=None
+        legacy["created_time"]="2026-12-27T23:30:00Z"
+        self.replies=[schema(),listing([legacy,page()])]
+        result=self.a.run(POLL)
+        self.assertTrue(result["snapshot_complete"])
+        self.assertTrue(result["should_fire"])
+        self.assertEqual(result["cursor"]["page_id"],P2)
+        row=result["changes"][1]["row"]
+        self.assertEqual(row["timestamp"],"2026-12-27T23:30:00.000Z")
+        self.assertEqual(row["timestamp_provenance"],"notion_created_time_fallback")
+        metadata=result["timestamp_fallbacks"][0]
+        self.assertIsNone(metadata["explicit_timestamp"])
+        self.assertEqual(metadata["fallback_timestamp"],row["timestamp"])
+        self.replies=[schema(),listing([legacy,page()])]
+        quiet=self.a.run({**POLL,"cursor":result["cursor"],"seen":result["seen"]})
+        self.assertTrue(quiet["quiet"])
+        self.assertEqual(quiet["count"],0)
+        self.replies=[schema(),listing([legacy,page()])]
+        summary=self.a.run(STATUS)
+        self.assertEqual(summary["row_count"],2)
+        self.assertTrue(summary["snapshot_complete"])
+        self.assertEqual(summary["pending_instructions"][1]["timestamp_provenance"],"notion_created_time_fallback")
+
+    def test_legacy_quarantine_preserves_cursor_and_disables_actions(self):
+        base=page()
+        old={"last_edited_time":"2026-12-27T22:00:00Z","page_id":P}
+        seen={P:old["last_edited_time"]}
+        newer=page(P2,t="2026-12-28T02:00:00Z")
+        newer["properties"]["Timestamp"]["date"]=None
+        newer["created_time"]="invalid"
+        self.replies=[schema(),listing([base,newer])]
+        result=self.a.run({**POLL,"cursor":old,"seen":seen})
+        self.assertFalse(result["snapshot_complete"])
+        self.assertFalse(result["checkpoint_safe"])
+        self.assertEqual(result["cursor"],old)
+        self.assertEqual(result["seen"],seen)
+        self.assertEqual(result["changes"],[])
+        self.assertFalse(result["should_fire"])
+        self.assertFalse(result["quiet"])
+        self.assertEqual(result["advisory_observed_count"],1)
+        self.assertEqual(result["advisory_observed_changes"][0]["row"]["page_id"],P)
+        self.assertEqual(result["invalid_rows"][0]["field"],"created_time")
+        # Actual repair restores complete polling; no valid observation was lost.
+        newer["created_time"]="2026-12-28T01:30:00Z"
+        self.replies=[schema(),listing([base,newer])]
+        recovered=self.a.run({**POLL,"cursor":result["cursor"],"seen":result["seen"]})
+        self.assertTrue(recovered["snapshot_complete"])
+        self.assertEqual(recovered["count"],2)
+        self.assertEqual(recovered["cursor"]["page_id"],P2)
+
+    def test_no_fallback_for_invalid_explicit_timestamp_or_invalid_server_metadata(self):
+        for kind in ("malformed","missing","future_created","invalid_edit"):
+            with self.subTest(kind=kind):
+                legacy=page(P2,t="2026-12-28T01:00:00Z")
+                legacy["created_time"]="2026-12-27T23:30:00Z"
+                legacy["properties"]["Timestamp"]["date"]=None
+                if kind=="malformed": legacy["properties"]["Timestamp"]["date"]={"start":"nonsense"}
+                if kind=="missing": del legacy["properties"]["Timestamp"]
+                if kind=="future_created": legacy["created_time"]="2026-12-28T02:00:00Z"
+                if kind=="invalid_edit": legacy["last_edited_time"]="bad"
+                self.replies=[schema(),listing([legacy])]
+                result=self.a.run(STATUS)
+                self.assertFalse(result["snapshot_complete"])
+                self.assertEqual(result["pending_instructions"],[])
+                self.assertTrue(result["counts_partial"])
+                self.assertFalse(result["automation_safe"])
+                self.assertEqual(result["timestamp_fallbacks"],[])
 
     def test_remote_query_never_opens_or_holds_local_journal(self):
         remote=page(fingerprint=self.hash)

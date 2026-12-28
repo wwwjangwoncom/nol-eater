@@ -29,7 +29,7 @@ data source ID are not interchangeable.
 | `op=post, speakers, entry` | Offline preview. Return exact scoped dedup SHA and proposed payload, no token or HTTP needed. |
 | Same post input plus CLI `--approve-sha256 <reviewed_sha> --journal <private_durable_sqlite_path>` | Exact approval, live data-source/property/option checks, remote dedup query, durable local claim, one create, then remote readback by dedup hash and page ID. |
 
-Listen for quiet poll exit **1**, success **0**, or failure **2**. Persist returned
+Listen for quiet poll exit **1**, success **0**, hard failure **2**, or partial legacy diagnostic **3**. Persist returned
 cursor and seen map together only after upstream processing succeeds. Re-scan
 with a null cursor and retained seen map for late records when appropriate. The
 adapter fails closed on missing/malformed pages, duplicate IDs, cursor cycles,
@@ -69,11 +69,11 @@ an ambiguous or earlier remote submission. Embedding an identifier in the
 existing Detail text or page body would change approved content and is not an
 automatic fallback. No schema changes are performed.
 
-Blank required select/date properties or values violating the node contract fail the
-entire poll/status with the row ID and a bounded diagnostic. A blank Assignee,
-or a schema with no Assignee property, remains unassigned; malformed or missing
-required values are never filled with invented defaults. Do not advance or
-persist a cursor after a failed snapshot. Remote queries and verification run
+Blank or malformed required values without trustworthy provider provenance are
+quarantined with row ID, field and bounded reason. A blank Assignee, or a schema
+with no Assignee property, remains unassigned. Exact blank Timestamp is eligible
+for the server-derived fallback below. Never invent a missing value or advance a
+cursor after an incomplete snapshot. Remote queries and verification run
 with no open local SQLite transaction; the local claim still serializes writers
 using one shared journal after remote dedup lookup.
 
@@ -143,3 +143,30 @@ and exact-source entropy, not any live credential.
 ```
 python -m unittest discover -s src/tests -p "test_notion*.py" -v
 ```
+
+
+### Legacy Timestamp and quarantine diagnostics
+
+For a genuinely blank user-entered Timestamp (`date:null`), the transport may
+use the Notion page's authoritative `created_time`, but only if both server
+timestamps are valid and creation does not follow `last_edited_time`.
+The fallback is not an observed user-entered timestamp: returned timestamp-bearing
+rows carry `timestamp_provenance: notion_created_time_fallback`, and the transport
+includes the original-null and fallback timestamp in a separate
+`timestamp_fallbacks` list. Explicit malformed or missing Timestamp properties
+do not receive a replacement. The room's pure poll ordering still uses only
+server `last_edited_time` + page ID; valid server-created-time fallback rows
+can progress through ordinary polling and become quiet after their checkpoint.
+No legacy pages are edited and no provider-derived date is written back.
+
+Rows with other invalid required content or inadequate server metadata are
+quarantined. The adapter returns machine-readable **exit 3**, with
+`snapshot_complete:false`, `automation_safe:false`, exact invalid page IDs
+and reason codes. Status still shows the valid-row subset and marks counts partial.
+Poll still exposes valid observations separately in `advisory_observed_changes`,
+but normal `changes` is empty, `should_fire:false`, `checkpoint_safe:false`,
+and the exact input cursor/seen are returned without advancement. Never dispatch
+or checkpoint these advisory observations. Repairing a row allows the next
+complete poll to return changes normally. Scope, pagination, identity and
+network errors remain hard failures without partial data. Ordinary complete
+non-legacy snapshots return the unchanged deterministic node output.
