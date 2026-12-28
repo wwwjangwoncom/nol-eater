@@ -4,6 +4,7 @@
 Run baseline (reports FAILs honestly): python tests/test_live_demo_acceptance.py
 Strict candidate: python tests/test_live_demo_acceptance.py --strict
 Optional --repo PATH to inspect integrated source; --out PATH for receipt/screenshots.
+Production verification: --base-url https://wwwjangwoncom.github.io/nol-eater/ --strict
 Requires existing Playwright + Chrome; not physical-mobile verification.
 """
 import argparse, hashlib, json, os, pathlib, re, statistics, subprocess, sys, threading, time
@@ -15,6 +16,8 @@ parser=argparse.ArgumentParser()
 parser.add_argument("--repo", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[1])
 parser.add_argument("--out", type=pathlib.Path)
 parser.add_argument("--strict", action="store_true")
+parser.add_argument("--base-url", choices=["https://wwwjangwoncom.github.io/nol-eater/"],
+                    help="Explicit read-only published demo verification; compares actual served app source SHA with local reference commit.")
 args=parser.parse_args()
 root=args.repo.resolve()
 cases={}
@@ -26,9 +29,13 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*unused): pass
-server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(root/"docs")))
-threading.Thread(target=server.serve_forever,daemon=True).start()
-base=f"http://127.0.0.1:{server.server_address[1]}/"
+server=None
+if args.base_url:
+    base=args.base_url
+else:
+    server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(root/"docs")))
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    base=f"http://127.0.0.1:{server.server_address[1]}/"
 errors=[]
 external=[]
 browser_version=""
@@ -74,8 +81,18 @@ try:
         browser_version=browser.version
         page=browser.new_page(viewport={"width":1920,"height":1080})
         attach_watch(page)
-        page.goto(base+"demo/index.html")
+        initial_response=page.goto(base+"demo/index.html")
         ready(page)
+        if args.base_url:
+            checked=[]
+            for asset in ("live_runner.mjs","demo_v2.mjs","workspace_editor.mjs","workspace_schema.mjs","lod_100k_canvas.mjs","demo.css"):
+                expected=subprocess.check_output(["git","-C",str(root),"show","HEAD:docs/demo/"+asset])
+                response=page.request.get(base+"demo/"+asset)
+                actual=response.body()
+                checked.append({"asset":asset,"http_status":response.status,"served_sha256":sha(actual),"expected_git_sha256":sha(expected),
+                                "match":response.status==200 and actual==expected})
+            check("production_asset_sha_parity",initial_response.status==200 and all(x["match"] for x in checked),
+                  {"page_http":initial_response.status,"assets":checked,"note":"Reference Git tree parity verifies these served assets; does not infer whole deployed commit identity."})
         page.locator("#btnLiveWire").click()
         default=reset(page)
         desktop=snapshot(page,"desktop_baseline")
@@ -276,10 +293,11 @@ try:
         check("mobile_touch_wire_interaction",touch.get("run_status")=="PASS" and touch.get("after_detach_edges")==2 and touch.get("after_attach_edges")==3 and touch.get("reconnected_status")=="PASS",touch)
 
         browser.close()
-finally:server.shutdown()
+finally:
+    if server:server.shutdown()
 check("network_console_clean",not errors and not external,{"external_requests":external,"page_errors":errors})
 commit=subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
-report={"commit":commit,"browser_version":browser_version,"elapsed_s":round(time.perf_counter()-started,3),"test_mode":"strict" if args.strict else "diagnostic",
+report={"commit":None if args.base_url else commit,"reference_commit":commit,"target":args.base_url or "local-loopback","browser_version":browser_version,"elapsed_s":round(time.perf_counter()-started,3),"test_mode":"strict" if args.strict else "diagnostic",
         "cases":cases,"passed":sum(c["pass"] for c in cases.values()),"failed":sum(not c["pass"] for c in cases.values()),"physical_mobile":False,
         "note":"Browser instrumentation executes actual application; no LLM or external service. Timings depend on machine and browser; no universal claim."}
 result=json.dumps(report,ensure_ascii=False,indent=2)
