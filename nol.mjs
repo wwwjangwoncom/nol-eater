@@ -17,4 +17,5 @@ try{
   out=await nolRun(id,input,workflow)
  }else throw Object.assign(Error('Usage: nol list | nol inspect <node-id> | nol preflight --workflow <json> | nol run <node-id|auto> --input <json> [--workflow <json>]'),{code:'USAGE'})
  process.stdout.write(JSON.stringify(out)+'\n')
-}catch(e){process.stdout.write(JSON.stringify(errorObject(e))+'\n');process.exitCode=1}
+ if(out?.node_id==='notion.chat_room.v1'&&out?.result?.value?.quiet===true)process.exitCode=1
+}catch(e){process.stdout.write(JSON.stringify(errorObject(e))+'\n');process.exitCode=process.argv[2]==='run'&&process.argv[3]==='notion.chat_room.v1'?2:1}

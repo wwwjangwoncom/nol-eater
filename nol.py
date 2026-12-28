@@ -22,6 +22,7 @@ WORKFLOW_PIN = "cff7920c98c1dafaac137fb6376bd42c60079873ff6a058fd1346f5c94e2b492
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
 AUTOMATION_PINS = {
+    "notion_chat_room.py": "0c95a2c9682fe510b30c945b22d43d3e615b3cf1d5046e8534a05519cc428f55",
     "promo_idea_capture.py": "bf762db17aa2ff5264132c685efc968ecfabdde232e87c210771768838cb9268",
     "agent_cli_route.py": "76076f4f775ac958afec640e34662f0b8459adeeaae1afb688476b4dddcd5614",
     "automation_calendar_lead.py": "cb34f668a1b3632229aba45dfc25cc102dc8a20b33cd57c05d70dc8912439f1f",
@@ -339,7 +340,10 @@ def main(args):
 
 if __name__ == "__main__":
     try:
-        print(json.dumps(main(sys.argv[1:]), ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+        result=main(sys.argv[1:])
+        print(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+        if isinstance(result,dict) and result.get("node_id")=="notion.chat_room.v1" and result.get("result",{}).get("value",{}).get("quiet") is True:
+            sys.exit(1)
     except CLIError as error:
         print(json.dumps({"error": {"code": error.code, "message": str(error)}}, ensure_ascii=False))
-        sys.exit(1)
+        sys.exit(2 if len(sys.argv)>2 and sys.argv[1]=="run" and sys.argv[2]=="notion.chat_room.v1" else 1)
