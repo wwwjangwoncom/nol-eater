@@ -8,4 +8,3 @@ A no-login, no-install, zero-CDN browser playground. Open the live demo, choose 
 - **Universe:** actual 135 registered identities and 38 domains; separate synthetic 100K visual stress fixture. Empty-view recovery, search/focus and cursor-centered zoom.
 - **Proof:** engine regression, browser tests and raw performance receipts documented in root STATUS.md and HANDOFF.md. No universal speed claim; physical mobile and complete native feature parity remain unverified.
 - Strict same-origin CSP, zero external CDN, zero extra runtime LLM calls in the local browser runner.
-
