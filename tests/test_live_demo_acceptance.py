@@ -210,12 +210,64 @@ try:
             superinfo["registry_limit"]="Browser workspace reference group, not a separate packaged executable registry."
         check("supernode_reusable_reference",preserved,superinfo)
 
+        # 1,000 actual executable nodes, not the unrelated synthetic LOD point fixture.
+        large=step(page,"""() => {
+          const r=window.demoV3.liveRunner;
+          if(typeof r.replaceGraph!=='function')return {status:'HOLD',reason:'bounded graph import API absent'};
+          const nodes=[],edges=[],defs=['ingest.ci_log.v1','json.normalize.v1','hash.sha256.v1','report.receipt.v1'];
+          for(let row=0;row<250;row++) for(let col=0;col<4;col++){
+            const uid='qa'+row+'_'+col;
+            nodes.push({uid,defId:defs[col],x:120+260*col,y:100+100*row});
+            if(col)edges.push({id:'qaedge'+row+'_'+col,from:'qa'+row+'_'+(col-1),to:uid});
+          }
+          r.clearCache?.();
+          const t0=performance.now(),accepted=r.replaceGraph({nodes,edges}),import_ms=performance.now()-t0;
+          if(!accepted)return {status:'REJECTED',accepted,import_ms};
+          const a=performance.now(),first=r.runPipeline(),first_wall_ms=performance.now()-a;
+          const b=performance.now(),second=r.runPipeline(),second_wall_ms=performance.now()-b;
+          const summary=v=>({status:v.status,nodes_executed:v.nodes_executed,nodes_reused:v.nodes_reused,nodes_dormant:v.nodes_dormant,
+            edges_active:v.edges_active,elapsed_ms:v.elapsed_ms,result_sha256:v.result_sha256,topology_sha256:v.topology_sha256,
+            runtime_llm_calls:v.runtime_llm_calls,trace_count:v.trace.length});
+          return {accepted,import_ms,first_wall_ms,second_wall_ms,first:summary(first),second:summary(second),state:{nodes:r.getState().nodeCount,edges:r.getState().edgeCount}};
+        }""")
+        first,second=large.get("first",{}),large.get("second",{})
+        check("1000_node_import_and_replay",large.get("accepted") and large.get("state")=={"nodes":1000,"edges":750} and
+              first.get("status")==second.get("status")=="PASS" and first.get("nodes_executed")==1000 and
+              second.get("nodes_reused")==1000 and second.get("nodes_executed")==0 and first.get("result_sha256")==second.get("result_sha256") and
+              first.get("runtime_llm_calls")==second.get("runtime_llm_calls")==0,large)
+        reset(page)
         mob=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=2,is_mobile=True,has_touch=True)
         attach_watch(mob);mob.goto(base+"demo/index.html");ready(mob)
         mob.locator("#btnLiveWire").tap()
         mobile=snapshot(mob,"mobile_emulated")
         check("mobile_layout_emulation",not mobile["horizontal_overflow"] and mobile["node_count"]==4 and mobile["svg_visible"],
               dict(mobile,physical_device=False))
+        touch={"physical_device":False}
+        try:
+            # Interact through real Playwright mobile-emulated taps, never dispatch synthetic click.
+            mob.locator("#btnResetWire").tap(timeout=4000)
+            mob.locator("#btnRunWire").tap(timeout=4000)
+            touch["run_status"]=receipt(mob)["lastRun"]["status"]
+            # A straight SVG path has a zero-height CSS bounding box, yet its stroke is clickable.
+            # Use its actual midpoint in CSS screen coordinates and a real browser touchscreen tap.
+            mob.locator("#wireSvg").scroll_into_view_if_needed()
+            point=run(mob,"""() => {const p=document.querySelector('#wireSvg .wire-edge');
+              const xy=p.getPointAtLength(p.getTotalLength()/2).matrixTransform(p.getScreenCTM());
+              const target=document.elementFromPoint(xy.x,xy.y);
+              return {x:xy.x,y:xy.y,hit:target?.getAttribute('data-edge-id')||null,
+                stroke_width:getComputedStyle(p).strokeWidth}}""")
+            touch["wire_midpoint"]=point
+            mob.touchscreen.tap(point["x"],point["y"])
+            touch["after_detach_edges"]=receipt(mob)["edgeCount"]
+            mob.locator('#wireSvg .wire-port.port-out[data-uid="n1"]').tap(timeout=4000)
+            mob.locator('#wireSvg .wire-port.port-in[data-uid="n2"]').tap(timeout=4000)
+            touch["after_attach_edges"]=receipt(mob)["edgeCount"]
+            mob.locator("#btnRunWire").tap(timeout=4000)
+            touch["reconnected_status"]=receipt(mob)["lastRun"]["status"]
+            touch["port_css_px"]=run(mob,"""() => [...document.querySelectorAll('#wireSvg .wire-port')].map(x=>{const b=x.getBoundingClientRect();return {width:b.width,height:b.height}})""")
+        except Exception as e:touch["error"]=str(e)[:1500]
+        check("mobile_touch_wire_interaction",touch.get("run_status")=="PASS" and touch.get("after_detach_edges")==2 and touch.get("after_attach_edges")==3 and touch.get("reconnected_status")=="PASS",touch)
+
         browser.close()
 finally:server.shutdown()
 check("network_console_clean",not errors and not external,{"external_requests":external,"page_errors":errors})
