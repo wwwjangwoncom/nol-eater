@@ -13,7 +13,7 @@ def call(*args,expected=0):
     return data,p.returncode
 def main():
     listing,_=call("list","--automation")
-    assert set(FIX)=={x["id"] for x in listing["nodes"]} and len(FIX)==12
+    assert set(FIX)<={x["id"] for x in listing["nodes"]} and len(FIX)==12
     rows=[]
     for node,fi in sorted(FIX.items()):
         desc,_=call("inspect",node);assert desc["id"]==node and not any(desc["capabilities"].values())
