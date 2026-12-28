@@ -3,6 +3,8 @@ import io
 import json
 import pathlib
 import subprocess
+import sqlite3
+import threading
 import sys
 import tempfile
 import unittest
@@ -65,7 +67,7 @@ class Transport(unittest.TestCase):
         first=self.a.run(POLL)
         self.assertEqual([c["row"]["page_id"] for c in first["changes"]],[P,P2])
         self.assertEqual(first["cursor"]["page_id"],P2)
-        self.assertEqual(self.calls[1][1].count("filter_properties="),9)
+        self.assertEqual(self.calls[1][1].count("filter_properties="),8)
         self.assertEqual(self.calls[2][2]["start_cursor"],"opaque-A")
         self.replies=[schema(),listing([page(),page(P2)])]
         second=self.a.run({**POLL,"cursor":first["cursor"],"seen":first["seen"]})
@@ -132,6 +134,94 @@ class Transport(unittest.TestCase):
         self.replies=[schema(),listing(request_status={"type":"incomplete","incomplete_reason":"query_result_limit_reached"})]
         with self.assertRaisesRegex(n.TransportError,"incomplete"):
             self.a.run(POLL)
+
+    def test_no_dedup_read_only_and_safe_post_rejection(self):
+        live_schema=schema()
+        del live_schema[2]["properties"]["Dedup"]
+        row=page()
+        del row["properties"]["Dedup"]
+        self.replies=[live_schema,listing([row]),live_schema,listing([row]),live_schema]
+        self.assertEqual(self.a.run(POLL)["count"],1)
+        self.assertEqual(self.a.run(STATUS)["row_count"],1)
+        with self.assertRaisesRegex(n.TransportError,"schema mismatch"):
+            self.approved()
+        self.assertNotIn("/pages",[c[1] for c in self.calls])
+        self.assertNotIn("filter_properties=Dedup",self.calls[1][1])
+        self.assertFalse(pathlib.Path(self.j).exists())
+
+    def test_blank_required_fields_fail_atomically_and_optional_assignee(self):
+        for op in (STATUS,POLL):
+            for name,kind in (("Speaker","select"),("Type","select"),("Status","select"),("Timestamp","date")):
+                with self.subTest(op=op["op"],field=name):
+                    row=page(P2)
+                    row["properties"][name][kind]=None
+                    self.replies=[schema(),listing([page()],"cursor"),listing([row])]
+                    with self.assertRaisesRegex(n.TransportError,"Malformed Notion row "+P2+".*"+name):
+                        self.a.run(op)
+        row=page()
+        row["properties"]["Assignee"]["select"]=None
+        self.replies=[schema(),listing([row])]
+        self.assertEqual(self.a.run(STATUS)["assignee_counts"],{"UNASSIGNED":1})
+        del row["properties"]["Assignee"]
+        self.replies=[schema(),listing([row])]
+        with self.assertRaisesRegex(n.TransportError,"missing Assignee"):
+            self.a.run(POLL)
+        s=schema()
+        del s[2]["properties"]["Assignee"]
+        self.replies=[s,listing([row])]
+        self.assertEqual(self.a.run(STATUS)["assignee_counts"],{"UNASSIGNED":1})
+
+    def test_remote_query_never_opens_or_holds_local_journal(self):
+        remote=page(fingerprint=self.hash)
+        calls=0
+        def transport(method,path,body):
+            nonlocal calls
+            calls+=1
+            if calls==1: return schema()
+            if calls==2:
+                self.assertFalse(pathlib.Path(self.j).exists())
+                return listing()
+            if calls==3: return (201,None,remote)
+            if calls==4:
+                with sqlite3.connect(self.j,timeout=0) as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    self.assertEqual(db.execute("SELECT page FROM writes").fetchone(),(None,))
+                return listing([remote])
+            self.fail("unexpected transport")
+        adapter=n.Adapter(S,[S],transport)
+        self.assertEqual(adapter.run(POST,approval=self.hash,journal_path=self.j)["state"],"created")
+        self.assertEqual(calls,4)
+
+    def test_two_concurrent_same_journal_writers_create_once(self):
+        initial_queries=threading.Barrier(2,timeout=5)
+        creates=[]; outcomes=[]; lock=threading.Lock()
+        remote=page(fingerprint=self.hash)
+        def worker():
+            count=0
+            def transport(method,path,body):
+                nonlocal count
+                count+=1
+                if count==1: return schema()
+                if count==2:
+                    initial_queries.wait()
+                    return listing()
+                if count==3:
+                    with lock: creates.append(path)
+                    return (201,None,remote)
+                if count==4: return listing([remote])
+                raise AssertionError("unexpected transport")
+            try:
+                result=n.Adapter(S,[S],transport).run(POST,approval=self.hash,journal_path=self.j)
+                outcomes.append(result["state"])
+            except n.TransportError as e:
+                outcomes.append(str(e))
+        threads=[threading.Thread(target=worker) for _ in range(2)]
+        for t in threads: t.start()
+        for t in threads: t.join(8)
+        self.assertTrue(all(not t.is_alive() for t in threads))
+        self.assertEqual(creates,["/pages"])
+        self.assertIn("created",outcomes)
+        self.assertTrue(any("claim unresolved" in o for o in outcomes))
 
     def test_https_mock_pinned_headers_and_no_redirect(self):
         synthetic="ntn_fake_never_live"

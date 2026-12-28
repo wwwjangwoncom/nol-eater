@@ -58,3 +58,21 @@ Official references: [query](https://developers.notion.com/reference/query-a-dat
 and [limits](https://developers.notion.com/reference/request-limits).
 Run all mock/previous parity tests:
 `python3 -m unittest discover -s src/tests -p 'test_notion_chat*.py' -v`.
+
+### Compatibility and recovery (review follow-up)
+
+Poll/status do not require or query the `Dedup` property: an existing room without
+this field remains readable if the other property names and types match. Posting
+still refuses the request before any local claim or remote write unless a
+`Dedup` rich-text property exists. A local journal alone cannot reliably discover
+an ambiguous or earlier remote submission. Embedding an identifier in the
+existing Detail text or page body would change approved content and is not an
+automatic fallback. No schema changes are performed.
+
+Blank required select/date properties or values violating the node contract fail the
+entire poll/status with the row ID and a bounded diagnostic. A blank Assignee,
+or a schema with no Assignee property, remains unassigned; malformed or missing
+required values are never filled with invented defaults. Do not advance or
+persist a cursor after a failed snapshot. Remote queries and verification run
+with no open local SQLite transaction; the local claim still serializes writers
+using one shared journal after remote dedup lookup.

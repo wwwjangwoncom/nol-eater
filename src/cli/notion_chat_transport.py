@@ -23,6 +23,7 @@ VERSION = "2026-12-01"
 ORIGIN = "https://api.notion.com/v1"
 SCHEMA = {"Message":"title", "Speaker":"select", "Type":"select", "Status":"select",
           "Timestamp":"date", "Detail":"rich_text", "Link":"url", "Dedup":"rich_text"}
+READ_SCHEMA = {k:v for k,v in SCHEMA.items() if k != "Dedup"}
 MAX_BYTES = 16 * 1024 * 1024
 MAX_INPUT = 2 * 1024 * 1024
 HASH = re.compile(r"[0-9a-f]{64}")
@@ -102,19 +103,22 @@ class Adapter:
             raise TransportError(f"Notion HTTP {code}")
         raise TransportError("Notion rate limit retries exhausted")
 
-    def schema(self):
+    def schema(self, *, require_dedup=False):
         data = self.call("GET", self.prefix)
         require(data.get("object") == "data_source" and identifier(data.get("id")) == self.source,
                 "Data source identity mismatch")
         props = data.get("properties")
         require(isinstance(props, dict) and all(isinstance(props.get(k), dict) and props[k].get("type") == v
-                                                for k,v in SCHEMA.items()), "Room schema mismatch")
+                                                for k,v in READ_SCHEMA.items()), "Room schema mismatch")
+        if require_dedup:
+            require(isinstance(props.get("Dedup"),dict) and props["Dedup"].get("type") == "rich_text",
+                    "Room schema mismatch: posting requires a Dedup rich_text property")
         require("Assignee" not in props or (isinstance(props["Assignee"], dict) and props["Assignee"].get("type") == "select"),
                 "Assignee must be a select property")
         return props
 
     def query(self, props, filters=None):
-        names = ["Dedup"] if filters is not None else [*SCHEMA, *({"Assignee"} & props.keys())]
+        names = ["Dedup"] if filters is not None else [*READ_SCHEMA, *({"Assignee"} & props.keys())]
         path = self.prefix + "/query?" + urlencode([("filter_properties", name) for name in names])
         body = {"page_size": 100, "sorts": [{"timestamp": "created_time", "direction": "ascending"}]}
         if filters is not None:
@@ -171,15 +175,17 @@ class Adapter:
                 require(any(isinstance(o,dict) and o.get("name") == v["select"]["name"] for o in options),
                         "Selected value is not preconfigured in destination schema")
         filt = {"property":"Dedup","rich_text":{"equals":fingerprint}}
-        # A durable claim survives process crashes. No automatic retry of create.
+        # Resolve remote identity before opening a local DB transaction. A durable
+        # claim then serializes concurrent same-journal writers. No automatic retry.
+        existing = self.query(props,filt)
+        require(len(existing)<=1, "Multiple remote rows share the dedup hash")
+        if existing:
+            p = existing[0]
+            require(rich_value(p["properties"]["Dedup"]["rich_text"]) == fingerprint, "Remote dedup field mismatch")
+            pid = self.check_page(p)
         with closing(sqlite3.connect(journal_path)) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS writes (source TEXT, hash TEXT, page TEXT, PRIMARY KEY(source, hash))")
-            existing = self.query(props,filt)
-            require(len(existing)<=1, "Multiple remote rows share the dedup hash")
             if existing:
-                p = existing[0]
-                require(rich_value(p["properties"]["Dedup"]["rich_text"]) == fingerprint, "Remote dedup field mismatch")
-                pid = self.check_page(p)
                 db.execute("INSERT OR REPLACE INTO writes VALUES (?,?,?)", (self.source,fingerprint,pid))
                 return {"op":"post","state":"duplicate","page_id":pid,"dedup_sha256":fingerprint,"create_attempted":False}
             claim = db.execute("INSERT OR IGNORE INTO writes VALUES (?,?,NULL)", (self.source,fingerprint))
@@ -205,10 +211,11 @@ class Adapter:
                 return {"op":"post","state":"preview","dedup_sha256":proposed["dedup_sha256"],"payload":proposed["payload"]}
             require(isinstance(approval,str) and HASH.fullmatch(approval) and
                     hmac.compare_digest(approval,proposed["dedup_sha256"]), "Explicit approval for the exact post hash is required")
-            return self.post(proposed,approval,journal_path,self.schema())
+            return self.post(proposed,approval,journal_path,self.schema(require_dedup=True))
         require(approval is None and journal_path is None, "Write flags only allowed for post")
         props = self.schema()
-        return room.run(room.NODE,{**args,"rows":[unpack(p) for p in self.query(props)]})
+        allowed = room.speakers(args["speakers"])
+        return room.run(room.NODE,{**args,"rows":[unpack(p,allowed,"Assignee" in props) for p in self.query(props)]})
 
 
 def rich_value(values):
@@ -221,13 +228,38 @@ def rich_value(values):
     return "".join(result)
 
 
-def unpack(page):
-    p = page["properties"]
-    return {"page_id":identifier(page["id"]), "last_edited_time":page["last_edited_time"],
-            "speaker":p["Speaker"]["select"]["name"], "type":p["Type"]["select"]["name"],
-            "status":p["Status"]["select"]["name"], "timestamp":p["Timestamp"]["date"]["start"],
-            "message":rich_value(p["Message"]["title"]), "detail":rich_value(p["Detail"]["rich_text"]),
-            "link":p["Link"]["url"], "assignee":((p.get("Assignee") or {}).get("select") or {}).get("name")}
+def unpack(page, allowed, has_assignee):
+    """Translate a row with a bounded field diagnostic; never invent required data."""
+    pid = identifier(page.get("id"))
+    p = page.get("properties")
+    require(isinstance(p,dict), f"Malformed Notion row {pid}: missing properties")
+
+    def field(name, kind, inner=None, optional=False):
+        prop = p.get(name)
+        require(isinstance(prop,dict) and kind in prop,
+                f"Malformed Notion row {pid}: missing {name}")
+        value = prop[kind]
+        if optional and value is None:
+            return None
+        if inner:
+            require(isinstance(value,dict) and isinstance(value.get(inner),str) and bool(value[inner].strip()),
+                    f"Malformed Notion row {pid}: empty or invalid {name}")
+            return value[inner]
+        return value
+
+    out = {"page_id":pid, "last_edited_time":page.get("last_edited_time"),
+           "speaker":field("Speaker","select","name"),
+           "type":field("Type","select","name"),
+           "status":field("Status","select","name"),
+           "timestamp":field("Timestamp","date","start"),
+           "message":rich_value(field("Message","title")),
+           "detail":rich_value(field("Detail","rich_text")),
+           "link":field("Link","url"),
+           "assignee":field("Assignee","select","name",optional=True) if has_assignee else None}
+    try:
+        return room.normalize(out,allowed)
+    except (ValueError, TypeError, KeyError):
+        raise TransportError(f"Malformed Notion row {pid}: row values violate room contract") from None
 
 
 def source_input(request, source):
