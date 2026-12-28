@@ -1,6 +1,6 @@
 # Let AI click once too.
 
-**NOL-EATER v1.0 release candidate — save the capability, not just the output.**
+**NOL-EATER v1.0 source release — save the capability, not just the output.**
 
 AI should not have to rebuild the same solution every time. NOL-EATER lets an
 agent connect reusable, version-pinned nodes, execute deterministic work
@@ -9,14 +9,30 @@ Reuse deterministically. Ask AI again only when judgment is needed.
 
 ## Try it in under 30 seconds
 
-From the repository root, with Python 3 installed (no pip dependencies, Node,
-login, model API key or internet needed for this run):
+Clone the public tagged source. With Python 3 installed, run the synthetic Notion-diff fixture (POSIX shell; network only for cloning):
+
+```sh
+git clone -b v1.0 https://github.com/wwwjangwoncom/nol-eater.git && cd nol-eater
+python3 ./nol.py run notion.poll_diff.v1 --input "$(cat fixtures/automation_priority/notion.json)"
+```
+
+Windows: clone and change directory separately, then run:
+
+```powershell
+python -c "import pathlib,subprocess,sys; subprocess.run([sys.executable,'nol.py','run','notion.poll_diff.v1','--input',pathlib.Path('fixtures/automation_priority/notion.json').read_text(encoding='utf-8')],check=True)"
+```
+
+Launch-demo measurement: **0.150 ms node execution, 109.6 ms whole CLI process, 0 extra runtime LLM calls**, synthetic fixture. Time varies. Expected SHA-256: `a08428f8e34a3b8771907b97e21a7549c4cd710e39845598aad9f783a1c08a03`.
+
+![Actual launch-demo node result](docs/launch-v1.0/assets/proof-6.png)
+
+For the separate arithmetic proof, run this cross-platform Python subprocess example:
 
 ```sh
 python3 -c "import json,subprocess,sys; subprocess.run([sys.executable,'nol.py','run','demo.double.v1','--input',json.dumps(dict(version='1.0.0',value=7))],check=True)"
 ```
 
-On Windows use `python` instead of `python3`; the same argument quoting works.
+On Windows use `python` instead of `python3`; this subprocess form avoids shell-specific JSON quoting.
 The result is actual execution of one of two pinned arithmetic contracts, not
 a cached answer. Look for:
 
@@ -40,8 +56,8 @@ results below are from that actual run, not a speed guarantee. It updates
 
 | What was checked | Observed result | Evidence / scope |
 |---|---|---|
-| 13 deterministic automation nodes across Python, JS, Rust and C++ | 52/52 language × fixture combinations matched expected SHA-256 across two hosts; native Rust 57/57 positive/negative parity checks | [Four-runtime fixture mode](MULTILANG-ORCHESTRATOR.md), [Rust evidence](docs/RUST_AUTOMATION_STATUS.md), [C++ adapter receipt](CPP-ADAPTER-PARITY.json). Latest base `8d6b04c`: Linux Python/JS/C++ each 13/13; Windows Python/JS/Rust each 13/13. Python and JS overlap across hosts, so 52 distinct language × fixture combinations, not four lanes on one host. Fixed synthetic contracts, not all programs or languages. |
-| Independent Linux Python validation | Pickle reported 30/30, 0.05–0.34 ms core and 45–52 ms CLI elapsed | Separate device and fixture set; not an overall IDE speed or an invoice comparison. |
+| 13 deterministic automation nodes across Python, JS, Rust and C++ | 52/52 fixture SHA matches: Linux Python/JS/C++ each 13/13; Windows Python/JS/Rust each 13/13; native Rust 57/57 positive/negative parity checks | [Four-runtime fixture mode](MULTILANG-ORCHESTRATOR.md), [Rust evidence](docs/RUST_AUTOMATION_STATUS.md), [C++ adapter receipt](CPP-ADAPTER-PARITY.json). Fixed-fixture base `8d6b04c` (core node sources unchanged by the `35b7586` UTF-8 correction): Linux Python/JS/C++ each 13/13; Windows Python/JS/Rust each 13/13. Python and JS overlap across hosts, so 52 distinct language × fixture combinations, not four lanes on one host. Fixed synthetic contracts, not all programs or languages. |
+| Independent Linux Python validation | Pickle reported 30/30, 0.05–0.34 ms core and 45–52 ms whole CLI process | Separate device and fixture set; not an industry or overall IDE-speed comparison. |
 | Independent Windows verification | 40 tests: 38 passed, 2 platform skips | Platform skips are not passes; separate test run from the 13 × 4 parity checks. |
 | Real Notion integration | Authorized real API message posting and repeat dedup verified; monitor received 39 rows: 37 accepted as valid, 2 explicitly quarantined | [Transport, authorization and quarantine contract](docs/notion-chat-room.md). Private data, credentials and raw message content are not published. |
 | Silent-bug prevention | A shortened simulation claimed 100% buildings cleared at 300/400 ticks; pinned replay rejected it with `NOL_INCOMPLETE_TICKS` | Rerun `node bench.mjs`; no external model call. |
@@ -52,7 +68,7 @@ The local deterministic runs require **zero additional LLM calls**. They do
 not prove that an AI subscription is unlimited, free to call, or that every
 workflow achieves a particular token saving. The separately reported media workflow below is not part of this public quickstart's verification. Long-duration live bot reliability is not established by these checks.
 
-## The killer comparison: stop paying to ask the same question
+## Reuse the workflow, not the prompt
 
 Imagine making another product video. In a normal chat-driven VS Code workflow,
 an AI may need to reconstruct the FFmpeg command, subtitle timing, contact
@@ -65,10 +81,14 @@ version-pinned workflow.
 In a separate real media workflow, a six-node chain was assembled once and
 executed again on identical inputs. The project operator reported **44.85
 seconds** for the identical-input rerun, **zero runtime LLM calls**, and an
-identical output SHA-256. This is a reported local runtime observation,
+identical output SHA-256. This is an operator-reported local runtime observation without a public raw receipt,
 not an independently reproduced public benchmark or a guarantee of visual
 privacy. Face-presence checks and final content review still require the
 appropriate verification and approval. Private footage is not included here.
+
+![Actual launch-demo comparison](docs/launch-v1.0/assets/proof-17.png)
+
+Separately, the **24-second 1080p30 launch demo itself rendered in 8.718 seconds** via an existing pinned NOL local geometry host bridge; zero extra runtime LLM calls. Full encoded video decode and download SHA-256 verified. This is not the 44.85-second six-node operator report or the Python quickstart.
 
 | Scenario | Repeated prompt-based workflow | Saved deterministic NOL chain |
 |---|---|---|
@@ -85,18 +105,18 @@ observed media reruns. A saved ordinary script can achieve similar deterministic
 reuse; the point is to make verified reuse the default building block for AI.
 
 [Public challenge](LEADERBOARD.md) · [Automation contracts](docs/AUTOMATION_T10.md)
-· [Compound workflow reuse](docs/COMPOUND_WORKFLOW.md) · [CLI/MCP details](#cli--mcp-isolated-preview--not-a-release)
+· [Compound workflow reuse](docs/COMPOUND_WORKFLOW.md) · [CLI/MCP details](#cli--mcp-source-release--two-pinned-examples)
 
-## CLI / MCP isolated preview — not a release
+## CLI / MCP source release — two pinned examples
 
-This RC incorporates a source-only reconstruction from the verified Ticket 7 backup (local candidate commit `1e31ca70e55ee72a4092b5726053045f298a367d`). The historic private candidate commit is not in the public ancestry; this RC merges the reviewed source-only reconstruction, not the private release tree. It preserves the public main baseline and the locked grader, and does not modify the original Windows 03b protected files. No Windows binaries, private workspaces, logs, credentials, or private project data were added. Only the pinned JavaScript core, CLI/MCP files, version contract and English/Korean UI source are included; the standalone native GUI/server is not packaged in this preview.
+This source release incorporates a source-only reconstruction from the verified Ticket 7 backup (local candidate commit `1e31ca70e55ee72a4092b5726053045f298a367d`). The historic private candidate commit is not in the public ancestry; this RC merges the reviewed source-only reconstruction, not the private release tree. It preserves the public main baseline and the locked grader, and does not modify the original Windows 03b protected files. No Windows binaries, private workspaces, logs, credentials, or private project data were added. Only the pinned JavaScript core, CLI/MCP files, version contract and English/Korean UI source are included; the standalone native GUI/server is not packaged in this preview.
 
 ### Python-only Linux preview (no Node, no pip dependencies)
 
-Clone the public release candidate and run:
+Clone the public v1.0 source release and run in a POSIX shell:
 
 ```sh
-git clone -b v1.0-rc https://github.com/wwwjangwoncom/nol-eater.git && cd nol-eater
+git clone -b v1.0 https://github.com/wwwjangwoncom/nol-eater.git && cd nol-eater
 python3 ./nol.py list
 python3 ./nol.py run demo.double.v1 --input '{"version":"1.0.0","value":7}'
 ```
@@ -106,7 +126,7 @@ Optional: `python3 ./nol.py inspect demo.double.v1`. Python reads the SHA-pinned
 ### Run on Linux (Node.js 24)
 
 ```sh
-git clone -b v1.0-rc https://github.com/wwwjangwoncom/nol-eater.git && cd nol-eater
+git clone -b v1.0 https://github.com/wwwjangwoncom/nol-eater.git && cd nol-eater
 node ./nol.mjs list
 node ./nol.mjs run demo.double.v1 --input '{"version":"1.0.0","value":7}'
 ```
@@ -166,7 +186,7 @@ Screenshots are from the current Windows build. **Steam page coming soon.**
 
 ## Ticket #9 experimental native/QA preview
 
-This source-only release candidate is **not a general-purpose production release**. The two existing pinned arithmetic examples support native f64 calculation in C++17 and Rust (compile locally with an installed compiler). Python's standard-library adapter validates the pinned graph, sends exact binary64 operands as hex, invokes the native binary, and hashes the canonical numeric result. The JS oracle remains independent; the native backends do not implement the general NOL engine or independent hashing. No runtime LLM, remote API, dependency installation or automatic compiler download. Native binaries are local build artifacts, not distributed.
+This v1.0 source release is **not a general-purpose production runtime or desktop installer**. The two existing pinned arithmetic examples support native f64 calculation in C++17 and Rust (compile locally with an installed compiler). Python's standard-library adapter validates the pinned graph, sends exact binary64 operands as hex, invokes the native binary, and hashes the canonical numeric result. The JS oracle remains independent; the native backends do not implement the general NOL engine or independent hashing. No runtime LLM, remote API, dependency installation or automatic compiler download. Native binaries are local build artifacts, not distributed.
 
 ```sh
 python3 build_native.py cpp

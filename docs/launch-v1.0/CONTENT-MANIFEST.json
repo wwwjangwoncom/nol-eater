@@ -1,0 +1,86 @@
+{
+  "evidence_commit": "8d6b04c",
+  "orchestrator_fix": "35b7586",
+  "files": [
+    {
+      "path": "docs/launch-v1.0/assets/proof-11.png",
+      "sha256": "db987c297f7ac800a95f6054bd57e4e1b0e26e0b5e6742e77caf19a9cfff6624",
+      "size": 500721
+    },
+    {
+      "path": "docs/launch-v1.0/assets/proof-17.png",
+      "sha256": "bd2990b3380979455464c601e26e7a79e728dccf706f8ffbaa3abe8059aa9a4c",
+      "size": 589604
+    },
+    {
+      "path": "docs/launch-v1.0/assets/proof-6.png",
+      "sha256": "63790e55df85a82bb10be69c016da8adb9697176f0e49675a9315265f9c3cf95",
+      "size": 452510
+    },
+    {
+      "path": "docs/launch-v1.0/assets/thumbnail.png",
+      "sha256": "9dd73be2900988377443e3c0593c76d680fa5fb8afb2d52aa89c089d48dfe852",
+      "size": 352481
+    },
+    {
+      "path": "docs/launch-v1.0/dev-human-brief.md",
+      "sha256": "810ba79ef467214e27660602cf03ec39537e7cd02c45bf61cc592211c716b25b",
+      "size": 2074
+    },
+    {
+      "path": "docs/launch-v1.0/github-release.md",
+      "sha256": "bbf9a409916df590ff67fc2db9d73fa6710fc4f535aec8bc9b380b6e7a1b8f41",
+      "size": 3611
+    },
+    {
+      "path": "docs/launch-v1.0/hashnode.md",
+      "sha256": "f1dcda1459956454ad04a4004e8a82fa4f7a964e71a7c030372c19eff86d96b7",
+      "size": 4117
+    },
+    {
+      "path": "docs/launch-v1.0/hn-human-brief.md",
+      "sha256": "dd54cb0ed19235064c6474be82b84ee801159e087ba6507ab91dcfc26fc450e4",
+      "size": 2085
+    },
+    {
+      "path": "docs/launch-v1.0/OPTIONAL-VIDEO-EVIDENCE.md",
+      "sha256": "edaab563864373e32ac097b8c4c3ea4ba04f5bf2b1356d9f60741396e0cf1b27",
+      "size": 1154
+    },
+    {
+      "path": "docs/launch-v1.0/peerlist.md",
+      "sha256": "e417fdd7097e014d813746de386a2050dad7d82c329427b1437551f051c2f3a2",
+      "size": 2416
+    },
+    {
+      "path": "docs/launch-v1.0/PLATFORM-RULES.md",
+      "sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "size": 3286
+    },
+    {
+      "path": "docs/launch-v1.0/README.md",
+      "sha256": "3125655064ec5ccbfc30c397f0212c09900ad278fc5c8b1eb262c1f26a9f0b4c",
+      "size": 7034
+    },
+    {
+      "path": "docs/launch-v1.0/reddit-claudecode.md",
+      "sha256": "bb0db738ecbc4eae2b16b837f80f7b0c47411def2c2b60c6b6f56417e49176e0",
+      "size": 2442
+    },
+    {
+      "path": "docs/launch-v1.0/reddit-localllama-human-brief.md",
+      "sha256": "410ddc54181ae7d10f7d9ae9b630facb9423a13e2cdf9b7343312311d48a4712",
+      "size": 2057
+    },
+    {
+      "path": "docs/launch-v1.0/reddit-openai.md",
+      "sha256": "d5e1818093f2ce56373ebecfdf4dcd4049f24043792fb72e2b6d3176a5846288",
+      "size": 2792
+    },
+    {
+      "path": "docs/launch-v1.0/x-thread.md",
+      "sha256": "92ab44a1c5b3b05c012de0ba0eb9dde6125d0c27b6e81e9b854e7ee7a2a25f7c",
+      "size": 2334
+    }
+  ]
+}

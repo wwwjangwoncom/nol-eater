@@ -1,0 +1,16 @@
+# Platform rule check — 2026-12-28 (public rule pages)
+All drafts are private review-only and no channel was posted.
+
+| Channel | Verified requirements | Decision |
+|---|---|---|
+| GitHub release | Related release notes/assets, accurate promotion, no misleading or excessive automated activity. [Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository), [Acceptable Use](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies) | Draft; actual release verification required. |
+| X | No scripted web automation, spam, bulk duplicative posts or unsolicited automated interactions. [Automation](https://help.x.com/en/rules-and-policies/x-automation), [Authenticity](https://help.x.com/en/rules-and-policies/authenticity) | Manual owner review, one thread, no automation. |
+| Peerlist | Owner's individual profile and complete product metadata, no solicitation of upvotes or repetitive Scroll shares. [Rules](https://help.peerlist.io/individual/launchpad/guidelines-faqs), [Launchpad](https://help.peerlist.io/individual/launchpad/introduction) | Conditional individual project update, avoid duplicate launch. |
+| DEV | Disclosed, accurate AI-assisted articles allowed for good-faith non-promotion; cannot promote own program with AI-assisted article; AI-generated comments forbidden. [DEV policy](https://dev.to/guidelines-for-ai-assisted-articles-on-dev) | HOLD, only human educational writing brief. |
+| Hashnode | Reviewed AI-assisted writing allowed, responsible factual/original content; no bulk automated promotion or engagement manipulation. [Code of Conduct](https://hashnode.com/code-of-conduct), [Terms](https://hashnode.com/terms) | One substantive review-only article. |
+| Show HN | No AI-generated/edited text, no automation, no soliciting votes; must be personally worked-on runnable substantive work, not a minor upgrade or landing page. [HN rules](https://news.ycombinator.com/newsguidelines.html), [Show HN](https://news.ycombinator.com/showhn.html) | HOLD, owner writes independently if appropriate. |
+| r/OpenAI | Relevant to AI/OpenAI, self-promotion within 10% guideline, no self-project direct link post; context required as text post. No selling. [Rules](https://old.reddit.com/r/OpenAI/about/rules/) | Conditional text draft; account history not checked, HOLD until owner review. |
+| r/ClaudeCode | Claude Code-specific, correct flair, detailed experience for standalone; simple sharing in weekly Showcase; no disguised/repeated promotion or referrals. [Public rules JSON](https://www.reddit.com/r/ClaudeCode/about/rules.json), [Community](https://old.reddit.com/r/ClaudeCode/) | Conditional weekly thread draft, verified Claude Code role required. |
+| r/LocalLLaMA | Closely related to LLM/local models; human posts, primarily LLM-generated copy/code not allowed; disclosed translation/refinement exception for non-English native speakers; self-promotion 10%, disclose affiliation. [Rules](https://old.reddit.com/r/LocalLLaMA/about/rules/) | HOLD, factual brief only. |
+
+Re-check live rules and account eligibility at publication time. Sources are policy pages, not endorsements. No account login, external publishing, artificial engagement or rule evasion was done.
