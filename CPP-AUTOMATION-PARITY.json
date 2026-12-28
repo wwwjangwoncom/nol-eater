@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "counts": {
+    "radar.metrics_diff.v1": {
+      "positive": 8,
+      "matched": 11,
+      "negative": 3
+    },
+    "mail.triage_filter.v1": {
+      "positive": 9,
+      "matched": 11,
+      "negative": 2
+    },
+    "patec.lead_filter.v1": {
+      "positive": 4,
+      "matched": 12,
+      "negative": 8
+    },
+    "deals.board_html.v1": {
+      "positive": 4,
+      "matched": 10,
+      "negative": 6
+    },
+    "calendar.event_check.v1": {
+      "positive": 6,
+      "matched": 19,
+      "negative": 13
+    },
+    "briefing.rank_pack.v1": {
+      "positive": 4,
+      "matched": 6,
+      "negative": 2
+    },
+    "patec.outro_contact_check.v1": {
+      "positive": 8,
+      "matched": 10,
+      "negative": 2
+    },
+    "slack.thread_diff.v1": {
+      "positive": 7,
+      "matched": 10,
+      "negative": 3
+    },
+    "daily.midnight_stats.v1": {
+      "positive": 4,
+      "matched": 8,
+      "negative": 4
+    },
+    "notion.poll_diff.v1": {
+      "positive": 8,
+      "matched": 11,
+      "negative": 3
+    },
+    "customs.shipment_verify.v1": {
+      "positive": 15,
+      "matched": 17,
+      "negative": 2
+    }
+  },
+  "oracle_test_exit": [
+    [
+      "test-automation-priority.py",
+      0
+    ],
+    [
+      "test-automation-calendar-lead.py",
+      0
+    ],
+    [
+      "src/tests/test_automation_secondary.py",
+      0
+    ],
+    [
+      "src/tests/test_t10_cli_all.py",
+      0
+    ]
+  ],
+  "mismatches": []
+}

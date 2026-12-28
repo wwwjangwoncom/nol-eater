@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "native_calls": 16,
+  "fixture_hashes": {
+    "post": "33695a989b4b95cde904dae935e334cf0970ec0b1002baff63996e0b387d4328",
+    "quiet": "55460dc987d5f40d6a5ee633d08350de7094a1177ebcfd77506da0a587cd7a96",
+    "status": "7e262ed8800c7c89e489d76ff43d368592735c837e1e149fe59ee35f6b9fee51",
+    "poll": "f30df53623346deb45b29107c4f2a6f7319e4a3a49b5ff39cde6bce9ccbc872c"
+  },
+  "quiet_exit": 1,
+  "invalid_exit": 2,
+  "external_actions": 0
+}
