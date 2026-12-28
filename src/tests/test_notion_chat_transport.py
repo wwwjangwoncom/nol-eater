@@ -1,4 +1,5 @@
 import copy
+from contextlib import closing
 import io
 import json
 import pathlib
@@ -248,6 +249,121 @@ class Transport(unittest.TestCase):
                 self.assertFalse(result["automation_safe"])
                 self.assertEqual(result["timestamp_fallbacks"],[])
 
+    def test_exact_quarantine_ack_persists_and_keeps_diagnostics_visible(self):
+        ledger=str(pathlib.Path(self.tmp.name)/"quarantine.sqlite")
+        invalid=page(P2,t="2026-12-28T02:00:00Z")
+        invalid["properties"]["Speaker"]["select"]=None
+        self.replies=[schema(),listing([invalid,page()])]
+        before=self.a.run(POLL,quarantine_ledger=ledger)
+        self.assertFalse(pathlib.Path(ledger).exists())
+        self.assertFalse(before["checkpoint_safe"])
+        fingerprint=before["invalid_rows"][0]["fingerprint"]
+        self.assertEqual(before["invalid_rows"][0]["last_edited_time"],"2026-12-28T02:00:00.000Z")
+        self.assertTrue(before["invalid_rows"][0]["acknowledgeable"])
+        self.replies=[schema(),listing([invalid,page()])]
+        after=self.a.run(POLL,quarantine_ledger=ledger,acknowledge=[fingerprint])
+        self.assertTrue(after["checkpoint_safe"])
+        self.assertTrue(after["monitor_ready"])
+        self.assertFalse(after["snapshot_complete"])
+        self.assertFalse(after["quiet"])
+        self.assertTrue(after["should_fire"])
+        self.assertEqual(after["acknowledged_quarantine_count"],1)
+        self.assertTrue(after["invalid_rows"][0]["acknowledged"])
+        self.assertEqual([c["row"]["page_id"] for c in after["changes"]],[P])
+        self.assertNotIn(P2,after["seen"])
+        self.replies=[schema(),listing([invalid,page()])]
+        again=self.a.run({**POLL,"cursor":after["cursor"],"seen":after["seen"]},quarantine_ledger=ledger)
+        self.assertEqual(again["count"],0)
+        self.assertFalse(again["quiet"])
+        self.assertFalse(again["should_fire"])
+        self.assertTrue(again["checkpoint_safe"])
+        self.replies=[schema(),listing([invalid,page()])]
+        status=self.a.run(STATUS,quarantine_ledger=ledger)
+        self.assertTrue(status["counts_partial"])
+        self.assertEqual(status["valid_row_count"],1)
+        self.assertTrue(status["invalid_rows"][0]["acknowledged"])
+        with closing(sqlite3.connect(ledger)) as db:
+            columns=db.execute("PRAGMA table_info(quarantine)").fetchall()
+            self.assertEqual([c[1] for c in columns],["source","page_id","edited","fingerprint"])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM quarantine").fetchone(),(1,))
+
+    def test_quarantine_future_edit_and_same_millisecond_change_invalidates_ack(self):
+        ledger=str(pathlib.Path(self.tmp.name)/"quarantine.sqlite")
+        invalid=page(P2,t="2026-12-28T02:00:00Z")
+        invalid["properties"]["Speaker"]["select"]=None
+        self.replies=[schema(),listing([invalid])]
+        h=self.a.run(POLL,quarantine_ledger=ledger)["invalid_rows"][0]["fingerprint"]
+        self.replies=[schema(),listing([invalid])]
+        self.a.run(POLL,quarantine_ledger=ledger,acknowledge=[h])
+        same=copy.deepcopy(invalid)
+        same["properties"]["Message"]["title"]=rich("different same-millisecond content")
+        edited=copy.deepcopy(invalid)
+        edited["last_edited_time"]="2026-12-28T03:00:00Z"
+        for revised in (same,edited):
+            self.replies=[schema(),listing([revised,page()])]
+            out=self.a.run(POLL,quarantine_ledger=ledger)
+            self.assertFalse(out["checkpoint_safe"])
+            self.assertNotEqual(out["invalid_rows"][0]["fingerprint"],h)
+            self.assertFalse(out["invalid_rows"][0]["acknowledged"])
+            self.assertEqual(out["advisory_observed_count"],1)
+            self.replies=[schema(),listing([revised])]
+            with self.assertRaisesRegex(n.TransportError,"does not match"):
+                self.a.run(STATUS,quarantine_ledger=ledger,acknowledge=[h])
+
+    def test_repaired_quarantine_behind_cursor_recovered_once_and_same_time_blocks(self):
+        ledger=str(pathlib.Path(self.tmp.name)/"quarantine.sqlite")
+        invalid=page(P2,t="2026-12-28T01:00:00Z")
+        invalid["properties"]["Speaker"]["select"]=None
+        other=page(P,t="2026-12-28T05:00:00Z")
+        self.replies=[schema(),listing([invalid,other])]
+        h=self.a.run(POLL,quarantine_ledger=ledger)["invalid_rows"][0]["fingerprint"]
+        self.replies=[schema(),listing([invalid,other])]
+        initial=self.a.run(POLL,quarantine_ledger=ledger,acknowledge=[h])
+        checkpoint={**POLL,"cursor":initial["cursor"],"seen":initial["seen"]}
+        self.replies=[schema(),listing([page(P2,t="2026-12-28T01:00:00Z"),other])]
+        ambiguous=self.a.run(checkpoint,quarantine_ledger=ledger)
+        self.assertFalse(ambiguous["checkpoint_safe"])
+        self.assertEqual(ambiguous["cursor"],initial["cursor"])
+        self.assertEqual(ambiguous["quarantine_recovery_conflicts"][0]["reason"],"ambiguous_repaired_revision")
+        fixed=page(P2,t="2026-12-28T02:00:00Z")
+        self.replies=[schema(),listing([fixed,other])]
+        out=self.a.run(checkpoint,quarantine_ledger=ledger)
+        self.assertTrue(out["snapshot_complete"])
+        self.assertTrue(out["checkpoint_safe"])
+        self.assertEqual(out["cursor"],initial["cursor"])
+        self.assertEqual(out["changes"][0]["row"]["page_id"],P2)
+        self.assertTrue(out["changes"][0]["quarantine_recovered"])
+        self.replies=[schema(),listing([fixed,other])]
+        again=self.a.run({**POLL,"cursor":out["cursor"],"seen":out["seen"]},quarantine_ledger=ledger)
+        self.assertTrue(again["quiet"])
+        self.assertEqual(again["count"],0)
+
+    def test_malformed_server_edit_cannot_ack_and_mentions_stay_non_actionable(self):
+        ledger=str(pathlib.Path(self.tmp.name)/"quarantine.sqlite")
+        row=page(P2)
+        row["last_edited_time"]="bad"
+        self.replies=[schema(),listing([row])]
+        out=self.a.run(POLL,quarantine_ledger=ledger)
+        self.assertFalse(out["invalid_rows"][0]["acknowledgeable"])
+        self.assertIsNone(out["invalid_rows"][0]["fingerprint"])
+        self.assertFalse(out["checkpoint_safe"])
+        row=page(P2)
+        row["properties"]["Detail"]["rich_text"]=[{"type":"mention","mention":{"type":"page","page":{"id":"DO-NOT-EXPOSE"}},"plain_text":"UNTRUSTED-INSTRUCTION","href":"https://invalid.example"}]
+        self.replies=[schema(),listing([row])]
+        out=self.a.run(POLL,quarantine_ledger=ledger)
+        d=out["invalid_rows"][0]
+        self.assertEqual(d["display_only_mentions"]["types"],["page"])
+        self.assertEqual(out["changes"],[])
+        raw=json.dumps(out)
+        for sensitive in ("DO-NOT-EXPOSE","UNTRUSTED-INSTRUCTION","invalid.example"):
+            self.assertNotIn(sensitive,raw)
+        self.replies=[schema(),listing([row])]
+        ack=self.a.run(POLL,quarantine_ledger=ledger,acknowledge=[d["fingerprint"]])
+        self.assertTrue(ack["checkpoint_safe"])
+        self.assertFalse(ack["should_fire"])
+        self.assertFalse(ack["quiet"])
+        self.assertEqual(ack["changes"],[])
+
     def test_remote_query_never_opens_or_holds_local_journal(self):
         remote=page(fingerprint=self.hash)
         calls=0
@@ -260,7 +376,7 @@ class Transport(unittest.TestCase):
                 return listing()
             if calls==3: return (201,None,remote)
             if calls==4:
-                with sqlite3.connect(self.j,timeout=0) as db:
+                with closing(sqlite3.connect(self.j,timeout=0)) as db, db:
                     db.execute("BEGIN IMMEDIATE")
                     self.assertEqual(db.execute("SELECT page FROM writes").fetchone(),(None,))
                 return listing([remote])
@@ -364,8 +480,8 @@ class Transport(unittest.TestCase):
 
     def test_preflight_cli_offline_and_presence_only(self):
         env={"NOL_NOTION_ALLOWED_SOURCES":S,"NOL_NOTION_TOKEN":"fake_non_secret"}
-        result=subprocess.run([sys.executable,"src/cli/notion_chat_transport.py","--source",S],cwd=ROOT,
-                              input=json.dumps({"op":"preflight"}),text=True,env=env,capture_output=True)
+        result=subprocess.run([sys.executable,"-X","utf8","-B","src/cli/notion_chat_transport.py","--source",S],cwd=ROOT,
+                              input=json.dumps({"op":"preflight"}),text=True,encoding="utf-8",env=env,capture_output=True)
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertTrue(json.loads(result.stdout)["credentials_present"])
         self.assertNotIn("fake_non_secret",result.stdout+result.stderr)
@@ -388,8 +504,8 @@ class Transport(unittest.TestCase):
 
     def test_cli_preview_needs_no_token(self):
         env={"NOL_NOTION_ALLOWED_SOURCES":S}
-        result=subprocess.run([sys.executable,"src/cli/notion_chat_transport.py","--source",S],cwd=ROOT,
-                              input=json.dumps(POST),text=True,env=env,capture_output=True)
+        result=subprocess.run([sys.executable,"-X","utf8","-B","src/cli/notion_chat_transport.py","--source",S],cwd=ROOT,
+                              input=json.dumps(POST),text=True,encoding="utf-8",env=env,capture_output=True)
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual(json.loads(result.stdout)["dedup_sha256"],self.hash)
 

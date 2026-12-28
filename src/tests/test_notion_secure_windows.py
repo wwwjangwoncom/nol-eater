@@ -108,6 +108,17 @@ class Secure(unittest.TestCase):
             self.assertEqual(Path(argv[argv.index("--journal")+1]),self.store.journal)
             return subprocess.CompletedProcess(argv,0,b'{"ok":true}',b"")
         self.assertEqual(sec.invoke(self.store,self.dpapi,POST,hash,runner=runner)[0],0)
+    def test_local_quarantine_flags_bound_to_private_source_path(self):
+        self.enroll()
+        seen=[]
+        def runner(argv,**kw):
+            seen.extend(argv)
+            self.assertEqual(Path(argv[argv.index("--quarantine-ledger")+1]),self.store.quarantine)
+            return subprocess.CompletedProcess(argv,4,b'{"monitor_ready":true}',b"")
+        self.assertEqual(sec.invoke(self.store,self.dpapi,POLL,acknowledge=["a"*64],runner=runner)[0],4)
+        self.assertEqual(seen[seen.index("--ack-quarantine-sha256")+1],"a"*64)
+        with self.assertRaises(sec.SecureError):
+            sec.invoke(self.store,self.dpapi,POST,acknowledge=["a"*64])
     def test_output_leak_and_process_error_both_wipe_decrypted_bytes(self):
         self.enroll()
         def leak(argv,**kw):

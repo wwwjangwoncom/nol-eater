@@ -29,7 +29,7 @@ data source ID are not interchangeable.
 | `op=post, speakers, entry` | Offline preview. Return exact scoped dedup SHA and proposed payload, no token or HTTP needed. |
 | Same post input plus CLI `--approve-sha256 <reviewed_sha> --journal <private_durable_sqlite_path>` | Exact approval, live data-source/property/option checks, remote dedup query, durable local claim, one create, then remote readback by dedup hash and page ID. |
 
-Listen for quiet poll exit **1**, success **0**, hard failure **2**, or partial legacy diagnostic **3**. Persist returned
+Listen for quiet poll exit **1**, success **0**, hard failure **2**, partial unknown legacy diagnostic **3**, or acknowledged-only partial monitor **4**. Persist returned
 cursor and seen map together only after upstream processing succeeds. Re-scan
 with a null cursor and retained seen map for late records when appropriate. The
 adapter fails closed on missing/malformed pages, duplicate IDs, cursor cycles,
@@ -170,3 +170,47 @@ or checkpoint these advisory observations. Repairing a row allows the next
 complete poll to return changes normally. Scope, pagination, identity and
 network errors remain hard failures without partial data. Ordinary complete
 non-legacy snapshots return the unchanged deterministic node output.
+
+
+### Explicit quarantine acknowledgement for ongoing monitoring
+
+A malformed row remains invalid and is never processed as a room instruction.
+The diagnostic contains its verified page ID, authoritative last_edited_time
+(when valid), field/reason and SHA-256 fingerprint bound to source, page ID,
+exact edited time and provider property data. No raw malformed content is exposed.
+For non-text Detail containing Notion mentions, only their bounded recognized
+type placeholders are shown with display-only provenance; mention text, IDs
+and links are not followed or converted into commands.
+
+An operator may acknowledge the **exact currently observed fingerprint** with
+a dedicated CLI flag; this is local monitoring state only, not a Notion page
+update, completion, approval of the malformed instruction, or write permission.
+The secure Windows launcher stores the metadata-only SQLite ledger in its
+existing per-source private directory. Acknowledgements are accepted only when
+the fingerprint matches the fresh verified snapshot:
+
+```powershell
+python src/cli/notion_secure_windows.py run --source <approved-source-uuid> --ack-quarantine-sha256 <reviewed-fingerprint>
+```
+
+Supply an ordinary poll/status JSON on stdin; repeat the flag for separately
+reviewed rows. The adapter CLI can also use an explicitly selected local
+--quarantine-ledger path. No ledger file is created by a read without a new
+acknowledgement. No token is stored in the ledger. A changed edit time or even
+changed properties in the same millisecond invalidates the prior fingerprint.
+
+When every malformed revision is acknowledged, exit 4 means **known partial
+monitor**, not full success or quiet. Diagnostics and partial count labels remain
+visible. A poll can return valid changes with checkpoint_safe=true and
+monitor_ready=true; acknowledged malformed rows never enter changes or seen.
+Valid work still requires normal authorization and ticket deduplication.
+If any unknown malformed revision exists, exit 3 applies: observations remain
+advisory, no actions, no cursor/seen advancement. Repaired quarantined rows
+with a strictly newer authoritative revision are recovered even behind the
+previous cursor and deduplicated via seen; ambiguous same-time/regressed
+revisions remain blocked. Preserve both local acknowledgement ledger and
+caller cursor/seen; never silently acknowledge a future revision.
+
+The Windows subprocess transport explicitly emits UTF-8 and tests close SQLite
+connections even when assertions fail, avoiding CP949 decoding errors and
+Windows locked temporary database cleanup.

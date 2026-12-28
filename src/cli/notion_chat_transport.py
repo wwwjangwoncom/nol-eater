@@ -1,6 +1,7 @@
 """Opt-in stdlib Notion transport. The deterministic room node stays offline."""
 import argparse
 from contextlib import closing
+from pathlib import Path
 import hmac
 import json
 import os
@@ -208,9 +209,14 @@ class Adapter:
             db.execute("UPDATE writes SET page=? WHERE source=? AND hash=?", (pid,self.source,fingerprint))
         return {"op":"post","state":"created","page_id":pid,"dedup_sha256":fingerprint,"create_attempted":True}
 
-    def run(self, request, *, approval=None, journal_path=None):
+    def run(self, request, *, approval=None, journal_path=None, quarantine_ledger=None, acknowledge=()):
         args = source_input(request,self.source)
+        require(isinstance(acknowledge,(tuple,list)) and len(acknowledge)<=1000 and
+                all(isinstance(x,str) and HASH.fullmatch(x) for x in acknowledge)
+                and len(set(acknowledge))==len(acknowledge),"Invalid quarantine acknowledgements")
+        require(not acknowledge or quarantine_ledger,"Quarantine acknowledgements require a local ledger")
         if args["op"] == "post":
+            require(quarantine_ledger is None and not acknowledge,"No quarantine flags on post")
             proposed = room.run(room.NODE,args)
             if approval is None:
                 return {"op":"post","state":"preview","dedup_sha256":proposed["dedup_sha256"],"payload":proposed["payload"]}
@@ -220,7 +226,7 @@ class Adapter:
         require(approval is None and journal_path is None, "Write flags only allowed for post")
         props = self.schema()
         allowed = room.speakers(args["speakers"])
-        return read_snapshot(args,self.query(props),allowed,props)
+        return read_snapshot(args,self.query(props),allowed,props,self.source,quarantine_ledger,acknowledge)
 
 
 def resolve_schema(data, source, *, require_dedup=False):
@@ -377,12 +383,91 @@ def unpack(page, allowed, props):
         raise RowDataError(pid,"room_contract","invalid_required_value") from None
 
 
-def read_snapshot(args, pages, allowed, props):
-    """Display known valid rows without treating uncertain pages as checkpointed.
+def quarantine_diagnostic(page, source, error, props):
+    """Metadata and exact revision digest only; never expose raw invalid data."""
+    row=dict(error.diagnostic)
+    try:
+        edited=room.stamp(page.get("last_edited_time"))
+    except (ValueError,TypeError,OverflowError):
+        edited=None
+    fingerprint=None
+    if edited is not None:
+        fingerprint=room.digest({"source":source,"page_id":row["page_id"],"edited":edited,
+                                  "field":row["field"],"reason":row["reason"],
+                                  "created_time":page.get("created_time"),"properties":page.get("properties")})
+    row.update(last_edited_time=edited,fingerprint=fingerprint,acknowledgeable=fingerprint is not None)
+    if row["field"]=="Detail":
+        properties=page.get("properties")
+        prop=properties.get(props["Detail"]["name"]) if isinstance(properties,dict) else None
+        pieces=prop.get("rich_text") if isinstance(prop,dict) else None
+        if isinstance(pieces,list):
+            kinds=[]
+            for piece in pieces[:100]:
+                if isinstance(piece,dict) and piece.get("type")=="mention":
+                    value=piece.get("mention")
+                    kind=value.get("type") if isinstance(value,dict) else None
+                    kinds.append(kind if kind in ("user","page","database","date","link_preview","template_mention","custom_emoji") else "unrecognized")
+            if kinds: row["display_only_mentions"]={"provenance":"notion_rich_text_mention_types","types":kinds}
+    return row
 
-    Adapter queries have already verified complete pagination, page identity and
-    scope; those errors are NOT caught here. Only row content can be quarantined.
-    """
+
+def quarantine_records(path, source, invalid, acknowledge):
+    """Only explicit operator flags can modify this source-bound local ledger."""
+    if path is None: return {}
+    require(isinstance(path,(str,os.PathLike)) and bool(os.fspath(path)) and os.fspath(path)!=":memory:",
+            "A durable quarantine ledger is required")
+    path=Path(path)
+    require(not path.is_symlink() and (not path.exists() or path.is_file()),"Invalid quarantine ledger path")
+    live={v["fingerprint"]:v for v in invalid if v["acknowledgeable"]}
+    require(all(h in live for h in acknowledge),"Quarantine acknowledgement does not match this fresh snapshot")
+    if not path.exists() and not acknowledge: return {}
+    connector=sqlite3.connect(path) if acknowledge else sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True)
+    with closing(connector) as db, db:
+        if acknowledge:
+            db.execute("CREATE TABLE IF NOT EXISTS quarantine (source TEXT, page_id TEXT, edited TEXT, fingerprint TEXT, PRIMARY KEY(source,page_id,edited,fingerprint))")
+            db.executemany("INSERT OR IGNORE INTO quarantine VALUES (?,?,?,?)",
+                           [(source,live[h]["page_id"],live[h]["last_edited_time"],h) for h in acknowledge])
+        rows=db.execute("SELECT page_id,edited,fingerprint FROM quarantine WHERE source=? LIMIT 10001",(source,)).fetchall()
+        require(len(rows)<=10000,"Quarantine ledger exceeds history limit")
+        result={}
+        for pid,edited,fingerprint in rows:
+            require(identifier(pid)==pid and room.stamp(edited)==edited and isinstance(fingerprint,str) and
+                    HASH.fullmatch(fingerprint),"Malformed quarantine ledger")
+            result.setdefault(pid,set()).add((edited,fingerprint))
+        return result
+
+
+def recover_changes(result, valid, history, args):
+    """Recover valid repaired revisions even when behind another row's cursor."""
+    if args["op"]!="poll": return []
+    conflicts=[]
+    changes={c["row"]["page_id"]:c for c in result["changes"]}
+    for row in valid:
+        pid=row["page_id"]
+        if pid not in history: continue
+        last=max(time for time,_ in history[pid])
+        current=row["last_edited_time"]
+        already=args.get("seen",{}).get(pid)
+        if already is not None: already=room.stamp(already)
+        if current<=last or (already is not None and already>current):
+            conflicts.append({"page_id":pid,"last_edited_time":current,
+                              "last_acknowledged_time":last,"reason":"ambiguous_repaired_revision"})
+            continue
+        if already==current: continue
+        candidate=changes.get(pid)
+        if candidate is None:
+            candidate={"kind":"edited","row":row}
+            changes[pid]=candidate
+        candidate["quarantine_recovered"]=True
+        result["seen"][pid]=current
+    result["changes"]=sorted(changes.values(),key=lambda change:room.key(change["row"]))
+    result["count"]=len(changes)
+    result["should_fire"]=bool(changes)
+    result["quiet"]=not changes
+    return conflicts
+
+
+def read_snapshot(args, pages, allowed, props, source, ledger=None, acknowledge=()):
     valid=[];invalid=[];fallbacks=[]
     for page in pages:
         try:
@@ -390,14 +475,15 @@ def read_snapshot(args, pages, allowed, props):
             valid.append(row)
             if fallback is not None: fallbacks.append(fallback)
         except RowDataError as exc:
-            invalid.append(exc.diagnostic)
+            invalid.append(quarantine_diagnostic(page,source,exc,props))
+    history=quarantine_records(ledger,source,invalid,acknowledge)
+    for row in invalid:
+        row["acknowledged"]=(row["last_edited_time"],row["fingerprint"]) in history.get(row["page_id"],set())
     result=room.run(room.NODE,{**args,"rows":valid})
-    if not invalid and not fallbacks:
-        return result  # existing exact pure-engine output/hash for normal reads
-    # The deterministic node never receives or emits the transport-only metadata.
+    if not invalid and not fallbacks and not history: return result
     result.pop("result_sha256")
+    conflicts=recover_changes(result,valid,history,args)
     fallback_ids={v["page_id"] for v in fallbacks}
-    # Annotate fallback directly beside any displayed timestamp, not just a list.
     if args["op"]=="status":
         for row in result["pending_instructions"]:
             if row["page_id"] in fallback_ids:
@@ -406,21 +492,30 @@ def read_snapshot(args, pages, allowed, props):
         for change in result["changes"]:
             if change["row"]["page_id"] in fallback_ids:
                 change["row"]["timestamp_provenance"]="notion_created_time_fallback"
-    result.update(snapshot_complete=not invalid, queried_row_count=len(pages),
+    unknown=[row for row in invalid if not row["acknowledged"]]
+    complete=not invalid and not conflicts
+    ready=not unknown and not conflicts
+    result.update(snapshot_complete=complete, queried_row_count=len(pages),
                   valid_row_count=len(valid), invalid_row_count=len(invalid),
+                  acknowledged_quarantine_count=len(invalid)-len(unknown),
+                  unacknowledged_quarantine_count=len(unknown),
                   invalid_rows=sorted(invalid,key=lambda x:x["page_id"]),
-                  timestamp_fallbacks=sorted(fallbacks,key=lambda x:x["page_id"]))
-    if invalid:
-        result.update(automation_safe=False)
+                  timestamp_fallbacks=sorted(fallbacks,key=lambda x:x["page_id"]),
+                  quarantine_recovery_conflicts=sorted(conflicts,key=lambda x:x["page_id"]))
+    if not complete:
+        result.update(automation_safe=ready,monitor_ready=ready)
         if args["op"]=="poll":
-            # Preserve exact caller cursor/seen. Valid observations stay visible
-            # separately; no action/acknowledgement can consume partial changes.
-            result.update(advisory_observed_changes=result["changes"],
-                          advisory_observed_count=result["count"],
-                          changes=[],count=0,cursor=args["cursor"],seen=args.get("seen",{}),
-                          quiet=False,should_fire=False,checkpoint_safe=False)
+            result["quiet"]=False
+            result["checkpoint_safe"]=ready
+            if not ready:
+                result.update(advisory_observed_changes=result["changes"],
+                            advisory_observed_count=result["count"],
+                            changes=[],count=0,cursor=args["cursor"],seen=args.get("seen",{}),
+                            should_fire=False)
         else:
             result["counts_partial"]=True
+    elif args["op"]=="poll":
+        result.update(checkpoint_safe=True,monitor_ready=True)
     return room.seal(result)
 
 
@@ -439,10 +534,14 @@ def source_input(request, source):
 
 
 def main():
+    if hasattr(sys.stdout,"reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr,"reconfigure"): sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source",required=True)
     parser.add_argument("--approve-sha256",help="Explicitly approve the exact preview hash; never put this in input JSON")
     parser.add_argument("--journal",help="Private durable SQLite filename shared by all local writers")
+    parser.add_argument("--quarantine-ledger",help="Private local SQLite ledger for exact row acknowledgements")
+    parser.add_argument("--ack-quarantine-sha256",action="append",default=[],help="Locally acknowledge exact current quarantine fingerprint; no external write")
     ns = parser.parse_args()
     try:
         raw=sys.stdin.buffer.read(MAX_INPUT+1)
@@ -451,16 +550,17 @@ def main():
         source=identifier(ns.source)
         allow=os.environ.get("NOL_NOTION_ALLOWED_SOURCES","").split(",")
         if isinstance(request,dict) and request.get("op")=="preflight":
-            require(ns.approve_sha256 is None and ns.journal is None,"No write flags on preflight")
+            require(ns.approve_sha256 is None and ns.journal is None and ns.quarantine_ledger is None and not ns.ack_quarantine_sha256,"No write flags on preflight")
             # Only the fact of a secure token being supplied enters the pure node.
             result=connection_preflight(source,allow if allow!=[""] else [],
                                         bool(os.environ.get("NOL_NOTION_TOKEN")),request)
         else:
             preview=isinstance(request,dict) and request.get("op")=="post" and ns.approve_sha256 is None
             transport=None if preview else HTTPS(os.environ.get("NOL_NOTION_TOKEN"))
-            result=Adapter(source,allow,transport).run(request,approval=ns.approve_sha256,journal_path=ns.journal)
+            result=Adapter(source,allow,transport).run(request,approval=ns.approve_sha256,journal_path=ns.journal,
+                                                       quarantine_ledger=ns.quarantine_ledger, acknowledge=ns.ack_quarantine_sha256)
         print(json.dumps(result,ensure_ascii=False))
-        if result.get("snapshot_complete") is False: return 3
+        if result.get("snapshot_complete") is False: return 4 if result.get("monitor_ready") else 3
         return 1 if result.get("quiet") else 0
     except TransportError as e:
         print(str(e),file=sys.stderr)

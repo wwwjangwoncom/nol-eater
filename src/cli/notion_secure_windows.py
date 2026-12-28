@@ -151,6 +151,7 @@ class Store:
                 resolved.is_relative_to(local.resolve()),"Credential directory must be outside repository")
         self.path=self.directory/(self.source+".dpapi")
         self.journal=self.directory/(self.source+".sqlite")
+        self.quarantine=self.directory/(self.source+".quarantine.sqlite")
 
     def check_dirs(self, create=False):
         for directory in (self.directory.parent,self.directory):
@@ -225,10 +226,12 @@ def status(store):
             "note":"Encrypted file presence does not establish a valid token or Notion access."}
 
 
-def command(store, request, approval):
+def command(store, request, approval, acknowledge=()):
     require(isinstance(request,dict) and request.get("op") in ("preflight","poll","status","post"),
             "Invalid Notion operation")
     op=request["op"]
+    require(isinstance(acknowledge,(list,tuple)) and all(isinstance(h,str) and re.fullmatch(r"[0-9a-f]{64}",h) for h in acknowledge), "Invalid quarantine acknowledgement hash")
+    require(not acknowledge or op in ("poll","status"), "Quarantine acknowledgement requires poll or status")
     require(approval is None or (op=="post" and re.fullmatch(r"[0-9a-f]{64}",approval)),
             "Post approval must bind the exact preview SHA-256")
     # Isolated mode excludes script directory from sys.path; the fixed bootstrap
@@ -243,11 +246,16 @@ def command(store, request, approval):
         expected=transport.Adapter(store.source,[store.source],None).run(request)["dedup_sha256"]
         require(approval==expected,"Post approval does not match the preview")
         argv+=["--approve-sha256",approval,"--journal",str(store.journal_for_post())]
+    if op in ("poll","status"):
+        require(store.present(),"No credential enrolled for exact source")
+        safe_node(store.quarantine,False)
+        argv+=["--quarantine-ledger",str(store.quarantine)]
+        for fingerprint in acknowledge: argv+=["--ack-quarantine-sha256",fingerprint]
     return argv,needs_token
 
 
-def invoke(store, dpapi, request, approval=None, *, runner=subprocess.run, environ=None):
-    argv,needs_token=command(store,request,approval)
+def invoke(store, dpapi, request, approval=None, *, acknowledge=(), runner=subprocess.run, environ=None):
+    argv,needs_token=command(store,request,approval,acknowledge)
     source_env=os.environ if environ is None else environ
     # Limited Windows runtime variables: never inherit API keys, proxy or Python path.
     env={key:source_env[key] for key in SAFE_ENV if key in source_env}
@@ -287,10 +295,11 @@ def main():
     parser.add_argument("action",choices=("setup","status","dry-run","run"))
     parser.add_argument("--source",required=True,help="Exact approved data-source UUID")
     parser.add_argument("--approve-sha256",help="Explicit exact-post approval, never a credential")
+    parser.add_argument("--ack-quarantine-sha256",action="append",default=[],help="Acknowledge exact quarantine revision locally; never posts to Notion")
     args=parser.parse_args()
     try:
         require(os.name=="nt","Windows current-user DPAPI required; unsupported platform")
-        require(args.action=="run" or args.approve_sha256 is None,"Approval flag belongs only to run")
+        require(args.action=="run" or args.approve_sha256 is None and not args.ack_quarantine_sha256,"Approval and acknowledgement flags belong only to run")
         store=Store(known_local_appdata(),args.source)
         if args.action=="setup":
             enroll(store,WindowsDPAPI())
@@ -302,7 +311,7 @@ def main():
         raw=sys.stdin.buffer.read(transport.MAX_INPUT+1)
         require(len(raw)<=transport.MAX_INPUT,"Input exceeded Notion adapter size limit")
         request=json.loads(raw)
-        code,out,err=invoke(store,WindowsDPAPI(),request,args.approve_sha256)
+        code,out,err=invoke(store,WindowsDPAPI(),request,args.approve_sha256,acknowledge=args.ack_quarantine_sha256)
         sys.stdout.buffer.write(out)
         sys.stderr.buffer.write(err)
         return code
