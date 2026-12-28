@@ -17,6 +17,45 @@ CORE_PIN = "7ffe6a9d13cdcea162cd869b74b16a1c599dadbb62452526bea87c054f22b679"
 UNIVERSE = "NOL-EATER CLI verified examples"
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
+AUTOMATION_PINS = {
+    "automation_priority.py": "04e693c8d8d61bb13120a63e7818f5dd84cc96b8c828bdb3d3a20338525a4455",
+    "automation_secondary.py": "39008ff342844bb39169b274afec730887ddb6b36e11fe3b16feee1e6ca8d9a4",
+}
+
+def automation_registry():
+    import types
+    nodes={}
+    for name,pin in AUTOMATION_PINS.items():
+        file=ROOT/"src"/"cli"/name
+        try:
+            if file.is_symlink() or not file.is_file(): fail("INTEGRITY","Cannot read pinned automation source")
+            source=file.read_bytes().decode("utf-8").replace("\r\n","\n")
+        except (OSError,UnicodeError):
+            fail("INTEGRITY","Cannot read pinned automation source")
+        if sha(source)!=pin: fail("INTEGRITY","Automation source SHA-256 mismatch")
+        module=types.ModuleType(name.removesuffix(".py"))
+        module.__file__=str(file)
+        exec(compile(source,str(file),"exec"),module.__dict__)
+        for node_id in module.IDS:
+            if not isinstance(node_id,str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{1,120}\.v1",node_id) or node_id in nodes: fail("INTEGRITY","Duplicate or invalid automation node ID")
+            nodes[node_id]=(module,pin)
+    return nodes
+
+def describe_automation(node_id,entry):
+    module,pin=entry
+    return {**module.describe(node_id),"id":node_id,"source_sha256":pin,"backend":"python-automation","extra_llm_calls":0}
+
+def bounded_automation_input(data):
+    stack=[(data,0)];count=0
+    while stack:
+        value,depth=stack.pop();count+=1
+        if depth>30 or count>30000: fail("SCHEMA","Automation input too large")
+        if isinstance(value,dict):
+            if any(k in ("__proto__","prototype","constructor") for k in value): fail("SCHEMA","Forbidden field")
+            stack.extend((x,depth+1) for x in value.values())
+        elif isinstance(value,list): stack.extend((x,depth+1) for x in value)
+        elif isinstance(value,str) and len(value)>32768: fail("SCHEMA","Automation string too large")
+        elif type(value) in (int,float) and not math.isfinite(value): fail("SCHEMA","Non-finite automation value")
 
 def qa_registry():
     import types
@@ -144,6 +183,17 @@ def run(node_id, data, backend="python"):
     if backend not in ("python", "rust", "cpp"):
         fail("UNSUPPORTED", "Unknown backend")
     if not node_id.startswith("demo."):
+        automation=automation_registry()
+        if node_id in automation:
+            if backend!="python": fail("UNSUPPORTED","Automation nodes support only Python")
+            bounded_automation_input(data)
+            start=time.perf_counter()
+            try:
+                result=automation[node_id][0].run(node_id,data)
+                canonical=json.dumps(result,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False)
+            except (ValueError,TypeError,OverflowError,RecursionError,KeyError):
+                fail("SCHEMA","Invalid bounded automation input")
+            return dict(node_id=node_id,result={"type":"object","value":result},result_sha256=sha(canonical),duration_ms=round((time.perf_counter()-start)*1000,3),backend="python-automation",extra_llm_calls=0)
         qa = qa_registry()
         if node_id not in qa.IDS:
             fail("UNKNOWN_NODE", "Node is not in pinned registries")
@@ -206,6 +256,7 @@ def parse_json(value):
             result[key]=item
         return result
     try:
+        if len(value)>2_000_000: raise ValueError('Input too large')
         return json.loads(value, parse_int=float, parse_float=float, parse_constant=reject_constant, object_pairs_hook=unique_keys)
     except ValueError:
         fail("JSON", "Input must be valid JSON")
@@ -214,15 +265,22 @@ def parse_json(value):
 def main(args):
     if args == ["list"]:
         return dict(registry_sha256=PIN, universe=UNIVERSE, nodes=[describe(n) for n in registry()])
+    if args == ["list","--automation"]:
+        nodes=automation_registry()
+        return {"automation_source_sha256":AUTOMATION_PINS,"nodes":[describe_automation(n,nodes[n]) for n in sorted(nodes)]}
     if args in (["list","--qa"],["list","--all"]):
         qa=qa_registry()
         nodes=[qa.describe(n) for n in qa.IDS]
         if args[-1]=="--all":
-            nodes=[describe(n) for n in registry()]+nodes
+            automation=automation_registry()
+            nodes=[describe(n) for n in registry()]+nodes+[describe_automation(n,automation[n]) for n in sorted(automation)]
+            return {"qa_source_sha256":QA_PIN,"automation_source_sha256":AUTOMATION_PINS,"nodes":nodes}
         return {"qa_source_sha256":QA_PIN,"nodes":nodes}
     if len(args) == 2 and args[0] == "inspect":
         if args[1].startswith("demo."):
             return describe(get(args[1]))
+        automation=automation_registry()
+        if args[1] in automation: return describe_automation(args[1],automation[args[1]])
         qa=qa_registry()
         if args[1] not in qa.IDS:
             fail("UNKNOWN_NODE","Node is not in pinned registries")
