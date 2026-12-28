@@ -1,0 +1,14 @@
+{
+  "approved": true,
+  "idea": {
+    "ko": "예시 문장.",
+    "en": "An example slogan."
+  },
+  "artifacts": {
+    "brand_voice_md": "# Example brand voice\n\n",
+    "readme_md": "# Example README\n",
+    "profile_draft_md": "",
+    "promo_pack": {"schema": "nol-promo-pack/1", "version": 0, "ideas": []}
+  },
+  "change_log": []
+}

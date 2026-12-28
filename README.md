@@ -139,3 +139,9 @@ sh ./check.sh
 The eleven nodes and the selector use the hash-pinned Python automation registry; `list --all` includes the legacy arithmetic/QA registries too. JS CLI/MCP still run the two actual registered arithmetic nodes and support explicit-metadata reuse there; they do not pretend to invoke the new Python-only nodes. The optional GUI nudge hook is source-only and end-to-end GUI behavior is unverified. No automatic workflow history collection, implicit repeat detection, persistent learning, automatic node build, paid model dispatch, or subscription quota retrieval is implemented. Explicit caller-supplied workflow counts are unverified metadata, not observed behavior.
 
 See [T10 automation contracts and replay](docs/AUTOMATION_T10.md), [priority fixtures](AUTOMATION-PRIORITY.md), [route selector](docs/agent-cli-route.md), and [workflow reuse](docs/COMPOUND_WORKFLOW.md).
+
+## Brand slogan
+
+**AI도 솔직히 딸깍하게 해주고 싶다.**
+
+**Let AI click once too.**
