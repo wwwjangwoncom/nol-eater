@@ -51,6 +51,7 @@ add(n.FETCH,{**gh,'http_status':True},ok=False)
 runner="import {run} from './src/cli/community_reply.mjs';let d=JSON.parse(process.argv[1]);try{process.stdout.write(JSON.stringify(run(d[0],d[1])))}catch{process.exit(1)}"
 hashes={}
 rust="--rust" in sys.argv
+cpp="--cpp" in sys.argv
 for id,v,status,ok in cases:
  try:a=n.run(id,v)
  except ValueError:a=None
@@ -63,8 +64,15 @@ for id,v,status,ok in cases:
   if ok:
    rr=json.loads(z.stdout);assert rr["backend"]=="rust-native-automation" and rr["result"]["value"]==a and rr["extra_llm_calls"]==0,(id,a,rr)
    assert rr["result_sha256"]==hashlib.sha256(json.dumps(a,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+ if cpp:
+  binary=ROOT/"src/cli/native/bin"/("nol_automation_cpp.exe" if sys.platform=="win32" else "nol_automation_cpp")
+  z=subprocess.run([str(binary),id],input=json.dumps(v,ensure_ascii=False),capture_output=True,encoding="utf8",timeout=20)
+  assert (z.returncode==0)==ok,(id,v,z.stdout)
+  if ok:
+   rr=json.loads(z.stdout);assert rr["backend"]=="cpp-automation" and rr["result"]["value"]==a and rr["extra_llm_calls"]==0,(id,a,rr)
+   assert rr["result_sha256"]==hashlib.sha256(json.dumps(a,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
  if ok:
   b=json.loads(p.stdout);assert a==b,(id,a,b);assert a['status']==status and a['publication_authorized'] is False and a['external_actions']==0 and a['extra_llm_calls']==0
   assert a['result_sha256']==hashlib.sha256(json.dumps({k:x for k,x in a.items() if k!='result_sha256'},sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
   hashes.setdefault(id,a['result_sha256'])
-print(json.dumps({'status':'PASS','cases':len(cases),'python_js_cases':len(cases)*2,'rust_cases':len(cases) if rust else 0,'total_language_cases':len(cases)*(3 if rust else 2),'fixture_hashes':hashes,'external_actions':0,'extra_llm_calls':0}))
+print(json.dumps({'status':'PASS','cases':len(cases),'python_js_cases':len(cases)*2,'rust_cases':len(cases) if rust else 0,'cpp_cases':len(cases) if cpp else 0,'total_language_cases':len(cases)*(2+int(rust)+int(cpp)),'fixture_hashes':hashes,'external_actions':0,'extra_llm_calls':0}))
