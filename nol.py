@@ -18,6 +18,7 @@ UNIVERSE = "NOL-EATER CLI verified examples"
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
 AUTOMATION_PINS = {
+    "automation_calendar_lead.py": "cb34f668a1b3632229aba45dfc25cc102dc8a20b33cd57c05d70dc8912439f1f",
     "automation_priority.py": "04e693c8d8d61bb13120a63e7818f5dd84cc96b8c828bdb3d3a20338525a4455",
     "automation_secondary.py": "39008ff342844bb39169b274afec730887ddb6b36e11fe3b16feee1e6ca8d9a4",
 }
