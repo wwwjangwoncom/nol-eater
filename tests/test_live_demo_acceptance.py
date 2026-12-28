@@ -93,7 +93,7 @@ try:
         severed=step(page,"""() => {
           const r=window.demoV3.liveRunner;r.resetPipeline();r.detach('e2');return r.runPipeline();
         }""")
-        executed=[x.get("uid") for x in severed.get("trace",[]) if x.get("status")=="OK"]
+        executed=[x.get("uid") for x in severed.get("trace",[]) if x.get("status") in ("OK","REUSED")]
         check("disconnected_middle_wire",severed.get("status")!="PASS" or ("n3" not in executed and "n4" not in executed),
               {"executed_uids":executed,"receipt":severed})
         # Multi-input single-port sink: second edge must safely reject OR deterministic explicit semantics.
@@ -154,14 +154,15 @@ try:
         final_lod=run(page,"""() => ({stats:window.demoV3.lod100k.getStats(),hud:document.querySelector('#lodHud').textContent})""")
         if args.out:page.screenshot(path=str(args.out/"lod_zoom.png"),full_page=True)
         # Zero visible nodes (if reported by app) may be valid spatially but must offer recovery status/navigation.
-        visible_val=final_lod["stats"].get("visibleNodes",final_lod["stats"].get("renderedNodes",None))
+        visible_val=final_lod["stats"].get("visibleNodes",final_lod["stats"].get("visibleRendered",final_lod["stats"].get("renderedNodes",None)))
         if visible_val is None:
             match=re.search(r'drawn ([\d,]+) pts',final_lod['hud'])
             if match:visible_val=int(match.group(1).replace(',',''))
-        recovery=bool(final_lod["hud"] and any(word in final_lod["hud"].lower() for word in ("empty","reset","zoom out","navigate","no nodes")))
+        recovery_ui=run(page,"""() => {const r=document.querySelector('[data-testid=lod-empty-recovery]');return r&&!r.hidden?{text:r.textContent,reset:!!r.querySelector('button')}:null}""")
+        recovery=bool(recovery_ui and recovery_ui.get('reset')) or bool(final_lod["hud"] and any(word in final_lod["hud"].lower() for word in ("empty","reset","zoom out","navigate","no nodes")))
         check("empty_space_zoom_recovery",visible_val is not None and (visible_val>0 or recovery),
               {"wire_zoom":zoom,"universe_before":initial,"universe_after":universe,
-               "lod_before":initial_lod,"lod_after":final_lod,"visible_value":visible_val,"recovery_text":recovery})
+               "lod_before":initial_lod,"lod_after":final_lod,"visible_value":visible_val,"recovery_text":recovery,"recovery_ui":recovery_ui})
 
         # A presentation group is a nondestructive reusable reference, not a new flattened program.
         superinfo=step(page,"""() => {
@@ -214,6 +215,7 @@ result=json.dumps(report,ensure_ascii=False,indent=2)
 if args.out:(args.out/"receipt.json").write_text(result+"\n",encoding="utf8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
 if args.strict and report["failed"]:sys.exit(1)
+
 
 
 
