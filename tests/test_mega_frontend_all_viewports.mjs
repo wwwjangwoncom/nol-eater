@@ -107,7 +107,7 @@ try {
   for (const vp of viewports) {
     await call('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.mobile });
 
-    // 1. Verify docs/index.html (Landing + 5 Examples + EN/KR + High Contrast + CSP)
+    // 1. Verify docs/index.html (Landing + 10 Examples + EN/KR + High Contrast + CSP)
     await call('Page.navigate', { url: base + 'index.html' });
     await waitFor('window.landingReady === true');
     await sleep(120);
@@ -122,13 +122,13 @@ try {
     }))()`);
     assert.equal(landEn.hero, 'Let AI click once too.');
     assert.equal(landEn.hasCsp, true);
-    assert.equal(landEn.examples, 5);
+    assert.equal(landEn.examples, 10);
     assert.equal(landEn.ghHref, 'https://github.com/wwwjangwoncom/nol-eater');
     assert.equal(landEn.overflowX, false, `${vp.name} landing EN horizontal overflow`);
     assert.equal(landEn.brokenGlyphs, false);
 
-    // Click all 5 example cards & verify SHA-256
-    for (let i = 0; i < 5; i++) {
+    // Click all 10 example cards & verify SHA-256
+    for (let i = 0; i < 10; i++) {
       await evalJS(`document.querySelectorAll('.ex-card')[${i}].click(); true`);
       const shaOk = await evalJS(`/^[a-f0-9]{64}$/.test(document.querySelector('.ex-sha code')?.textContent?.trim() || '')`);
       assert.equal(shaOk, true, `${vp.name} example ${i} SHA-256 invalid`);
