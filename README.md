@@ -40,9 +40,9 @@ results below are from that actual run, not a speed guarantee. It updates
 
 | What was checked | Observed result | Evidence / scope |
 |---|---|---|
-| 13 deterministic automation nodes across Python, JS, Rust and C++ | 13 × 4 corresponding fixture results with matching SHA-256 (52 runs); native Rust 57/57 positive/negative parity checks | [Four-runtime fixture mode](MULTILANG-ORCHESTRATOR.md), [Rust evidence](docs/RUST_AUTOMATION_STATUS.md), [C++ adapter receipt](CPP-ADAPTER-PARITY.json). Fixed synthetic contracts, not all programs or languages. |
+| 13 deterministic automation nodes across Python, JS, Rust and C++ | 52/52 language × fixture combinations matched expected SHA-256 across two hosts; native Rust 57/57 positive/negative parity checks | [Four-runtime fixture mode](MULTILANG-ORCHESTRATOR.md), [Rust evidence](docs/RUST_AUTOMATION_STATUS.md), [C++ adapter receipt](CPP-ADAPTER-PARITY.json). Latest base `8d6b04c`: Linux Python/JS/C++ each 13/13; Windows Python/JS/Rust each 13/13. Python and JS overlap across hosts, so 52 distinct language × fixture combinations, not four lanes on one host. Fixed synthetic contracts, not all programs or languages. |
 | Independent Linux Python validation | Pickle reported 30/30, 0.05–0.34 ms core and 45–52 ms CLI elapsed | Separate device and fixture set; not an overall IDE speed or an invoice comparison. |
-| Independent Windows verification | 38 passed, 2 platform skips | Platform skips are not passes; separate test run from the 13 × 4 parity checks. |
+| Independent Windows verification | 40 tests: 38 passed, 2 platform skips | Platform skips are not passes; separate test run from the 13 × 4 parity checks. |
 | Real Notion integration | Authorized real API message posting and repeat dedup verified; monitor received 39 rows: 37 accepted as valid, 2 explicitly quarantined | [Transport, authorization and quarantine contract](docs/notion-chat-room.md). Private data, credentials and raw message content are not published. |
 | Silent-bug prevention | A shortened simulation claimed 100% buildings cleared at 300/400 ticks; pinned replay rejected it with `NOL_INCOMPLETE_TICKS` | Rerun `node bench.mjs`; no external model call. |
 | Reuse after an edit | Seven-example local replay: 296.63 ms full, 138.92 ms affected-only, 5.76 ms restore (median of 12 warm trials); matching output proofs | Measured on Linux x64 Node 24.24.0 at base `8d6b04c`: 2.14× and 51.46× respectively. This checkout lacked a native engine binary, so native isolation was skipped. |
@@ -50,9 +50,39 @@ results below are from that actual run, not a speed guarantee. It updates
 
 The local deterministic runs require **zero additional LLM calls**. They do
 not prove that an AI subscription is unlimited, free to call, or that every
-workflow achieves a particular token saving. Video-rendering throughput and
-long-duration live bot reliability are separate claims and are not part of
-this public quickstart's verification.
+workflow achieves a particular token saving. The separately reported media workflow below is not part of this public quickstart's verification. Long-duration live bot reliability is not established by these checks.
+
+## The killer comparison: stop paying to ask the same question
+
+Imagine making another product video. In a normal chat-driven VS Code workflow,
+an AI may need to reconstruct the FFmpeg command, subtitle timing, contact
+overlay, quality checks and face-presence review instructions each time.
+Each repeated AI request can consume another model turn and tokens. VS Code
+can also run a saved script or task without calling AI; the difference here
+is that NOL-EATER makes the reusable capability itself an addressable,
+version-pinned workflow.
+
+In a separate real media workflow, a six-node chain was assembled once and
+executed again on identical inputs. The project operator reported **44.85
+seconds** for the identical-input rerun, **zero runtime LLM calls**, and an
+identical output SHA-256. This is a reported local runtime observation,
+not an independently reproduced public benchmark or a guarantee of visual
+privacy. Face-presence checks and final content review still require the
+appropriate verification and approval. Private footage is not included here.
+
+| Scenario | Repeated prompt-based workflow | Saved deterministic NOL chain |
+|---|---|---|
+| First assembly | Design, implement and validate the workflow | Design, implement and validate the workflow; setup cost not measured |
+| 2 total executions | 1 repeat may require another model turn | 1 deterministic rerun, no runtime LLM required for this pinned chain |
+| 10 total executions | 9 repeats may require model turns | 9 deterministic reruns, no runtime LLM required for this pinned chain |
+| 50 total executions | 49 repeats may require model turns | 49 deterministic reruns, no runtime LLM required for this pinned chain |
+
+This is **illustrative amortization**, not a measured A/B token, billing or
+wall-time comparison. The first assembly cost, maintenance, compute time and
+human review remain real. Changed requirements or a new judgment call may
+require AI again. These repeated execution counts are scenarios, not 2/10/50
+observed media reruns. A saved ordinary script can achieve similar deterministic
+reuse; the point is to make verified reuse the default building block for AI.
 
 [Public challenge](LEADERBOARD.md) · [Automation contracts](docs/AUTOMATION_T10.md)
 · [Compound workflow reuse](docs/COMPOUND_WORKFLOW.md) · [CLI/MCP details](#cli--mcp-isolated-preview--not-a-release)
