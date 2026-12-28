@@ -24,6 +24,12 @@ ORIGIN = "https://api.notion.com/v1"
 SCHEMA = {"Message":"title", "Speaker":"select", "Type":"select", "Status":"select",
           "Timestamp":"date", "Detail":"rich_text", "Link":"url", "Dedup":"rich_text"}
 READ_SCHEMA = {k:v for k,v in SCHEMA.items() if k != "Dedup"}
+ALIASES = {"Message":("Message","메시지"), "Speaker":("Speaker","화자"),
+           "Type":("Type","유형"), "Status":("Status","상태"),
+           "Timestamp":("Timestamp","시각"), "Detail":("Detail","상세"),
+           "Link":("Link","링크"), "Dedup":("Dedup",), "Assignee":("Assignee",)}
+PREFLIGHT_NODE = "notion.connection_preflight.v1"
+
 MAX_BYTES = 16 * 1024 * 1024
 MAX_INPUT = 2 * 1024 * 1024
 HASH = re.compile(r"[0-9a-f]{64}")
@@ -105,21 +111,11 @@ class Adapter:
 
     def schema(self, *, require_dedup=False):
         data = self.call("GET", self.prefix)
-        require(data.get("object") == "data_source" and identifier(data.get("id")) == self.source,
-                "Data source identity mismatch")
-        props = data.get("properties")
-        require(isinstance(props, dict) and all(isinstance(props.get(k), dict) and props[k].get("type") == v
-                                                for k,v in READ_SCHEMA.items()), "Room schema mismatch")
-        if require_dedup:
-            require(isinstance(props.get("Dedup"),dict) and props["Dedup"].get("type") == "rich_text",
-                    "Room schema mismatch: posting requires a Dedup rich_text property")
-        require("Assignee" not in props or (isinstance(props["Assignee"], dict) and props["Assignee"].get("type") == "select"),
-                "Assignee must be a select property")
-        return props
+        return resolve_schema(data,self.source,require_dedup=require_dedup)
 
     def query(self, props, filters=None):
         names = ["Dedup"] if filters is not None else [*READ_SCHEMA, *({"Assignee"} & props.keys())]
-        path = self.prefix + "/query?" + urlencode([("filter_properties", name) for name in names])
+        path = self.prefix + "/query?" + urlencode([("filter_properties", props[n]["name"]) for n in names])
         body = {"page_size": 100, "sorts": [{"timestamp": "created_time", "direction": "ascending"}]}
         if filters is not None:
             body["filter"] = filters
@@ -167,14 +163,16 @@ class Adapter:
                 "Explicit approval for the exact post hash is required")
         require(isinstance(journal_path, (str, os.PathLike)) and bool(os.fspath(journal_path))
                 and os.fspath(journal_path) != ":memory:", "Durable writer journal required")
-        payload = proposed["payload"]
-        for k,v in payload["properties"].items():
+        canonical_payload = proposed["payload"]
+        for k,v in canonical_payload["properties"].items():
+            require(k in props,"Room schema mismatch: missing approved property")
             if "select" in v:
                 require(k in props, "Missing required select field")
-                options = props[k].get("select", {}).get("options", [])
+                options = props[k]["definition"].get("select", {}).get("options", [])
                 require(any(isinstance(o,dict) and o.get("name") == v["select"]["name"] for o in options),
                         "Selected value is not preconfigured in destination schema")
-        filt = {"property":"Dedup","rich_text":{"equals":fingerprint}}
+        payload = {**canonical_payload,"properties":{props[k]["name"]:v for k,v in canonical_payload["properties"].items()}}
+        filt = {"property":props["Dedup"]["name"],"rich_text":{"equals":fingerprint}}
         # Resolve remote identity before opening a local DB transaction. A durable
         # claim then serializes concurrent same-journal writers. No automatic retry.
         existing = self.query(props,filt)
@@ -215,7 +213,91 @@ class Adapter:
         require(approval is None and journal_path is None, "Write flags only allowed for post")
         props = self.schema()
         allowed = room.speakers(args["speakers"])
-        return room.run(room.NODE,{**args,"rows":[unpack(p,allowed,"Assignee" in props) for p in self.query(props)]})
+        return room.run(room.NODE,{**args,"rows":[unpack(p,allowed,props) for p in self.query(props)]})
+
+
+def resolve_schema(data, source, *, require_dedup=False):
+    """Only exact explicitly supported names with exact property types are mapped."""
+    require(isinstance(data,dict) and data.get("object") == "data_source"
+            and identifier(data.get("id")) == identifier(source), "Data source identity mismatch")
+    raw = data.get("properties")
+    require(isinstance(raw,dict),"Room schema mismatch")
+    mapped = {}
+    for k,t in {**SCHEMA,"Assignee":"select"}.items():
+        found = [name for name in ALIASES[k] if name in raw]
+        require(len(found)<=1, f"Room schema mismatch: ambiguous aliases for {k}")
+        if not found:
+            require(k not in READ_SCHEMA and (k != "Dedup" or not require_dedup),
+                    f"Room schema mismatch: missing {k}" +
+                    ("; posting requires a Dedup rich_text property" if k=="Dedup" else ""))
+            continue
+        definition = raw[found[0]]
+        if k=="Dedup" and not require_dedup and (not isinstance(definition,dict) or definition.get("type") != t):
+            continue  # not participating in any read or write
+        require(isinstance(definition,dict) and definition.get("type")==t,
+                f"Room schema mismatch: invalid type for {k}")
+        mapped[k]={"name":found[0],"definition":definition}
+    return mapped
+
+
+def connection_preflight(source, allowlist, credentials_present, request):
+    """Deterministic supplied-snapshot readiness check; not live authorization."""
+    require(type(credentials_present) is bool,"Credentials presence must be a Boolean")
+    source=identifier(source)
+    allowed=source in {identifier(item) for item in allowlist}
+    room.exact(request,{"op"},{"schema_snapshot","capabilities","speakers"})
+    require(request["op"]=="preflight","Invalid preflight operation")
+    caps=request.get("capabilities",{})
+    room.exact(caps,set(),{"read","insert"})
+    require(all(type(v) is bool or v is None for v in caps.values()),"Invalid capability declarations")
+    reported={"read":caps.get("read"),"insert":caps.get("insert")}
+    expected_speakers=room.speakers(request["speakers"]) if "speakers" in request else None
+    mapping={}
+    issues=[]
+    snapshot=request.get("schema_snapshot")
+    if not allowed: issues.append("source_not_allowlisted")
+    if not credentials_present: issues.append("secure_credentials_missing")
+    if snapshot is None:
+        issues.append("schema_snapshot_missing")
+    elif allowed:
+        try:
+            mapping=resolve_schema(snapshot,source)
+        except TransportError as e:
+            issues.append(str(e))
+    option_checks={}
+    expected={"Type":room.TYPES,"Status":room.STATUSES}
+    if expected_speakers is not None: expected["Speaker"]=expected_speakers
+    if mapping:
+        for field,values in expected.items():
+            settings=mapping[field]["definition"].get("select")
+            options=settings.get("options",[]) if isinstance(settings,dict) else []
+            actual={o["name"] for o in options if isinstance(o,dict) and isinstance(o.get("name"),str)} if isinstance(options,list) else set()
+            option_checks[field]=set(values)<=actual
+            if not option_checks[field]: issues.append("incomplete_declared_options_"+field)
+    if "Dedup" not in mapping: issues.append("dedup_missing_or_wrong_type")
+    if reported["read"] is not True: issues.append("read_capability_not_confirmed")
+    if reported["insert"] is not True: issues.append("insert_capability_not_confirmed")
+    if not allowed:
+        next_action="authorize_exact_data_source_outside_node"
+    elif not credentials_present:
+        next_action="inject_connection_token_securely_outside_node"
+    elif not mapping:
+        next_action="verify_exact_scope_and_schema_snapshot"
+    elif reported["read"] is not True:
+        next_action="verify_declared_read_capability"
+    elif "Dedup" not in mapping:
+        next_action="read_only; operator_must_authorize_dedup_rich_text_property"
+    elif reported["insert"] is not True:
+        next_action="read_only; verify_insert_capability"
+    else:
+        next_action="explicitly_authorized_live_read_then_review_exact_post_hash"
+    return room.seal({"node":PREFLIGHT_NODE,"op":"preflight","scope_allowlisted":allowed,
+                "credentials_present":credentials_present,"schema_supplied":snapshot is not None,
+                "schema_mapping":{k:v["name"] for k,v in mapping.items()},
+                "declared_capabilities":reported,"option_coverage":option_checks,"live_permissions_verified":False,
+                "read_schema_ready":bool(mapping),"post_schema_ready":"Dedup" in mapping,
+                "issues":issues,"next_action":next_action,"external_actions":0,"extra_llm_calls":0,
+                "advisory_only":True})
 
 
 def rich_value(values):
@@ -228,14 +310,14 @@ def rich_value(values):
     return "".join(result)
 
 
-def unpack(page, allowed, has_assignee):
+def unpack(page, allowed, props):
     """Translate a row with a bounded field diagnostic; never invent required data."""
     pid = identifier(page.get("id"))
     p = page.get("properties")
     require(isinstance(p,dict), f"Malformed Notion row {pid}: missing properties")
 
     def field(name, kind, inner=None, optional=False):
-        prop = p.get(name)
+        prop = p.get(props[name]["name"])
         require(isinstance(prop,dict) and kind in prop,
                 f"Malformed Notion row {pid}: missing {name}")
         value = prop[kind]
@@ -255,7 +337,7 @@ def unpack(page, allowed, has_assignee):
            "message":rich_value(field("Message","title")),
            "detail":rich_value(field("Detail","rich_text")),
            "link":field("Link","url"),
-           "assignee":field("Assignee","select","name",optional=True) if has_assignee else None}
+           "assignee":field("Assignee","select","name",optional=True) if "Assignee" in props else None}
     try:
         return room.normalize(out,allowed)
     except (ValueError, TypeError, KeyError):
@@ -288,9 +370,15 @@ def main():
         request=json.loads(raw)
         source=identifier(ns.source)
         allow=os.environ.get("NOL_NOTION_ALLOWED_SOURCES","").split(",")
-        preview=isinstance(request,dict) and request.get("op")=="post" and ns.approve_sha256 is None
-        transport=None if preview else HTTPS(os.environ.get("NOL_NOTION_TOKEN"))
-        result=Adapter(source,allow,transport).run(request,approval=ns.approve_sha256,journal_path=ns.journal)
+        if isinstance(request,dict) and request.get("op")=="preflight":
+            require(ns.approve_sha256 is None and ns.journal is None,"No write flags on preflight")
+            # Only the fact of a secure token being supplied enters the pure node.
+            result=connection_preflight(source,allow if allow!=[""] else [],
+                                        bool(os.environ.get("NOL_NOTION_TOKEN")),request)
+        else:
+            preview=isinstance(request,dict) and request.get("op")=="post" and ns.approve_sha256 is None
+            transport=None if preview else HTTPS(os.environ.get("NOL_NOTION_TOKEN"))
+            result=Adapter(source,allow,transport).run(request,approval=ns.approve_sha256,journal_path=ns.journal)
         print(json.dumps(result,ensure_ascii=False))
         return 1 if result.get("quiet") else 0
     except TransportError as e:

@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -222,6 +223,78 @@ class Transport(unittest.TestCase):
         self.assertEqual(creates,["/pages"])
         self.assertIn("created",outcomes)
         self.assertTrue(any("claim unresolved" in o for o in outcomes))
+
+    def test_korean_schema_exact_alias_read_and_remap_post(self):
+        def localized(obj):
+            data=copy.deepcopy(obj)
+            data["properties"]={n.ALIASES[k][-1] if k in n.ALIASES else k:v
+                                for k,v in data["properties"].items() if k!="Assignee"}
+            return data
+        live=(200,None,localized(schema()[2]))
+        self.replies=[live,listing([localized(page())])]
+        out=self.a.run(POLL)
+        self.assertEqual(out["changes"][0]["row"]["speaker"],"tester")
+        self.assertIsNone(out["changes"][0]["row"]["assignee"])
+        names=parse_qs(urlsplit(self.calls[1][1]).query)["filter_properties"]
+        self.assertEqual(set(names),{"메시지","화자","유형","상태","시각","상세","링크"})
+        request={**POST,"entry":{k:v for k,v in ENTRY.items() if k!="assignee"}}
+        fingerprint=self.a.run(request)["dedup_sha256"]
+        remote=localized(page(fingerprint=fingerprint))
+        self.replies=[live,listing(),(201,None,remote),listing([remote])]
+        result=self.a.run(request,approval=fingerprint,journal_path=self.j)
+        self.assertEqual(result["state"],"created")
+        write=next(v for method,p,v in self.calls if p=="/pages")
+        self.assertEqual(set(write["properties"]),set(names)|{"Dedup"})
+        self.assertEqual(write["properties"]["메시지"]["title"][0]["text"]["content"],ENTRY["message"])
+
+    def test_ambiguous_wrong_type_and_unrecognized_alias_fail_closed(self):
+        for mutate in (
+                lambda s:s.update({"메시지":{"type":"title"}}),
+                lambda s:s["Message"].update({"type":"select"}),
+                lambda s:s.update({"message":s.pop("Message")})):
+            bad=schema()
+            mutate(bad[2]["properties"])
+            self.replies=[bad]
+            with self.assertRaisesRegex(n.TransportError,"schema mismatch"):
+                self.a.run(POLL)
+            self.assertEqual(self.replies,[])
+
+    def test_preflight_scopes_capabilities_schema_and_secret_absence(self):
+        data=schema()[2]
+        data["unexpected"]="synthetic secret-like field, not emitted"
+        del data["properties"]["Dedup"]
+        data["properties"]["메시지"]=data["properties"].pop("Message")
+        request={"op":"preflight","schema_snapshot":data,"capabilities":{"read":True,"insert":True}}
+        a=n.connection_preflight(S,[S],False,request)
+        self.assertEqual(a["next_action"],"inject_connection_token_securely_outside_node")
+        self.assertEqual(a["schema_mapping"]["Message"],"메시지")
+        self.assertTrue(a["read_schema_ready"])
+        self.assertFalse(a["post_schema_ready"])
+        self.assertFalse(a["live_permissions_verified"])
+        self.assertNotIn("synthetic secret-like field",json.dumps(a))
+        denied=n.connection_preflight(S,[X],True,request)
+        self.assertFalse(denied["scope_allowlisted"])
+        self.assertEqual(denied["schema_mapping"],{})
+        b=n.connection_preflight(S,[S],True,request)
+        self.assertIn("read_only",b["next_action"])
+        data["properties"]["Dedup"]={"type":"rich_text"}
+        c=n.connection_preflight(S,[S],True,request)
+        self.assertTrue(c["post_schema_ready"])
+        self.assertFalse(c["live_permissions_verified"])
+        self.assertEqual(c["external_actions"],0)
+        mismatch=copy.deepcopy(request)
+        mismatch["schema_snapshot"]["id"]=X
+        self.assertFalse(n.connection_preflight(S,[S],True,mismatch)["read_schema_ready"])
+
+    def test_preflight_cli_offline_and_presence_only(self):
+        env={"NOL_NOTION_ALLOWED_SOURCES":S,"NOL_NOTION_TOKEN":"fake_non_secret"}
+        result=subprocess.run([sys.executable,"src/cli/notion_chat_transport.py","--source",S],cwd=ROOT,
+                              input=json.dumps({"op":"preflight"}),text=True,env=env,capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertTrue(json.loads(result.stdout)["credentials_present"])
+        self.assertNotIn("fake_non_secret",result.stdout+result.stderr)
+        with patch.object(n,"HTTPS",side_effect=AssertionError("network client used")):
+            n.connection_preflight(S,[S],True,{"op":"preflight"})
 
     def test_https_mock_pinned_headers_and_no_redirect(self):
         synthetic="ntn_fake_never_live"

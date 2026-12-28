@@ -76,3 +76,27 @@ required values are never filled with invented defaults. Do not advance or
 persist a cursor after a failed snapshot. Remote queries and verification run
 with no open local SQLite transaction; the local claim still serializes writers
 using one shared journal after remote dedup lookup.
+
+### Exact Korean aliases and connection preflight
+
+The transport now maps the known room labels `메시지` (title), `링크` (url),
+`상세` (rich_text), `상태` (select), `시각` (date), `유형` (select), and
+`화자` (select) to the respective English canonical fields. Mixed exact English
+and Korean labels can work; two labels for one canonical field, unknown
+substitutions, or wrong required types fail closed. Dedup must be exactly
+`Dedup` (rich_text) for posting. No Assignee alias beyond exact `Assignee` is
+assumed. The offline approval preview uses canonical field names; approved live
+posts map these same field values to the verified existing labels, not new fields.
+
+`notion.connection_preflight.v1` is an opt-in deterministic sidecar helper and CLI
+operation, not a new automatically network-enabled runtime lane. Invoke through
+`python3 src/cli/notion_chat_transport.py --source <data-source-uuid>` with stdin
+`{"op":"preflight"}`. Optionally supply `schema_snapshot` (the retrieved
+data-source JSON), `capabilities` (read/insert booleans, caller's declared
+evidence), and `speakers` (permitted speaker names, only for coverage check).
+It reports allowlisted scope, **credential presence only**, schema mapping,
+documented enum coverage and next action. It never instantiates the HTTPS client,
+reads token content into the returned data, changes sharing/connection settings,
+or asserts actual live permissions. The operator must use approved UI mechanisms
+to share the specific source and create the Dedup field; the helper does not do
+either. Verify live read permissions separately before an authorized post.
