@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 
 const root = process.cwd();
-const demoDir = path.join(root, 'docs', 'demo');
+const demoDir = path.join(root, 'docs');
 const shotsIdx = process.argv.indexOf('--shots-dir');
 const shotsDir = shotsIdx >= 0 ? process.argv[shotsIdx + 1] : null;
 if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
@@ -114,7 +114,7 @@ async function verifyViewport(name, width, height, mobile) {
     };
     await call('Page.enable'); await call('Network.enable'); await call('Runtime.enable');
     await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
-    await call('Page.navigate', { url: base });
+    await call('Page.navigate', { url: base + 'demo/index.html' });
     await waitFor('window.demoV2Ready === true');
     await sleep(300);
 
