@@ -83,7 +83,7 @@ class FixtureError(Exception):pass
 def env():
     # No API keys, tokens or arbitrary caller env are passed through.
     keep=('PATH','SystemRoot','SYSTEMROOT','WINDIR','TEMP','TMP','TMPDIR','HOME','USERPROFILE','LANG','LC_ALL','RUSTUP_HOME','CARGO_HOME','INCLUDE','LIB','LIBPATH','VCINSTALLDIR','VCToolsInstallDir','WindowsSdkDir','WindowsSDKVersion','UniversalCRTSdkDir','UCRTVersion','VSINSTALLDIR','COMSPEC')
-    return {**{k:os.environ[k] for k in keep if k in os.environ},'PYTHONDONTWRITEBYTECODE':'1','PYTHONNOUSERSITE':'1','CARGO_NET_OFFLINE':'true'}
+    return {**{k:os.environ[k] for k in keep if k in os.environ},'PYTHONDONTWRITEBYTECODE':'1','PYTHONNOUSERSITE':'1','PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8','CARGO_NET_OFFLINE':'true'}
 
 def fixed_jobs():
     base=check_baseline();origin=time.monotonic_ns();barrier=threading.Barrier(4);expected=[{'node_id':n,'result':out,'result_sha256':sha(str(out))} for n,op,v,x,out in FIXTURES]
@@ -177,7 +177,11 @@ def fixed_automation_jobs():
                 if proc.returncode==0 and j.get('node_id')==node and j.get('backend')==expected_backend and j.get('extra_llm_calls')==0 and j.get('result_sha256')==want and isinstance(value,dict) and sha(canonical(value))==want:
                     status='pass';reason=None
                 elif j.get('error',{}).get('code')=='UNSUPPORTED':status='hold';reason='NATIVE_BACKEND_UNAVAILABLE'
-            except (OSError,subprocess.TimeoutExpired,ValueError,KeyError,TypeError,UnicodeError,FixtureError):pass
+            except UnicodeError:reason='INVALID_UTF8_CHILD_OUTPUT'
+            except OSError:reason='SPAWN_FAILED'
+            except subprocess.TimeoutExpired:reason='TIMEOUT'
+            except FixtureError:reason='OUTPUT_LIMIT'
+            except (ValueError,KeyError,TypeError):reason='INVALID_CHILD_RESULT'
             intervals.append({'phase':node,'start_ms':t,'end_ms':now()})
             rows.append({'node_id':node,'status':status,'result_sha256':want if status=='pass' else None,'reason':reason})
         matched=sum(r['status']=='pass' for r in rows);held=sum(r['status']=='hold' for r in rows);failed=len(rows)-matched-held

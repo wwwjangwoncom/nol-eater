@@ -26,7 +26,7 @@ CPP_AUTOMATION_PIN = "4d2c5bfedddf409edf6a450b52cff8aaadbcb4423754abd848c33771e5
 RUST_AUTOMATION_FILE = ROOT / "src/cli/automation_native_rust.py"
 RUST_AUTOMATION_PIN = "3268d11b8afbe66373cdda86177e5d6a39dd3fd3200835d4229a11c51c96e889"
 AUTOMATION_PINS = {
-    "dev_multilang_orchestrate.py": "05d2c0dc7fede60d0f0eafc89db55dbe780dff1f2a9f408d5b6dba373bb51b63",
+    "dev_multilang_orchestrate.py": "1a4caf649fb5843da8a0dd62ad3cef3b5c21e6e85a6778190b756b5b8ba17b88",
     "agent_cli_probe.py": "970e563f8cf6af40e3ae6acbfaef7a8a6e6250b49d002ded1b24b08c91ba2c90",
     "notion_chat_room.py": "0c95a2c9682fe510b30c945b22d43d3e615b3cf1d5046e8534a05519cc428f55",
     "promo_idea_capture.py": "bf762db17aa2ff5264132c685efc968ecfabdde232e87c210771768838cb9268",
