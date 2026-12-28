@@ -7,43 +7,76 @@ agent connect reusable, version-pinned nodes, execute deterministic work
 locally, and save the result as something it can call again. Think once.
 Reuse deterministically. Ask AI again only when judgment is needed.
 
-## Try it in under 30 seconds
+## Install-free Quickstart (under 30 seconds, local files)
 
-Clone the public tagged source. With Python 3 installed, run the synthetic Notion-diff fixture (POSIX shell; network only for cloning):
+With Python 3.10+ already installed, download/extract a trusted source checkout,
+then open a terminal in its folder. Run **one line** (use python3 instead of
+python if that is your interpreter name):
+
+`python -I -B -X utf8 nol_start.py`
+
+This actually runs two pinned local fixtures: arithmetic returns 14, and a
+synthetic Notion diff returns two changed rows. It verifies both expected
+SHA-256 proofs and prints PASS. No account, package install, network or runtime
+LLM call is needed for the examples. Network download and Python installation
+time are excluded from the 30-second claim.
+
+Reuse the same entrypoint with your own bounded UTF-8 JSON input:
 
 ```sh
-git clone -b v1.0 https://github.com/wwwjangwoncom/nol-eater.git && cd nol-eater
-python3 ./nol.py run notion.poll_diff.v1 --input "$(cat fixtures/automation_priority/notion.json)"
+python -I -B -X utf8 nol_start.py list --automation
+python -I -B -X utf8 nol_start.py run notion.poll_diff.v1 --input-file fixtures/automation_priority/notion.json
 ```
 
-Windows: clone and change directory separately, then run:
+Unlike shell-embedded JSON, --input-file also works for longer inputs on Windows.
+The wrapper keeps the existing pinned CLI semantics, including exit codes.
 
-```powershell
-python -c "import pathlib,subprocess,sys; subprocess.run([sys.executable,'nol.py','run','notion.poll_diff.v1','--input',pathlib.Path('fixtures/automation_priority/notion.json').read_text(encoding='utf-8')],check=True)"
+### Single-file local package (optional)
+
+Build the reproducible Python-only package from the trusted source; no pip or
+package registry is involved:
+
+```sh
+python -I -B -X utf8 tools/build_nol_zipapp.py --output nol-eater.pyz
+python -I -B -X utf8 nol-eater.pyz
 ```
 
-Launch-demo measurement: **0.150 ms node execution, 109.6 ms whole CLI process, 0 extra runtime LLM calls**, synthetic fixture. Time varies. Expected SHA-256: `a08428f8e34a3b8771907b97e21a7549c4cd710e39845598aad9f783a1c08a03`.
+The second line works from an otherwise empty directory with only the package
+and an installed Python interpreter. The .pyz contains pinned source files
+and bundled synthetic fixture; it checks the manifest, temporarily extracts
+the verified members, runs the same CLI, and removes the temporary copy.
+It does not ship native Rust/C++ binaries or install software. To use your own
+input: python -I -B -X utf8 nol-eater.pyz run demo.double.v1 --input-file input.json
+(a JSON file with {"version":"1.0.0","value":7}). Verify the artifact SHA-256
+from its trusted publisher before executing it; this is runnable code,
+not a sandbox for unknown archives. No package registry release is claimed.
+
+### Measured startup receipt
+
+Fresh temporary working directory, PATH empty, curated environment,
+already-installed Windows Python 3.13.13. Three actual complete process runs
+each (including package extraction/startup):
+
+| Entrypoint | Whole-process wall time | Expected result proofs |
+|---|---:|---|
+| Source | 0.366–0.452 s | 2/2, repeated 3 times |
+| Single-file package | 0.971–1.044 s | 2/2, repeated 3 times |
+
+Two independently built local packages: byte-identical, 795,638 bytes,
+SHA-256 `6365c0829fef09d4f24445fb923066c7caaee847020df9462a7735a5e14ed0a8`
+at the tested source bytes. An already-installed Python interpreter was used:
+this is a clean working directory/environment test, not a bare-machine
+Python installation benchmark. Other OS startup measurements remain unverified.
+
+Arithmetic result SHA-256:
+`8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61`.
+Notion synthetic diff SHA-256:
+`a08428f8e34a3b8771907b97e21a7549c4cd710e39845598aad9f783a1c08a03`.
+Runtime extra LLM calls = 0. These are fixture-specific results, not a general
+execution speed guarantee. The earlier v1.0 launch-demo measurement was
+0.150 ms node execution and 109.6 ms whole CLI process on one synthetic fixture.
 
 ![Actual launch-demo node result](docs/launch-v1.0/assets/proof-6.png)
-
-For the separate arithmetic proof, run this cross-platform Python subprocess example:
-
-```sh
-python3 -c "import json,subprocess,sys; subprocess.run([sys.executable,'nol.py','run','demo.double.v1','--input',json.dumps(dict(version='1.0.0',value=7))],check=True)"
-```
-
-On Windows use `python` instead of `python3`; this subprocess form avoids shell-specific JSON quoting.
-The result is actual execution of one of two pinned arithmetic contracts, not
-a cached answer. Look for:
-
-```json
-{"node_id":"demo.double.v1","result":{"type":"number","value":14.0},"result_sha256":"8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61","backend":"python-pinned","extra_llm_calls":0}
-```
-
-The actual response also has `duration_ms`; elapsed time varies by machine.
-In this release-candidate checkout (base `8d6b04c`), five Linux runs of that
-exact command reproduced the hash (5/5), with **84.51 ms median process
-wall time**, including both Python invocations, and 0.003–0.005 ms core time.
 
 **Want the silent-bug proof?** With Node.js 24 installed, run one command:
 `node bench.mjs`. On the same Linux checkout it completed in 17.30 seconds;
