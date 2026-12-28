@@ -400,3 +400,5 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; pointer-events: none; }
   #stageLegend { font-size: 10.5px; right: 14px; }
   .wire-toolbar { padding: 48px 12px 8px; }
 }
+
+.workspace-intro{padding:12px 14px;margin:0 0 15px;border:1px solid #498bac;border-radius:12px;background:#122b3b}.workspace-intro strong{color:#eaf6ff;display:block;font-size:15px}.workspace-intro p{font-size:12px;color:#b0cad8;margin:5px 0}.workspace-intro small{display:block;color:#9cdeeb;font-size:11px;margin-bottom:8px}.workspace-intro>div{display:flex;gap:6px;flex-wrap:wrap}.workspace-intro button{flex:1 1 120px;font-size:12px}

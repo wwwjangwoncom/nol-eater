@@ -4,6 +4,7 @@ import { createLiveRunner } from './live_runner.mjs';
 import { createCompareSimulator } from './compare_sim.mjs';
 import { createLod100kViewer } from './lod_100k_canvas.mjs';
 import { createCommandPalette } from './command_palette.mjs';
+import { createWorkspaceIntro } from './workspace_intro.mjs';
 import { applyI18n } from '../i18n.mjs';
 
 const $ = id => document.getElementById(id);
@@ -541,8 +542,8 @@ const liveRunner = createLiveRunner({
   toastEl: $('wireToast'),
   onReceipt: (run) => {
     setInspectorPayload(
-      'Live Pipeline · PASS',
-      `Executed ${run.nodes_executed} deterministic nodes over ${run.edges_active} wired edges with 0 runtime LLM calls.`,
+      'Live Pipeline | '+run.status,
+      `Status ${run.status}; executed ${run.nodes_executed}, reused ${run.nodes_reused??0}, dormant ${run.nodes_dormant??0}; runtime LLM ${run.runtime_llm_calls??0}.`,
       'live_pipeline',
       run.result_sha256,
       run.elapsed_ms,
@@ -564,8 +565,13 @@ const liveRunner = createLiveRunner({
 });
 
 const compareSim = createCompareSimulator($('compareView'));
-const lod100k = createLod100kViewer($('lodCanvas'), $('lodHud'));
+const lod100k = createLod100kViewer($('lodCanvas'), $('lodHud'), {domains,registryGraph});
 
+const intro=createWorkspaceIntro({host:document.querySelector('.inspector'),getLanguage:()=>lang,openWire:(kind)=>{
+ setActiveButton('btnLiveWire');setMode('wire');
+ if(kind==='broken'){liveRunner.resetPipeline();liveRunner.injectBugNode();}
+ else {liveRunner.resetPipeline();liveRunner.runPipeline();}
+}});
 const paletteItems = registryGraph.nodes.map(n => ({
   kind: 'node',
   id: n.id,
@@ -606,7 +612,7 @@ function copyReceiptJson() {
 function toggleLang() {
   lang = lang === 'en' ? 'kr' : 'en';
   $('btnLang').textContent = lang.toUpperCase();
-  applyI18n(lang);
+  applyI18n(lang); intro.update(); if(activeMode==='wire') $('stageLegend').textContent=intro.dict().wire;
 }
 
 function toggleContrast() {
