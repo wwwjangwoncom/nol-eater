@@ -1,0 +1,272 @@
+"""Opt-in stdlib Notion transport. The deterministic room node stays offline."""
+import argparse
+from contextlib import closing
+import hmac
+import json
+import os
+import re
+import sqlite3
+import sys
+import time
+import uuid
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+try:
+    from . import notion_chat_room as room
+except ImportError:  # standalone entry point
+    import notion_chat_room as room
+
+
+VERSION = "2026-12-01"
+ORIGIN = "https://api.notion.com/v1"
+SCHEMA = {"Message":"title", "Speaker":"select", "Type":"select", "Status":"select",
+          "Timestamp":"date", "Detail":"rich_text", "Link":"url", "Dedup":"rich_text"}
+MAX_BYTES = 16 * 1024 * 1024
+MAX_INPUT = 2 * 1024 * 1024
+HASH = re.compile(r"[0-9a-f]{64}")
+UUID = re.compile(r"[0-9a-fA-F]{32}|[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+
+
+class TransportError(Exception):
+    pass
+
+
+def require(ok, reason):
+    if not ok:
+        raise TransportError(reason)
+
+
+def identifier(value):
+    require(isinstance(value, str) and UUID.fullmatch(value), "Expected a Notion UUID")
+    return str(uuid.UUID(value))
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class HTTPS:
+    def __init__(self, token):
+        require(isinstance(token, str) and re.fullmatch(r"[A-Za-z0-9_\-.]{1,512}", token),
+                "Missing or invalid secure Notion token environment")
+        self._headers = {"Authorization": "Bearer " + token, "Notion-Version": VERSION,
+                         "Content-Type": "application/json"}
+        self._opener = build_opener(ProxyHandler({}), NoRedirect())
+        self._next_request = 0.0
+
+    def __call__(self, method, path, body):
+        remaining = self._next_request - time.monotonic()
+        if remaining > 0:
+            time.sleep(remaining)
+        self._next_request = time.monotonic() + 0.35
+        request = Request(ORIGIN + path, method=method, headers=self._headers,
+                          data=None if body is None else json.dumps(body).encode())
+        try:
+            with self._opener.open(request, timeout=12) as reply:
+                data = reply.read(MAX_BYTES + 1)
+        except HTTPError as e:
+            with e:
+                # Never log provider bodies, request headers or exception detail.
+                return e.code, e.headers.get("Retry-After"), None
+        except (URLError, OSError):
+            raise TransportError("Notion network unavailable") from None
+        require(len(data) <= MAX_BYTES, "Notion response exceeded size limit")
+        try:
+            return 200, None, json.loads(data)
+        except (ValueError, UnicodeError):
+            raise TransportError("Invalid Notion JSON") from None
+
+
+class Adapter:
+    def __init__(self, source, allowlist, transport, sleeper=time.sleep):
+        self.source = identifier(source)
+        require(self.source in {identifier(x) for x in allowlist}, "Notion data source not allowlisted")
+        self.prefix = "/data_sources/" + self.source
+        self.transport = transport
+        self.sleep = sleeper
+
+    def call(self, method, path, body=None, read_only=True):
+        for attempt in range(4 if read_only else 1):
+            code, retry_after, data = self.transport(method, path, body)
+            if 200 <= code < 300:
+                require(isinstance(data, dict), "Invalid Notion object")
+                return data
+            if code == 429 and read_only and attempt < 3:
+                delay = int(retry_after) if isinstance(retry_after, str) and re.fullmatch(r"[0-9]{1,3}", retry_after) else 1
+                require(delay <= 30, "Notion Retry-After exceeds 30 seconds")
+                self.sleep(max(1, delay))
+                continue
+            raise TransportError(f"Notion HTTP {code}")
+        raise TransportError("Notion rate limit retries exhausted")
+
+    def schema(self):
+        data = self.call("GET", self.prefix)
+        require(data.get("object") == "data_source" and identifier(data.get("id")) == self.source,
+                "Data source identity mismatch")
+        props = data.get("properties")
+        require(isinstance(props, dict) and all(isinstance(props.get(k), dict) and props[k].get("type") == v
+                                                for k,v in SCHEMA.items()), "Room schema mismatch")
+        require("Assignee" not in props or (isinstance(props["Assignee"], dict) and props["Assignee"].get("type") == "select"),
+                "Assignee must be a select property")
+        return props
+
+    def query(self, props, filters=None):
+        names = ["Dedup"] if filters is not None else [*SCHEMA, *({"Assignee"} & props.keys())]
+        path = self.prefix + "/query?" + urlencode([("filter_properties", name) for name in names])
+        body = {"page_size": 100, "sorts": [{"timestamp": "created_time", "direction": "ascending"}]}
+        if filters is not None:
+            body["filter"] = filters
+        pages = []
+        cursors = set()
+        ids = set()
+        for _ in range(200):
+            data = self.call("POST", path, body)
+            require(data.get("object") == "list" and type(data.get("has_more")) is bool,
+                    "Invalid Notion pagination shape")
+            state = data.get("request_status")
+            require(state is None or isinstance(state, dict) and state.get("type") == "complete" and not state.get("incomplete_reason"),
+                    "Notion query reported incomplete results")
+            data_pages = data.get("results")
+            require(isinstance(data_pages, list) and len(data_pages) <= 100, "Invalid Notion result page")
+            for page in data_pages:
+                pid = self.check_page(page)
+                require(pid not in ids, "Duplicate Notion page during pagination")
+                ids.add(pid)
+                pages.append(page)
+            require(len(pages) <= 10000, "Notion room snapshot exceeded 10000 rows")
+            cursor = data.get("next_cursor")
+            if not data["has_more"]:
+                require(cursor is None, "Inconsistent Notion next cursor")
+                return pages
+            require(isinstance(cursor, str) and 0 < len(cursor) <= 1024 and cursor not in cursors,
+                    "Repeated or invalid Notion pagination cursor")
+            cursors.add(cursor)
+            body = {**body, "start_cursor": cursor}
+        raise TransportError("Notion pagination budget exhausted")
+
+    def check_page(self, page):
+        require(isinstance(page, dict) and page.get("object") == "page", "Unexpected Notion result type")
+        parent = page.get("parent")
+        require(isinstance(parent, dict) and parent.get("type") == "data_source_id"
+                and identifier(parent.get("data_source_id")) == self.source, "Notion page outside allowed source")
+        require(page.get("archived", False) is False and page.get("is_archived", False) is False
+                and page.get("in_trash", False) is False,
+                "Archived or trashed Notion page")
+        return identifier(page.get("id"))
+
+    def post(self, proposed, approval, journal_path, props):
+        fingerprint = proposed["dedup_sha256"]
+        require(isinstance(approval, str) and HASH.fullmatch(approval) and hmac.compare_digest(approval, fingerprint),
+                "Explicit approval for the exact post hash is required")
+        require(isinstance(journal_path, (str, os.PathLike)) and bool(os.fspath(journal_path))
+                and os.fspath(journal_path) != ":memory:", "Durable writer journal required")
+        payload = proposed["payload"]
+        for k,v in payload["properties"].items():
+            if "select" in v:
+                require(k in props, "Missing required select field")
+                options = props[k].get("select", {}).get("options", [])
+                require(any(isinstance(o,dict) and o.get("name") == v["select"]["name"] for o in options),
+                        "Selected value is not preconfigured in destination schema")
+        filt = {"property":"Dedup","rich_text":{"equals":fingerprint}}
+        # A durable claim survives process crashes. No automatic retry of create.
+        with closing(sqlite3.connect(journal_path)) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS writes (source TEXT, hash TEXT, page TEXT, PRIMARY KEY(source, hash))")
+            existing = self.query(props,filt)
+            require(len(existing)<=1, "Multiple remote rows share the dedup hash")
+            if existing:
+                p = existing[0]
+                require(rich_value(p["properties"]["Dedup"]["rich_text"]) == fingerprint, "Remote dedup field mismatch")
+                pid = self.check_page(p)
+                db.execute("INSERT OR REPLACE INTO writes VALUES (?,?,?)", (self.source,fingerprint,pid))
+                return {"op":"post","state":"duplicate","page_id":pid,"dedup_sha256":fingerprint,"create_attempted":False}
+            claim = db.execute("INSERT OR IGNORE INTO writes VALUES (?,?,NULL)", (self.source,fingerprint))
+            require(claim.rowcount == 1, "Prior post claim unresolved; reconcile in Notion; do not retry")
+        try:
+            p = self.call("POST","/pages",payload,read_only=False)
+            pid = self.check_page(p)
+            verified = self.query(props,filt)
+            require(len(verified) == 1 and self.check_page(verified[0]) == pid
+                    and rich_value(verified[0]["properties"]["Dedup"]["rich_text"]) == fingerprint,
+                    "Created page could not be independently verified")
+        except (TransportError, KeyError, TypeError, ValueError):
+            raise TransportError("Post outcome not verified; keep journal and reconcile in Notion") from None
+        with closing(sqlite3.connect(journal_path)) as db, db:
+            db.execute("UPDATE writes SET page=? WHERE source=? AND hash=?", (pid,self.source,fingerprint))
+        return {"op":"post","state":"created","page_id":pid,"dedup_sha256":fingerprint,"create_attempted":True}
+
+    def run(self, request, *, approval=None, journal_path=None):
+        args = source_input(request,self.source)
+        if args["op"] == "post":
+            proposed = room.run(room.NODE,args)
+            if approval is None:
+                return {"op":"post","state":"preview","dedup_sha256":proposed["dedup_sha256"],"payload":proposed["payload"]}
+            require(isinstance(approval,str) and HASH.fullmatch(approval) and
+                    hmac.compare_digest(approval,proposed["dedup_sha256"]), "Explicit approval for the exact post hash is required")
+            return self.post(proposed,approval,journal_path,self.schema())
+        require(approval is None and journal_path is None, "Write flags only allowed for post")
+        props = self.schema()
+        return room.run(room.NODE,{**args,"rows":[unpack(p) for p in self.query(props)]})
+
+
+def rich_value(values):
+    require(isinstance(values,list) and len(values)<=100, "Invalid Notion rich text")
+    result=[]
+    for v in values:
+        require(isinstance(v,dict) and v.get("type") == "text" and isinstance(v.get("plain_text"),str),
+                "Only plain text is allowed in Notion room")
+        result.append(v["plain_text"])
+    return "".join(result)
+
+
+def unpack(page):
+    p = page["properties"]
+    return {"page_id":identifier(page["id"]), "last_edited_time":page["last_edited_time"],
+            "speaker":p["Speaker"]["select"]["name"], "type":p["Type"]["select"]["name"],
+            "status":p["Status"]["select"]["name"], "timestamp":p["Timestamp"]["date"]["start"],
+            "message":rich_value(p["Message"]["title"]), "detail":rich_value(p["Detail"]["rich_text"]),
+            "link":p["Link"]["url"], "assignee":((p.get("Assignee") or {}).get("select") or {}).get("name")}
+
+
+def source_input(request, source):
+    require(isinstance(request,dict), "Invalid room operation")
+    fields = {"poll":({"op","speakers","cursor"},{"seen"}), "status":({"op","speakers"},{"recent_limit"}),
+              "post":({"op","speakers","entry"},set())}
+    require(isinstance(request.get("op"),str) and request["op"] in fields, "Invalid room operation")
+    required, optional = fields[request["op"]]
+    room.exact(request,required,optional)
+    room.speakers(request["speakers"])
+    if request["op"] == "post":
+        return {**request,"data_source_id":source,"seen_hashes":[]}
+    room.run(room.NODE,{**request,"rows":[]})  # validate before network
+    return request
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source",required=True)
+    parser.add_argument("--approve-sha256",help="Explicitly approve the exact preview hash; never put this in input JSON")
+    parser.add_argument("--journal",help="Private durable SQLite filename shared by all local writers")
+    ns = parser.parse_args()
+    try:
+        raw=sys.stdin.buffer.read(MAX_INPUT+1)
+        require(len(raw)<=MAX_INPUT,"Input exceeded 2 MiB")
+        request=json.loads(raw)
+        source=identifier(ns.source)
+        allow=os.environ.get("NOL_NOTION_ALLOWED_SOURCES","").split(",")
+        preview=isinstance(request,dict) and request.get("op")=="post" and ns.approve_sha256 is None
+        transport=None if preview else HTTPS(os.environ.get("NOL_NOTION_TOKEN"))
+        result=Adapter(source,allow,transport).run(request,approval=ns.approve_sha256,journal_path=ns.journal)
+        print(json.dumps(result,ensure_ascii=False))
+        return 1 if result.get("quiet") else 0
+    except TransportError as e:
+        print(str(e),file=sys.stderr)
+    except (ValueError,TypeError,KeyError,AttributeError,sqlite3.Error,OSError):
+        print("Invalid room data, unavailable local journal, or transport setup error",file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

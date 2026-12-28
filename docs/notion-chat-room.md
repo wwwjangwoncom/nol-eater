@@ -8,3 +8,53 @@ The Python and JS node implementations operate on explicitly provided sanitized 
 
 Actual CLI syntax after source pin registration:
 `python3 ./nol.py run notion.chat_room.v1 --input "$(cat fixtures/notion_chat_room/poll.json)"`
+
+## Explicit official Notion transport (Python sidecar)
+
+The pure node and all pinned runtime lanes stay network-free. A separate opt-in
+runner, `python3 src/cli/notion_chat_transport.py --source <uuid>`, reads one JSON
+object from stdin. Only the official HTTPS origin is used, redirects and environment
+proxies are disabled, and the API version is pinned to 2026-12-01. The operator must
+supply `NOL_NOTION_ALLOWED_SOURCES` (comma-separated UUIDs, no spaces) and supply
+`NOL_NOTION_TOKEN` via the platform's secure environment injection for actual reads
+or writes. Never place the token in args, JSON, files, chat or logs. Share only the
+intended Notion data source with the connection, with read access for poll/status;
+add insert permission only for a designated posting operator. A database ID and a
+data source ID are not interchangeable.
+
+| stdin fields | Result |
+|---|---|
+| `op=poll, speakers, cursor[, seen]` | Complete bounded query using all pagination cursors, then the pure node's stable UTC/time+page-ID change detection. |
+| `op=status, speakers[, recent_limit]` | Complete bounded query, then pending/recent summary. |
+| `op=post, speakers, entry` | Offline preview. Return exact scoped dedup SHA and proposed payload, no token or HTTP needed. |
+| Same post input plus CLI `--approve-sha256 <reviewed_sha> --journal <private_durable_sqlite_path>` | Exact approval, live data-source/property/option checks, remote dedup query, durable local claim, one create, then remote readback by dedup hash and page ID. |
+
+Listen for quiet poll exit **1**, success **0**, or failure **2**. Persist returned
+cursor and seen map together only after upstream processing succeeds. Re-scan
+with a null cursor and retained seen map for late records when appropriate. The
+adapter fails closed on missing/malformed pages, duplicate IDs, cursor cycles,
+Notion's incomplete marker, or more than 10,000 results (or 200 pagination requests).
+Concurrent edits can affect remote pagination; queries are not an atomic Notion
+snapshot. No follow-up text from Notion is automatically executed. Read operations
+pace calls to roughly three per second per HTTP client and respect bounded
+`Retry-After` on 429, including query POSTs which are semantically reads.
+Create is never automatically retried, even on 429 or an ambiguous disconnect.
+
+**Deployment limits:** Use one designated writer and shared private journal per
+deployment (keep journal out of Git, on a local disk). The journal stores only
+source ID, dedup hash and confirmed page ID. Notion does not make this custom
+field a unique constraint; separate journals/users editing the source cannot be
+globally serialized by the adapter. If a claim is unresolved, do not reset the
+journal or retry until an operator reconciles in Notion. Archive/trash removal
+is not exposed by this tool. The approval hash is an operator check, not a
+password or an authorization signature: never expose the write CLI or its flags
+to somebody who cannot authorize posting. Stdin preview/results may contain chat
+content, so route output only to authorized consumers. Real tenant share settings,
+schema drift, authentication and create/readback remain untested.
+
+Official references: [query](https://developers.notion.com/reference/query-a-data-source),
+[retrieve source](https://developers.notion.com/reference/retrieve-a-data-source),
+[create page](https://developers.notion.com/reference/post-page),
+and [limits](https://developers.notion.com/reference/request-limits).
+Run all mock/previous parity tests:
+`python3 -m unittest discover -s src/tests -p 'test_notion_chat*.py' -v`.
