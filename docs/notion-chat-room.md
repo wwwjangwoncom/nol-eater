@@ -100,3 +100,46 @@ reads token content into the returned data, changes sharing/connection settings,
 or asserts actual live permissions. The operator must use approved UI mechanisms
 to share the specific source and create the Dedup field; the helper does not do
 either. Verify live read permissions separately before an authorized post.
+
+### Windows one-time credential enrollment
+
+A separate secure launcher deliberately does not turn a credential into a pure
+node input. The deterministic preflight remains available through the Notion
+sidecar; the fixed, pinned multiplayer runtime registry is unchanged.
+
+In an interactive **Windows console under the intended Windows login**, from the
+project root, substitute the already user-approved data-source UUID:
+```powershell
+python src\cli\notion_secure_windows.py setup --source <approved-data-source-uuid>
+python src\cli\notion_secure_windows.py status --source <approved-data-source-uuid>
+```
+The first command prompts once with terminal echo disabled. Paste the token only
+there. Never paste it into chat, the command line, JSON, environment setup
+commands or a file. The second command reports encrypted-file presence only.
+`dry-run` has the same non-decrypting semantics. Enrollment refuses existing
+credentials to avoid silently replacing access. A non-Windows host or redirected
+stdin is rejected before token entry.
+
+The wrapper obtains the Windows account's OS-known LocalAppData directory and
+uses current-user DPAPI, with entropy bound to the exact source UUID; only
+ciphertext goes into its per-source credential file outside the repository. The
+same source has a private durable write journal. The adapter runs with a fixed
+Python path and reduced child environment, passing the exact approved source and
+decrypting only for actual poll/status or an exactly approved post (the
+credential is never an argument). The standalone preflight and a post preview
+can run without decrypting. `run` accepts the same one-JSON stdin contract as
+the sidecar; only `--approve-sha256` on an approved post can authorize a create.
+Approval, permissions, live source/share, and dedup checks remain in force.
+
+A Windows login is the local security boundary: DPAPI is not protection against
+malware under the same user or privileged process-memory access. This wrapper
+clears mutable buffers and removes the token from the dedicated child-launch
+environment, but cannot promise that managed-runtime immutable copies disappear
+from memory instantly. No real credential or Notion request was used in tests.
+The Linux suite exercises the policy and storage flow with synthetic bytes; an
+additional Windows-only real DPAPI round-trip test checks only a synthetic token
+and exact-source entropy, not any live credential.
+
+```
+python -m unittest discover -s src/tests -p "test_notion*.py" -v
+```
