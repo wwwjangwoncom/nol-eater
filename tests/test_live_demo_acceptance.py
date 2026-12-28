@@ -170,7 +170,7 @@ try:
           const w=window.demoV3.workspaceEditor;
           if(!w||typeof w.extract!=='function')return {status:'HOLD',reason:'workspace editor API absent',runner_api:Object.keys(r).sort()};
           const before=JSON.parse(JSON.stringify(w.extract()));
-          const ids=before.nodes.slice(0,2).map(n=>n.uid);
+          const ids=['n2','n3'];
           w.select(ids); const created=w.group();
           const grouped=JSON.parse(JSON.stringify(w.extract()));
           const groups=JSON.parse(JSON.stringify(w.getGroups()));
@@ -178,8 +178,12 @@ try:
           const expandedResult=w.expand();
           const expanded=JSON.parse(JSON.stringify(w.extract()));
           const afterExpandRun=r.runPipeline();
+          const reuseResult=w.reuseGroup?.();
+          const reused=JSON.parse(JSON.stringify(w.extract()));
+          const refs=JSON.parse(JSON.stringify(w.getGroups()));
+          const subset=w.runRefs?.();
           return {status:'OBSERVED',ids,created,groups,before,grouped,expanded,expandedResult,
-             beforeRun,afterGroupRun,afterExpandRun};
+             beforeRun,afterGroupRun,afterExpandRun,reuseResult,reused,refs,subset};
         }""")
         def topology(doc):
             return (sorted(doc.get("nodes",[]),key=lambda n:n["uid"]),sorted(doc.get("edges",[]),key=lambda e:e["id"]))
@@ -193,9 +197,17 @@ try:
               len(set(observed_hashes))==1 and len({tuple(x) for x in observed_outputs})==1 and
               all(superinfo[x].get("status")=="PASS" for x in ("beforeRun","afterGroupRun","afterExpandRun")))
             group=member_match[0] if member_match else {}
-            superinfo["group_address_version_present"]=bool(group.get("address") and group.get("version"))
+            group_version=group.get("version_sha256","")
+            aliases=[x for x in superinfo.get("refs",[]) if sorted(x.get("members",[]))==sorted(superinfo["ids"])]
+            subset=superinfo.get("subset") or {}
+            subset_active={t.get("uid") for t in subset.get("trace",[]) if t.get("status") in ("OK","REUSED")}
+            identity_match=(len(aliases)==2 and len({a.get("id") for a in aliases})==2 and all(a.get("version_sha256")==group_version for a in aliases))
+            preserved=bool(preserved and re.fullmatch("[a-f0-9]{64}",group_version) and identity_match and topology(b)==topology(superinfo.get("reused",{})) and subset.get("status")=="PASS" and subset_active=={"n1","n2","n3"})
+            superinfo["group_address_version_present"]=bool(re.fullmatch("[a-f0-9]{64}",group_version))
+            superinfo["alias_identity_match"]=identity_match
+            superinfo["subset_active_uids"]=sorted(subset_active)
             superinfo["group_member_dependency_edges"]=len([ed for ed in g.get("edges",[]) if ed["from"] in superinfo["ids"] or ed["to"] in superinfo["ids"]])
-            superinfo["registry_limit"]="Browser presentation grouping unless separately reusable, versioned reference implementation is demonstrated"
+            superinfo["registry_limit"]="Browser workspace reference group, not a separate packaged executable registry."
         check("supernode_reusable_reference",preserved,superinfo)
 
         mob=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=2,is_mobile=True,has_touch=True)
