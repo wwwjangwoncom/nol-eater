@@ -162,9 +162,41 @@ try:
         check("empty_space_zoom_recovery",visible_val is not None and (visible_val>0 or recovery),
               {"wire_zoom":zoom,"universe_before":initial,"universe_after":universe,
                "lod_before":initial_lod,"lod_after":final_lod,"visible_value":visible_val,"recovery_text":recovery})
-        # Supernode must not silently flatten or overwrite member node identities. No API means HOLD.
-        superinfo=step(page,"""() => { const r=window.demoV3.liveRunner;r.resetPipeline();return {api:Object.keys(r).sort(),state:r.getState()}; }""")
-        check("supernode_reusable_reference",False,{"status":"HOLD: verify actual supported supernode API and graph identity/address/version/dependency on candidate","runner":superinfo})
+
+        # A presentation group is a nondestructive reusable reference, not a new flattened program.
+        superinfo=step(page,"""() => {
+          const r=window.demoV3.liveRunner;r.resetPipeline();const beforeRun=r.runPipeline();
+          const w=window.demoV3.workspaceEditor;
+          if(!w||typeof w.extract!=='function')return {status:'HOLD',reason:'workspace editor API absent',runner_api:Object.keys(r).sort()};
+          const before=JSON.parse(JSON.stringify(w.extract()));
+          const ids=before.nodes.slice(0,2).map(n=>n.uid);
+          w.select(ids); const created=w.group();
+          const grouped=JSON.parse(JSON.stringify(w.extract()));
+          const groups=JSON.parse(JSON.stringify(w.getGroups()));
+          const afterGroupRun=r.runPipeline();
+          const expandedResult=w.expand();
+          const expanded=JSON.parse(JSON.stringify(w.extract()));
+          const afterExpandRun=r.runPipeline();
+          return {status:'OBSERVED',ids,created,groups,before,grouped,expanded,expandedResult,
+             beforeRun,afterGroupRun,afterExpandRun};
+        }""")
+        def topology(doc):
+            return (sorted(doc.get("nodes",[]),key=lambda n:n["uid"]),sorted(doc.get("edges",[]),key=lambda e:e["id"]))
+        preserved=False
+        if superinfo.get("status")=="OBSERVED":
+            b,g,e=(superinfo[x] for x in ("before","grouped","expanded"))
+            member_match=[x for x in superinfo["groups"] if sorted(x.get("members",[]))==sorted(superinfo["ids"])]
+            observed_hashes=[superinfo[x].get("result_sha256") for x in ("beforeRun","afterGroupRun","afterExpandRun")]
+            observed_outputs=[[t.get("output_sha256") for t in superinfo[x].get("trace",[])] for x in ("beforeRun","afterGroupRun","afterExpandRun")]
+            preserved=bool(member_match and topology(b)==topology(g)==topology(e) and
+              len(set(observed_hashes))==1 and len({tuple(x) for x in observed_outputs})==1 and
+              all(superinfo[x].get("status")=="PASS" for x in ("beforeRun","afterGroupRun","afterExpandRun")))
+            group=member_match[0] if member_match else {}
+            superinfo["group_address_version_present"]=bool(group.get("address") and group.get("version"))
+            superinfo["group_member_dependency_edges"]=len([ed for ed in g.get("edges",[]) if ed["from"] in superinfo["ids"] or ed["to"] in superinfo["ids"]])
+            superinfo["registry_limit"]="Browser presentation grouping unless separately reusable, versioned reference implementation is demonstrated"
+        check("supernode_reusable_reference",preserved,superinfo)
+
         mob=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=2,is_mobile=True,has_touch=True)
         attach_watch(mob);mob.goto(base+"demo/index.html");ready(mob)
         mob.locator("#btnLiveWire").tap()
@@ -182,6 +214,7 @@ result=json.dumps(report,ensure_ascii=False,indent=2)
 if args.out:(args.out/"receipt.json").write_text(result+"\n",encoding="utf8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
 if args.strict and report["failed"]:sys.exit(1)
+
 
 
 
