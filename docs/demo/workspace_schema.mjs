@@ -192,7 +192,7 @@ function cleanParams(def,params) {
   assertExactKeys(params,allowed,"ERR_INVALID_PARAMS");
   const out={};for(const k of Object.keys(params).sort()){
     const v=params[k],r=schema[k];if(r.type==="boolean"){if(typeof v!=="boolean")fail("ERR_INVALID_PARAM_VALUE")}else if(r.type==="enum"){if(!Array.isArray(r.values)||!r.values.includes(v)||(typeof v==="string"&&!/^[a-zA-Z0-9._:-]{1,64}$/.test(v)))fail("ERR_INVALID_PARAM_VALUE")}
-    else if(typeof v!=="number"||!Number.isFinite(v)||Math.abs(v)>1e9||(r.type==="integer"&&!Number.isInteger(v))||(typeof r.minimum==="number"&&v<r.minimum)||(typeof r.maximum==="number"&&v>r.maximum))fail("ERR_INVALID_PARAM_VALUE");
+    else if(typeof v!=="number"||!Number.isFinite(v)||(r.type==="integer"&&!Number.isSafeInteger(v))||(typeof r.minimum==="number"&&v<r.minimum)||(typeof r.maximum==="number"&&v>r.maximum))fail("ERR_INVALID_PARAM_VALUE");
     out[k]=v
   }
   return Object.keys(out).length?out:undefined;

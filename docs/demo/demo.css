@@ -407,3 +407,6 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; pointer-events: none; }
 @media(max-width:700px){.workspace-editor-toolbar{max-height:110px;overflow-y:auto}.workspace-minimap{width:105px;height:52px;bottom:31px}.workspace-editor-help{font-size:10px}.workspace-editor-toolbar .nav-btn{font-size:10px;padding:5px 6px}}
 
 .workspace-param-panel{margin:12px 0;padding:12px;border:1px solid #31576d;border-radius:9px;background:#0c1d2a}.workspace-param-panel[hidden],.zoom-controls[hidden],#stageLegend[hidden]{display:none!important}.workspace-param-panel strong{display:block;color:#a9e9ed;margin-bottom:6px}.workspace-param-panel label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;font:12px Consolas,monospace;color:#cee3f2}.workspace-param-panel input,.workspace-param-panel select{width:110px;max-width:55%;background:#0d2638;color:#e7f6ff;border:1px solid #47788e;border-radius:5px;padding:5px}.workspace-param-panel input[type=checkbox]{width:auto}.workspace-param-panel button{margin-top:8px}
+
+/* A status-only notification must not swallow wire or port taps on small screens. */
+.wire-toast{pointer-events:none}

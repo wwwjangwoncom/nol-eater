@@ -51,7 +51,12 @@ export function createWorkspaceEditor({runner,catalog,svg,host,language,active,o
  svg.addEventListener('pointerdown',ev=>{if(!active()||ev.button!==0||getPick(ev)||ev.target.closest?.('.wire-edge,.workspace-group-ref'))return;const m=svg.getScreenCTM();pan={point:point(ev),view:view(),x:ev.clientX,y:ev.clientY,sx:m?.a||1,sy:m?.d||1};svg.setPointerCapture?.(ev.pointerId)});
  svg.addEventListener('pointermove',ev=>{if(!pan)return;const [x,y,w,h]=pan.view,r=svg.getBoundingClientRect();setView([x-(ev.clientX-pan.x)/pan.sx,y-(ev.clientY-pan.y)/pan.sy,w,h]);manualView=true});
  svg.addEventListener('pointerup',()=>{pan=null;snapshot();drawDecor()});svg.addEventListener('pointercancel',()=>{pan=null});
- svg.addEventListener('click',ev=>{const n=getPick(ev);if(n&&!ev.target.closest?.('.wire-port,.wn-del')){const uid=n.dataset.uid;if(!(ev.shiftKey||ev.ctrlKey||ev.metaKey))selected.clear();if(selected.has(uid)&&(ev.shiftKey||ev.ctrlKey||ev.metaKey))selected.delete(uid);else selected.add(uid);selectionGroup=null;inspect(uid);drawDecor()}else if(!n&&!ev.target.closest?.('.wire-edge,.workspace-group-ref')){if(!ev.shiftKey)selected.clear();drawDecor()}});
+ // Engine claims pointer capture for dragging rectangles, so select at pointerdown before it can retarget the click.
+ let pointerSelected=false;
+ function selectNode(uid,modified){if(!modified)selected.clear();if(selected.has(uid)&&modified)selected.delete(uid);else selected.add(uid);selectionGroup=null;inspect(uid);drawDecor()}
+ svg.addEventListener('pointerdown',ev=>{pointerSelected=false;const n=getPick(ev);if(n&&!ev.target.closest?.('.wire-port,.wn-del')&&ev.button===0){pointerSelected=true;selectNode(n.dataset.uid,ev.shiftKey||ev.ctrlKey||ev.metaKey)}},true);
+ svg.addEventListener('click',ev=>{if(pointerSelected){pointerSelected=false;return}const n=getPick(ev);if(n&&!ev.target.closest?.('.wire-port,.wn-del'))selectNode(n.dataset.uid,ev.shiftKey||ev.ctrlKey||ev.metaKey);else if(!n&&!ev.target.closest?.('.wire-edge,.workspace-group-ref')){if(!ev.shiftKey)selected.clear();drawDecor()}});
+
  function renderParams(n,def){
    paramPanel.replaceChildren();const schema=def?.parameterSchema?.properties??def?.parameterSchema??{};
    const specs=Object.entries(schema).filter(([,spec])=>['number','integer','boolean','enum'].includes(spec?.type));
