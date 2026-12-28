@@ -1,0 +1,29 @@
+{
+  "today": "2028-02-29",
+  "items": [
+    {
+      "source": "mail",
+      "id": "example1",
+      "title": "Synthetic item",
+      "due": "2028-02-29",
+      "url": "https://example.test/item",
+      "priority": 1
+    },
+    {
+      "source": "mail",
+      "id": "example1",
+      "title": "Synthetic item",
+      "due": "2028-02-29",
+      "url": "https://example.test/item",
+      "priority": 1
+    },
+    {
+      "source": "todo",
+      "id": "example2",
+      "title": "Synthetic item 2",
+      "due": null,
+      "url": "https://example.test/item2",
+      "priority": 2
+    }
+  ]
+}

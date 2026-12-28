@@ -118,3 +118,24 @@ node src/tests/test_ticket07_cli_mcp.mjs
 On Windows PowerShell: set `$env:NOL_NATIVE_BACKENDS="cpp,rust"` and use `python` if `python3` unavailable.
 
 Windows verification: Rust and MSVC C++ built from source; 44 inputs across both arithmetic examples matched JS/Python/Rust/C++ result and canonical SHA-256. 7 tests passed, 1 expected skip (missing-Rust branch verified on Linux). This is a two-example preview, not four general-purpose engines or a release; the full product regression gate remains unresolved.
+
+### Compound workflow reuse preview
+
+**VS Code, built for AI agents — save the capability itself, not just the output.** Explicit caller-provided stable workflow signatures resolve existing integrity-checked nodes first, preserving result hashes and zero runtime LLM calls. Unregistered repeatable workflows can trigger an opt-in reusable-node suggestion rather than an automatic model call. [Workflow preflight, CLI/MCP contract and limitations](docs/COMPOUND_WORKFLOW.md).
+
+## T10 offline automation preview
+
+The Python 3 standard-library interface provides eleven automation data contracts plus the advisory CLI route selector. Inspect and run the exact registered node IDs without Node.js or model API keys:
+
+```sh
+python3 ./nol.py list --automation
+python3 ./nol.py run notion.poll_diff.v1 --input "$(cat fixtures/automation_priority/notion.json)"
+python3 ./nol.py preflight --workflow '{"signature":"notion.poll_diff.v1","completed_runs":3}'
+sh ./check.sh
+```
+
+`check.sh` is a **local synthetic test suite**, not a real polling job, email reader, sender, or external service connector. For real integrations, exit 0 means the bounded input was processed (which can legitimately be quiet); dispatch only if the documented `result.value.should_fire` flag is true. Exit 1 denotes malformed input or failed integrity, not quiet. The caller must verify source facts, retain authorized state, obtain permission, and perform actual connector actions. No real identities or credentials are bundled in the new fixtures.
+
+The eleven nodes and the selector use the hash-pinned Python automation registry; `list --all` includes the legacy arithmetic/QA registries too. JS CLI/MCP still run the two actual registered arithmetic nodes and support explicit-metadata reuse there; they do not pretend to invoke the new Python-only nodes. The optional GUI nudge hook is source-only and end-to-end GUI behavior is unverified. No automatic workflow history collection, implicit repeat detection, persistent learning, automatic node build, paid model dispatch, or subscription quota retrieval is implemented. Explicit caller-supplied workflow counts are unverified metadata, not observed behavior.
+
+See [T10 automation contracts and replay](docs/AUTOMATION_T10.md), [priority fixtures](AUTOMATION-PRIORITY.md), [route selector](docs/agent-cli-route.md), and [workflow reuse](docs/COMPOUND_WORKFLOW.md).

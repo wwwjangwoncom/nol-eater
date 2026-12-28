@@ -17,6 +17,10 @@ CORE_PIN = "7ffe6a9d13cdcea162cd869b74b16a1c599dadbb62452526bea87c054f22b679"
 UNIVERSE = "NOL-EATER CLI verified examples"
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
+WORKFLOW_FILE = ROOT / "src/cli/workflow_reuse.py"
+WORKFLOW_PIN = "cff7920c98c1dafaac137fb6376bd42c60079873ff6a058fd1346f5c94e2b492"
+QA_FILE = ROOT / "src/cli/qa_nodes.py"
+QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
 AUTOMATION_PINS = {
     "agent_cli_route.py": "76076f4f775ac958afec640e34662f0b8459adeeaae1afb688476b4dddcd5614",
     "automation_calendar_lead.py": "cb34f668a1b3632229aba45dfc25cc102dc8a20b33cd57c05d70dc8912439f1f",
@@ -264,6 +268,37 @@ def parse_json(value):
         fail("JSON", "Input must be valid JSON")
 
 
+def workflow_resolve(meta, requested_id="auto"):
+    import types
+    try:
+        source=WORKFLOW_FILE.read_bytes().decode("utf-8").replace("\r\n","\n")
+    except (OSError,UnicodeError):
+        fail("INTEGRITY","Cannot read pinned workflow source")
+    if sha(source)!=WORKFLOW_PIN:
+        fail("INTEGRITY","Pinned workflow routing source SHA-256 mismatch")
+    module=types.ModuleType("nol_workflow")
+    exec(compile(source,str(WORKFLOW_FILE),"exec"),module.__dict__)
+    # Existing registry and QA source pins must both verify before resolution.
+    # Integration may add new verified registry IDs here only after source pin validation.
+    verified_ids={node["id"] for node in registry()} | set(qa_registry().IDS) | set(automation_registry())
+    try:
+        return module.resolve_workflow(meta,verified_ids,requested_id)
+    except module.WorkflowError as exc:
+        fail(exc.code,str(exc))
+
+
+def run_with_workflow(node_id,data,backend,workflow):
+    if backend not in ("python","rust","cpp"):
+        fail("UNSUPPORTED","Unknown backend")
+    resolution=workflow_resolve(workflow,node_id)
+    if resolution["node_id"] is None:
+        return dict(status="BUILD_REQUIRED",result=None,node_suggestion=resolution["node_suggestion"],
+                    workflow_resolution=resolution,extra_llm_calls=0)
+    result=run(resolution["node_id"],data,backend)
+    return {**result,"node_suggestion":None,"workflow_resolution":resolution}
+
+
+
 def main(args):
     if args == ["list"]:
         return dict(registry_sha256=PIN, universe=UNIVERSE, nodes=[describe(n) for n in registry()])
@@ -287,11 +322,18 @@ def main(args):
         if args[1] not in qa.IDS:
             fail("UNKNOWN_NODE","Node is not in pinned registries")
         return qa.describe(args[1])
-    if len(args) == 4 and args[0] == "run" and args[2] == "--input":
-        return run(args[1], parse_json(args[3]))
-    if len(args) == 6 and args[0] == "run" and args[2] == "--input" and args[4] == "--backend":
-        return run(args[1], parse_json(args[3]), args[5])
-    fail("USAGE", "Usage: nol list | nol inspect <node-id> | nol run <node-id> --input <json> [--backend python|rust|cpp]")
+    if len(args)==3 and args[0] in ("resolve","preflight") and args[1]=="--workflow":
+        return workflow_resolve(parse_json(args[2]))
+    if len(args) in (4,6,8) and args[0]=="run" and args[2]=="--input":
+        extras=args[4:]
+        if len(set(extras[::2]))==len(extras[::2]) and set(extras[::2])<={"--workflow","--backend"}:
+            opts=dict(zip(extras[::2],extras[1::2]))
+            backend=opts.get("--backend","python")
+            data=parse_json(args[3])
+            if "--workflow" in opts:
+                return run_with_workflow(args[1],data,backend,parse_json(opts["--workflow"]))
+            return run(args[1],data,backend)
+    fail("USAGE", "Usage: nol list | nol inspect <node-id> | nol preflight --workflow <json> | nol run <node-id|auto> --input <json> [--backend python|rust|cpp] [--workflow <json>]")
 
 
 if __name__ == "__main__":

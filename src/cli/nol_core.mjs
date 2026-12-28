@@ -3,6 +3,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {performance} from 'node:perf_hooks'
+const WORKFLOW_PIN='8594d36bba40400b7b9b1af6cb1454c871e563854ad74464f6b25acb63223838'
 const CORE_PIN='7ffe6a9d13cdcea162cd869b74b16a1c599dadbb62452526bea87c054f22b679'
 
 const registryPath=path.join(path.dirname(fileURLToPath(import.meta.url)),'registry.json')
@@ -60,7 +61,20 @@ function canonical(value){
  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']'
  return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}'
 }
-export async function nolRun(id,input){
+export async function nolResolve(workflow,requestedId='auto'){
+ const p=path.join(path.dirname(fileURLToPath(import.meta.url)),'workflow_reuse.mjs')
+ if(fileHash(fs.readFileSync(p))!==WORKFLOW_PIN)fail('INTEGRITY','Pinned workflow routing source SHA-256 mismatch')
+ const verifiedIds=new Set(registry().nodes.map(n=>n.id))
+ const {resolveWorkflow}=await import('./workflow_reuse.mjs')
+ return resolveWorkflow(workflow,verifiedIds,requestedId)
+}
+export async function nolRun(id,input,workflow){
+ let resolution=null
+ if(workflow!==undefined){
+  resolution=await nolResolve(workflow,id)
+  if(!resolution.node_id)return {status:'BUILD_REQUIRED',result:null,node_suggestion:resolution.node_suggestion,workflow_resolution:resolution,extra_llm_calls:0}
+  id=resolution.node_id
+ }
  const {node:n}=get(id)
  validateInput(n,input)
  const {UniverseStore}=await import('../universe/universe.mjs')
@@ -74,6 +88,7 @@ export async function nolRun(id,input){
  const duration_ms=Math.round((performance.now()-started)*1000)/1000
  const value=out.result
  if(typeof value!=='number'||!Number.isFinite(value))fail('RESULT','Result is not a finite number')
- return {node_id:id,result:{type:'number',value},result_sha256:sha(canonical(value)),duration_ms,backend:out.backend,extra_llm_calls:0}
+ const result={node_id:id,result:{type:'number',value},result_sha256:sha(canonical(value)),duration_ms,backend:out.backend,extra_llm_calls:0}
+ return resolution?{...result,node_suggestion:null,workflow_resolution:resolution}:result
 }
 export function errorObject(e){return {error:{code:e?.code||'EXECUTION',message:String(e?.message||e)}}}

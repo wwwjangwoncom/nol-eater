@@ -1,0 +1,15 @@
+{
+  "candidate": {
+    "title": "Example meeting",
+    "start": "2028-02-29T10:00:00+09:00",
+    "end": "2028-02-29T11:00:00+09:00"
+  },
+  "existing": [
+    {
+      "title": "Example meeting",
+      "start": "2028-02-29T01:00:00Z",
+      "end": "2028-02-29T02:00:00Z"
+    }
+  ],
+  "prep_minutes": 30
+}

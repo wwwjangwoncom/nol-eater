@@ -1,0 +1,26 @@
+{
+  "today": "2028-02-29",
+  "radius_km": 5,
+  "deals": [
+    {
+      "id": "sample",
+      "title": "Synthetic deal",
+      "carrier": "LG U+",
+      "expires": "2028-02-29",
+      "done": false,
+      "distance_km": 4.5,
+      "location_tag": "Example area",
+      "url": "https://example.test/deal"
+    },
+    {
+      "id": "held",
+      "title": "Synthetic expired deal",
+      "carrier": "ALL",
+      "expires": "2028-02-28",
+      "done": false,
+      "distance_km": 1,
+      "location_tag": "Example area",
+      "url": "https://example.test/expired"
+    }
+  ]
+}

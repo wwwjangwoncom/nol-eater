@@ -1,0 +1,11 @@
+{
+  "outro_text": "Tel: +1 202 555 0100\nEmail: sales@example.test\nWhatsApp: https://wa.me/12025550101\nWeChat: ExampleTeam\nhttps://example.test",
+  "description_text": "Tel: +1 202 555 0100\nEmail: sales@example.test\nWhatsApp: https://wa.me/12025550101\nWeChat: ExampleTeam\nhttps://example.test",
+  "required_contacts": {
+    "phone": "+1 202 555 0100",
+    "email": "sales@example.test",
+    "whatsapp": "+1 202 555 0101",
+    "wechat": "ExampleTeam",
+    "website": "example.test"
+  }
+}

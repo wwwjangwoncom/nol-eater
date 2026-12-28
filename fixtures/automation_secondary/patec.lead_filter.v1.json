@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    {
+      "company": "Example Company Ltd.",
+      "url": "https://example.test/a",
+      "title": "Synthetic equipment",
+      "spec": "Example"
+    }
+  ],
+  "seen_urls": [],
+  "seen_companies": [],
+  "mute_keywords": []
+}

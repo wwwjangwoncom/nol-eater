@@ -1,0 +1,32 @@
+{
+  "tracking_events_a": [
+    {
+      "source_verified": true,
+      "carrier_code": "TEST_CARRIER",
+      "waybill_sha256": "91d7fa3d44915571d2bad8a318b6ad7066335022fb0a3406714622190d3e2fb1",
+      "shipment_event_sha256": "e3550fa5b10d8ff9e500abbf9d3ec1340a04a712664989146f2edc777c103e18",
+      "document_evidence": {
+        "kind": "CI",
+        "origin": "DE",
+        "verified": true,
+        "linked_waybill_sha256": "91d7fa3d44915571d2bad8a318b6ad7066335022fb0a3406714622190d3e2fb1"
+      }
+    }
+  ],
+  "tracking_events_b": [
+    {
+      "source_verified": true,
+      "carrier_code": "TEST_CARRIER",
+      "waybill_sha256": "91d7fa3d44915571d2bad8a318b6ad7066335022fb0a3406714622190d3e2fb1",
+      "shipment_event_sha256": "e3550fa5b10d8ff9e500abbf9d3ec1340a04a712664989146f2edc777c103e18",
+      "document_evidence": null
+    }
+  ],
+  "has_ci": true,
+  "has_pl": true,
+  "has_co": false,
+  "dispatch_country": "US",
+  "claimed_origin": "DE",
+  "has_biz_cert": true,
+  "subject_has_waybill": true
+}

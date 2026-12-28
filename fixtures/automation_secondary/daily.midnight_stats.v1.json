@@ -1,0 +1,17 @@
+{
+  "date": "2028-02-29",
+  "github": {
+    "repo": "example/project",
+    "stars": 14,
+    "forks": 2,
+    "issues": 1
+  },
+  "tests": {
+    "passed": 57,
+    "failed": 0
+  },
+  "developers_responded": [
+    "@Example-A",
+    "example-a"
+  ]
+}

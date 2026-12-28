@@ -897,6 +897,8 @@ async function executeSelectedNode(silent=false,{fromStart=false}={}){
  try{
   const out=await api('/api/nol/execute','POST',{nodeId:n.id,mode:'run',backend:$('backendSelect').value,grant:[],program:state.program||'main',fromStart})
   if(out.runLabel&&!silent)toast(geoRunMessage(out))
+  // Optional server-supplied explicit workflow metadata; never infer repeatability from free text.
+  if(!silent&&(out.node_suggestion==='Add this as a reusable NOL-EATER node?'||out.node_suggestion==='놀이터에 추가할까요?'))toast(out.node_suggestion)
   const resObj={result:out.result,logs:out.logs||[],backend:out.backend||'auto',elapsedMs:out.elapsedMs||0,steps:geoStepCount(out.steps),cached:!!out.cached}
   n.lastError=null
   n.lastResult=resObj

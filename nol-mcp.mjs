@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import readline from 'node:readline'
-import {nolList,nolInspect,nolRun,errorObject} from './src/cli/nol_core.mjs'
+import {nolList,nolInspect,nolRun,nolResolve,errorObject} from './src/cli/nol_core.mjs'
+const workflowSchema={type:'object',properties:{signature:{type:'string'},completed_runs:{type:'integer',minimum:0,maximum:1000000},locale:{type:'string'}},required:['signature','completed_runs'],additionalProperties:false}
 const tools=[
  {name:'nol_list',description:'List pinned local nodes and contracts.',inputSchema:{type:'object',properties:{},additionalProperties:false}},
  {name:'nol_inspect',description:'Inspect a pinned local node.',inputSchema:{type:'object',properties:{node_id:{type:'string'}},required:['node_id'],additionalProperties:false}},
- {name:'nol_run',description:'Run a pinned local node using the GUI core engine.',inputSchema:{type:'object',properties:{node_id:{type:'string'},input:{type:'object'}},required:['node_id','input'],additionalProperties:false}}
+ {name:'nol_run',description:'Run a pinned local node, or resolve an explicit workflow with node_id=auto and optional preflight=true. No model calls.',inputSchema:{type:'object',properties:{node_id:{type:'string'},input:{type:'object'},workflow:workflowSchema,preflight:{type:'boolean'}},required:['node_id','input'],additionalProperties:false}}
 ]
 const send=x=>process.stdout.write(JSON.stringify(x)+'\n')
 const rpcError=(id,code,message)=>({jsonrpc:'2.0',id,error:{code,message}})
@@ -27,7 +28,9 @@ async function handle(req){
   try{
    if(params.name==='nol_list'&&Object.keys(a).length===0)result=nolList()
    else if(params.name==='nol_inspect'&&typeof a.node_id==='string'&&Object.keys(a).length===1)result=nolInspect(a.node_id)
-   else if(params.name==='nol_run'&&typeof a.node_id==='string'&&Object.keys(a).length===2&&Object.hasOwn(a,'input'))result=await nolRun(a.node_id,a.input)
+   else if(params.name==='nol_run'&&typeof a.node_id==='string'&&Object.hasOwn(a,'input')&&Object.keys(a).every(k=>['node_id','input','workflow','preflight'].includes(k))&&(!Object.hasOwn(a,'preflight')||typeof a.preflight==='boolean')&&(!a.preflight||Object.hasOwn(a,'workflow'))){
+     result=a.preflight?await nolResolve(a.workflow,a.node_id):await nolRun(a.node_id,a.input,a.workflow)
+   }
    else if(!tools.some(t=>t.name===params.name))return rpcError(id,-32602,'Unknown tool')
    else return rpcError(id,-32602,'Invalid tool arguments')
    return {jsonrpc:'2.0',id,result:{content:[{type:'text',text:JSON.stringify(result)}],structuredContent:result,isError:false}}
