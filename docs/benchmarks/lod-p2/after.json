@@ -1,0 +1,1394 @@
+{
+  "fixture-desktop": {
+    "rect": {
+      "x": 0,
+      "y": 204.65625,
+      "width": 976,
+      "height": 532.34375
+    },
+    "overview": {
+      "drawMs": 2.5,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 0.3425491948958481,
+      "fps": null,
+      "labelsDrawn": 34,
+      "visibleRendered": 2963,
+      "visitedPoints": 2963,
+      "active": true,
+      "frameCount": 2,
+      "sourceNodes": 0,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": 0.12864203499975702,
+        "y": 0.030695417276604076,
+        "scale": 0.3425491948958481
+      },
+      "labelOverlap": 0
+    },
+    "detail": [
+      {
+        "drawMs": 0.7,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.6986604595511542,
+        "fps": 141,
+        "labelsDrawn": 27,
+        "visibleRendered": 3027,
+        "visitedPoints": 3569,
+        "active": true,
+        "frameCount": 43,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 116.19094880540464,
+          "y": -56.00098713814723,
+          "scale": 0.6986604595511542
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.7,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.8211740340763258,
+        "fps": 145,
+        "labelsDrawn": 20,
+        "visibleRendered": 3156,
+        "visitedPoints": 3780,
+        "active": true,
+        "frameCount": 56,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 132.84720684940382,
+          "y": -64.04216940698497,
+          "scale": 0.8211740340763258
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.9619710177118999,
+        "fps": 145,
+        "labelsDrawn": 16,
+        "visibleRendered": 4857,
+        "visitedPoints": 6240,
+        "active": true,
+        "frameCount": 68,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 146.74963814055232,
+          "y": -70.75388002630947,
+          "scale": 0.9619710177118999
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 1.1308566596708178,
+        "fps": 145,
+        "labelsDrawn": 14,
+        "visibleRendered": 5433,
+        "visitedPoints": 6909,
+        "active": true,
+        "frameCount": 81,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 158.85890315484636,
+          "y": -76.59989939418782,
+          "scale": 1.1308566596708178
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.6,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 1.3271282702472853,
+        "fps": 145,
+        "labelsDrawn": 9,
+        "visibleRendered": 4050,
+        "visitedPoints": 6580,
+        "active": true,
+        "frameCount": 94,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 169.05964198480137,
+          "y": -81.52453492707873,
+          "scale": 1.3271282702472853
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 1.5574010238825688,
+        "fps": 147,
+        "labelsDrawn": 8,
+        "visibleRendered": 3803,
+        "visitedPoints": 7902,
+        "active": true,
+        "frameCount": 107,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 177.7497225068753,
+          "y": -85.71986626886522,
+          "scale": 1.5574010238825688
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 2.4,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 1.827686754458566,
+        "fps": 145,
+        "labelsDrawn": 5,
+        "visibleRendered": 3245,
+        "visitedPoints": 7378,
+        "active": true,
+        "frameCount": 121,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 185.1562646889426,
+          "y": -89.29554067967896,
+          "scale": 1.827686754458566
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1.2,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 2.1447419276840165,
+        "fps": 145,
+        "labelsDrawn": 5,
+        "visibleRendered": 4109,
+        "visitedPoints": 8780,
+        "active": true,
+        "frameCount": 134,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 191.46515011053526,
+          "y": -92.34129666245906,
+          "scale": 2.1447419276840165
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.6,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 2.516958211339953,
+        "fps": 141,
+        "labelsDrawn": 3,
+        "visibleRendered": 3058,
+        "visitedPoints": 7902,
+        "active": true,
+        "frameCount": 148,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 196.84337458058485,
+          "y": -94.9377551906681,
+          "scale": 2.516958211339953
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.5,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 2.9535836570007747,
+        "fps": 147,
+        "labelsDrawn": 2,
+        "visibleRendered": 2319,
+        "visitedPoints": 7902,
+        "active": true,
+        "frameCount": 161,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 201.4245652050524,
+          "y": -97.1494277477528,
+          "scale": 2.9535836570007747
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 3.459867503338727,
+        "fps": 141,
+        "labelsDrawn": 2,
+        "visibleRendered": 2776,
+        "visitedPoints": 6580,
+        "active": true,
+        "frameCount": 173,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 205.28894612898569,
+          "y": -99.01504433963566,
+          "scale": 3.459867503338727
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.7,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 4.067284108187256,
+        "fps": 145,
+        "labelsDrawn": 2,
+        "visibleRendered": 4295,
+        "visitedPoints": 13160,
+        "active": true,
+        "frameCount": 186,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 208.65574587055778,
+          "y": -100.64044245205328,
+          "scale": 4.067284108187256
+        },
+        "labelOverlap": 0
+      }
+    ],
+    "wheel_anchor_world_error": 0.0,
+    "empty": {
+      "drawMs": 0.2,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 4.090470512372651,
+      "fps": null,
+      "labelsDrawn": 0,
+      "visibleRendered": 0,
+      "visitedPoints": 0,
+      "active": true,
+      "frameCount": 239,
+      "sourceNodes": 0,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": -1031.9730582340615,
+        "y": -100.69292231530753,
+        "scale": 4.090470512372651
+      },
+      "labelOverlap": 0
+    },
+    "recovery": {
+      "drawMs": 0.8,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 0.3734347780421951,
+      "fps": null,
+      "labelsDrawn": 34,
+      "visibleRendered": 3040,
+      "visitedPoints": 3040,
+      "active": true,
+      "frameCount": 240,
+      "sourceNodes": 0,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": 0.12864203499975702,
+        "y": 0.030695417276604076,
+        "scale": 0.3734347780421951
+      },
+      "labelOverlap": 0
+    },
+    "focus": {
+      "drawMs": 0.7,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 1.7798691552382848,
+      "fps": null,
+      "labelsDrawn": 5,
+      "visibleRendered": 3909,
+      "visitedPoints": 6851,
+      "active": true,
+      "frameCount": 277,
+      "sourceNodes": 0,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": 1.3471114790620885e-14,
+        "y": -150,
+        "scale": 1.7798691552382848
+      },
+      "labelOverlap": 0
+    },
+    "errors": []
+  },
+  "fixture-mobile": {
+    "rect": {
+      "x": 0,
+      "y": 383.671875,
+      "width": 390,
+      "height": 460
+    },
+    "overview": {
+      "drawMs": 1.7,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 0.13687928894403767,
+      "fps": null,
+      "labelsDrawn": 12,
+      "visibleRendered": 2659,
+      "visitedPoints": 2659,
+      "active": true,
+      "frameCount": 2,
+      "sourceNodes": 0,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": 0.12864203499975702,
+        "y": 0.030695417276604076,
+        "scale": 0.13687928894403767
+      },
+      "labelOverlap": 0
+    },
+    "detail": [
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.19545611143616323,
+        "fps": 143,
+        "labelsDrawn": 18,
+        "visibleRendered": 2735,
+        "visitedPoints": 2735,
+        "active": true,
+        "frameCount": 39,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 68.00218326923198,
+          "y": -71.503364421826,
+          "scale": 0.19545611143616323
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.6,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.21190589046959785,
+        "fps": 145,
+        "labelsDrawn": 19,
+        "visibleRendered": 2799,
+        "visitedPoints": 2811,
+        "active": true,
+        "frameCount": 52,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 80.31420799063767,
+          "y": -84.47939450875108,
+          "scale": 0.21190589046959785
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.22934656786773067,
+        "fps": 145,
+        "labelsDrawn": 20,
+        "visibleRendered": 2757,
+        "visitedPoints": 2811,
+        "active": true,
+        "frameCount": 64,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 91.43894539053244,
+          "y": -96.20410514543451,
+          "scale": 0.22934656786773067
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.6,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.24867320843291835,
+        "fps": 145,
+        "labelsDrawn": 21,
+        "visibleRendered": 2714,
+        "visitedPoints": 2811,
+        "active": true,
+        "frameCount": 77,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 101.94396386428745,
+          "y": -107.27567451469949,
+          "scale": 0.24867320843291835
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.2693908216172816,
+        "fps": 147,
+        "labelsDrawn": 24,
+        "visibleRendered": 2779,
+        "visitedPoints": 2885,
+        "active": true,
+        "frameCount": 90,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 111.53111605037324,
+          "y": -117.3798757350147,
+          "scale": 0.2693908216172816
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.2912003474117353,
+        "fps": 147,
+        "labelsDrawn": 24,
+        "visibleRendered": 2776,
+        "visitedPoints": 2880,
+        "active": true,
+        "frameCount": 101,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 120.14964675147147,
+          "y": -126.46321630759353,
+          "scale": 0.2912003474117353
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.31612561083680624,
+        "fps": 143,
+        "labelsDrawn": 23,
+        "visibleRendered": 2789,
+        "visitedPoints": 2904,
+        "active": true,
+        "frameCount": 115,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 128.54327789740455,
+          "y": -135.30952816553008,
+          "scale": 0.31612561083680624
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.7,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.34246285325210724,
+        "fps": 143,
+        "labelsDrawn": 21,
+        "visibleRendered": 2665,
+        "visitedPoints": 2975,
+        "active": true,
+        "frameCount": 128,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 136.0847971264413,
+          "y": -143.2577724739554,
+          "scale": 0.34246285325210724
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.7,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.3701881942286139,
+        "fps": 145,
+        "labelsDrawn": 21,
+        "visibleRendered": 2548,
+        "visitedPoints": 2992,
+        "active": true,
+        "frameCount": 139,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 142.86437345514906,
+          "y": -150.40298119539088,
+          "scale": 0.3701881942286139
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.4018744141712999,
+        "fps": 141,
+        "labelsDrawn": 21,
+        "visibleRendered": 2668,
+        "visitedPoints": 3037,
+        "active": true,
+        "frameCount": 153,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 149.4670375682465,
+          "y": -157.36173656862007,
+          "scale": 0.4018744141712999
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.7,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.4344194076851798,
+        "fps": 143,
+        "labelsDrawn": 19,
+        "visibleRendered": 2719,
+        "visitedPoints": 3179,
+        "active": true,
+        "frameCount": 164,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 155.24595257130127,
+          "y": -163.4523168465372,
+          "scale": 0.4344194076851798
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.7,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.4705556848835338,
+        "fps": 143,
+        "labelsDrawn": 16,
+        "visibleRendered": 2696,
+        "visitedPoints": 3219,
+        "active": true,
+        "frameCount": 175,
+        "sourceNodes": 0,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 160.7260068378231,
+          "y": -169.22791839457,
+          "scale": 0.4705556848835338
+        },
+        "labelOverlap": 0
+      }
+    ],
+    "wheel_anchor_world_error": 0.0,
+    "empty": {
+      "drawMs": 0.1,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 0.47300191392215785,
+      "fps": null,
+      "labelsDrawn": 0,
+      "visibleRendered": 0,
+      "visitedPoints": 0,
+      "active": true,
+      "frameCount": 200,
+      "sourceNodes": 0,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": -1446.7492843011553,
+        "y": -169.58700338604484,
+        "scale": 0.47300191392215785
+      },
+      "labelOverlap": 0
+    },
+    "recovery": {
+      "drawMs": 2.4,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 0.1956070410024902,
+      "fps": null,
+      "labelsDrawn": 18,
+      "visibleRendered": 2735,
+      "visitedPoints": 2735,
+      "active": true,
+      "frameCount": 201,
+      "sourceNodes": 0,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": 0.12864203499975702,
+        "y": 0.030695417276604076,
+        "scale": 0.1956070410024902
+      },
+      "labelOverlap": 0
+    },
+    "focus": {
+      "drawMs": 1.2,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 1.0686457105621097,
+      "fps": null,
+      "labelsDrawn": 3,
+      "visibleRendered": 2858,
+      "visitedPoints": 6585,
+      "active": true,
+      "frameCount": 237,
+      "sourceNodes": 0,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": 1.3471114790620885e-14,
+        "y": -150,
+        "scale": 1.0686457105621097
+      },
+      "labelOverlap": 0
+    },
+    "errors": []
+  },
+  "actual_graph-desktop": {
+    "rect": {
+      "x": 0,
+      "y": 204.65625,
+      "width": 976,
+      "height": 532.34375
+    },
+    "overview": {
+      "drawMs": 2.9,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 0.3289075696639331,
+      "fps": null,
+      "labelsDrawn": 21,
+      "visibleRendered": 2963,
+      "visitedPoints": 2963,
+      "active": true,
+      "frameCount": 2,
+      "sourceNodes": 135,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": 6.546505556883744,
+        "y": -0.1835616382402918,
+        "scale": 0.3289075696639331
+      },
+      "labelOverlap": 0
+    },
+    "detail": [
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.6708371153554328,
+        "fps": 147,
+        "labelsDrawn": 25,
+        "visibleRendered": 3298,
+        "visitedPoints": 3609,
+        "active": true,
+        "frameCount": 43,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 127.42256135146327,
+          "y": -58.53918953586382,
+          "scale": 0.6708371153554328
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.7884717285681926,
+        "fps": 143,
+        "labelsDrawn": 29,
+        "visibleRendered": 3345,
+        "visitedPoints": 3670,
+        "active": true,
+        "frameCount": 56,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 144.76964700467335,
+          "y": -66.91388433238552,
+          "scale": 0.7884717285681926
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.9253150569540718,
+        "fps": 145,
+        "labelsDrawn": 28,
+        "visibleRendered": 5566,
+        "visitedPoints": 6198,
+        "active": true,
+        "frameCount": 69,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 159.39958469497728,
+          "y": -73.97681498816125,
+          "scale": 0.9253150569540718
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1.3,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 1.0859037265626235,
+        "fps": 145,
+        "labelsDrawn": 19,
+        "visibleRendered": 4930,
+        "visitedPoints": 6383,
+        "active": true,
+        "frameCount": 83,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 171.865625674562,
+          "y": -79.99507595787261,
+          "scale": 1.0859037265626235
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1.2,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 1.2760092155537193,
+        "fps": 143,
+        "labelsDrawn": 17,
+        "visibleRendered": 4683,
+        "visitedPoints": 6915,
+        "active": true,
+        "frameCount": 97,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 182.56711259017698,
+          "y": -85.16145886384861,
+          "scale": 1.2760092155537193
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 1.4954282181058414,
+        "fps": 145,
+        "labelsDrawn": 12,
+        "visibleRendered": 4721,
+        "visitedPoints": 7168,
+        "active": true,
+        "frameCount": 110,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 191.5362247899369,
+          "y": -89.49149900836412,
+          "scale": 1.4954282181058414
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.7,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 1.7548453229563654,
+        "fps": 143,
+        "labelsDrawn": 10,
+        "visibleRendered": 4354,
+        "visitedPoints": 7118,
+        "active": true,
+        "frameCount": 123,
+        "sourceNodes": 135,
+        "visibleRealNodes": 28,
+        "camera": {
+          "x": 199.24683585159244,
+          "y": -93.21396949285727,
+          "scale": 1.7548453229563654
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.7,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 2.059395718753366,
+        "fps": 145,
+        "labelsDrawn": 8,
+        "visibleRendered": 4145,
+        "visitedPoints": 7244,
+        "active": true,
+        "frameCount": 137,
+        "sourceNodes": 135,
+        "visibleRealNodes": 24,
+        "camera": {
+          "x": 205.82000976230285,
+          "y": -96.38731667330842,
+          "scale": 2.059395718753366
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.6,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 2.4066491234112797,
+        "fps": 143,
+        "labelsDrawn": 6,
+        "visibleRendered": 3971,
+        "visitedPoints": 7363,
+        "active": true,
+        "frameCount": 148,
+        "sourceNodes": 135,
+        "visibleRealNodes": 18,
+        "camera": {
+          "x": 211.28498920393628,
+          "y": -99.02565811047519,
+          "scale": 2.4066491234112797
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 2.8358366026767925,
+        "fps": 141,
+        "labelsDrawn": 5,
+        "visibleRendered": 4098,
+        "visitedPoints": 7550,
+        "active": true,
+        "frameCount": 162,
+        "sourceNodes": 135,
+        "visibleRealNodes": 11,
+        "camera": {
+          "x": 216.19008694389422,
+          "y": -101.39370409470969,
+          "scale": 2.8358366026767925
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 3.3142528504291255,
+        "fps": 143,
+        "labelsDrawn": 4,
+        "visibleRendered": 4660,
+        "visitedPoints": 11326,
+        "active": true,
+        "frameCount": 173,
+        "sourceNodes": 135,
+        "visibleRealNodes": 8,
+        "camera": {
+          "x": 220.16048163081663,
+          "y": -103.31050120918947,
+          "scale": 3.3142528504291255
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.6,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 3.8979880621828897,
+        "fps": 143,
+        "labelsDrawn": 2,
+        "visibleRendered": 3408,
+        "visitedPoints": 11326,
+        "active": true,
+        "frameCount": 185,
+        "sourceNodes": 135,
+        "visibleRealNodes": 7,
+        "camera": {
+          "x": 223.684874800165,
+          "y": -105.01198108461607,
+          "scale": 3.8979880621828897
+        },
+        "labelOverlap": 0
+      }
+    ],
+    "wheel_anchor_world_error": 0.0,
+    "empty": {
+      "drawMs": 0.1,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 3.9275722583891506,
+      "fps": null,
+      "labelsDrawn": 0,
+      "visibleRendered": 0,
+      "visitedPoints": 0,
+      "active": true,
+      "frameCount": 239,
+      "sourceNodes": 135,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": -1068.3621894270716,
+        "y": -105.08474769652314,
+        "scale": 3.9275722583891506
+      },
+      "labelOverlap": 0
+    },
+    "recovery": {
+      "drawMs": 1.3,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 0.35856317020740247,
+      "fps": null,
+      "labelsDrawn": 22,
+      "visibleRendered": 3039,
+      "visitedPoints": 3039,
+      "active": true,
+      "frameCount": 240,
+      "sourceNodes": 135,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": 6.546505556883744,
+        "y": -0.1835616382402918,
+        "scale": 0.35856317020740247
+      },
+      "labelOverlap": 0
+    },
+    "focus": {
+      "drawMs": 0.8,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 4.5,
+      "fps": null,
+      "labelsDrawn": 3,
+      "visibleRendered": 1912,
+      "visitedPoints": 8361,
+      "active": true,
+      "frameCount": 281,
+      "sourceNodes": 135,
+      "visibleRealNodes": 4,
+      "camera": {
+        "x": 99.91941982272361,
+        "y": 221.6462167689162,
+        "scale": 4.5
+      },
+      "labelOverlap": 0
+    },
+    "errors": []
+  },
+  "actual_graph-mobile": {
+    "rect": {
+      "x": 0,
+      "y": 383.671875,
+      "width": 390,
+      "height": 460
+    },
+    "overview": {
+      "drawMs": 2,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 0.13142822968128473,
+      "fps": null,
+      "labelsDrawn": 8,
+      "visibleRendered": 2640,
+      "visitedPoints": 2640,
+      "active": true,
+      "frameCount": 2,
+      "sourceNodes": 135,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": 6.546505556883744,
+        "y": -0.1835616382402918,
+        "scale": 0.13142822968128473
+      },
+      "labelOverlap": 0
+    },
+    "detail": [
+      {
+        "drawMs": 1.1,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.18767229801248766,
+        "fps": 143,
+        "labelsDrawn": 11,
+        "visibleRendered": 2724,
+        "visitedPoints": 2724,
+        "active": true,
+        "frameCount": 39,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 77.23513983876578,
+          "y": -74.68453657947788,
+          "scale": 0.18767229801248766
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.2034669836343317,
+        "fps": 143,
+        "labelsDrawn": 12,
+        "visibleRendered": 2715,
+        "visitedPoints": 2724,
+        "active": true,
+        "frameCount": 52,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 90.05781266494785,
+          "y": -88.19875476473325,
+          "scale": 0.2034669836343317
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1.1,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.22041778064862755,
+        "fps": 145,
+        "labelsDrawn": 11,
+        "visibleRendered": 2742,
+        "visitedPoints": 2789,
+        "active": true,
+        "frameCount": 65,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 101.77467278101696,
+          "y": -100.5475221552073,
+          "scale": 0.22041778064862755
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1.6,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.23826249793141757,
+        "fps": 143,
+        "labelsDrawn": 12,
+        "visibleRendered": 2682,
+        "visitedPoints": 2789,
+        "active": true,
+        "frameCount": 76,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 112.3080842569623,
+          "y": -111.64901580248639,
+          "scale": 0.23826249793141757
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.2580816063684248,
+        "fps": 143,
+        "labelsDrawn": 10,
+        "visibleRendered": 2806,
+        "visitedPoints": 2882,
+        "active": true,
+        "frameCount": 87,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 122.2996388085689,
+          "y": -122.17942939493065,
+          "scale": 0.2580816063684248
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 1.1,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.2801987586644237,
+        "fps": 145,
+        "labelsDrawn": 10,
+        "visibleRendered": 2830,
+        "visitedPoints": 2881,
+        "active": true,
+        "frameCount": 101,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 131.78093343182036,
+          "y": -132.17206400038367,
+          "scale": 0.2801987586644237
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.9,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.3035434095412361,
+        "fps": 145,
+        "labelsDrawn": 10,
+        "visibleRendered": 2753,
+        "visitedPoints": 2881,
+        "active": true,
+        "frameCount": 114,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 140.2896109143985,
+          "y": -141.1396268109033,
+          "scale": 0.3035434095412361
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.6,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.32811789934522,
+        "fps": 141,
+        "labelsDrawn": 12,
+        "visibleRendered": 2705,
+        "visitedPoints": 2968,
+        "active": true,
+        "frameCount": 125,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 147.9384491021945,
+          "y": -149.20097794531935,
+          "scale": 0.32811789934522
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.7,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.3562031175666959,
+        "fps": 147,
+        "labelsDrawn": 13,
+        "visibleRendered": 2615,
+        "visitedPoints": 3004,
+        "active": true,
+        "frameCount": 139,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 155.38768723662236,
+          "y": -157.0519643057471,
+          "scale": 0.3562031175666959
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.9,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.38587932075966214,
+        "fps": 147,
+        "labelsDrawn": 13,
+        "visibleRendered": 2937,
+        "visitedPoints": 3100,
+        "active": true,
+        "frameCount": 152,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 162.08068697911557,
+          "y": -164.10592723999775,
+          "scale": 0.38587932075966214
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.41802601983652793,
+        "fps": 145,
+        "labelsDrawn": 15,
+        "visibleRendered": 2785,
+        "visitedPoints": 3100,
+        "active": true,
+        "frameCount": 166,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 168.25862089185438,
+          "y": -170.61704609661916,
+          "scale": 0.41802601983652793
+        },
+        "labelOverlap": 0
+      },
+      {
+        "drawMs": 0.8,
+        "totalNodes": 100000,
+        "pointCount": 100000,
+        "clusters": 38,
+        "scale": 0.45283407983330354,
+        "fps": 147,
+        "labelsDrawn": 13,
+        "visibleRendered": 2751,
+        "visitedPoints": 3139,
+        "active": true,
+        "frameCount": 179,
+        "sourceNodes": 135,
+        "visibleRealNodes": 0,
+        "camera": {
+          "x": 173.9589390176535,
+          "y": -176.62479065359798,
+          "scale": 0.45283407983330354
+        },
+        "labelOverlap": 0
+      }
+    ],
+    "wheel_anchor_world_error": 0.0,
+    "empty": {
+      "drawMs": 0.2,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 0.4541651601365695,
+      "fps": null,
+      "labelsDrawn": 0,
+      "visibleRendered": 0,
+      "visitedPoints": 0,
+      "active": true,
+      "frameCount": 202,
+      "sourceNodes": 135,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": -1500.341491230297,
+        "y": -176.83624927486522,
+        "scale": 0.4541651601365695
+      },
+      "labelOverlap": 0
+    },
+    "recovery": {
+      "drawMs": 0.8,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 0.18927217641162988,
+      "fps": null,
+      "labelsDrawn": 11,
+      "visibleRendered": 2724,
+      "visitedPoints": 2724,
+      "active": true,
+      "frameCount": 203,
+      "sourceNodes": 135,
+      "visibleRealNodes": 0,
+      "camera": {
+        "x": 6.546505556883744,
+        "y": -0.1835616382402918,
+        "scale": 0.18927217641162988
+      },
+      "labelOverlap": 0
+    },
+    "focus": {
+      "drawMs": 0.6,
+      "totalNodes": 100000,
+      "pointCount": 100000,
+      "clusters": 38,
+      "scale": 4.5,
+      "fps": null,
+      "labelsDrawn": 1,
+      "visibleRendered": 1430,
+      "visitedPoints": 9943,
+      "active": true,
+      "frameCount": 244,
+      "sourceNodes": 135,
+      "visibleRealNodes": 1,
+      "camera": {
+        "x": 99.91941982272361,
+        "y": 221.6462167689162,
+        "scale": 4.5
+      },
+      "labelOverlap": 0
+    },
+    "errors": []
+  }
+}

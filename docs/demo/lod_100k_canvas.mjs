@@ -1,196 +1,567 @@
-export function createLod100kViewer(canvasEl, hudEl) {
-  const ctx = canvasEl.getContext('2d');
-  const TOTAL = 100000;
-  const CLUSTERS = 38;
+const FALLBACK_CLUSTERS = [
+  'AGENT','BRIEFING','BUILD','CALENDAR','COMMUNITY','CUSTOMS','DAILY','DEALS','DEBUG','DEMO',
+  'DEV','GITHUB','LAUNCH','MAIL','MEDIA','META','NOTION','PATEC','PLUGIN','PROFILE',
+  'PROMO','QA','RADAR','RELEASE','REPO','SLACK','SOCIAL','TASK','UNIVERSE',
+  'AI-ANTIGRAVITY','AI-CLAUDE','AI-CODEX','AI-GEMINI',
+  'RESOURCE-DRIVE','RESOURCE-GITHUB','RESOURCE-NOTION','PLUGIN-FIXTURE','BENCH-100K'
+];
+const TOTAL_POINTS = 100000;
+const PALETTE = ['#38bdf8','#a78bfa','#34d399','#fbbf24','#f472b6','#60a5fa','#fb7185','#2dd4bf'];
 
-  // Deterministic LCG PRNG (zero Math.random drift)
-  let seed = 0x1a36c98;
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 0xffffffff;
-  };
+function makeRng(seed = 0x1a36c98) {
+  let s = seed >>> 0;
+  return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
 
-  // Build 38 constellation centers + 100,000 typed-array coordinates (fast, low memory)
-  const clusterNames = [
-    'AGENT', 'BRIEFING', 'BUILD', 'CALENDAR', 'COMMUNITY', 'CUSTOMS', 'DAILY', 'DEALS', 'DEBUG', 'DEMO',
-    'DEV', 'GITHUB', 'LAUNCH', 'MAIL', 'MEDIA', 'META', 'NOTION', 'PATEC', 'PLUGIN', 'PROFILE',
-    'PROMO', 'QA', 'RADAR', 'RELEASE', 'REPO', 'SLACK', 'SOCIAL', 'TASK', 'UNIVERSE', 'AI ANTIGRAVITY',
-    'AI CLAUDE', 'AI CODEX', 'AI GEMINI', 'RESOURCE DRIVE', 'RESOURCE GITHUB', 'RESOURCE NOTION', 'PLUGIN FIXTURE', 'BENCH 100K'
-  ];
-  const clusters = [];
-  for (let c = 0; c < CLUSTERS; c++) {
-    const ring = c < 12 ? 0 : c < 28 ? 1 : 2;
-    const ringCount = ring === 0 ? 12 : ring === 1 ? 16 : 10;
-    const idx = ring === 0 ? c : ring === 1 ? c - 12 : c - 28;
-    const ang = -Math.PI / 2 + (idx / ringCount) * Math.PI * 2 + (ring * 0.2);
-    const rx = ring === 0 ? 220 : ring === 1 ? 470 : 780;
-    const ry = ring === 0 ? 150 : ring === 1 ? 320 : 530;
-    clusters.push({
-      id: c,
-      name: clusterNames[c],
-      x: Math.cos(ang) * rx,
-      y: Math.sin(ang) * ry,
-      count: 0,
-      color: ring === 2 ? '#82f5e8' : ring === 1 ? '#58b7b1' : '#ffd28b'
+function normKey(v) {
+  return String(v ?? '').trim().toLowerCase();
+}
+
+function boxesOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function buildDataset(options) {
+  const rand = makeRng(0x1a36c98);
+  const rawDomains = Array.isArray(options?.domains) && options.domains.length ? options.domains : null;
+  const rawNodes = Array.isArray(options?.registryGraph?.nodes) ? options.registryGraph.nodes : [];
+  let clusters = [];
+  let realNodes = [];
+  let sourceNodes = 0;
+
+  if (rawDomains) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const d of rawDomains) {
+      const x = Number(d.x) || 0, y = Number(d.y) || 0;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
+    const sx = (maxX - minX) > 1e-6 ? 1600 / (maxX - minX) : 1;
+    const sy = (maxY - minY) > 1e-6 ? 1060 / (maxY - minY) : 1;
+    const domainByMember = new Map();
+    clusters = rawDomains.map((d, idx) => {
+      const members = Array.isArray(d.members) ? d.members.map(String) : [];
+      const id = String(d.id ?? `DOMAIN-${idx}`);
+      for (const m of members) domainByMember.set(m, id);
+      return {
+        id, group: String(d.group ?? 'domain'), label: String(d.group ?? d.id ?? 'domain'),
+        cx: ((Number(d.x) || 0) - midX) * sx,
+        cy: ((Number(d.y) || 0) - midY) * sy,
+        actualCount: Number(d.count) || members.length,
+        members, color: PALETTE[idx % PALETTE.length],
+        start: 0, end: 0, count: 0, minX: 0, maxX: 0, minY: 0, maxY: 0, radius: 60
+      };
     });
+    const clusterMap = new Map(clusters.map(c => [c.id, c]));
+    realNodes = rawNodes.map(n => {
+      const id = String(n.id);
+      const domainId = domainByMember.get(id) || String(n.domain || n.group || '');
+      const parent = clusterMap.get(domainId);
+      const x = Number.isFinite(n.x) ? (n.x - midX) * sx : (parent ? parent.cx : 0);
+      const y = Number.isFinite(n.y) ? (n.y - midY) * sy : (parent ? parent.cy : 0);
+      return { id, label: String(n.label || n.name || id), x, y, domainId };
+    });
+    sourceNodes = rawNodes.length || clusters.reduce((acc, c) => acc + c.actualCount, 0);
+  } else {
+    const rings = [
+      { count: 12, rx: 220, ry: 150, off: -Math.PI/2 },
+      { count: 16, rx: 470, ry: 320, off: -Math.PI/2 + 0.2 },
+      { count: 10, rx: 780, ry: 530, off: -Math.PI/2 + 0.4 }
+    ];
+    let idx = 0;
+    for (const r of rings) {
+      for (let k = 0; k < r.count && idx < FALLBACK_CLUSTERS.length; k++, idx++) {
+        const a = (k / r.count) * Math.PI * 2 + r.off;
+        clusters.push({
+          id: FALLBACK_CLUSTERS[idx], group: 'fixture-ring', label: FALLBACK_CLUSTERS[idx],
+          cx: Math.cos(a) * r.rx, cy: Math.sin(a) * r.ry,
+          actualCount: 0, members: [], color: PALETTE[idx % PALETTE.length],
+          start: 0, end: 0, count: 0, minX: 0, maxX: 0, minY: 0, maxY: 0, radius: 75
+        });
+      }
+    }
   }
 
-  const xs = new Float32Array(TOTAL);
-  const ys = new Float32Array(TOTAL);
-  const cs = new Uint8Array(TOTAL);
-  for (let i = 0; i < TOTAL; i++) {
-    const c = i % CLUSTERS;
-    const cl = clusters[c];
-    cl.count++;
-    const a = rand() * Math.PI * 2;
-    const r = Math.sqrt(rand()) * (c >= 28 ? 95 : 58);
-    xs[i] = cl.x + Math.cos(a) * r;
-    ys[i] = cl.y + Math.sin(a) * r;
-    cs[i] = c;
+  const px = new Float32Array(TOTAL_POINTS);
+  const py = new Float32Array(TOTAL_POINTS);
+  const weights = clusters.map(c => 1 + Math.sqrt(Math.max(0, c.actualCount)));
+  const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+  let offset = 0;
+  let wMinX = Infinity, wMaxX = -Infinity, wMinY = Infinity, wMaxY = -Infinity;
+
+  for (let ci = 0; ci < clusters.length; ci++) {
+    const c = clusters[ci];
+    const alloc = ci === clusters.length - 1
+      ? TOTAL_POINTS - offset
+      : Math.max(1, Math.round((weights[ci] / totalW) * TOTAL_POINTS));
+    c.start = offset;
+    c.count = Math.max(0, Math.min(alloc, TOTAL_POINTS - offset));
+    c.end = c.start + c.count;
+    const spread = 42 + Math.min(72, Math.sqrt(c.count) * 1.15);
+    c.radius = spread;
+    let bMinX = c.cx, bMaxX = c.cx, bMinY = c.cy, bMaxY = c.cy;
+    for (let i = c.start; i < c.end; i++) {
+      const ang = rand() * Math.PI * 2;
+      const rad = Math.pow(rand(), 0.62) * spread;
+      const x = c.cx + Math.cos(ang) * rad;
+      const y = c.cy + Math.sin(ang) * rad * 0.82;
+      px[i] = x; py[i] = y;
+      if (x < bMinX) bMinX = x; if (x > bMaxX) bMaxX = x;
+      if (y < bMinY) bMinY = y; if (y > bMaxY) bMaxY = y;
+    }
+    c.minX = bMinX; c.maxX = bMaxX; c.minY = bMinY; c.maxY = bMaxY;
+    if (bMinX < wMinX) wMinX = bMinX; if (bMaxX > wMaxX) wMaxX = bMaxX;
+    if (bMinY < wMinY) wMinY = bMinY; if (bMaxY > wMaxY) wMaxY = bMaxY;
+    offset = c.end;
   }
 
-  let camX = 0, camY = 0, scale = 0.52;
-  let dragging = false, lastX = 0, lastY = 0;
-  let active = false, rafId = 0;
-  let frameTimes = [], lastDrawMs = 0, measuredFps = 60, visibleRendered = 0, labelsDrawn = 0;
+  return { clusters, realNodes, sourceNodes, edges: Array.isArray(options?.registryGraph?.edges) ? options.registryGraph.edges : [], px, py, bounds: { minX: wMinX, maxX: wMaxX, minY: wMinY, maxY: wMaxY } };
+}
+
+export function createLod100kViewer(canvasEl, hudEl, options = {}) {
+  const ctx = canvasEl.getContext('2d', { alpha: false });
+  const data = buildDataset(options);
+  const { clusters, realNodes, sourceNodes, edges, px, py, bounds } = data;
+  const clusterById = new Map(clusters.map(c => [c.id, c]));
+  const nodeById = new Map(realNodes.map(n => [n.id, n]));
+  const reducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
+  let vw = canvasEl.clientWidth || canvasEl.width || 800;
+  let vh = canvasEl.clientHeight || canvasEl.height || 530;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let bgCanvas = document.createElement('canvas');
+  let active = false, dirty = true, rafId = 0, destroyed = false, hasStarted = false;
+  let frameCount = 0, lastFrameTs = 0, fps = null, visibleRealNodes=0;
+  let drawMs = 0, labelsDrawn = 0, visibleRendered = 0, visitedPoints = 0, labelOverlap = 0;
+  let selectedIds = new Set(), focusedId = null, zoomAnchor = null;
+  const cam = { x: 0, y: 0, scale: 0.5 };
+  const target = { x: 0, y: 0, scale: 0.5 };
+  const pointers = new Map();
+  let dragState = null, pinchState = null, lastTap = { t: 0, x: 0, y: 0 };
+
+  const worldW = Math.max(200, bounds.maxX - bounds.minX);
+  const worldH = Math.max(200, bounds.maxY - bounds.minY);
+  const worldCx = (bounds.minX + bounds.maxX) / 2;
+  const worldCy = (bounds.minY + bounds.maxY) / 2;
+  const fitScale = () => Math.max(0.08, Math.min((vw * 0.88) / worldW, (vh * 0.84) / worldH));
+
+  function clampTarget() {
+    const minS = fitScale() * 0.45, maxS = 24;
+    target.scale = Math.max(minS, Math.min(maxS, target.scale));
+    const padX = worldW * 0.65, padY = worldH * 0.65;
+    target.x = Math.max(bounds.minX - padX, Math.min(bounds.maxX + padX, target.x));
+    target.y = Math.max(bounds.minY - padY, Math.min(bounds.maxY + padY, target.y));
+  }
+
+  function rebuildBg() {
+    bgCanvas.width = Math.max(1, Math.round(vw * dpr));
+    bgCanvas.height = Math.max(1, Math.round(vh * dpr));
+    const bctx = bgCanvas.getContext('2d');
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = bctx.createRadialGradient(vw * 0.5, vh * 0.45, 20, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.75);
+    g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#050814');
+    bctx.fillStyle = g; bctx.fillRect(0, 0, vw, vh);
+    bctx.strokeStyle = 'rgba(148,163,184,0.06)'; bctx.lineWidth = 1;
+    for (let x = 0; x < vw; x += 64) { bctx.beginPath(); bctx.moveTo(x, 0); bctx.lineTo(x, vh); bctx.stroke(); }
+    for (let y = 0; y < vh; y += 64) { bctx.beginPath(); bctx.moveTo(0, y); bctx.lineTo(vw, y); bctx.stroke(); }
+  }
 
   function resize() {
     const rect = canvasEl.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(300, Math.round(rect.width));
-    const h = Math.max(260, Math.round(rect.height));
-    if (canvasEl.width !== Math.round(w * dpr) || canvasEl.height !== Math.round(h * dpr)) {
-      canvasEl.width = Math.round(w * dpr);
-      canvasEl.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    return { w, h };
+    if (!rect.width || !rect.height) return;
+    const nextW=Math.max(1,Math.round(rect.width)), nextH=Math.max(1,Math.round(rect.height)), nextDpr=Math.min(window.devicePixelRatio||1,2);
+    if(nextW===vw&&nextH===vh&&nextDpr===dpr&&canvasEl.width===Math.round(nextW*nextDpr)&&canvasEl.height===Math.round(nextH*nextDpr)&&bgCanvas.width===canvasEl.width&&bgCanvas.height===canvasEl.height)return;
+    vw=nextW;vh=nextH;dpr=nextDpr;
+    canvasEl.width = Math.round(vw * dpr); canvasEl.height = Math.round(vh * dpr);
+    rebuildBg(); clampTarget(); requestRender();
   }
 
-  function renderFrame(now) {
-    const t0 = performance.now();
-    const { w, h } = resize();
-    ctx.clearRect(0, 0, w, h);
+  const toScreenX = wx => (wx - cam.x) * cam.scale + vw / 2;
+  const toScreenY = wy => (wy - cam.y) * cam.scale + vh / 2;
+  const toWorldX = sx => (sx - vw / 2) / cam.scale + cam.x;
+  const toWorldY = sy => (sy - vh / 2) / cam.scale + cam.y;
 
-    // Subtle radial background
-    const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
-    grad.addColorStop(0, '#132b45');
-    grad.addColorStop(0.5, '#071423');
-    grad.addColorStop(1, '#040912');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+  function requestRender() {
+    dirty = true;
+    if (active && !rafId && !destroyed) rafId = requestAnimationFrame(tick);
+  }
 
-    const cx = w / 2, cy = h / 2;
-    const toScreenX = x => (x - camX) * scale + cx;
-    const toScreenY = y => (y - camY) * scale + cy;
+  function zoomAt(factor, sx, sy) {
+    const wx = (sx - vw / 2) / cam.scale + cam.x;
+    const wy = (sy - vh / 2) / cam.scale + cam.y;
+    const nextScale = Math.max(fitScale() * 0.45, Math.min(24, target.scale * factor));
+    target.scale = nextScale;
+    target.x = wx - (sx - vw / 2) / nextScale;
+    target.y = wy - (sy - vh / 2) / nextScale;
+    clampTarget();
+    zoomAnchor = reducedMotion() ? null : { wx, wy, sx, sy };
+    if (reducedMotion()) { cam.x = target.x; cam.y = target.y; cam.scale = target.scale; }
+    requestRender();
+  }
 
-    // LOD mode: coarse cluster clouds vs zoomed leaf stars
-    const detailMode = scale >= 1.6;
-    const step = detailMode ? 1 : scale >= 0.9 ? 4 : 10;
-    visibleRendered = 0;
+  function reset() {
+    zoomAnchor = null; dragState = null; pinchState = null;
+    target.x = worldCx; target.y = worldCy; target.scale = fitScale();
+    cam.x = target.x; cam.y = target.y; cam.scale = target.scale;
+    focusedId = null; selectedIds.clear(); updateBreadcrumb(); requestRender();
+  }
 
-    // Draw constellation orbits in coarse mode
-    if (!detailMode) {
-      ctx.strokeStyle = 'rgba(72, 122, 160, 0.25)';
-      ctx.lineWidth = 1;
-      for (const [rx, ry] of [[220, 150], [470, 320], [780, 530]]) {
-        ctx.beginPath();
-        ctx.ellipse(toScreenX(0), toScreenY(0), rx * scale, ry * scale, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+  function setSelection(ids) {
+    selectedIds = new Set(Array.isArray(ids) ? ids.map(String) : ids instanceof Set ? [...ids].map(String) : ids ? [String(ids)] : []);
+    updateBreadcrumb(); requestRender();
+  }
+
+  function focus(query) {
+    const q = normKey(query);
+    if (!q) { reset(); return true; }
+    let c = clusters.find(d => normKey(d.id) === q || normKey(d.label) === q) || clusters.find(d => normKey(d.id).includes(q) || normKey(d.label).includes(q));
+    let n = !c ? (realNodes.find(rn => normKey(rn.id) === q || normKey(rn.label) === q) || realNodes.find(rn => normKey(rn.id).includes(q) || normKey(rn.label).includes(q))) : null;
+    if (!c && !n) return false;
+    zoomAnchor = null;
+    if (c) {
+      focusedId = c.id; selectedIds = new Set([c.id]);
+      const bw = Math.max(80, c.maxX - c.minX), bh = Math.max(80, c.maxY - c.minY);
+      target.x = c.cx; target.y = c.cy;
+      target.scale = Math.min(8, Math.max(fitScale() * 2.2, Math.min((vw * 0.55) / bw, (vh * 0.55) / bh)));
+    } else {
+      focusedId = n.id; selectedIds = new Set([n.id]);
+      target.x = n.x; target.y = n.y; target.scale = Math.max(4.5, fitScale() * 5);
     }
+    clampTarget();
+    if (reducedMotion()) { cam.x = target.x; cam.y = target.y; cam.scale = target.scale; }
+    updateBreadcrumb(); requestRender(); return true;
+  }
 
-    // Draw star field (spatial culling + LOD stride)
-    for (let i = 0; i < TOTAL; i += step) {
-      const sx = toScreenX(xs[i]);
-      if (sx < -4 || sx > w + 4) continue;
-      const sy = toScreenY(ys[i]);
-      if (sy < -4 || sy > h + 4) continue;
-      ctx.fillStyle = clusters[cs[i]].color;
-      ctx.globalAlpha = detailMode ? 0.88 : 0.48;
-      const sz = detailMode ? 2.2 : 1.3;
-      ctx.fillRect(sx, sy, sz, sz);
-      visibleRendered++;
+  // DOM toolbar + minimap
+  const parent = canvasEl.parentElement;
+  let toolbarEl = null, minimapEl = null, mctx = null, searchEl = null, resultsEl = null, breadEl = null, clearBtn = null, recoveryEl = null;
+  let searchMatches = [];
+
+  function updateBreadcrumb() {
+    if (!breadEl) return;
+    const label = id => clusterById.get(id)?.label || id;
+    if (!focusedId) { breadEl.textContent = selectedIds.size ? `Overview / ${label([...selectedIds][0])}` : 'Overview'; return; }
+    const node = nodeById.get(focusedId);
+    breadEl.textContent = node && node.domainId ? `Overview / ${label(node.domainId)} / ${node.id}` : `Overview / ${label(focusedId)}`;
+  }
+
+  function renderResults(q) {
+    if (!resultsEl) return;
+    const nq = normKey(q);
+    if (clearBtn) clearBtn.hidden = !nq;
+    if (!nq) { resultsEl.innerHTML = ''; resultsEl.hidden = true; searchMatches = []; return; }
+    const hits = [];
+    for (const c of clusters) if (normKey(c.id).includes(nq) || normKey(c.label).includes(nq)) hits.push({ id: c.id, kind: 'domain', label: c.label });
+    for (const n of realNodes) if (normKey(n.id).includes(nq) || normKey(n.label).includes(nq)) hits.push({ id: n.id, kind: 'node', label: n.label });
+    searchMatches = hits.slice(0, 12);
+    resultsEl.replaceChildren();
+    searchMatches.forEach((h,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='nol-lod-result';btn.dataset.idx=String(i);btn.setAttribute('role','option');const label=document.createElement('span');label.textContent=h.label;const small=document.createElement('small');small.textContent=h.kind;btn.append(label,small);resultsEl.append(btn);});
+    if (!searchMatches.length) {const empty=document.createElement('div');empty.className='nol-lod-empty';empty.textContent='No matching domain or real node';resultsEl.append(empty);}
+    resultsEl.hidden = false;
+  }
+
+  if (parent) {
+    if (getComputedStyle(parent).position === 'static') parent.classList.add('nol-lod-host');
+    if (!document.querySelector('link[href$="lod-ux.css"]')) {const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./lod-ux.css',import.meta.url).href;document.head.append(link);}
+    toolbarEl = document.createElement('div');
+    toolbarEl.className = 'nol-lod-toolbar';
+    toolbarEl.setAttribute('role', 'toolbar');
+    toolbarEl.setAttribute('aria-label', 'LOD Viewer Controls');
+    toolbarEl.innerHTML = `
+      <div class="nol-lod-search-wrap">
+        <input type="search" class="nol-lod-search" data-testid="lod-search" aria-label="Search domains or real nodes" placeholder="Search domain/node (/)" autocomplete="off" />
+        <button type="button" class="nol-lod-btn nol-lod-clear" data-testid="lod-clear" aria-label="Clear search" hidden>&times;</button>
+        <div class="nol-lod-results" data-testid="lod-results" role="listbox" hidden></div>
+      </div>
+      <span class="nol-lod-breadcrumb" data-testid="lod-breadcrumb" aria-live="polite">Overview</span>
+      <div class="nol-lod-actions">
+        <button type="button" class="nol-lod-btn" data-testid="lod-zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="nol-lod-btn" data-testid="lod-zoom-out" aria-label="Zoom out">&minus;</button>
+        <button type="button" class="nol-lod-btn nol-lod-home" data-testid="lod-reset" aria-label="Reset and fit overview">Reset / Fit</button>
+      </div>`;
+    parent.appendChild(toolbarEl);
+    recoveryEl=document.createElement('div');recoveryEl.className='nol-lod-recovery';recoveryEl.hidden=true;recoveryEl.dataset.testid='lod-empty-recovery';const msg=document.createElement('div');msg.textContent='No stars in this view';const recover=document.createElement('button');recover.type='button';recover.className='nol-lod-btn nol-lod-home';recover.dataset.testid='lod-empty-reset';recover.textContent='Return to overview';recover.addEventListener('click',reset);recoveryEl.append(msg,recover);parent.append(recoveryEl);
+    searchEl = toolbarEl.querySelector('[data-testid="lod-search"]');
+    resultsEl = toolbarEl.querySelector('[data-testid="lod-results"]');
+    breadEl = toolbarEl.querySelector('[data-testid="lod-breadcrumb"]');
+    clearBtn = toolbarEl.querySelector('[data-testid="lod-clear"]');
+    toolbarEl.querySelector('[data-testid="lod-zoom-in"]').addEventListener('click', () => zoomAt(1.35, vw / 2, vh / 2));
+    toolbarEl.querySelector('[data-testid="lod-zoom-out"]').addEventListener('click', () => zoomAt(1 / 1.35, vw / 2, vh / 2));
+    toolbarEl.querySelector('[data-testid="lod-reset"]').addEventListener('click', reset);
+    clearBtn.addEventListener('click', () => { searchEl.value = ''; renderResults(''); searchEl.focus(); });
+    searchEl.addEventListener('input', e => renderResults(e.target.value));
+    searchEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); const pick = searchMatches[0]?.id || searchEl.value; if (focus(pick)) { resultsEl.hidden = true; canvasEl.focus(); } }
+      else if (e.key === 'Escape') { searchEl.value = ''; renderResults(''); canvasEl.focus(); }
+    });
+    resultsEl.addEventListener('click', e => {
+      const btn = e.target.closest('.nol-lod-result'); if (!btn) return;
+      const item = searchMatches[Number(btn.dataset.idx)];
+      if (item && focus(item.id)) { searchEl.value = item.label; resultsEl.hidden = true; }
+    });
+
+    minimapEl = document.createElement('canvas');
+    minimapEl.className = 'nol-lod-minimap'; minimapEl.width = 148; minimapEl.height = 98;
+    minimapEl.setAttribute('data-testid', 'lod-minimap'); minimapEl.setAttribute('aria-label', 'Overview minimap');
+    parent.appendChild(minimapEl);
+    mctx = minimapEl.getContext('2d');
+    minimapEl.addEventListener('pointerdown', e => {
+      const r = minimapEl.getBoundingClientRect();
+      const nx = Math.max(0,Math.min(1,((e.clientX-r.left)/r.width*minimapEl.width-8)/(minimapEl.width-16))), ny = Math.max(0,Math.min(1,((e.clientY-r.top)/r.height*minimapEl.height-8)/(minimapEl.height-16)));
+      zoomAnchor = null;
+      target.x = bounds.minX + nx * worldW; target.y = bounds.minY + ny * worldH;
+      clampTarget(); cam.x = target.x; cam.y = target.y; requestRender();
+    });
+  }
+
+  function drawMinimap() {
+    if (!mctx) return;
+    const mw = minimapEl.width, mh = minimapEl.height;
+    mctx.clearRect(0, 0, mw, mh);
+    mctx.fillStyle = 'rgba(7,12,26,0.9)'; mctx.fillRect(0, 0, mw, mh);
+    const pad = 8, sx = (mw - pad * 2) / worldW, sy = (mh - pad * 2) / worldH;
+    for (const c of clusters) {
+      mctx.fillStyle = selectedIds.has(c.id) || focusedId === c.id ? '#fff' : c.color;
+      mctx.fillRect(pad + (c.cx - bounds.minX) * sx - 1.5, pad + (c.cy - bounds.minY) * sy - 1.5, 3, 3);
+    }
+    const vx0 = pad + (toWorldX(0) - bounds.minX) * sx, vy0 = pad + (toWorldY(0) - bounds.minY) * sy;
+    const vx1 = pad + (toWorldX(vw) - bounds.minX) * sx, vy1 = pad + (toWorldY(vh) - bounds.minY) * sy;
+    mctx.strokeStyle = '#38bdf8'; mctx.lineWidth = 1.2;
+    mctx.strokeRect(vx0, vy0, Math.max(4, vx1 - vx0), Math.max(4, vy1 - vy0));
+  }
+
+  function renderFrame() {
+    const t0 = performance.now();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.drawImage(bgCanvas, 0, 0, vw, vh);
+    const vMinX = toWorldX(0), vMaxX = toWorldX(vw), vMinY = toWorldY(0), vMaxY = toWorldY(vh);
+    const visClusters = [];
+    let visPool = 0;
+    for (const c of clusters) {
+      if (c.maxX < vMinX || c.minX > vMaxX || c.maxY < vMinY || c.minY > vMaxY) continue;
+      visClusters.push(c); visPool += c.count;
+    }
+    const budget = cam.scale < 0.85 ? Math.round(2400 + cam.scale * 1800) : Math.min(20000, Math.round(4500 + cam.scale * 2200));
+    const step = Math.max(1, Math.ceil(visPool / budget));
+    const ptSize = cam.scale > 3 ? 2 : cam.scale > 1.2 ? 1.5 : 1.15;
+    visitedPoints = 0; visibleRendered = 0;
+
+    for (const c of visClusters) {
+      ctx.fillStyle = selectedIds.has(c.id) || focusedId === c.id ? '#f8fafc' : c.color;
+      ctx.globalAlpha = selectedIds.size && !selectedIds.has(c.id) && focusedId !== c.id ? 0.38 : 0.78;
+      for (let i = c.start; i < c.end; i += step) {
+        visitedPoints++;
+        const x = px[i], y = py[i];
+        if (x < vMinX || x > vMaxX || y < vMinY || y > vMaxY) continue;
+        ctx.fillRect(toScreenX(x), toScreenY(y), ptSize, ptSize);
+        visibleRendered++;
+      }
     }
     ctx.globalAlpha = 1;
 
-    // Draw collision-free cluster labels using strict screen-space bbox occlusion list
-    const placedBoxes = [];
-    const collides = (b) => placedBoxes.some(o => b.x1 < o.x2 + 6 && b.x2 > o.x1 - 6 && b.y1 < o.y2 + 4 && b.y2 > o.y1 - 4);
-    ctx.font = '700 11px "Segoe UI", Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    labelsDrawn = 0;
+    // Actual graph identities and edges only: never assign fake edges to scale-fixture points.
+    visibleRealNodes=0;
+    if(cam.scale>=1.5){ctx.strokeStyle='rgba(195,230,255,.30)';ctx.lineWidth=1;for(const e of edges){const a=nodeById.get(e.from),b=nodeById.get(e.to);if(!a||!b)continue;if(Math.max(a.x,b.x)<vMinX||Math.min(a.x,b.x)>vMaxX||Math.max(a.y,b.y)<vMinY||Math.min(a.y,b.y)>vMaxY)continue;ctx.beginPath();ctx.moveTo(toScreenX(a.x),toScreenY(a.y));ctx.lineTo(toScreenX(b.x),toScreenY(b.y));ctx.stroke();}}
+    for (const n of realNodes) {
+      const picked=selectedIds.has(n.id)||focusedId===n.id;
+      const sx=toScreenX(n.x),sy=toScreenY(n.y);if(sx<0||sx>vw||sy<0||sy>vh||(!picked&&cam.scale<1.5))continue;
+      visibleRealNodes++;ctx.fillStyle=picked?'#fbbf24':'#ffffff';ctx.beginPath();ctx.arc(sx,sy,picked?5:2.5,0,Math.PI*2);ctx.fill();if(picked){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
+    }
 
-    for (const cl of clusters) {
-      const sx = toScreenX(cl.x);
-      const sy = toScreenY(cl.y);
-      if (sx < 40 || sx > w - 40 || sy < 24 || sy > h - 24) continue;
-      const label = `${cl.name} (${cl.count})`;
-      const tw = ctx.measureText(label).width + 14;
-      const th = 20;
-      const box = { x1: sx - tw / 2, y1: sy - th / 2, x2: sx + tw / 2, y2: sy + th / 2 };
-      if (collides(box)) continue;
-      placedBoxes.push(box);
-      ctx.fillStyle = 'rgba(11, 27, 43, 0.88)';
-      ctx.strokeStyle = 'rgba(130, 245, 232, 0.55)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(box.x1, box.y1, tw, th, 6);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#e8f7ff';
+    // Prioritized cluster labels with exact bbox collision rejection
+    const sorted = visClusters.slice().sort((a, b) => {
+      const pa = (focusedId === a.id ? 4 : 0) + (selectedIds.has(a.id) ? 2 : 0);
+      const pb = (focusedId === b.id ? 4 : 0) + (selectedIds.has(b.id) ? 2 : 0);
+      return pb - pa || (b.actualCount || b.count) - (a.actualCount || a.count);
+    });
+    const placed = [];
+    ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    for (const c of sorted) {
+      const sx = toScreenX(c.cx), sy = toScreenY(c.cy);
+      if (sx < 0 || sx > vw || sy < (vw<640?128:80) || sy > vh - 16) continue;
+      const label = c.actualCount ? `${c.label} (${c.actualCount})` : c.label;
+      const tw = ctx.measureText(label).width + 12, th = 20;
+      const box = { x: sx - tw / 2, y: sy - th / 2, w: tw, h: th };
+      if (box.x<2||box.x+box.w>vw-2||placed.some(b => boxesOverlap(box, b))) continue;
+      placed.push(box);
+      const hi = focusedId === c.id || selectedIds.has(c.id);
+      ctx.fillStyle = hi ? 'rgba(56,189,248,0.92)' : 'rgba(15,23,42,0.82)';
+      ctx.fillRect(box.x, box.y, box.w, box.h);
+      ctx.strokeStyle = hi ? '#f8fafc' : 'rgba(148,163,184,0.4)'; ctx.lineWidth = 1;
+      ctx.strokeRect(box.x, box.y, box.w, box.h);
+      ctx.fillStyle = hi ? '#050814' : '#f1f5f9';
       ctx.fillText(label, sx, sy);
-      labelsDrawn++;
     }
-
-    lastDrawMs = performance.now() - t0;
-    frameTimes.push(now);
-    while (frameTimes.length > 1 && now - frameTimes[0] > 1000) frameTimes.shift();
-    measuredFps = frameTimes.length > 1 ? Math.min(60, Math.round((frameTimes.length - 1) * 1000 / Math.max(1, now - frameTimes[0]))) : 60;
-
+    const focusNode=nodeById.get(focusedId);if(focusNode){const sx=toScreenX(focusNode.x),sy=toScreenY(focusNode.y)+15;const label=focusNode.id;const tw=Math.min(vw-6,ctx.measureText(label).width+12),box={x:sx-tw/2,y:sy,w:tw,h:20};if(box.x>=2&&box.x+box.w<=vw-2&&box.y>44&&box.y+20<vh&&!placed.some(b=>boxesOverlap(b,box))){placed.push(box);ctx.fillStyle='#152433';ctx.fillRect(box.x,box.y,box.w,box.h);ctx.fillStyle='#ffe28a';ctx.fillText(label,sx,sy+10,tw-8);}}
+    labelsDrawn = placed.length;
+    if(recoveryEl) recoveryEl.hidden=visibleRendered!==0||visibleRealNodes!==0;
+    let ov = 0;
+    for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) if (boxesOverlap(placed[i], placed[j])) ov++;
+    labelOverlap = ov;
+    drawMinimap();
+    drawMs = Number((performance.now() - t0).toFixed(2));
     if (hudEl) {
-      hudEl.textContent = `100,000 nodes · ${CLUSTERS} clusters · LOD: ${detailMode ? 'LEAF' : 'CONSTELLATION'} · zoom ${scale.toFixed(2)}x · drawn ${visibleRendered.toLocaleString()} pts · ${labelsDrawn} labels (0 overlap) · ${lastDrawMs.toFixed(2)} ms · ${measuredFps} FPS`;
+      hudEl.textContent = `Fixture: 100K synthetic pts | Actual nodes: ${sourceNodes} | Clusters: ${clusters.length} | Scale: ${cam.scale.toFixed(2)}x | Drawn: ${visibleRendered}/${visitedPoints} | Labels: ${labelsDrawn} | ${drawMs}ms | FPS: ${fps ?? '--'}`;
     }
-
-    if (active) rafId = requestAnimationFrame(renderFrame);
   }
 
-  canvasEl.addEventListener('wheel', ev => {
-    ev.preventDefault();
-    const factor = ev.deltaY > 0 ? 0.86 : 1.16;
-    scale = Math.max(0.25, Math.min(8, scale * factor));
-  }, { passive: false });
+  function tick(now) {
+    rafId = 0;
+    if (!active || destroyed) return;
+    const dt = lastFrameTs ? now - lastFrameTs : 0;
+    fps = frameCount >= 1 && dt > 0 && dt < 500 ? Math.round(1000 / dt) : null;
+    lastFrameTs = now;
+    let moving = false;
+    if (reducedMotion()) {
+      cam.x = target.x; cam.y = target.y; cam.scale = target.scale; zoomAnchor = null;
+    } else {
+      const ds = target.scale - cam.scale;
+      if (zoomAnchor && Math.abs(ds) > 1e-4) {
+        cam.scale += ds * 0.24;
+        cam.x = zoomAnchor.wx - (zoomAnchor.sx - vw / 2) / cam.scale;
+        cam.y = zoomAnchor.wy - (zoomAnchor.sy - vh / 2) / cam.scale;
+        moving = true;
+      } else {
+        zoomAnchor = null;
+        const dx = target.x - cam.x, dy = target.y - cam.y;
+        if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05 || Math.abs(ds) > 1e-4) {
+          cam.x += dx * 0.24; cam.y += dy * 0.24; cam.scale += ds * 0.24; moving = true;
+        } else { cam.x = target.x; cam.y = target.y; cam.scale = target.scale; }
+      }
+    }
+    frameCount++; dirty = false; if(!moving) fps=null;renderFrame();
+    if (moving || dirty) rafId = requestAnimationFrame(tick);
+  }
 
-  canvasEl.addEventListener('pointerdown', ev => {
-    dragging = true;
-    lastX = ev.clientX;
-    lastY = ev.clientY;
-    canvasEl.setPointerCapture?.(ev.pointerId);
-  });
-  canvasEl.addEventListener('pointermove', ev => {
-    if (!dragging) return;
-    camX -= (ev.clientX - lastX) / scale;
-    camY -= (ev.clientY - lastY) / scale;
-    lastX = ev.clientX;
-    lastY = ev.clientY;
-  });
-  canvasEl.addEventListener('pointerup', () => { dragging = false; });
+  function nearestCluster(sx, sy) {
+    const wx = toWorldX(sx), wy = toWorldY(sy);
+    let best = null, bestD = Infinity;
+    for (const c of clusters) {
+      const d = Math.hypot(wx - c.cx, wy - c.cy);
+      if (d <= Math.max(c.radius * 1.15, 36 / cam.scale) && d < bestD) { best = c; bestD = d; }
+    }
+    return best;
+  }
+
+  const onWheel = e => {
+    e.preventDefault();
+    resize();const r = canvasEl.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * 0.0016), e.clientX - r.left, e.clientY - r.top);
+  };
+  const onPointerDown = e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    resize();canvasEl.setPointerCapture?.(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    zoomAnchor = null;
+    if (pointers.size === 1) {
+      dragState = { id: e.pointerId, x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false };
+      pinchState = null;
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const r = canvasEl.getBoundingClientRect();
+      const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+      pinchState = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, scale: cam.scale, wx: toWorldX(mx), wy: toWorldY(my) };
+      dragState = null;
+    }
+  };
+  const onPointerMove = e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinchState && pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const r = canvasEl.getBoundingClientRect();
+      const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+      const nextScale = Math.max(fitScale() * 0.45, Math.min(24, pinchState.scale * ((Math.hypot(a.x - b.x, a.y - b.y) || 1) / pinchState.dist)));
+      target.scale = cam.scale = nextScale;
+      target.x = cam.x = pinchState.wx - (mx - vw / 2) / nextScale;
+      target.y = cam.y = pinchState.wy - (my - vh / 2) / nextScale;
+      clampTarget(); cam.x=target.x;cam.y=target.y;requestRender();
+    } else if (dragState && dragState.id === e.pointerId) {
+      const dx = e.clientX - dragState.x, dy = e.clientY - dragState.y;
+      if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 5) dragState.moved = true;
+      dragState.x = e.clientX; dragState.y = e.clientY;
+      target.x = cam.x = cam.x - dx / cam.scale;
+      target.y = cam.y = cam.y - dy / cam.scale;
+      clampTarget();cam.x=target.x;cam.y=target.y;requestRender();
+    }
+  };
+  const onPointerUp = e => {
+    const wasClick = e.type!=='pointercancel' && dragState && dragState.id === e.pointerId && !dragState.moved;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchState = null;
+    if (dragState?.id === e.pointerId) dragState = null;
+    if (wasClick) {
+      const r = canvasEl.getBoundingClientRect();
+      const sx = e.clientX - r.left, sy = e.clientY - r.top, now = performance.now();
+      const hit = nearestCluster(sx, sy);
+      if (now - lastTap.t < 320 && Math.hypot(sx - lastTap.x, sy - lastTap.y) < 18) {
+        if (hit) focus(hit.id);
+        lastTap.t = 0;
+      } else {
+        lastTap = { t: now, x: sx, y: sy };
+        if (hit) setSelection([hit.id]);
+      }
+    }
+  };
+  const onKeyDown = e => {
+    if (e.target === searchEl) return;
+    if (e.key === '/') { e.preventDefault(); searchEl?.focus(); }
+    else if (e.key === 'Escape') { reset(); if (resultsEl) resultsEl.hidden = true; }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAt(1.35, vw / 2, vh / 2); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomAt(1 / 1.35, vw / 2, vh / 2); }
+    else if (e.key === 'Home') { e.preventDefault(); reset(); }
+    else if (e.key.startsWith('Arrow')) {
+      e.preventDefault(); const step = 80 / cam.scale; zoomAnchor = null;
+      if (e.key === 'ArrowLeft') target.x -= step; if (e.key === 'ArrowRight') target.x += step;
+      if (e.key === 'ArrowUp') target.y -= step; if (e.key === 'ArrowDown') target.y += step;
+      clampTarget(); if (reducedMotion()) { cam.x = target.x; cam.y = target.y; } requestRender();
+    }
+  };
+
+  canvasEl.tabIndex = 0;
+  canvasEl.setAttribute('role', 'application');
+  canvasEl.setAttribute('aria-label', 'NOL-EATER 100K LOD Canvas Viewer');
+  canvasEl.classList.add('nol-lod-canvas');
+  canvasEl.addEventListener('wheel', onWheel, { passive: false });
+  canvasEl.addEventListener('pointerdown', onPointerDown);
+  canvasEl.addEventListener('pointermove', onPointerMove);
+  canvasEl.addEventListener('pointerup', onPointerUp);
+  canvasEl.addEventListener('pointercancel', onPointerUp);
+  canvasEl.addEventListener('keydown', onKeyDown);
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+  if (ro) {ro.observe(canvasEl);if(parent)ro.observe(parent);}
+  resize(); reset();
 
   return {
-    start() {
-      if (active) return;
-      active = true;
-      frameTimes = [];
-      rafId = requestAnimationFrame(renderFrame);
+    start() { if (destroyed) return; active = true; resize(); if(!hasStarted){hasStarted=true;reset();} requestRender(); },
+    stop() { active = false; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } fps = null; },
+    zoomIn() { zoomAt(1.35, vw / 2, vh / 2); },
+    zoomOut() { zoomAt(1 / 1.35, vw / 2, vh / 2); },
+    reset,
+    focus,
+    setSelection,
+    getCamera() { return { x: cam.x, y: cam.y, scale: cam.scale }; },
+    getStats() {
+      return {
+        drawMs, totalNodes: TOTAL_POINTS, pointCount: TOTAL_POINTS, clusters: clusters.length,
+        scale: cam.scale, fps: active && frameCount >= 2 ? fps : null, labelsDrawn,
+        visibleRendered, visitedPoints, active, frameCount, sourceNodes, visibleRealNodes,
+        camera: { x: cam.x, y: cam.y, scale: cam.scale }, labelOverlap
+      };
     },
-    stop() {
-      active = false;
-      cancelAnimationFrame(rafId);
-    },
-    zoomIn() { scale = Math.min(8, scale * 1.45); },
-    zoomOut() { scale = Math.max(0.25, scale * 0.7); },
-    reset() { camX = 0; camY = 0; scale = 0.52; },
-    getStats: () => ({ totalNodes: TOTAL, clusters: CLUSTERS, scale: +scale.toFixed(2), drawMs: +lastDrawMs.toFixed(2), fps: measuredFps, labelsDrawn })
+    destroy() {
+      destroyed = true; active = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      ro?.disconnect();
+      canvasEl.removeEventListener('wheel', onWheel);
+      canvasEl.removeEventListener('pointerdown', onPointerDown);
+      canvasEl.removeEventListener('pointermove', onPointerMove);
+      canvasEl.removeEventListener('pointerup', onPointerUp);
+      canvasEl.removeEventListener('pointercancel', onPointerUp);
+      canvasEl.removeEventListener('keydown', onKeyDown);
+      toolbarEl?.remove(); minimapEl?.remove(); recoveryEl?.remove();
+    }
   };
 }

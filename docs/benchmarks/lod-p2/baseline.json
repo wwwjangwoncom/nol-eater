@@ -1,0 +1,448 @@
+{
+  "desktop": {
+    "rect": {
+      "x": 0,
+      "y": 204.65625,
+      "width": 976,
+      "height": 532.34375
+    },
+    "overview": [
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 3.7,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 3.4,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 1.8,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 2,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 2.6,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 2.2,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 2.2,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 1.8,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 3.3,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 1.7,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 3.7,
+        "fps": 60,
+        "labelsDrawn": 30
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 1.8,
+        "fps": 60,
+        "labelsDrawn": 30
+      }
+    ],
+    "detail": [
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.7,
+        "drawMs": 1.4,
+        "fps": 60,
+        "labelsDrawn": 25
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.81,
+        "drawMs": 1.2,
+        "fps": 60,
+        "labelsDrawn": 21
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.94,
+        "drawMs": 5,
+        "fps": 60,
+        "labelsDrawn": 20
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 1.09,
+        "drawMs": 2.8,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 1.27,
+        "drawMs": 2.7,
+        "fps": 60,
+        "labelsDrawn": 12
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 1.47,
+        "drawMs": 1.1,
+        "fps": 60,
+        "labelsDrawn": 12
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 1.7,
+        "drawMs": 7,
+        "fps": 60,
+        "labelsDrawn": 10
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 1.98,
+        "drawMs": 5,
+        "fps": 60,
+        "labelsDrawn": 6
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 2.29,
+        "drawMs": 4.6,
+        "fps": 60,
+        "labelsDrawn": 4
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 2.66,
+        "drawMs": 1.4,
+        "fps": 60,
+        "labelsDrawn": 0
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 3.09,
+        "drawMs": 1.2,
+        "fps": 60,
+        "labelsDrawn": 0
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 3.58,
+        "drawMs": 3.1,
+        "fps": 60,
+        "labelsDrawn": 0
+      }
+    ],
+    "empty": {
+      "totalNodes": 100000,
+      "clusters": 38,
+      "scale": 3.58,
+      "drawMs": 0.4,
+      "fps": 60,
+      "labelsDrawn": 0
+    },
+    "hud": "100,000 nodes \u00b7 38 clusters \u00b7 LOD: LEAF \u00b7 zoom 3.58x \u00b7 drawn 0 pts \u00b7 0 labels (0 overlap) \u00b7 0.40 ms \u00b7 60 FPS",
+    "existing_reset_visible": true,
+    "recovered": {
+      "totalNodes": 100000,
+      "clusters": 38,
+      "scale": 0.52,
+      "drawMs": 1.9,
+      "fps": 60,
+      "labelsDrawn": 30
+    },
+    "errors": []
+  },
+  "mobile": {
+    "rect": {
+      "x": 0,
+      "y": 516.671875,
+      "width": 390,
+      "height": 460
+    },
+    "overview": [
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 3.8,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 3.6,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 3.4,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 3.1,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 2,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 1.5,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 1.2,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 3.1,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 1.7,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 2.4,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 1.9,
+        "fps": 60,
+        "labelsDrawn": 16
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.52,
+        "drawMs": 2.3,
+        "fps": 60,
+        "labelsDrawn": 16
+      }
+    ],
+    "detail": [
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.7,
+        "drawMs": 1,
+        "fps": 60,
+        "labelsDrawn": 9
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.81,
+        "drawMs": 1,
+        "fps": 60,
+        "labelsDrawn": 7
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 0.94,
+        "drawMs": 1.2,
+        "fps": 60,
+        "labelsDrawn": 6
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 1.09,
+        "drawMs": 1.2,
+        "fps": 60,
+        "labelsDrawn": 6
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 1.27,
+        "drawMs": 0.9,
+        "fps": 60,
+        "labelsDrawn": 6
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 1.47,
+        "drawMs": 0.4,
+        "fps": 60,
+        "labelsDrawn": 0
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 1.7,
+        "drawMs": 1.5,
+        "fps": 60,
+        "labelsDrawn": 0
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 1.98,
+        "drawMs": 1.9,
+        "fps": 60,
+        "labelsDrawn": 0
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 2.29,
+        "drawMs": 0.8,
+        "fps": 60,
+        "labelsDrawn": 0
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 2.66,
+        "drawMs": 0.6,
+        "fps": 60,
+        "labelsDrawn": 0
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 3.09,
+        "drawMs": 0.7,
+        "fps": 60,
+        "labelsDrawn": 0
+      },
+      {
+        "totalNodes": 100000,
+        "clusters": 38,
+        "scale": 3.58,
+        "drawMs": 0.8,
+        "fps": 60,
+        "labelsDrawn": 0
+      }
+    ],
+    "empty": {
+      "totalNodes": 100000,
+      "clusters": 38,
+      "scale": 3.58,
+      "drawMs": 0.5,
+      "fps": 60,
+      "labelsDrawn": 0
+    },
+    "hud": "100,000 nodes \u00b7 38 clusters \u00b7 LOD: LEAF \u00b7 zoom 3.58x \u00b7 drawn 116 pts \u00b7 0 labels (0 overlap) \u00b7 0.60 ms \u00b7 60 FPS",
+    "existing_reset_visible": true,
+    "recovered": {
+      "totalNodes": 100000,
+      "clusters": 38,
+      "scale": 0.52,
+      "drawMs": 2.1,
+      "fps": 60,
+      "labelsDrawn": 16
+    },
+    "errors": []
+  }
+}
