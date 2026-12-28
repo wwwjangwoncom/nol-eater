@@ -25,7 +25,7 @@ python3 nol.py preflight --workflow '{"signature":"report.monthly.v1","completed
 python3 nol.py run auto --input '{"version":"1.0.0","value":7}' --workflow '{"signature":"demo.double.v1","completed_runs":4}'
 ```
 
-`resolve` aliases `preflight`. Both preflight commands are read-only. For the pinned double example, numeric result 14 and existing SHA-256 `8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61` remain unchanged. With metadata, successful results add `workflow_resolution` and `node_suggestion` (null for verified reuse). The JS/MCP surface only resolves its actual two pinned arithmetic nodes. Python resolves its additional integrity-checked registries. A node outside a runtime's registry is not falsely reported as reusable by that runtime.
+`resolve` aliases `preflight`. Both preflight commands are read-only. For the pinned double example, numeric result 14 and existing SHA-256 `8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61` remain unchanged. With metadata, successful results add `workflow_resolution` and `node_suggestion` (null for verified reuse). The JS/MCP surface resolves its pinned arithmetic nodes and its actual registered native JavaScript automation nodes. Python resolves its own additional integrity-checked registries; native Rust/C++ execution requires the independently built and verified binary for the selected node. A node outside a runtime's registry is not falsely reported as reusable by that runtime.
 
 ## MCP
 
