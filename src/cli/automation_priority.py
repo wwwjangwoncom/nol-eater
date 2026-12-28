@@ -88,8 +88,8 @@ def metrics(data):
         fields(x,("github","hn_karma"));fields(x["github"],("stars","forks","issues","watchers"))
         return {"github":{k:integer(x["github"][k]) for k in ("stars","forks","issues","watchers")},"hn_karma":integer(x["hn_karma"])}
     p,c=counts(data["prev"]),counts(data["curr"])
-    delta={"github":{k:c["github"][k]-p["github"][k] for k in ("stars","forks","issues","watchers")},"hn_karma":c["hn_karma"]-p["hn_karma"]}
-    increased=["github."+k for k,v in delta["github"].items() if v>0]+(["hn_karma"] if delta["hn_karma"]>0 else [])
+    delta={**{k:c["github"][k]-p["github"][k] for k in ("stars","forks","issues","watchers")},"hn_karma":c["hn_karma"]-p["hn_karma"]}
+    increased=[k for k,v in delta.items() if v>0]
     return {"deltas":delta,"increased":increased,"should_fire":bool(increased) and not suppressed,"rest_suppressed":bool(increased) and suppressed}
 
 _ADDRESS = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+")
@@ -119,14 +119,15 @@ def triage(data):
         local=sender.split("@",1)[0].split("+",1)[0].lower()
         if sender in important: reason="important_sender";keep=True
         elif reply:reason="reply";keep=True
-        elif any(k in subject.casefold() for k in muted):reason="mute_keyword";keep=False
+        elif any(k in term for k in muted for term in [sender.casefold(),subject.casefold(),*labels]):reason="mute_keyword";keep=False
         elif local in {"noreply","no-reply","no_reply","donotreply","do-not-reply","do_not_reply"}: reason="no_reply_sender";keep=False
+        elif re.search(r"(?:^|[._-])(?:notification|notifications|notify)(?:$|[._-])",local):reason="notification_sender";keep=False
         elif any(l in {"newsletter","newsletters","category_updates_newsletter"} for l in labels) or re.search(r"\bnewsletter\b",subject,re.I):reason="newsletter";keep=False
         elif any(l in {"category_promotions","promotions","promotion","promo","promotional"} for l in labels) or re.search(r"\b(?:promotions?|promotional|promo)\b",subject,re.I):reason="promotion";keep=False
-        else:reason="allowed";keep=True
+        else:reason="unimportant";keep=False
         record={"id":ident,"sender":sender,"subject":subject,"labels":list(m["labels"]),"is_reply":reply,"reason":reason}
         (passed if keep else blocked).append(record)
-    return {"pass":passed,"blocked":blocked,"should_fire":bool(passed)}
+    return {"passed":passed,"blocked":blocked,"should_fire":bool(passed)}
 
 _SLACK_TS=re.compile(r"[0-9]{1,20}(?:\.[0-9]{1,18})?")
 def decimal_ts(value):
@@ -146,7 +147,7 @@ def slack(data):
         if ts>highest:highest=ts;next_last=m["ts"]
         if ts>last and user!=self_id:new.append((ts,dict(m)))
     new.sort(key=lambda x:x[0])
-    return {"messages":[m for _,m in new],"next_last_ts":next_last,"should_fire":bool(new)}
+    return {"new_messages":[m for _,m in new],"next_last_ts":next_last,"should_fire":bool(new)}
 
 def run(node_id,data):
     return {"notion.poll_diff.v1":notion,"radar.metrics_diff.v1":metrics,"mail.triage_filter.v1":triage,"slack.thread_diff.v1":slack}[node_id](data)

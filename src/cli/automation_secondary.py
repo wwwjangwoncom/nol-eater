@@ -52,7 +52,7 @@ def day(v):
 def digest(v):
     return isinstance(v,str) and bool(re.fullmatch(r"[a-f0-9]{64}",v))
 
-def seal(v,key="sha256"):
+def seal(v,key="result_sha256"):
     return {**v,key:hashlib.sha256(json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()}
 
 def https(v):
@@ -83,45 +83,55 @@ def midnight(v):
         check(re.fullmatch(r"[a-z0-9_.-]{1,128}",x),"Invalid developer handle");developers.append(x)
     developers=sorted(set(developers))
     journal=f'## {v["date"]}\n- GitHub: {repo} | stars {github["stars"]} | forks {github["forks"]} | issues {github["issues"]}\n- Tests: {tests["passed"]} passed / {tests["failed"]} failed\n- Developers responded: {len(developers)}\n'
-    return seal({"date":v["date"],"github":github,"tests":tests,"developers_responded":developers,"developers_responded_count":len(developers),"stats_verified":True,"verification_scope":"supplied fields validated; source facts not independently verified","journal_template":journal,"drip_line":""})
+    return seal({"date":v["date"],"stats":{"github":github,"tests":tests,"developers_responded":developers,"developers_responded_count":len(developers)},"verified":True,"github":github,"tests":tests,"developers_responded":developers,"developers_responded_count":len(developers),"stats_verified":True,"verification_scope":"supplied fields validated; source facts not independently verified","journal_template":journal,"drip_line":""})
 
 def deal_board(v):
     exact(v,["today","deals"],["radius_km"])
     today=day(v["today"]);radius=v.get("radius_km",5)
-    check(num(radius) and 0<radius<=1000,"Invalid radius")
-    rows=[];seen=set()
+    check(num(radius) and 0<radius<=5,"Invalid radius")
+    rows=[];seen=set();excluded=[]
     for d in arr(v["deals"]):
-        exact(d,["id","title","carrier","expires","done","distance_km","location_tag","url"],["starts"])
+        exact(d,["id","title","carrier","done","distance_km","location_tag","url"],["starts","expires","due"])
         key=txt(d["id"],128);check(key not in seen,"Duplicate deal ID");seen.add(key)
         title=txt(d["title"],512);loc=txt(d["location_tag"]);url=https(d["url"])
-        end=day(d["expires"]);start=day(d["starts"]) if "starts" in d else None
+        check(("expires" in d)!=("due" in d),"Exactly one expiry date required")
+        expiry=d.get("expires",d.get("due"));end=day(expiry);start=day(d["starts"]) if "starts" in d else None
         check(start is None or start<=end,"Invalid deal interval")
         carrier=re.sub(r"\s+","",txt(d["carrier"],64)).upper()
         check(carrier in {"LGU+","ALL","NONE","SKT","KT","SKT/KT","KT/SKT"},"Unknown carrier")
         done=boolean(d["done"]);distance=d["distance_km"];check(num(distance) and distance>=0,"Invalid distance")
-        if carrier in {"SKT","KT","SKT/KT","KT/SKT"} or distance>radius or not done and (end<today or start is not None and start>today):
-            continue
+        reasons=[]
+        if carrier in {"SKT","KT","SKT/KT","KT/SKT"}:reasons.append("carrier_ineligible")
+        if distance>radius:reasons.append("outside_radius")
+        if not done and end<today:reasons.append("expired")
+        if not done and start is not None and start>today:reasons.append("not_started")
+        if reasons:
+            excluded.append({"id":key,"reason":reasons[0],"reasons":reasons});continue
         dd=(end-today).days
-        rows.append({"id":key,"title":title,"carrier":carrier,"starts":d.get("starts"),"expires":d["expires"],"done":done,"distance_km":distance,"location_tag":loc,"url":url,"d_day":dd,"day_label":label(dd)})
+        rows.append({"id":key,"title":title,"carrier":carrier,"starts":d.get("starts"),"expires":expiry,"done":done,"distance_km":distance,"location_tag":loc,"url":url,"dday":dd,"d_day":dd,"day_label":label(dd)})
     rows.sort(key=lambda r:(r["done"],r["d_day"],r["id"]))
     esc=lambda x:html.escape(str(x),quote=True)
-    articles="".join('<article class="deal"><h2>'+esc(r["title"])+"</h2><p>"+esc(r["location_tag"])+" · "+esc(r["distance_km"])+" km · "+esc(r["carrier"])+"</p><p>"+esc("Done" if r["done"] else r["day_label"])+" · "+esc(r["expires"])+'</p><a href="'+esc(r["url"])+'" rel="noopener noreferrer">Details</a></article>' for r in rows)
-    page='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deals</title><main><h1>Deals · '+esc(v["today"])+"</h1>"+articles+"</main></html>"
-    return seal({"today":v["today"],"radius_km":radius,"visible_count":len(rows),"cards":rows,"html":page})
+    articles="".join('<article class="item"><h2>'+esc(r["title"])+"</h2><p>"+esc(r["location_tag"])+" · "+esc(r["distance_km"])+" km · "+esc(r["carrier"])+"</p><p>"+esc("Done" if r["done"] else r["day_label"])+" · "+esc(r["expires"])+'</p><a class="detail-btn" href="'+esc(r["url"])+'">상세 보기 ↗</a></article>' for r in rows)
+    page='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deals</title><style>.detail-btn{display:inline-block;background:#187b42;color:#fff;padding:8px 12px;border-radius:6px;text-decoration:none}.item{padding:12px;margin:8px 0;border:1px solid #ddd}</style><main><h1>Deals · '+esc(v["today"])+"</h1>"+articles+"</main></html>"
+    return seal({"today":v["today"],"radius_km":radius,"visible_count":len(rows),"cards":rows,"excluded":excluded,"exclusions":excluded,"html":page})
 
 def briefing(v):
-    exact(v,["today","items"]);today=day(v["today"]);priorities={"high":0,"normal":1,"low":2};by={}
+    exact(v,["today","items"]);today=day(v["today"]);priorities={"high":0,"normal":1,"low":2};by={};duplicates=[]
     for d in arr(v["items"]):
         exact(d,["source","id","title","due","url","priority"])
         source=txt(d["source"],32);check(source in {"mail","calendar","notion","todo"},"Unknown source")
-        key=txt(d["id"],128);priority=txt(d["priority"],32);check(priority in priorities,"Invalid priority")
+        key=txt(d["id"],128);priority=d["priority"]
+        if isinstance(priority,str):check(priority in priorities,"Invalid priority")
+        else:check(num(priority) and priority==int(priority) and 0<=priority<=100,"Invalid priority");priority=int(priority)
         dd=None if d["due"] is None else (day(d["due"])-today).days
-        row={"source":source,"id":key,"title":txt(d["title"],512),"due":d["due"],"url":https(d["url"]),"priority":priority,"d_day":dd,"day_label":label(dd)}
+        row={"source":source,"id":key,"title":txt(d["title"],512),"due":d["due"],"url":https(d["url"]),"priority":priority,"dday":dd,"d_day":dd,"day_label":label(dd)}
         k=(source,key)
-        if k in by:check(by[k]==row,"Conflicting duplicate source/ID")
+        if k in by:
+            check(by[k]==row,"Conflicting duplicate source/ID");duplicates.append({"source":source,"id":key})
         else:by[k]=row
-    rows=sorted(by.values(),key=lambda r:(r["d_day"] is None,r["d_day"] or 0,priorities[r["priority"]],r["source"],r["id"]))
-    return seal({"today":v["today"],"dedup_scope":"exact source/id only; cross-source similar titles remain distinct","input_count":len(v["items"]),"unique_count":len(rows),"cards":[{**r,"rank":i} for i,r in enumerate(rows,1)]})
+    rows=sorted(by.values(),key=lambda r:(r["d_day"] is None,r["d_day"] or 0,priorities[r["priority"]] if isinstance(r["priority"],str) else r["priority"],r["source"],r["id"]))
+    ranked=[{**r,"rank":i} for i,r in enumerate(rows,1)]
+    return seal({"today":v["today"],"dedup_scope":"exact source/id only; cross-source similar titles remain distinct","input_count":len(v["items"]),"unique_count":len(rows),"deduped":[{k:v for k,v in r.items() if k not in ("dday","d_day","day_label")} for r in by.values()],"dropped_duplicates":duplicates,"dropped_duplicates_count":len(duplicates),"with_dday":list(by.values()),"ranked":ranked,"cards_json":ranked,"cards":ranked})
 
 COUNTRIES=set("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split())
 def country(v,empty=True):
@@ -158,8 +168,9 @@ def customs(v):
             if d and d["verified"] and e["source_verified"] and e["waybill_sha256"] and e["waybill_sha256"]==d["linked_waybill_sha256"] and tokens(e)&common and v["has_"+d["kind"].lower()]:
                 origins.add(d["origin"])
     origin="verified" if same and bool(v["claimed_origin"]) and origins=={v["claimed_origin"]} else "unconfirmed_needs_ci"
-    missing=[name for k,name in zip(fields,["CI","PL","CO","BIZ_CERT","SUBJECT_WAYBILL"]) if not v[k]]
-    return seal({"same_shipment":same,"origin_status":origin,"fta_applicable":False,"fta_status":"unconfirmed_missing_eligibility_evidence","missing_docs":missing,"ready_to_send":same and origin=="verified" and not missing and bool(v["dispatch_country"]),"advisory_only":True,"independent_document_verification":False,"filing_performed":False,"extra_llm_calls":0},"result_sha256")
+    missing=[name for k,name in zip(fields,["CI","PL","CO","BIZ_CERT","SUBJECT_WAYBILL"]) if not v[k] and k!="has_co"]
+    optional_missing=["CO"] if not v["has_co"] else []
+    return seal({"same_shipment":same,"origin_status":origin,"fta_applicable":False,"fta_status":"unconfirmed_missing_eligibility_evidence","missing_docs":missing,"optional_missing_docs":optional_missing,"ready_to_send":same and origin=="verified" and not missing and bool(v["dispatch_country"]),"advisory_only":True,"independent_document_verification":False,"filing_performed":False,"extra_llm_calls":0},"result_sha256")
 
 CONTACTS=["phone","email","whatsapp","wechat","website"]
 def clean(x):return unicodedata.normalize("NFKC",x).replace("\r\n","\n").replace("\r","\n").strip()
@@ -222,17 +233,18 @@ def outro(v):
     for k in ["outro_text","description_text"]:check(isinstance(v[k],str) and len(v[k])<=32768,"Invalid text")
     required={}
     for field in CONTACTS:
-        items=v["required_contacts"][field];items=[items] if isinstance(items,str) else arr(items,10)
-        check(bool(items),"Missing required contact")
+        items=v["required_contacts"][field];items=[items] if items is None or isinstance(items,str) else arr(items,10)
+        if not items:items=[None]
         values=[]
         for item in items:
-            check(isinstance(item,str) and len(item)<=300 and bool(clean(item)),"Invalid required contact")
+            if item is None or isinstance(item,str) and not clean(item):values.append(None);continue
+            check(isinstance(item,str) and len(item)<=300,"Invalid required contact")
             norm=fold(item) if field=="wechat" else {"phone":phone,"email":email,"whatsapp":whatsapp,"website":website}[field](item)
             check(bool(norm),"Malformed required contact");values.append(norm)
         required[field]=values
     def missing(text):
         x=contact_tokens(text)
-        return [f for f in CONTACTS if any(not (wechat_present(x[f],w) if f=="wechat" else w in x[f]) for w in required[f])]
+        return [f for f in CONTACTS if any(w is None or not (wechat_present(x[f],w) if f=="wechat" else w in x[f]) for w in required[f])]
     a,b=missing(v["outro_text"]),missing(v["description_text"])
     return seal({"ok":not a and not b,"missing_in_outro":a,"missing_in_description":b,"advisory_only":True,"independent_contact_verification":False,"extra_llm_calls":0},"result_sha256")
 

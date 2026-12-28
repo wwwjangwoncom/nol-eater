@@ -1,0 +1,65 @@
+{
+  "task": {
+    "simple": true,
+    "safe": true,
+    "authorized": true,
+    "required_capabilities": [
+      "local.review"
+    ],
+    "required_tools": [
+      "json"
+    ],
+    "granted_permissions": [
+      "read.local"
+    ]
+  },
+  "as_of": 1760000000,
+  "max_age_seconds": 300,
+  "catalog": [],
+  "dot": {
+    "tested": true,
+    "authorized": true,
+    "zero_cost": true,
+    "capabilities": [
+      "local.review"
+    ],
+    "permissions": [
+      "read.local"
+    ],
+    "tools": [
+      "json"
+    ],
+    "evidence": {
+      "checked_at": 1759999980,
+      "verified": true,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "safe": true
+  },
+  "clis": [
+    {
+      "tested": true,
+      "authorized": true,
+      "zero_cost": true,
+      "capabilities": [
+        "local.review"
+      ],
+      "permissions": [
+        "read.local"
+      ],
+      "tools": [
+        "json"
+      ],
+      "evidence": {
+        "checked_at": 1759999980,
+        "verified": true,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "id": "claude",
+      "official": true,
+      "installed": true,
+      "authenticated": true,
+      "quota_sufficient": true
+    }
+  ]
+}
