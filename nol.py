@@ -22,10 +22,11 @@ WORKFLOW_PIN = "cff7920c98c1dafaac137fb6376bd42c60079873ff6a058fd1346f5c94e2b492
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
 CPP_AUTOMATION_FILE = ROOT / "src/cli/automation_native_cpp.py"
-CPP_AUTOMATION_PIN = 'ff9ba0f34ee2190ae368ae12488ffaa3d6b2bf0a43b6a1ff3e60d445562a6d3d'
+CPP_AUTOMATION_PIN = '24c89b4cc558621bdeedb8652f6ea0442964cdb0f08a7eefccd65c9977a39e77'
 RUST_AUTOMATION_FILE = ROOT / "src/cli/automation_native_rust.py"
-RUST_AUTOMATION_PIN = '2ec95b85bbedfe2234bafcccb2cbcdf0748516bc04088261845107967a76617c'
+RUST_AUTOMATION_PIN = '0d4fb6c64d265d43538d8496507d35a3ccbcf9e46f03cc5bfe8ba94ee79d585c'
 AUTOMATION_PINS = {
+    "community_reply.py": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711",
     "dev_multilang_orchestrate.py": "1a4caf649fb5843da8a0dd62ad3cef3b5c21e6e85a6778190b756b5b8ba17b88",
     "agent_cli_probe.py": "970e563f8cf6af40e3ae6acbfaef7a8a6e6250b49d002ded1b24b08c91ba2c90",
     "notion_chat_room.py": "0c95a2c9682fe510b30c945b22d43d3e615b3cf1d5046e8534a05519cc428f55",
@@ -84,7 +85,7 @@ def describe_automation(node_id,entry):
 
 def bounded_automation_input(data,node_id=None):
     # Launch bodies have their own tighter field limits; preserve all other nodes.
-    string_limit=125000 if node_id in ("release.github_publish.v1","promo.publish_pack.v1") else 32768
+    string_limit=131072 if node_id=="mail.reply_extract.v1" else 125000 if node_id in ("release.github_publish.v1","promo.publish_pack.v1") else 32768
     stack=[(data,0)];count=0
     while stack:
         value,depth=stack.pop();count+=1

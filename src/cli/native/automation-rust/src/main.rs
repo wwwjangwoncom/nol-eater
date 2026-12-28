@@ -16,6 +16,7 @@ mod launch_phase2a;
 mod launch_meta_nudge;
 mod launch_eta_progress;
 mod launch_qa_aggregate;
+mod community_reply;
 type R<T>=Result<T,String>;
 fn fail<T>(s:&str)->R<T>{Err(s.into())}
 fn check(c:bool,s:&str)->R<()> {if c {Ok(())}else{fail(s)}}
@@ -293,6 +294,8 @@ fn run(id:&str,v:&V)->R<V>{match id{
  "profile.sync_manifest.v1"|"github.profile_readme_sync.v1"|"launch.report_bundle.v1"|"promo.draft_from_diff.v1"=>launch_phase2a::run(id,v),
  "meta.repeat_detect_nudge.v1"=>launch_meta_nudge::run(v),
  "task.eta_progress.v1"=>launch_eta_progress::run(id,v),
+ "mail.reply_extract.v1"=>community_reply::extract(v),
+ "community.reply_fetch.v1"=>community_reply::fetch(v),
  "qa.test_result_aggregate.v1"=>launch_qa_aggregate::run(v),
  _=>fail("Unknown Rust automation node")
 }}

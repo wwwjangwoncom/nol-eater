@@ -49,9 +49,17 @@ for patch in [
 add(n.FETCH,{**gh,'reply':{**gh['reply'],'created_at':'2026-02-30T00:00:00Z'}},ok=False)
 add(n.FETCH,{**gh,'http_status':True},ok=False)
 runner="import {run} from './src/cli/community_reply.mjs';let d=JSON.parse(process.argv[1]);try{process.stdout.write(JSON.stringify(run(d[0],d[1])))}catch{process.exit(1)}"
+# CLI gates exercise exact pinned registration and native adapters, not only direct modules.
+cli="--cli" in sys.argv
 hashes={}
 rust="--rust" in sys.argv
 cpp="--cpp" in sys.argv
+if cli:
+ for cmd in ([sys.executable,"-B","nol.py"],["node","nol.mjs"]):
+  p=subprocess.run(cmd+["list","--automation"],cwd=ROOT,capture_output=True,encoding="utf8",timeout=20);assert p.returncode==0,p.stdout
+  assert set(n.IDS)<={x["id"] for x in json.loads(p.stdout)["nodes"]}
+  for id in n.IDS:
+   p=subprocess.run(cmd+["inspect",id],cwd=ROOT,capture_output=True,encoding="utf8",timeout=20);assert p.returncode==0 and json.loads(p.stdout)["id"]==id
 for id,v,status,ok in cases:
  try:a=n.run(id,v)
  except ValueError:a=None
@@ -71,8 +79,18 @@ for id,v,status,ok in cases:
   if ok:
    rr=json.loads(z.stdout);assert rr["backend"]=="cpp-automation" and rr["result"]["value"]==a and rr["extra_llm_calls"]==0,(id,a,rr)
    assert rr["result_sha256"]==hashlib.sha256(json.dumps(a,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+ if cli:
+  commands=[([sys.executable,"-B","nol.py"],"python-automation",[]),(["node","nol.mjs"],"javascript-automation",[])]
+  if rust:commands.append(([sys.executable,"-B","nol.py"],"rust-native-automation",["--backend","rust"]))
+  if cpp:commands.append(([sys.executable,"-B","nol.py"],"cpp-automation",["--backend","cpp"]))
+  for cmd,backend,flags in commands:
+   z=subprocess.run(cmd+["run",id,"--input","-"]+flags,input=json.dumps(v,ensure_ascii=False),cwd=ROOT,capture_output=True,encoding="utf8",timeout=30)
+   rr=json.loads(z.stdout);assert (z.returncode==0)==ok,(id,backend,v,rr)
+   if ok:
+    assert rr["backend"]==backend and rr["result"]["value"]==a and rr["extra_llm_calls"]==0,(id,backend,a,rr)
+    assert rr["result_sha256"]==hashlib.sha256(json.dumps(a,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
  if ok:
   b=json.loads(p.stdout);assert a==b,(id,a,b);assert a['status']==status and a['publication_authorized'] is False and a['external_actions']==0 and a['extra_llm_calls']==0
   assert a['result_sha256']==hashlib.sha256(json.dumps({k:x for k,x in a.items() if k!='result_sha256'},sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
   hashes.setdefault(id,a['result_sha256'])
-print(json.dumps({'status':'PASS','cases':len(cases),'python_js_cases':len(cases)*2,'rust_cases':len(cases) if rust else 0,'cpp_cases':len(cases) if cpp else 0,'total_language_cases':len(cases)*(2+int(rust)+int(cpp)),'fixture_hashes':hashes,'external_actions':0,'extra_llm_calls':0}))
+print(json.dumps({'status':'PASS','cases':len(cases),'python_js_cases':len(cases)*2,'rust_cases':len(cases) if rust else 0,'cpp_cases':len(cases) if cpp else 0,'total_language_cases':len(cases)*(2+int(rust)+int(cpp)),'managed_cli_cases':len(cases)*(2+int(rust)+int(cpp)) if cli else 0,'fixture_hashes':hashes,'external_actions':0,'extra_llm_calls':0}))

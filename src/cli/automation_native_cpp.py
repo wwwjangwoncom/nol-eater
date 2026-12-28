@@ -6,12 +6,12 @@ import subprocess
 ROOT=Path(__file__).resolve().parents[2]
 NATIVE=ROOT/"src/cli/native"
 BIN=NATIVE/"bin"
-SUPPORTED_IDS=frozenset(("notion.poll_diff.v1","radar.metrics_diff.v1","mail.triage_filter.v1","slack.thread_diff.v1",
+SUPPORTED_IDS=frozenset(("mail.reply_extract.v1","community.reply_fetch.v1","notion.poll_diff.v1","radar.metrics_diff.v1","mail.triage_filter.v1","slack.thread_diff.v1",
     "daily.midnight_stats.v1","deals.board_html.v1","briefing.rank_pack.v1","customs.shipment_verify.v1",
     "calendar.event_check.v1","patec.lead_filter.v1","patec.outro_contact_check.v1","notion.chat_room.v1","promo.idea_capture.v1",
     "profile.sync_manifest.v1","github.profile_readme_sync.v1","launch.report_bundle.v1","promo.draft_from_diff.v1","launch.preflight_check.v1","launch.channel_capability_check.v1","launch.post_monitor.v1","release.github_publish.v1","promo.publish_pack.v1",
     "task.eta_progress.v1","meta.repeat_detect_nudge.v1","release.asset_pack.v1","release.facts_verify.v1","social.text_weight_check.v1","social.verify_live.v1"))
-SOURCE_PINS={'automation_cpp.cpp': 'e876e169387e18b72de706f25601a42d9f062afb0e335a2a3eaedb514ea16825', 'launch_eta_progress_cpp.inc': '8bce10d39ac36bad7e3df3038c17dca35257b7aa37e6b2811ce18be5aaa69a44', 'launch_meta_nudge.hpp': '126a845e7699c34ed9dc25801ab96f61747adbe231367cae9bbacc609a6c0eec', 'launch_phase1.hpp': 'd2c78d44d1dad9efe173bc90bb6e816f82b9295d5b0439962b87ec76b08778d6', 'launch_phase2a_cpp.inc': 'cd10e5fc51ab51145f2b3daf8d19655b1df39f6fb69fced2cf2abf5987af9a19', 'launch_phase2b.hpp': '9a646f1bd34a3ca5126ba0371bcaa3bb0592e4b49a5a74cd724b12fdf1b18f83', 'launch_publish.hpp': '8e65a333df430b6f83fe6ae4bfb3a6bad34c521c84b95b943d86bde9bb18e22f'}
+SOURCE_PINS={'automation_cpp.cpp': '91a090a5ca0ee5d8a5881d8152a4d8b0cf29828e7a1065595ac82d0fd5fc0d48', 'launch_eta_progress_cpp.inc': '8bce10d39ac36bad7e3df3038c17dca35257b7aa37e6b2811ce18be5aaa69a44', 'launch_meta_nudge.hpp': '126a845e7699c34ed9dc25801ab96f61747adbe231367cae9bbacc609a6c0eec', 'launch_phase1.hpp': 'd2c78d44d1dad9efe173bc90bb6e816f82b9295d5b0439962b87ec76b08778d6', 'launch_phase2a_cpp.inc': 'cd10e5fc51ab51145f2b3daf8d19655b1df39f6fb69fced2cf2abf5987af9a19', 'launch_phase2b.hpp': '9a646f1bd34a3ca5126ba0371bcaa3bb0592e4b49a5a74cd724b12fdf1b18f83', 'launch_publish.hpp': '8e65a333df430b6f83fe6ae4bfb3a6bad34c521c84b95b943d86bde9bb18e22f', 'community_reply.hpp': '6dae3b574b9b5ea56f2350eab705ea07042d57946bd587446eb09a78fd85d369'}
 class CppAutomationError(ValueError):
     def __init__(self,code,message):
         super().__init__(message);self.code=code
