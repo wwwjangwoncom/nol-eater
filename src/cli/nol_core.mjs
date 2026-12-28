@@ -4,6 +4,7 @@ import crypto from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {performance} from 'node:perf_hooks'
 const WORKFLOW_PIN='8594d36bba40400b7b9b1af6cb1454c871e563854ad74464f6b25acb63223838'
+const AUTOMATION_JS_PINS={"automation_js_canonical.mjs":"940ae94af1e8ffcceb00cddadfdd4a3b7956ee812b6b125db7ba247fd79d3f02","automation_priority.mjs":"fce9c91cdadea197014b50d5a97bc8f7952a7f58facd5aa88e0e9c7c0c936c05","automation_calendar_lead.mjs":"93069dd6dbe50a3d3cc5d0551cd2568739ecf7dfae9f2ff4659df14cced4f36a","automation_secondary.mjs":"154ad5a04f22c921bcc7f3aa8f090798410b0a39ac2c953b40ccd79d326a07fc"}
 const CORE_PIN='7ffe6a9d13cdcea162cd869b74b16a1c599dadbb62452526bea87c054f22b679'
 
 const registryPath=path.join(path.dirname(fileURLToPath(import.meta.url)),'registry.json')
@@ -47,7 +48,23 @@ function describe(n){
  return {id:n.id,name:n.name,description:n.description,universe:'NOL-EATER CLI verified examples',version:n.version,ports:n.ports,contracts:{input:n.ports.input,output:n.ports.output},source_sha256:sha(n.source),capabilities:n.capabilities}
 }
 export function nolList(){return {registry_sha256:PIN,universe:'NOL-EATER CLI verified examples',nodes:registry().nodes.map(describe)}}
-export function nolInspect(id){return describe(get(id).node)}
+async function automationRegistry(){
+ const dir=path.dirname(fileURLToPath(import.meta.url));const result=new Map()
+ for(const [name,pin] of Object.entries(AUTOMATION_JS_PINS)){let file=path.join(dir,name);if(fs.lstatSync(file).isSymbolicLink()||!fs.lstatSync(file).isFile()||fileHash(fs.readFileSync(file))!==pin)fail('INTEGRITY','Automation JS source SHA-256 mismatch')}
+ for(const [name,pin] of Object.entries(AUTOMATION_JS_PINS)){
+  if(name==='automation_js_canonical.mjs')continue
+  const module=await import('./'+name)
+  for(const id of Object.keys(module.IDS??{})){if(!/^[a-z][a-z0-9_.-]{1,120}\.v1$/.test(id)||result.has(id))fail('INTEGRITY','Duplicate or invalid automation node ID');result.set(id,{module,pin})}
+ }return result
+}
+const automationDescribe=(id,entry)=>({...entry.module.describe(id),id,source_sha256:entry.pin,backend:'javascript-automation',extra_llm_calls:0})
+export async function nolAutomationList(){const a=await automationRegistry();return {automation_source_sha256:AUTOMATION_JS_PINS,nodes:[...a.keys()].sort().map(id=>automationDescribe(id,a.get(id)))}}
+export function nolInspect(id){return id.startsWith('demo.')?describe(get(id).node):(async()=>{const a=await automationRegistry();if(!a.has(id))fail('UNKNOWN_NODE','Node not in JS automation registry');return automationDescribe(id,a.get(id))})()}
+function boundedAutomation(data){
+ let stack=[[data,0]],count=0;while(stack.length){const [v,d]=stack.pop();if(d>30||++count>30000)fail('SCHEMA','Automation input too large');if(typeof v==='string'&&Array.from(v).length>32768)fail('SCHEMA','Automation string too large');if(typeof v==='number'&&!Number.isFinite(v))fail('SCHEMA','Non-finite automation value');if(v&&typeof v==='object'){if(!Array.isArray(v)&&Object.keys(v).some(k=>['__proto__','prototype','constructor'].includes(k)))fail('SCHEMA','Forbidden field');for(const x of Object.values(v))stack.push([x,d+1])}}
+}
+async function runAutomation(id,input){const a=await automationRegistry();if(!a.has(id))fail('UNKNOWN_NODE','Node not in JS automation registry');boundedAutomation(input);const t=performance.now();try{const value=a.get(id).module.run(id,input),{pyHash}=await import('./automation_js_canonical.mjs');return {node_id:id,result:{type:'object',value},result_sha256:pyHash(value),duration_ms:Math.round((performance.now()-t)*1000)/1000,backend:'javascript-automation',extra_llm_calls:0}}catch(e){fail('SCHEMA','Invalid bounded automation input')}}
+
 function validateInput(n,input){
  if(!input||typeof input!=='object'||Array.isArray(input))fail('SCHEMA','Input must be an object')
  const keys=Object.keys(input)
@@ -64,7 +81,7 @@ function canonical(value){
 export async function nolResolve(workflow,requestedId='auto'){
  const p=path.join(path.dirname(fileURLToPath(import.meta.url)),'workflow_reuse.mjs')
  if(fileHash(fs.readFileSync(p))!==WORKFLOW_PIN)fail('INTEGRITY','Pinned workflow routing source SHA-256 mismatch')
- const verifiedIds=new Set(registry().nodes.map(n=>n.id))
+ const verifiedIds=new Set([...registry().nodes.map(n=>n.id),...(await automationRegistry()).keys()])
  const {resolveWorkflow}=await import('./workflow_reuse.mjs')
  return resolveWorkflow(workflow,verifiedIds,requestedId)
 }
@@ -75,6 +92,7 @@ export async function nolRun(id,input,workflow){
   if(!resolution.node_id)return {status:'BUILD_REQUIRED',result:null,node_suggestion:resolution.node_suggestion,workflow_resolution:resolution,extra_llm_calls:0}
   id=resolution.node_id
  }
+ if(!id.startsWith('demo.')){const result=await runAutomation(id,input);return resolution?{...result,node_suggestion:null,workflow_resolution:resolution}:result}
  const {node:n}=get(id)
  validateInput(n,input)
  const {UniverseStore}=await import('../universe/universe.mjs')
@@ -92,3 +110,13 @@ export async function nolRun(id,input,workflow){
  return resolution?{...result,node_suggestion:null,workflow_resolution:resolution}:result
 }
 export function errorObject(e){return {error:{code:e?.code||'EXECUTION',message:String(e?.message||e)}}}
+
+// JSON.parse alone silently accepts duplicate keys; Python CLI rejects them.
+// First parse the syntax, then scan the same valid text and reject duplicate object names.
+export function parseStrictJson(raw){
+ let result;try{result=JSON.parse(raw)}catch{fail('JSON','Input must be valid JSON')}
+ let i=0;const ws=()=>{while(i<raw.length&&/\s/.test(raw[i]))i++};
+ function string(){const start=i++;while(i<raw.length){const c=raw[i++];if(c==='\\'){i++;continue}if(c==='"')return JSON.parse(raw.slice(start,i))}fail('JSON','Input must be valid JSON')}
+ function scan(depth){if(depth>200)fail('JSON','Input too deeply nested');ws();if(raw[i]==='"'){string();return}if(raw[i]==='{'){i++;ws();const keys=new Set();if(raw[i]==='}'){i++;return}while(true){ws();const k=string();if(keys.has(k))fail('JSON','Input must be valid JSON');keys.add(k);ws();i++;scan(depth+1);ws();if(raw[i++]==='}')return}}if(raw[i]==='['){i++;ws();if(raw[i]===']'){i++;return}while(true){scan(depth+1);ws();if(raw[i++]===']')return}}while(i<raw.length&&!/[\s,}\]]/.test(raw[i]))i++}
+ scan(0);return result
+}
