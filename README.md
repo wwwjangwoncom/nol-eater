@@ -1,4 +1,6 @@
-# NOL-EATER · selfhost 03b
+# NOL-EATER v1.0-rc
+Run without installing dependencies: `python3 ./nol.py list`.
+Windows full candidate: 57/57, 10,000 fuzz cases with zero diffs, 100-node Rust 13.4x. SPEC 72/72; JS/Py/Rust/C++ SHA match (44 inputs). Claude MCP 2.053 ms; Pickle Linux 0.002 ms (reported), same result 14.
 
 **Think once. Reuse deterministically. Catch silent bugs before they ship.**
 
@@ -6,24 +8,24 @@
 
 ## CLI / MCP isolated preview — not a release
 
-This branch is a source-only reconstruction from the verified Ticket 7 backup (local candidate commit `1e31ca70e55ee72a4092b5726053045f298a367d`). The original commit object is unavailable remotely and on the offline notebook; this branch has a new Git commit, **not** that historic commit in its ancestry. It preserves the public main baseline and the locked grader, and does not modify the original Windows 03b protected files. No Windows binaries, private workspaces, logs, credentials, or private project data were added. Only the pinned JavaScript core, CLI/MCP files, version contract and English/Korean UI source are included; the standalone native GUI/server is not packaged in this preview.
+This RC incorporates a source-only reconstruction from the verified Ticket 7 backup (local candidate commit `1e31ca70e55ee72a4092b5726053045f298a367d`). The historic private candidate commit is not in the public ancestry; this RC merges the reviewed source-only reconstruction, not the private release tree. It preserves the public main baseline and the locked grader, and does not modify the original Windows 03b protected files. No Windows binaries, private workspaces, logs, credentials, or private project data were added. Only the pinned JavaScript core, CLI/MCP files, version contract and English/Korean UI source are included; the standalone native GUI/server is not packaged in this preview.
 
 ### Python-only Linux preview (no Node, no pip dependencies)
 
-Download the updated Git bundle from the project's Drive folder into your current directory. Then:
+Clone the public release candidate and run:
 
 ```sh
-git clone -b feat/cli-mcp-preview ./nol-eater-cli-mcp-preview-python.bundle nol-eater && cd nol-eater
+git clone -b v1.0-rc https://github.com/wwwjangwoncom/nol-eater.git && cd nol-eater
 python3 ./nol.py list
 python3 ./nol.py run demo.double.v1 --input '{"version":"1.0.0","value":7}'
 ```
 
-Optional: `python3 ./nol.py inspect demo.double.v1`. Python reads the SHA-pinned registry and interprets its restricted ingress/arithmetic source, rather than returning stored answers. It supports only the two pinned demo contracts (finite binary64 numeric input); it rejects unknown nodes, bad versions, extra fields, corrupt registry/core and unsupported source. It is **not** the full NOL geometry engine, JavaScript interpreter, MCP server, sandbox or GUI. Backend is reported honestly as `python-pinned`. The result hash is identical to the original Node geometry result for the example (14): `8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61`. Duration and backend differ. Independent comparison: 318 matching finite outcomes, 2 matching overflow rejections, 3 list/inspect comparisons, 11 negative tests, 3 integrity tests and one isolated Python run with empty PATH and site packages disabled. The verification script uses Node only as the independent development oracle; ordinary Python CLI operation needs Python alone. No additional LLM calls. The supplied physical Pickle Linux environment remains for Pickle to retest.
+Optional: `python3 ./nol.py inspect demo.double.v1`. Python reads the SHA-pinned registry and interprets its restricted ingress/arithmetic source, rather than returning stored answers. It supports only the two pinned demo contracts (finite binary64 numeric input); it rejects unknown nodes, bad versions, extra fields, corrupt registry/core and unsupported source. It is **not** the full NOL geometry engine, JavaScript interpreter, MCP server, sandbox or GUI. Backend is reported honestly as `python-pinned`. The result hash is identical to the original Node geometry result for the example (14): `8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61`. Duration and backend differ. Independent comparison: 318 matching finite outcomes, 2 matching overflow rejections, 3 list/inspect comparisons, 11 negative tests, 3 integrity tests and one isolated Python run with empty PATH and site packages disabled. The verification script uses Node only as the independent development oracle; ordinary Python CLI operation needs Python alone. No additional LLM calls. Pickle reported running the Python CLI in its Linux environment without Node: result 14, identical SHA-256, 0.002 ms, zero extra runtime LLM calls.
 
 ### Run on Linux (Node.js 24)
 
 ```sh
-git clone -b feat/cli-mcp-preview ./nol-eater-cli-mcp-preview-python.bundle nol-eater && cd nol-eater
+git clone -b v1.0-rc https://github.com/wwwjangwoncom/nol-eater.git && cd nol-eater
 node ./nol.mjs list
 node ./nol.mjs run demo.double.v1 --input '{"version":"1.0.0","value":7}'
 ```
@@ -32,9 +34,9 @@ Expect two pinned demo nodes and JSON result value 14, `result_sha256` = `8527a8
 
 ### Verification and known limitations
 
-- Ticket 7 Windows candidate: two pinned local examples, EN default and persistent KO toggle in the Windows test; 128/129 static UI locations (remaining language toggle label), incomplete dynamic coverage; two full safe-mode regression runs each **50/57**, six native/self-host tests blocked, one missing lodash-es fixture. Not release-ready; original 56/56 not reproduced.
+- Full private Windows candidate (separate from this public source-only RC): original 57-case regression suite passed 57/57 in isolated normal mode after the Windows compiler PATH fix. Safe-mode baseline was 51/57 because six normal-mode tests are intentionally blocked. EN/KO static audit remained 128/129; full Linux GUI/native product verification and release packaging are separate gates.
 - This reconstructed Linux source preview: list, run, and existing CLI/MCP integration test verified with Node 24; Python preview independently checked against the Node engine, including errors, integrity checks and repeated result hashes. Full Linux GUI/native/self-host/release verification remains **unverified**. No general cross-platform deployment or Linux GUI claim.
-- Locked grader SHA-256: `16bfda027a3ddbf27634c1bc19e044d8105df149a62517d4d360f9c9c5b21208`. Public main's 03b evidence and binaries remain unchanged; this branch adds only source and README preview disclosure. Ticket 8 specs and product regression are separate.
+- Locked grader SHA-256: `16bfda027a3ddbf27634c1bc19e044d8105df149a62517d4d360f9c9c5b21208`. Original Windows 03b 80/80 and private master unchanged. This public RC integrates the three preview branches and the tested PATH fix; the full private regression result is not claimed as a fresh public RC suite.
 
 ## Honest Limits
 
@@ -83,7 +85,7 @@ Screenshots are from the current Windows build. **Steam page coming soon.**
 
 ## Ticket #9 experimental native/QA preview
 
-This source-only extension is **not a release**. The two existing pinned arithmetic examples support native f64 calculation in C++17 and Rust (compile locally with an installed compiler). Python's standard-library adapter validates the pinned graph, sends exact binary64 operands as hex, invokes the native binary, and hashes the canonical numeric result. The JS oracle remains independent; the native backends do not implement the general NOL engine or independent hashing. No runtime LLM, remote API, dependency installation or automatic compiler download. Native binaries are local build artifacts, not distributed.
+This source-only release candidate is **not a general-purpose production release**. The two existing pinned arithmetic examples support native f64 calculation in C++17 and Rust (compile locally with an installed compiler). Python's standard-library adapter validates the pinned graph, sends exact binary64 operands as hex, invokes the native binary, and hashes the canonical numeric result. The JS oracle remains independent; the native backends do not implement the general NOL engine or independent hashing. No runtime LLM, remote API, dependency installation or automatic compiler download. Native binaries are local build artifacts, not distributed.
 
 ```sh
 python3 build_native.py cpp

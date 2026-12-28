@@ -322,7 +322,10 @@ function buildRustEnv(extra={}){
    if(msvcDir&&sdkDir){
     const binDir=join(msvcDir,'bin','Hostx64','x64')
     if(fs.existsSync(join(binDir,'link.exe'))){
-     env.PATH=`${binDir};${env.PATH||''}`
+     const pathKeys=Object.keys(env).filter(k=>k.toLowerCase()==='path')
+     const inheritedPath=pathKeys.map(k=>env[k]).filter(Boolean).join(';')
+     for(const k of pathKeys)delete env[k]
+     env.PATH=[binDir,inheritedPath].filter(Boolean).join(';')
      env.LIB=`${join(msvcDir,'lib','x64')};${join(sdkDir,'ucrt','x64')};${join(sdkDir,'um','x64')}`
     }
    }

@@ -1,10 +1,11 @@
-# Ticket #9 native/QA preview
+# NOL-EATER v1.0-rc — integrated public source candidate
 
-- Parent base: `13aa5177302de0ff5804d97c161d692dd22af4ef`; isolated branch `feat/ticket09-native-qa`. Main/master unchanged; authorized separate preview publication only.
-- The existing pinned two-node arithmetic CLI/MCP and JS execution core are unchanged. Python default remains arithmetic-compatible.
-- C++17 and Rust native calculators parse op + IEEE-754 bits, execute finite binary64 arithmetic, and return exact result bits. Python handles canonical serialization and SHA; no claim of native independent SHA or general cross-language execution.
-- Cloud C++ compiled and ran. Python/JS/C++ parity: 44 cases (22 inputs per example); required double(7) SHA-256 = 8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61. Rust compiler absent on cloud: UNSUPPORTED verified. Windows Rust and MSVC C++ both built and ran: 44 inputs checked across JS/Python/Rust/C++, identical results and canonical SHA-256; 7 tests passed, 1 expected skip (missing-Rust branch, already checked on Linux). No fake green.
-- QA: four separate deterministic Python-only validated-input nodes; no external calls, no file reads based on inputs, evidence authenticity remains UNVERIFIED. Social automation is not part of this bundle.
-- Prior preview status remains: 50/57 regression, two examples, not a formal release. Locked grader SHA-256 verified in this Windows checkout; verified-03b portable files are not part of the public source checkout. Existing public tracked files unchanged except specified CLI/docs additions.
-- Key files: `nol.py` CLI adapter, `build_native.py` compiler invocation, `src/cli/native/nol_rust.rs` / `nol_cpp.cpp` independent arithmetic, `src/cli/qa_nodes.py` QA, `src/tests/test_ticket09_native_qa.py` tests.
-- Additional runtime LLM calls: 0; no paid API, no deployment.
+Merged reviewed CLI/MCP, SPEC-001–006 and four-backend/QA branches. Ported the verified Windows PATH-case fix and repinned both CLI cores (7ffe6a9d13cdcea162cd869b74b16a1c599dadbb62452526bea87c054f22b679).
+
+Verified on this integrated public checkout: Node CLI/MCP 2 nodes, repeated hash and GUI parity, 9 negative cases and 9 MCP messages; dependency-free Python parity 318 successes, 2 matching rejections, 11 negatives, 3 integrity cases; SPEC 72/72 and 6/6 schemas; Rust/MSVC C++ actually built, 44 inputs identical canonical SHA across JS/Python/Rust/C++; 7 tests pass with one expected skip (missing Rust case separately checked on Linux), 4 QA contracts; tick coverage passes; 48 native branches pass using an existing hash-checked non-distributed native engine binary.
+
+Separate full private Windows product candidate: 57/57 in a single isolated normal-mode run, 10,000 fuzz cases zero differences, 100-node Rust 13.4x specific measurement, original protected 03b 80/80 and grader unchanged. This is related candidate evidence, not a public RC 57-case suite. Claude Pro MCP actual result 14, 2.053 ms; Pickle Linux 14, 0.002 ms (reported) same hash. No additional runtime LLM calls for deterministic runs.
+
+CLI: python3 ./nol.py list --all; node nol.mjs list; node nol-mcp.mjs. Native example compilation python3 build_native.py all. Specs: docs/specs/. Internal QA: manifest metadata, ticket references, object contracts, record IDs. No social automation.
+
+Public RC is a source-only two-example interface and reference specification implementation, not a full desktop installer or general-language engine. Linux standalone full product regression, Windows GUI packaging and wider native coverage remain separate; locked grader hash 16bfda027a3ddbf27634c1bc19e044d8105df149a62517d4d360f9c9c5b21208. No private artifacts, secrets or generated native binaries committed.

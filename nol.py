@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PIN = "112e52ef5c3460e43a02f9cc2f2f3009973c15fcf4a1f00a91d5892c6b674c87"
-CORE_PIN = "ceff6f2e88d047e7b1cc7a0d1e5b4fcd80434d90f44c14a63ecc3cca067f178b"
+CORE_PIN = "7ffe6a9d13cdcea162cd869b74b16a1c599dadbb62452526bea87c054f22b679"
 UNIVERSE = "NOL-EATER CLI verified examples"
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"

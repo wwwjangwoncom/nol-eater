@@ -3,7 +3,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {performance} from 'node:perf_hooks'
-const CORE_PIN='ceff6f2e88d047e7b1cc7a0d1e5b4fcd80434d90f44c14a63ecc3cca067f178b'
+const CORE_PIN='7ffe6a9d13cdcea162cd869b74b16a1c599dadbb62452526bea87c054f22b679'
 
 const registryPath=path.join(path.dirname(fileURLToPath(import.meta.url)),'registry.json')
 const PIN='112e52ef5c3460e43a02f9cc2f2f3009973c15fcf4a1f00a91d5892c6b674c87'
