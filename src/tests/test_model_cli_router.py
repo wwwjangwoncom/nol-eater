@@ -6,7 +6,7 @@ class Test(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d); exe=root/'official-test-executable';exe.write_bytes(b'fixture')
    a=root/'a';b=root/'b';a.mkdir();b.mkdir()
-   cfg=r.Provider(str(exe),r.file_sha(exe),{'a':str(a),'b':str(b)})
+   cfg=r.Provider(str(exe),r.file_sha(exe),{'a':str(a),'b':str(b)},True)
    def job(i,ws='a',provider='codex'):
     return dict(id=i,provider=provider,workspace=ws,prompt='Read only.',approval=True,cost_cap_usd=0)
    def rec(j,**overrides):
@@ -21,7 +21,7 @@ class Test(unittest.TestCase):
     self.assertEqual(args[1:],['exec','--sandbox','read-only','--ephemeral','--ignore-user-config','--json','--cd',kw['cwd'],'-'])
     self.assertNotIn('OPENAI_API_KEY',kw['env']);self.assertNotIn('ANTHROPIC_API_KEY',kw['env'])
     actual.append(args);barrier.wait(timeout=5)
-    return subprocess.CompletedProcess(args,0,'{"type":"turn.completed"}\n','')
+    return subprocess.CompletedProcess(args,0,'{"type":"turn.completed","private":"SYNTHETIC_SECRET"}\n','')
    def probe(*a,**b):return {'ok':True}
    def call(jobs,receipts=None,cons=consume,**kw):
     return r.run_jobs(jobs,providers={'codex':cfg},receipts=receipts,consume_receipt=cons,now=101,run=mock,probe=probe,**kw)
@@ -35,9 +35,12 @@ class Test(unittest.TestCase):
    self.assertEqual(call([j1],{'a':rec(j1)},None)['results'][0]['reason'],'trusted_host_approval_or_provider_missing')
    self.assertEqual(call([j1],{'a':rec(j1)},lambda x:False)['results'][0]['reason'],'approval_consumption_failed')
    self.assertEqual(actual,[])
-   out=call([j1,j2],{'a':rec(j1),'b':rec(j2)})
+   private=[]
+   out=call([j1,j2],{'a':rec(j1),'b':rec(j2)},private_sink=lambda jid,events: private.append((jid,events)))
    self.assertEqual(out['parallel_jobs_dispatched'],2)
    self.assertTrue(all(x['status']=='COMPLETED' for x in out['results']))
+   self.assertTrue(all('private_events' not in x for x in out['results']))
+   self.assertNotIn('SYNTHETIC_SECRET',json.dumps(out));self.assertEqual(len(private),2)
    self.assertEqual(len(actual),2)
    self.assertEqual(call([j1],{'a':rec(j1)})['results'][0]['reason'],'approval_consumption_failed')
    with self.assertRaises(ValueError):call([j1,j1])
@@ -58,4 +61,45 @@ class Test(unittest.TestCase):
   data['clis']=[{**data['clis'][0],'id':'codex'}]
   result=r.run_routed_jobs([dict(routing=data,job={**job,'provider':'codex'})])
   self.assertEqual(result['results'][0]['reason'],'trusted_host_approval_or_provider_missing')
+ def test_bounded_real_process(self):
+  import dataclasses
+  old=r.MAX_OUTPUT
+  try:
+   r.MAX_OUTPUT=8192
+   args=[sys.executable,'-c',"import sys;sys.stdout.write('x'*1000000)"]
+   with self.assertRaises(r.OutputLimitExceeded):r._bounded_run(args,env={},timeout=4)
+   args=[sys.executable,'-c',"import sys;sys.stdout.write('x'*5000);sys.stderr.write('y'*5000)"]
+   with self.assertRaises(r.OutputLimitExceeded):r._bounded_run(args,env={},timeout=4)
+   args=[sys.executable,'-c',"import sys;print(sys.stdin.read());print('err',file=sys.stderr)"]
+   p=r._bounded_run(args,env={},timeout=4,input='ok')
+   self.assertEqual((p.returncode,p.stdout.strip(),p.stderr.strip()),(0,'ok','err'))
+   args=[sys.executable,'-c',"import time;time.sleep(5)"]
+   with self.assertRaises(subprocess.TimeoutExpired):r._bounded_run(args,env={},timeout=.1)
+  finally:r.MAX_OUTPUT=old
+ def test_path_race_and_alias(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d); exe=root/'test';exe.write_text('x');a=root/'a';a.mkdir()
+   job=dict(id='a',provider='codex',workspace='a',prompt='read',approval=True,cost_cap_usd=0)
+   receipt=r.Receipt(r.digest(job),'codex',True,True,True,True,100,200,'r')
+   cfg=r.Provider(str(exe),r.file_sha(exe),{'a':str(a)},True)
+   def no_run(*a,**b):raise AssertionError('unexpected dispatch')
+   def changed(x):
+    a.rename(root/'old');a.mkdir();return True
+   kw=dict(providers={'codex':cfg},receipts={'a':receipt},now=101,run=no_run,probe=lambda *x,**k:{'ok':True})
+   out=r.run_jobs([job],consume_receipt=changed,**kw)
+   self.assertEqual(out['results'][0]['reason'],'workspace_or_executable_changed_before_launch')
+   link=root/'alias'
+   try:link.symlink_to(a,target_is_directory=True)
+   except OSError:return  # Windows symlink creation can require privileges
+   self.assertIsNone(r._path_identity(link,directory=True))
+   child=a/'child';child.mkdir();outside=root/'indirect'
+   outside.symlink_to(a,target_is_directory=True)
+   self.assertIsNone(r._path_identity(outside/'child',directory=True))
+ def test_package_import(self):
+  root=pathlib.Path(__file__).resolve().parents[2]
+  sys.path.insert(0,str(root))
+  from src.cli import model_cli_router as package_router
+  data=json.loads((root/'fixtures/cli_route/synthetic.json').read_text())
+  job=dict(id='a',provider='dot',workspace='a',prompt='read',approval=True,cost_cap_usd=0)
+  self.assertEqual(package_router.run_routed_jobs([dict(routing=data,job=job)])['results'][0]['status'],'DIRECT_DOT_REQUIRED')
 if __name__=='__main__':unittest.main()
