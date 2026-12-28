@@ -1,10 +1,19 @@
-import sys, json, hashlib, unittest
+import sys, json, hashlib, unittest, subprocess, os
 from pathlib import Path
-sys.path.insert(0,str(Path.cwd()/"src/cli"))
-import automation_secondary as a
+ROOT=Path(__file__).resolve().parents[2]
+CALLS=0
 h=lambda v:hashlib.sha256(v.encode()).hexdigest()
 class T(unittest.TestCase):
- def r(self,id,v):return a.run(id,v)
+ def r(self,id,v):
+  global CALLS
+  CALLS+=1
+  p=subprocess.run([sys.executable,str(ROOT/"nol.py"),"run",id,"--input",json.dumps(v)],cwd=ROOT,env={**os.environ,"PATH":""},capture_output=True,text=True,timeout=10)
+  x=json.loads(p.stdout)
+  if p.returncode:
+   self.assertEqual(x["error"]["code"],"SCHEMA");raise ValueError("Rejected bounded input")
+  self.assertEqual(x["backend"],"python-automation");self.assertEqual(x["extra_llm_calls"],0)
+  value=x["result"]["value"];self.assertEqual(x["result_sha256"],hashlib.sha256(json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest())
+  return value
  def test_daily(self):
   v={"date":"2028-02-29","github":{"repo":"example/project","stars":14.0,"forks":2., "issues":1},"tests":{"passed":57,"failed":0},"developers_responded":["@Example-A","example-a","Example_B"]}
   r=self.r("daily.midnight_stats.v1",v);self.assertEqual(r["developers_responded"],["example-a","example_b"]);self.assertEqual(r["drip_line"],"");self.assertEqual(r,self.r("daily.midnight_stats.v1",v))
@@ -40,4 +49,7 @@ class T(unittest.TestCase):
   for raw,expected in [("WhatsApp: +1 202 555 0100", "phone"),("WeChat: anotherTeam","wechat"),("http://notexample.test","website"),("sales@example.test.invalid","email")]:
     r=self.r("patec.outro_contact_check.v1",dict(v,outro_text=raw));self.assertIn(expected,r["missing_in_outro"])
   with self.assertRaises(ValueError): self.r("patec.outro_contact_check.v1",dict(v,extra="not accepted"))
-if __name__=="__main__":unittest.main()
+if __name__=="__main__":
+ result=unittest.main(exit=False)
+ print(json.dumps({"tests":result.result.testsRun,"cli_calls":CALLS,"status":"PASS" if result.result.wasSuccessful() else "FAIL","empty_path":True,"extra_llm_calls":0}))
+ sys.exit(0 if result.result.wasSuccessful() else 1)
