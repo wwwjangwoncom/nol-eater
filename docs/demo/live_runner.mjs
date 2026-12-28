@@ -72,6 +72,7 @@ export const NODE_CATALOG = [
   },
   {
     id: 'bug.corrupt_schema.v1',
+    retrySafe: true,
     label: 'bug.corrupt_schema.v1',
     short: 'Buggy Node (Inject)',
     role: 'bug',
@@ -109,7 +110,7 @@ export const NODE_CATALOG = [
     exec:input=>{const {condition,whenTrue,whenFalse}=input??{};if(typeof condition!=='boolean')throw {code:'INVALID_CONDITION',expected:'boolean',observed:condition};const chosen=condition?whenTrue:whenFalse;if(!Number.isFinite(chosen))throw {code:'INVALID_BRANCH_VALUE',expected:'finite number',observed:chosen};return chosen;}
   },
   {
-    id:'validate.range.v1',label:'Validate Range',short:'Validate',role:'validate',inType:'number',outType:'number',
+    id:'validate.range.v1',retrySafe:true,label:'Validate Range',short:'Validate',role:'validate',inType:'number',outType:'number',
     parameterSchema:{min:{type:'number',default:0},max:{type:'number',default:100}},
     exec:(input,params)=>{const min=params?.min??0,max=params?.max??100;if(!Number.isFinite(min)||!Number.isFinite(max)||min>max)throw {code:'INVALID_RANGE_PARAMS',expected:'finite min <= max',observed:{min,max}};if(!Number.isFinite(input))throw {code:'INVALID_NUMBER',expected:'finite number',observed:input};if(input<min||input>max)throw {code:'OUT_OF_RANGE',expected:`[${min}, ${max}]`,observed:input};return input;}
   },
@@ -121,6 +122,11 @@ export const NODE_CATALOG = [
     id:'collect.pair.v1',label:'Collect Pair',short:'Pair',role:'collect',inType:'object',outType:'array',
     inPorts:[{name:'left',type:'number'},{name:'right',type:'number'}],
     exec:input=>{const {left,right}=input??{};if(!Number.isFinite(left)||!Number.isFinite(right))throw {code:'INVALID_OPERAND',expected:'finite numbers',observed:input};return [left,right];}
+  },
+  {
+    id:'fallback.select.v1',label:'Select Available Value',short:'Fallback',role:'fallback',inType:'object',outType:'any',recoverMissing:true,
+    inPorts:[{name:'primary',type:'any'},{name:'fallback',type:'any'}],
+    exec:input=>{if(Object.hasOwn(input,'primary'))return input.primary;if(Object.hasOwn(input,'fallback'))return input.fallback;throw {code:'FALLBACK_UNAVAILABLE',expected:'at least one available value',observed:null};}
   }
 ];
 
@@ -170,7 +176,7 @@ const errorInfo=e=>({error_code:e?.code||'RUNTIME_FAULT',expected_contract:e?.ex
 export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,targets=null}={}) {
   const start=performance.now(), defs=new Map(catalog.map(d=>[d.id,d])), map=new Map(), incoming=new Map(), outgoing=new Map();
   const faults=[], trace=[], node_status=Object.create(null), edge_status=Object.create(null), outputs=Object.create(null), outHashes=new Map(), invalid=new Set(), seenEdge=new Set();
-  let structural=false, executed=0, reused=0;
+  let structural=false, executed=0, reused=0, execution_attempts=0;
   function fault(uid,code,expected=null,observed=null,extra={}){
     const def=map.get(uid);const f={tool:'trace_localize',status:'FAULT_LOCALIZED',fault_node_uid:uid,fault_node_id:def?.defId||null,error_code:code,expected_contract:expected,observed_value:safeObserved(observed),upstream_node_id:null,upstream_sha256:null,runtime_llm_calls:0,...extra};
     faults.push(f); return f;
@@ -180,6 +186,7 @@ export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,
     if(!n||typeof n.uid!=='string'||!n.uid||map.has(n.uid)){bad(n?.uid??null,'DUPLICATE_OR_INVALID_NODE_UID',null,n?.uid??null);continue;}
     map.set(n.uid,n);incoming.set(n.uid,[]);outgoing.set(n.uid,[]);node_status[n.uid]='dormant';
     if(!defs.has(n.defId))bad(n.uid,'UNKNOWN_NODE_DEFINITION',null,n.defId);
+    if(n.retry_limit!==undefined&&(!Number.isInteger(n.retry_limit)||n.retry_limit<0||n.retry_limit>2||(n.retry_limit>0&&defs.get(n.defId)?.retrySafe!==true)))bad(n.uid,'INVALID_RETRY_POLICY','0..2 on explicitly retry-safe node',null);
     try{canonicalJSON(n.params??{});if(!paramsValid(defs.get(n.defId),n.params??{}))bad(n.uid,'INVALID_PARAMS','Declared parameter schema',null);}catch{bad(n.uid,'INVALID_PARAMS','JSON',null)}
   }
   const effective=[];
@@ -221,34 +228,36 @@ export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,
   for(const uid of order){
     const n=map.get(uid),d=defs.get(n.defId),ins=incoming.get(uid).filter(e=>active.has(e.from)).sort((a,b)=>cmp(a.toPort||'',b.toPort||'')||sortEdge(a,b));
     if(invalid.has(uid)){node_status[uid]='fault';for(const e of ins)edge_status[e.id]='fault';trace.push({uid,node_id:n.defId,status:'FAULT',error:faults.find(f=>f.fault_node_uid===uid)?.error_code||'INVALID_GRAPH',elapsed_ms:0});continue;}
-    if(ins.some(e=>!outHashes.has(e.from))){skipped(uid,ins,'UPSTREAM_UNAVAILABLE');continue;}
-    const p=portsOf(d);const provenance=ins.map(e=>({from:e.from,node_id:map.get(e.from).defId,port:e.toPort,input_sha256:outHashes.get(e.from)}));
-    const values=Object.create(null);for(const e of ins)values[e.toPort]=copy(outputs[e.from]);
+    const missing=ins.filter(e=>!outHashes.has(e.from));
+    const recovery=d.recoverMissing===true&&missing.length===1&&ins.length===2&&missing.every(e=>e.toPort==='primary'&&node_status[e.from]==='fault'&&!invalid.has(e.from));
+    if(missing.length&&!recovery){skipped(uid,ins,'UPSTREAM_UNAVAILABLE');continue;}
+    const p=portsOf(d);const provenance=ins.map(e=>({from:e.from,node_id:map.get(e.from).defId,port:e.toPort,input_sha256:outHashes.get(e.from)??null}));
+    const values=Object.create(null);for(const e of ins)if(outHashes.has(e.from))values[e.toPort]=copy(outputs[e.from]);
     const input=p.length===0?undefined:p.length===1?values[p[0].name]:Object.fromEntries(Object.entries(values));
-    const key=digest({uid,defId:n.defId,version:n.version??d.version??d.id,params:n.params??{},inputs:provenance});const nt=performance.now();
+    const key=digest({uid,defId:n.defId,version:n.version??d.version??d.id,params:n.params??{},retry_limit:n.retry_limit??0,inputs:provenance});const nt=performance.now();
     try{
       for(const pt of p)if(Object.hasOwn(values,pt.name)&&!matchesType(pt.type||'any',values[pt.name]))throw {code:'CONTRACT_TYPE_MISMATCH',expected:pt.type,observed:typeof values[pt.name]};
-      let out, h, hit=false;
+      let out, h, hit=false,attempt_count=0;
       if(cache instanceof Map&&d.cacheable!==false&&cache.has(key)){
         const entry=cache.get(key);if(entry&&/^[a-f0-9]{64}$/.test(entry.sha||'')&&digest(entry.value)===entry.sha){out=copy(entry.value);h=entry.sha;hit=true;}else cache.delete(key);
       }
-      if(!hit){executed++;out=d.exec(input,copy(n.params??{}));if(!matchesType(d.outType||'any',out))throw {code:'OUTPUT_CONTRACT_TYPE_MISMATCH',expected:d.outType,observed:typeof out};out=copy(out);h=digest(out);if(cache instanceof Map&&d.cacheable!==false)cache.set(key,{sha:h,value:copy(out)});}
+      if(!hit){executed++;const limit=n.retry_limit??0;while(true){attempt_count++;execution_attempts++;try{out=d.exec(input,copy(n.params??{}));break;}catch(err){if(attempt_count>limit)throw Object.assign(Error('Execution failed'),errorInfo(err),{code:err?.code||'RUNTIME_FAULT',expected:err?.expected_contract||err?.expected,observed:err?.observed_value??err?.observed,attempt_count});}}if(!matchesType(d.outType||'any',out))throw {code:'OUTPUT_CONTRACT_TYPE_MISMATCH',expected:d.outType,observed:typeof out};out=copy(out);h=digest(out);if(cache instanceof Map&&d.cacheable!==false)cache.set(key,{sha:h,value:copy(out)});}
       else reused++;
-      outputs[uid]=out;outHashes.set(uid,h);node_status[uid]='ok';for(const e of ins)edge_status[e.id]='active';
-      trace.push({uid,node_id:n.defId,status:hit?'REUSED':'OK',output_sha256:h,provenance,cache_key:key,elapsed_ms:+(performance.now()-nt).toFixed(3)});
+      outputs[uid]=out;outHashes.set(uid,h);node_status[uid]='ok';for(const e of ins)edge_status[e.id]=outHashes.has(e.from)?'active':'skipped';
+      trace.push({uid,node_id:n.defId,status:recovery?'RECOVERED':hit?'REUSED':'OK',output_sha256:h,provenance,cache_key:key,attempt_count,recovery,elapsed_ms:+(performance.now()-nt).toFixed(3)});
     }catch(err){
       const info=errorInfo(err),actual=provenance.length===1?provenance[0]:null;node_status[uid]='fault';for(const e of ins)edge_status[e.id]='fault';
-      fault(uid,info.error_code,info.expected_contract||d.inType,info.observed_value,{upstream_node_id:actual?.node_id||null,upstream_sha256:actual?.input_sha256||null,upstream:provenance,elapsed_ms:+(performance.now()-nt).toFixed(3)});
-      trace.push({uid,node_id:n.defId,status:'FAULT',error:info.error_code,provenance,elapsed_ms:+(performance.now()-nt).toFixed(3)});
+      fault(uid,info.error_code,info.expected_contract||d.inType,info.observed_value,{upstream_node_id:actual?.node_id||null,upstream_sha256:actual?.input_sha256||null,upstream:provenance,attempt_count:err?.attempt_count??1,elapsed_ms:+(performance.now()-nt).toFixed(3)});
+      trace.push({uid,node_id:n.defId,status:'FAULT',error:info.error_code,provenance,attempt_count:err?.attempt_count??1,elapsed_ms:+(performance.now()-nt).toFixed(3)});
     }
   }
   for(const uid of [...active].sort(cmp))if(!order.includes(uid)){node_status[uid]='fault';trace.push({uid,node_id:map.get(uid).defId,status:'FAULT',error:'CYCLE_OR_CYCLE_DEPENDENT',elapsed_ms:0});}
   for(const c of components)c.status=c.nodes.some(u=>node_status[u]==='fault')?'FAULT':c.nodes.some(u=>node_status[u]==='skipped')?'HOLD':'PASS';
   const status=structural?'INVALID_GRAPH':faults.length?'FAULT_LOCALIZED':active.size?'PASS':'NO_ACTIVE_PIPELINE';
-  const topology_sha256=digest({nodes:[...map.values()].sort(sortUid).map(n=>({uid:n.uid,defId:n.defId,version:n.version??defs.get(n.defId)?.version??n.defId,params:n.params??{}})),edges:effective.map(e=>({from:e.from,to:e.to,toPort:e.toPort})).sort(sortEdge)});
+  const topology_sha256=digest({nodes:[...map.values()].sort(sortUid).map(n=>({uid:n.uid,defId:n.defId,version:n.version??defs.get(n.defId)?.version??n.defId,params:n.params??{},retry_limit:n.retry_limit??0})),edges:effective.map(e=>({from:e.from,to:e.to,toPort:e.toPort})).sort(sortEdge)});
   const semanticFaults=faults.map(({elapsed_ms,...f})=>f);
   const result_sha256=digest({status,outputs:Object.fromEntries([...outHashes].sort(([a],[b])=>cmp(a,b))),faults:semanticFaults.map(f=>({uid:f.fault_node_uid,code:f.error_code,expected:f.expected_contract,observed:f.observed_value,upstream:f.upstream||[]})),blocked:Object.keys(node_status).filter(u=>node_status[u]==='skipped').sort(cmp)});
-  return {status,nodes_executed:executed,nodes_reused:reused,nodes_dormant:Object.values(node_status).filter(v=>v==='dormant').length,edges_active:Object.values(edge_status).filter(v=>v==='active').length,elapsed_ms:+(performance.now()-start).toFixed(3),result_sha256,topology_sha256,runtime_llm_calls:0,trace,fault:faults[0]||null,faults,components,outputs,node_status,edge_status};
+  return {status,nodes_executed:executed,execution_attempts,nodes_reused:reused,nodes_dormant:Object.values(node_status).filter(v=>v==='dormant').length,edges_active:Object.values(edge_status).filter(v=>v==='active').length,elapsed_ms:+(performance.now()-start).toFixed(3),result_sha256,topology_sha256,runtime_llm_calls:0,trace,fault:faults[0]||null,faults,components,outputs,node_status,edge_status};
 }
 export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTraceFault }) {
   const catalogMap = new Map(NODE_CATALOG.map(n => [n.id, n]));
@@ -519,7 +528,7 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
   function replaceGraph(graph){
     if(!graph||!Array.isArray(graph.nodes)||!Array.isArray(graph.edges)||graph.nodes.length>10000||graph.edges.length>50000)return false;
     let nextNodes,nextEdges;try{nextNodes=copy(graph.nodes);nextEdges=copy(graph.edges);}catch{return false;}
-    const m=new Map();for(const n of nextNodes){if(typeof n.uid!=='string'||!n.uid||m.has(n.uid)||!catalogMap.has(n.defId)||!paramsValid(catalogMap.get(n.defId),n.params??{})||!Number.isFinite(n.x)||!Number.isFinite(n.y))return false;m.set(n.uid,n);}
+    const m=new Map();for(const n of nextNodes){if(typeof n.uid!=='string'||!n.uid||m.has(n.uid)||!catalogMap.has(n.defId)||!paramsValid(catalogMap.get(n.defId),n.params??{})||(n.retry_limit!==undefined&&(!Number.isInteger(n.retry_limit)||n.retry_limit<0||n.retry_limit>2||(n.retry_limit>0&&catalogMap.get(n.defId)?.retrySafe!==true)))||!Number.isFinite(n.x)||!Number.isFinite(n.y))return false;m.set(n.uid,n);}
     const keys=new Set(),targetKeys=new Set(),degrees=new Map(nextNodes.map(n=>[n.uid,0])),outs=new Map(nextNodes.map(n=>[n.uid,[]]));
     for(const e of nextEdges){if(typeof e.id!=='string'||keys.has(e.id)||!m.has(e.from)||!m.has(e.to)||e.from===e.to)return false;keys.add(e.id);const d=catalogMap.get(m.get(e.to).defId),src=catalogMap.get(m.get(e.from).defId),ps=portsOf(d),p=e.toPort||(ps.length===1?ps[0].name:null),contract=ps.find(x=>x.name===p);const k=canonicalJSON([e.to,p]);if(!contract||targetKeys.has(k)||!compatible(src.outType||'any',contract.type||'any'))return false;targetKeys.add(k);e.toPort=p;degrees.set(e.to,degrees.get(e.to)+1);outs.get(e.from).push(e.to);}
     const q=[...degrees].filter(([,v])=>v===0).map(([u])=>u);let count=0;while(q.length){const u=q.pop();count++;for(const v of outs.get(u)){degrees.set(v,degrees.get(v)-1);if(!degrees.get(v))q.push(v);}}if(count!==nextNodes.length)return false;
