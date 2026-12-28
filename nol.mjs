@@ -1,10 +1,12 @@
 #!/usr/bin/env node
+import {runCompound} from './src/cli/compound_history.mjs'
 import {nolList,nolAutomationList,nolInspect,nolRun,nolResolve,errorObject,parseStrictJson} from './src/cli/nol_core.mjs'
 const isRoomInvocation=()=>{const args=process.argv.slice(2);if(args[0]!=='run')return false;if(args[1]==='notion.chat_room.v1')return true;if(args[1]==='auto'&&args.includes('--workflow')){try{return JSON.parse(args[args.indexOf('--workflow')+1])?.signature==='notion.chat_room.v1'}catch{}}return false};
 try{
  const [command,id,flag,value,...extra]=process.argv.slice(2)
  let out
- if(command==='list'&&!id)out=nolList()
+ if(command==='compound'&&id==='--plan'&&flag!==undefined&&!value&&!extra.length&&flag.length<=1000000)out=await runCompound(parseStrictJson(flag))
+ else if(command==='list'&&!id)out=nolList()
  else if(command==='list'&&id==='--automation'&&!flag)out=await nolAutomationList()
  else if(command==='inspect'&&id&&!flag)out=await nolInspect(id)
  else if((command==='resolve'||command==='preflight')&&id==='--workflow'&&flag!==undefined&&!value&&!extra.length){
