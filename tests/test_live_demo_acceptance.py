@@ -160,9 +160,16 @@ try:
             if match:visible_val=int(match.group(1).replace(',',''))
         recovery_ui=run(page,"""() => {const r=document.querySelector('[data-testid=lod-empty-recovery]');return r&&!r.hidden?{text:r.textContent,reset:!!r.querySelector('button')}:null}""")
         recovery=bool(recovery_ui and recovery_ui.get('reset')) or bool(final_lod["hud"] and any(word in final_lod["hud"].lower() for word in ("empty","reset","zoom out","navigate","no nodes")))
-        check("empty_space_zoom_recovery",visible_val is not None and (visible_val>0 or recovery),
+        recovered=None
+        if visible_val==0 and recovery_ui and recovery_ui.get("reset"):
+            page.locator("[data-testid=lod-empty-reset]").click(timeout=4000)
+            page.wait_for_timeout(150)
+            recovered=run(page,"""() => ({stats:window.demoV3.lod100k.getStats(),hidden:document.querySelector('[data-testid=lod-empty-recovery]')?.hidden})""")
+            if args.out:page.screenshot(path=str(args.out/"lod_recovered.png"),full_page=True)
+        reset_proven=bool(recovered and recovered.get("stats",{}).get("visibleRendered",0)>0 and recovered.get("hidden"))
+        check("empty_space_zoom_recovery",visible_val is not None and (visible_val>0 or (recovery and reset_proven)),
               {"wire_zoom":zoom,"universe_before":initial,"universe_after":universe,
-               "lod_before":initial_lod,"lod_after":final_lod,"visible_value":visible_val,"recovery_text":recovery,"recovery_ui":recovery_ui})
+               "lod_before":initial_lod,"lod_after":final_lod,"visible_value":visible_val,"recovery_text":recovery,"recovery_ui":recovery_ui,"actual_reset":recovered})
 
         # A presentation group is a nondestructive reusable reference, not a new flattened program.
         superinfo=step(page,"""() => {

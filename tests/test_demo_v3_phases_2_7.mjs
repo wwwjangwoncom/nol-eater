@@ -112,7 +112,10 @@ try {
   await sleep(250);
   const p6 = await evalJS(`({ hud: document.getElementById('lodHud').textContent, stats: window.demoV3.lod100k.getStats() })`);
   assert.equal(p6.stats.totalNodes, 100000, 'Phase 6 must render 100,000 nodes');
-  assert(p6.hud.includes('0 overlap'), 'Phase 6 HUD must report 0 overlap');
+  assert.equal(p6.stats.labelOverlap, 0, 'Phase 6 measured label overlap must be zero');
+  assert.equal(p6.stats.pointCount, 100000, 'Phase 6 synthetic points must remain explicitly 100,000');
+  assert.equal(p6.stats.sourceNodes, 135, 'Phase 6 must separately count 135 actual graph nodes');
+  assert(p6.hud.includes('100K synthetic') && p6.hud.includes('Actual nodes: 135'), 'Phase 6 HUD must distinguish fixture and actual graph');
 
   // Phase 7: Ctrl+K Command Palette
   await evalJS(`document.getElementById('btnCmdPalette').click(); true`);
