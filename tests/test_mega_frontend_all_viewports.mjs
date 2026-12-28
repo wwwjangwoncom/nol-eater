@@ -184,7 +184,7 @@ try {
     results.push({
       viewport: `${vp.name} (${vp.width}x${vp.height})`,
       landing_en_kr_hc: 'PASS',
-      examples_5_sha: 'PASS',
+      examples_10_sha: 'PASS',
       demo_overview_collisions: ov.collisions,
       demo_models_collisions: mod.collisions,
       clipped: ov.clipped + mod.clipped,
