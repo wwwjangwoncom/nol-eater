@@ -1,0 +1,968 @@
+[
+  {
+    "name": "actual_lf_clone",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "4394a55cb2d5f931cc9f395389134a667206e86fe8a7f3a680da855c1533a533"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "RAW_MATCH",
+    "ready": true
+  },
+  {
+    "name": "actual_crlf_clone",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "true",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "6f4792b265fe72790b344fd3ef5294701d9d087bed9fce815c0f4bbad6d2ed87",
+          "worktree_size": 10,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 2,
+          "bare_cr_count": 0,
+          "receipt_sha256": "3ca9e0e417cb34975b58ac6c2c811fb5d446067a80a197a59c68b31ce052129d"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "LINE_ENDING_ONLY",
+    "ready": false
+  },
+  {
+    "name": "actual_non_eol_edit",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "8588bb92a9d06e5cdaa0f2cbaa9161163242e39b2e2697891177ad6ebaf16391",
+          "worktree_size": 16,
+          "utf8_text": true,
+          "lf_normalized_sha256": "e7b8b2464d16baf95c682540ad0352c95ee899c5976036a3d290d86d80890b8f",
+          "lf_normalized_size": 14,
+          "crlf_count": 2,
+          "bare_cr_count": 0,
+          "receipt_sha256": "99afab7074dd1dabe6c3341b9b892851034d82589e878fed3718e9aec5ee26df"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "actual_bare_cr",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "e18b0eca475d6f62735786f6b0013dd917be4f8126fb969f385ce6f86d512e4f",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "e18b0eca475d6f62735786f6b0013dd917be4f8126fb969f385ce6f86d512e4f",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 1,
+          "receipt_sha256": "52b43e31897fe53a4c495d9d51e9e4d5cd19c288d6a17e4e87ae92601868a51a"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "actual_missing",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "missing",
+          "worktree_sha256": null,
+          "worktree_size": null,
+          "utf8_text": null,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "ed8a51d8aa2124f294858b719e899a40d6d1d2980442c2d8ad1fa96bc25eaa00"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "actual_symlink_git_mode",
+    "data": {
+      "expected_commit": "be1d30d519dfa80794943252bf321fb59a1891ea",
+      "actual_commit": "be1d30d519dfa80794943252bf321fb59a1891ea",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "link.txt",
+          "expected_sha256": "e5a9a62e00131280d567c99a5d3a0d8fd6a88dbe0188bac1d23e6210e5bb23ed",
+          "git_blob_sha256": "e5a9a62e00131280d567c99a5d3a0d8fd6a88dbe0188bac1d23e6210e5bb23ed",
+          "git_mode": "120000",
+          "git_size": 8,
+          "worktree_kind": "missing",
+          "worktree_sha256": null,
+          "worktree_size": null,
+          "utf8_text": null,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "925ed31f379bedbf70d80455a8396b3f25a37a15a412a199f5c3d3030a901fcb"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "unknown_autocrlf",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "unknown",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "4394a55cb2d5f931cc9f395389134a667206e86fe8a7f3a680da855c1533a533"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "RAW_MATCH",
+    "ready": false
+  },
+  {
+    "name": "unknown_eol",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "unknown",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "4394a55cb2d5f931cc9f395389134a667206e86fe8a7f3a680da855c1533a533"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "RAW_MATCH",
+    "ready": false
+  },
+  {
+    "name": "true_config_current_raw",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "true",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "4394a55cb2d5f931cc9f395389134a667206e86fe8a7f3a680da855c1533a533"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "RAW_MATCH",
+    "ready": false
+  },
+  {
+    "name": "unverified_source",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": false,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "4394a55cb2d5f931cc9f395389134a667206e86fe8a7f3a680da855c1533a533"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "wrong_commit",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "4394a55cb2d5f931cc9f395389134a667206e86fe8a7f3a680da855c1533a533"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "wrong_pin",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "9043d5742092cb19b566cae2c16a44f0960de23f8dedca617762982fd8bffcd2"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "bad_receipt",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "supplied_symlink_metadata",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "symlink",
+          "worktree_sha256": null,
+          "worktree_size": null,
+          "utf8_text": null,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "8d6e2bfe30381ff80581a0b0fb75f56ed86b6a1d8de4b39e9e5ecff923beb6ae"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "traversal",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "../outside.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "5744c7e66916a0a0172df832d14f6ae6a573851ce3b29686513eb375e937ed44"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "INVALID",
+    "ready": null
+  },
+  {
+    "name": "absolute_path",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "C:/outside.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "e3e7795d9ddf49ea89ae6581c67fe7b37c4a30f47dc486669c702e1fb5fa93cc"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "INVALID",
+    "ready": null
+  },
+  {
+    "name": "git_admin_path",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "src/.git/config",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "fd7ca0b0b18d38bfd032f50c8fdcdebccb5f7608c69bb7af5c62dbb7f0047c64"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "INVALID",
+    "ready": null
+  },
+  {
+    "name": "duplicate",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "false",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "4394a55cb2d5f931cc9f395389134a667206e86fe8a7f3a680da855c1533a533"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        },
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "worktree_size": 8,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 0,
+          "bare_cr_count": 0,
+          "receipt_sha256": "4394a55cb2d5f931cc9f395389134a667206e86fe8a7f3a680da855c1533a533"
+        }
+      ]
+    },
+    "status": "INVALID",
+    "ready": null
+  },
+  {
+    "name": "wrong_normalized_hash",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "true",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "6f4792b265fe72790b344fd3ef5294701d9d087bed9fce815c0f4bbad6d2ed87",
+          "worktree_size": 10,
+          "utf8_text": true,
+          "lf_normalized_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "lf_normalized_size": 8,
+          "crlf_count": 2,
+          "bare_cr_count": 0,
+          "receipt_sha256": "165ce0204d4687038f91c71d31bc790971fd9df0f8b2b0debdbd8981a526f382"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "bare_cr_claim",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "true",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "6f4792b265fe72790b344fd3ef5294701d9d087bed9fce815c0f4bbad6d2ed87",
+          "worktree_size": 10,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 8,
+          "crlf_count": 2,
+          "bare_cr_count": 1,
+          "receipt_sha256": "43b3d1a023e52c307f6c46c00be96d5b6d2e74f68676d71246469a6d7f4ec850"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "HOLD",
+    "ready": false
+  },
+  {
+    "name": "false_normalization_size",
+    "data": {
+      "expected_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "actual_commit": "894661aed063f11530b2f6d1d3bf2af53e537a81",
+      "core_autocrlf": "true",
+      "core_eol": "native",
+      "source_verified": true,
+      "entries": [
+        {
+          "path": "text.txt",
+          "expected_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_blob_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "git_mode": "100644",
+          "git_size": 8,
+          "worktree_kind": "regular",
+          "worktree_sha256": "6f4792b265fe72790b344fd3ef5294701d9d087bed9fce815c0f4bbad6d2ed87",
+          "worktree_size": 10,
+          "utf8_text": true,
+          "lf_normalized_sha256": "c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+          "lf_normalized_size": 9,
+          "crlf_count": 2,
+          "bare_cr_count": 0,
+          "receipt_sha256": "aaff8fcc72a481057aa331a5d4995258185b630984dc61728713e0ce8433fc02"
+        },
+        {
+          "path": "bin.dat",
+          "expected_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_blob_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "git_mode": "100644",
+          "git_size": 4,
+          "worktree_kind": "regular",
+          "worktree_sha256": "d0585d080e1306012af277c93878dfdff7c00b3e8602893d8361bbcc6e8a791c",
+          "worktree_size": 4,
+          "utf8_text": false,
+          "lf_normalized_sha256": null,
+          "lf_normalized_size": null,
+          "crlf_count": null,
+          "bare_cr_count": null,
+          "receipt_sha256": "785b8920d083fd4a5df9a4a7abec6ef4e815db26401c36631abf22a082484cc5"
+        }
+      ]
+    },
+    "status": "INVALID",
+    "ready": null
+  }
+]

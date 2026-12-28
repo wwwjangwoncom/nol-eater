@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NOL-EATER Time-Travel Replay · Let AI click once too.">
+  <meta property="og:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:image" content="../social/brand/thumb-04-trace.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NOL-EATER Time-Travel Replay · Let AI click once too.">
+  <meta name="twitter:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta name="twitter:image" content="../social/brand/thumb-04-trace.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>NOL-EATER · Time-Travel Replay &amp; Diff</title>
+  <link rel="stylesheet" href="../studio_shared.css">
+  <link rel="stylesheet" href="replay.css">
+</head>
+<body>
+  <header class="studio-header">
+    <a href="../index.html" class="studio-brand" aria-label="NOL-EATER home">NOL<span> / </span>EATER</a>
+    <nav class="studio-nav" aria-label="Primary navigation">
+      <a href="../index.html">Landing</a>
+      <a href="../demo/index.html">Demo v3</a>
+      <a href="../guide/index.html">Guide</a>
+      <a href="../hub/index.html">nol-hub</a>
+      <a href="index.html" aria-current="page">Replay</a>
+      <a href="../roi/index.html">ROI</a>
+      <a href="../benchmarks/index.html">Benchmarks</a>
+      <a href="../deck/index.html">Deck</a>
+    </nav>
+    <div class="studio-utils">
+      <button id="btnLang" type="button" class="util-btn" aria-label="Toggle language EN / KR">EN</button>
+      <button id="btnContrast" type="button" class="util-btn" aria-label="Toggle high contrast mode">HC</button>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <p class="eyebrow" data-i18n="eyebrow">DETERMINISTIC SNAPSHOT TIME-TRAVEL</p>
+    <h1 data-i18n="title">Time-Travel Replay &amp; Execution Diff</h1>
+    <p class="lead" data-i18n="lead">Scrub any execution snapshot across the timeline and compare two runs side by side. Green nodes prove bit-identical SHA-256 reuse; crimson nodes pinpoint the exact first-fault divergence via trace_localize.</p>
+
+    <section class="card timeline-panel" aria-label="Snapshot timeline controls">
+      <div class="controls-row">
+        <div class="control-group">
+          <label for="runASelect" class="eyebrow" data-i18n="runALabel">RUN A (BASELINE)</label>
+          <select id="runASelect" class="select"></select>
+        </div>
+        <div class="control-group">
+          <label for="runBSelect" class="eyebrow" data-i18n="runBLabel">RUN B (COMPARISON)</label>
+          <select id="runBSelect" class="select"></select>
+        </div>
+        <div class="play-group">
+          <button id="btnPlay" type="button" class="btn btn-primary" data-i18n="play">▶ Play Replay</button>
+          <button id="btnReset" type="button" class="btn" data-i18n="reset">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <label for="stepSlider" class="eyebrow"><span data-i18n="snapshotStep">SNAPSHOT TIMELINE</span> · <strong id="stepLabel">Step 6 / 6</strong></label>
+        <input id="stepSlider" type="range" min="1" max="6" value="6" step="1" aria-label="Execution snapshot timeline step">
+        <div id="stepTicks" class="step-ticks"></div>
+      </div>
+    </section>
+
+    <section class="replay-grid">
+      <div class="card dag-card" aria-label="Diverging node graph visualization">
+        <div class="dag-legend">
+          <span class="badge green" data-i18n="legMatch">● Identical / Reused SHA</span>
+          <span class="badge red" data-i18n="legDiverge">● Diverging / Fault Branch</span>
+          <span class="badge gold" data-i18n="legPending">○ Not Executed Yet</span>
+        </div>
+        <svg id="diffSvg" class="diff-svg" viewBox="0 0 760 320" role="img" aria-label="Execution diff graph"></svg>
+        <div id="faultBanner" class="fault-banner" aria-live="polite"></div>
+      </div>
+
+      <aside class="card diff-table-card" aria-label="Node SHA diff table">
+        <h2 data-i18n="diffTitle">Per-Node SHA-256 Diff</h2>
+        <div id="diffRows" class="diff-rows"></div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <span data-i18n="footer">NOL-EATER Time-Travel Replay · Atomic rollback on first_fault · 0 external CDNs · </span>
+    <a href="../index.html">Home</a> · <a href="../demo/index.html">Demo v3</a>
+  </footer>
+
+  <script type="module" src="replay.mjs"></script>
+</body>
+</html>

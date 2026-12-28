@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NOL-EATER 12-Slide Deck · Let AI click once too.">
+  <meta property="og:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:image" content="../social/brand/github-social-preview-1280x640.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NOL-EATER 12-Slide Deck · Let AI click once too.">
+  <meta name="twitter:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta name="twitter:image" content="../social/brand/github-social-preview-1280x640.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>NOL-EATER · 12-Slide Presentation Deck</title>
+  <link rel="stylesheet" href="../studio_shared.css">
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body>
+  <header class="studio-header no-print">
+    <a href="../index.html" class="studio-brand" aria-label="NOL-EATER home">NOL<span> / </span>EATER</a>
+    <nav class="studio-nav" aria-label="Primary navigation">
+      <a href="../index.html">Landing</a>
+      <a href="../demo/index.html">Demo v3</a>
+      <a href="../guide/index.html">Guide</a>
+      <a href="../hub/index.html">nol-hub</a>
+      <a href="../replay/index.html">Replay</a>
+      <a href="../roi/index.html">ROI</a>
+      <a href="../benchmarks/index.html">Benchmarks</a>
+      <a href="index.html" aria-current="page">Deck</a>
+    </nav>
+    <div class="studio-utils">
+      <button id="btnPrint" type="button" class="util-btn" aria-label="Print or export PDF">PDF</button>
+      <button id="btnLang" type="button" class="util-btn" aria-label="Toggle language EN / KR">EN</button>
+      <button id="btnContrast" type="button" class="util-btn" aria-label="Toggle high contrast mode">HC</button>
+    </div>
+  </header>
+
+  <main class="deck-stage">
+    <div id="slidesRoot" class="slides-root" aria-live="polite"></div>
+
+    <div class="deck-controls no-print" role="region" aria-label="Slide navigation controls">
+      <button id="btnPrev" type="button" class="btn" aria-label="Previous slide">← Prev</button>
+      <div class="deck-progress">
+        <span id="slideCounter" class="counter">1 / 12</span>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      </div>
+      <button id="btnNext" type="button" class="btn btn-primary" aria-label="Next slide">Next →</button>
+    </div>
+    <p class="deck-hint no-print" data-i18n="hint">Keyboard: ← / → or Space to navigate · Home / End to jump · Click PDF to print all 12 slides</p>
+  </main>
+
+  <script type="module" src="deck.mjs"></script>
+</body>
+</html>

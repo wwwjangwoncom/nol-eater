@@ -1,0 +1,457 @@
+{
+  "version": "v3-overnight-studio",
+  "generated_at": "2026-12-28T11:00:53.684Z",
+  "html_pages_checked": 10,
+  "internal_links_checked": 122,
+  "broken_internal_links": 0,
+  "broken_details": [],
+  "file_count": 89,
+  "total_bytes": 17393293,
+  "files": [
+    {
+      "path": "docs/benchmarks/bench_v2_rc.json",
+      "bytes": 3685,
+      "sha256": "db438baafb6abedfaeda363fc4ced9604d18e7bc53f738e93398b2d1c60e3994"
+    },
+    {
+      "path": "docs/benchmarks/benchmarks.css",
+      "bytes": 1513,
+      "sha256": "2eb93ab16dda219e6ff8e4e2a7dc2c2cb5b8b018c0cafeac594c0c1aee4b0cd0"
+    },
+    {
+      "path": "docs/benchmarks/benchmarks.mjs",
+      "bytes": 10972,
+      "sha256": "1da49285979d05730cc58be977234f16f7ac63e950f4a50b7ad63d20719e5c50"
+    },
+    {
+      "path": "docs/benchmarks/index.html",
+      "bytes": 5565,
+      "sha256": "893e2c9d222b60e6a6f8cb51d86c8a54289ae269c4edcd0ca458a82a6eac61c9"
+    },
+    {
+      "path": "docs/benchmarks/launch3-gate/correction.md",
+      "bytes": 654,
+      "sha256": "fbe8be9fda8e262d72db652fa60251e6314b411e0c8f48565b26b4742f1f2561"
+    },
+    {
+      "path": "docs/benchmarks/launch3-gate/model-receipt.json",
+      "bytes": 6016,
+      "sha256": "c84e2b8aa65d3e2f105430150dec481745fa0d60abe1d464f98c9e20cf77093b"
+    },
+    {
+      "path": "docs/benchmarks/launch3-gate/test-receipt.json",
+      "bytes": 3062,
+      "sha256": "13f41c94531e4cf9b7c140310340499ebd26b0f45ff5626605f2d5d3e277385f"
+    },
+    {
+      "path": "docs/benchmarks/lod-adapter/README.md",
+      "bytes": 830,
+      "sha256": "7750e0a91124cc90068ad758d980161203a3e96d406f81d8dbaeea893ba594d0"
+    },
+    {
+      "path": "docs/benchmarks/lod-adapter/model-receipt.json",
+      "bytes": 3511,
+      "sha256": "0bca7bcada5c1e67feeb92c3041cdc9efd3d346bef534c30eab95284e8e6569b"
+    },
+    {
+      "path": "docs/benchmarks/lod-adapter/results.json",
+      "bytes": 2977,
+      "sha256": "094ce774eef0f7970b4268072160ba37dd55a469facb92f2b9e5090468ea426a"
+    },
+    {
+      "path": "docs/benchmarks/model-constellation/cli-chain-regression.json",
+      "bytes": 2020,
+      "sha256": "9fd7a1d9b372762c5aef9ad01529171308ff0c6d38f8e2289371ff0437f2642d"
+    },
+    {
+      "path": "docs/benchmarks/t12-ab/README.md",
+      "bytes": 875,
+      "sha256": "00918cb212c06921dc05237cede051fb98fe89fb01993d04535b6be157b9054b"
+    },
+    {
+      "path": "docs/benchmarks/t12-ab/expected.json",
+      "bytes": 605,
+      "sha256": "a3b9277420c7edc31b0a7d0f48ae52797b3fc1aa6028846866affa1c856dc20f"
+    },
+    {
+      "path": "docs/benchmarks/t12-ab/ffprobe.json",
+      "bytes": 309,
+      "sha256": "fd7d5d4b6ec70e6ae0121959b43f42a43de3a954a786c4148ef55b166c0dd90f"
+    },
+    {
+      "path": "docs/benchmarks/t12-ab/fixture.json",
+      "bytes": 2158,
+      "sha256": "dcac262d392a2a1b68fd130eab71e553332d76ba2ee47520cc004c1c14edeac3"
+    },
+    {
+      "path": "docs/benchmarks/t12-ab/model-runs.json",
+      "bytes": 8720,
+      "sha256": "d5cc177adf24acbe9fa8a9e43cc298bdace886e2bdb6e6c91fb85bc870b3cfbc"
+    },
+    {
+      "path": "docs/benchmarks/t12-ab/nol-runs.json",
+      "bytes": 4738,
+      "sha256": "2fe4f84a08827738d4e50bb99f7c46d73deea085622efcb19e6187779e82a383"
+    },
+    {
+      "path": "docs/benchmarks/t12-ab/prompt.txt",
+      "bytes": 3289,
+      "sha256": "57bc952776d0f077913fd9e18dad9b8b31a8b2545f334a4eea47e95557cfef88"
+    },
+    {
+      "path": "docs/benchmarks/t12-ab/render-proof.json",
+      "bytes": 404,
+      "sha256": "6acf6dcf0e69bf5998489914eb5b4d8a446b26686df8c38384915361f044b0f3"
+    },
+    {
+      "path": "docs/benchmarks/t12-ab/replay_nol.py",
+      "bytes": 2364,
+      "sha256": "535c5e622bc7e48960f2ae849a62620c694e890041ccb1024965f4fb3097fdc0"
+    },
+    {
+      "path": "docs/benchmarks/t12-ab/report.json",
+      "bytes": 18310,
+      "sha256": "63567a5f22f78c557233f6aa86b049fb2e5435b7aa89998d0bf2e4fd86aab02a"
+    },
+    {
+      "path": "docs/benchmarks/t13-dag/README.md",
+      "bytes": 2760,
+      "sha256": "f7c8b8495952ac75fb304ed1314b87df4d2f4397e32c2ecf7b1f86c0c953cbe7"
+    },
+    {
+      "path": "docs/benchmarks/t13-dag/model-receipt.json",
+      "bytes": 3653,
+      "sha256": "c0eb59d30ed42fd8e498f22f9f5672d3df429912eb91dbe2d855ebad7d228055"
+    },
+    {
+      "path": "docs/benchmarks/t13-dag/raw-receipts.json",
+      "bytes": 380528,
+      "sha256": "dd3a056988792de316675aa68cb6a059655882034734768ac5d23e77c948baf4"
+    },
+    {
+      "path": "docs/benchmarks/t13-dag/registry-fragment.json",
+      "bytes": 761,
+      "sha256": "d487443024d73ae85f50ce789df3f764981d85cff39e4f6e8eb5af7eb628381e"
+    },
+    {
+      "path": "docs/benchmarks/t13-dag/snapshot-delta-receipts.json",
+      "bytes": 2977,
+      "sha256": "00017cd180c9a52beeefbc0f621e7ab499d0ba3aef9f7d36b3ccc6179b22c63e"
+    },
+    {
+      "path": "docs/benchmarks/t13-dag/snapshot-delta.md",
+      "bytes": 1285,
+      "sha256": "5a9bb9117448cf36a402bbfbf5fbd8a3979d0383786b47fc32b856f36e81f6d1"
+    },
+    {
+      "path": "docs/benchmarks/universe-integration/README.md",
+      "bytes": 1163,
+      "sha256": "92dc8f9c9412fe802d41d20966f0827d5889f3d7284da2bd5869fa4d90f795c4"
+    },
+    {
+      "path": "docs/benchmarks/universe-integration/growth-correction.md",
+      "bytes": 760,
+      "sha256": "ff255a0e490441edb9ace0b0a337604b6eb7d7215a7928f9d7168956477e7624"
+    },
+    {
+      "path": "docs/benchmarks/universe-integration/growth-model-receipt.json",
+      "bytes": 3716,
+      "sha256": "844916cdb2af77c13d3df95e4f8734268bf2ef2aa2c725b6b1551ce954921cd4"
+    },
+    {
+      "path": "docs/benchmarks/universe-integration/model-receipt.json",
+      "bytes": 3770,
+      "sha256": "403e5ac2eea7b8b06035a4988d5946cb878e69ed63c17c6814b24d735d78cc15"
+    },
+    {
+      "path": "docs/benchmarks/universe-integration/registry-reuse-results.json",
+      "bytes": 4189,
+      "sha256": "95a7698a90ae2988e463d4f83d63692e78f3f71dbf786f47f84653796b13d93c"
+    },
+    {
+      "path": "docs/benchmarks/universe-integration/source-map.json",
+      "bytes": 14883,
+      "sha256": "767a2a0185b1511eb420a36cea26dac316100d4e64fae6335d57a6774649c8b9"
+    },
+    {
+      "path": "docs/benchmarks/v3_audit_receipt.json",
+      "bytes": 5230,
+      "sha256": "43bbee82c4cbf2064fb87e93b2cfed9e103c062c20eea401323cc40070d03782"
+    },
+    {
+      "path": "docs/deck/NOL-EATER-v2-Deck-clean.pdf",
+      "bytes": 2624222,
+      "sha256": "a9da94c4c08815da9fb8fc0123db9ff6b86480ce18268904d24346dd24a34bda"
+    },
+    {
+      "path": "docs/deck/NOL-EATER-v2-Deck.pdf",
+      "bytes": 2624222,
+      "sha256": "a9da94c4c08815da9fb8fc0123db9ff6b86480ce18268904d24346dd24a34bda"
+    },
+    {
+      "path": "docs/deck/assets/bench-dashboard.png",
+      "bytes": 202572,
+      "sha256": "1adef8b2a01562ffb49eb6522a0b468d0e0a46679db5062faf37f6a60a153966"
+    },
+    {
+      "path": "docs/deck/assets/demo-universe-135.png",
+      "bytes": 382769,
+      "sha256": "130c61e29d4633f2e1f4b4a9a1e0a17b4b0fc48d7ffaccca5ebb16f1a7220c36"
+    },
+    {
+      "path": "docs/deck/assets/replay-diff.png",
+      "bytes": 196671,
+      "sha256": "9586c3420a23804db6ac15aef84afd1f3cf4378d9317ec185c5c5a262618cebc"
+    },
+    {
+      "path": "docs/deck/deck.css",
+      "bytes": 3655,
+      "sha256": "4b18c509163693b7710f537972c2df873913a8466ae9bc4e31285048cc454e0a"
+    },
+    {
+      "path": "docs/deck/deck.mjs",
+      "bytes": 16382,
+      "sha256": "6642faab5628bbc2a08baa548fac29e43da6c18196ae3225eb33b8a8365d0674"
+    },
+    {
+      "path": "docs/deck/index.html",
+      "bytes": 3340,
+      "sha256": "2d3ba5ade647d772e95bfe9d8adcbb236aaaa7caba84ddae55e145a366d9f722"
+    },
+    {
+      "path": "docs/examples_gallery.mjs",
+      "bytes": 8651,
+      "sha256": "b43882b522b574c433c477c6af1850215d409383bfc1e061e86d2c14327739aa"
+    },
+    {
+      "path": "docs/guide/guide.css",
+      "bytes": 2170,
+      "sha256": "a19c688ad3ecb91aa9e8e37be71327f2ecc58579c69061ea58d7020d08806086"
+    },
+    {
+      "path": "docs/guide/guide.mjs",
+      "bytes": 16532,
+      "sha256": "b2dec7a194f0623ff8ca2cc311db3d723c8bf20931b8a8151466748926f90fdf"
+    },
+    {
+      "path": "docs/guide/index.html",
+      "bytes": 3689,
+      "sha256": "ef0201c60c6351fa18f9ce3ea28279b3e350becccae405f63b21608335f0336b"
+    },
+    {
+      "path": "docs/hub/hub.css",
+      "bytes": 2866,
+      "sha256": "a5c71659e76ab1945d6ac30ccf30e3798e7351316b59512e38173c0b6bbe10c3"
+    },
+    {
+      "path": "docs/hub/hub.mjs",
+      "bytes": 11641,
+      "sha256": "68872d4384940e220ce6a832f75d574b0ba6be960c6836683c4379bddd2cdf61"
+    },
+    {
+      "path": "docs/hub/index.html",
+      "bytes": 4772,
+      "sha256": "33e03cdd6228f1a34c2d152869152993a57c3ed6cbbf35a9df65be7669568853"
+    },
+    {
+      "path": "docs/i18n.mjs",
+      "bytes": 3940,
+      "sha256": "90f518b05c021d3a913804605be80925bff97ee9348f9516cbf8ce242d059242"
+    },
+    {
+      "path": "docs/index.html",
+      "bytes": 6984,
+      "sha256": "d10321e422dcb2419e70b3e35976e54c6c8d3f44e715d025584b3b9152c33559"
+    },
+    {
+      "path": "docs/investor/COMPETITOR_MATRIX.md",
+      "bytes": 2089,
+      "sha256": "85053c5a26febaefb180b2c7b7e62870459174e7293bfaa6c6f34f6736b43bdc"
+    },
+    {
+      "path": "docs/investor/DEMO_3MIN_SCRIPT.md",
+      "bytes": 2627,
+      "sha256": "6ad8f8d5355b5999668da0de0cb7048959248cec3abcf17c47946480c78bd32b"
+    },
+    {
+      "path": "docs/investor/FAQ_DUE_DILIGENCE.md",
+      "bytes": 2723,
+      "sha256": "a535736feb82b57f4fc774ead70b664bc32742380356629501a4b87fc8bf09fc"
+    },
+    {
+      "path": "docs/investor/PITCH_1PAGE.md",
+      "bytes": 3046,
+      "sha256": "ac1a01cb65a26f1b5a816f7352769d9c9f5a61eb082dcfcc7715269234c645b1"
+    },
+    {
+      "path": "docs/investor/TECHNICAL_MOAT.md",
+      "bytes": 2269,
+      "sha256": "c3f34d4da88c1780340e0520db12f2ee8888cbd3e8d53a3d7ba1f6470bb9e202"
+    },
+    {
+      "path": "docs/investor/index.html",
+      "bytes": 3562,
+      "sha256": "d7daf10341824c53de43a5fe22d9aba07a596561962440a3886e38e2d047125c"
+    },
+    {
+      "path": "docs/landing.css",
+      "bytes": 8430,
+      "sha256": "0160bbaadc2e9076cab5e7b9cbd53ffa5d88d804ee21a84977c2cc640cf7b718"
+    },
+    {
+      "path": "docs/landing.mjs",
+      "bytes": 1290,
+      "sha256": "6d884bb634233042eb936162c6ff0504142e21080fe32f8823ba78e14f037141"
+    },
+    {
+      "path": "docs/press/GEEKNEWS_KO.md",
+      "bytes": 2065,
+      "sha256": "8fdec494bb7c8d613d8b0e3545c551e91b7686eafc81812c594a64e02e3ca32d"
+    },
+    {
+      "path": "docs/press/PRODUCT_HUNT.md",
+      "bytes": 1801,
+      "sha256": "e59325b6bf40230de500664a24e290a3c19b5af4779a784a7194eceadfad8386"
+    },
+    {
+      "path": "docs/press/REDDIT_POSTS.md",
+      "bytes": 2402,
+      "sha256": "43136d3d29b3f9e9541216d455c572c74000125ca47c54819bef94d486bc7fe1"
+    },
+    {
+      "path": "docs/press/SHOW_HN.md",
+      "bytes": 2322,
+      "sha256": "d1cbcbc76e9d93250f4731df93a4457c0182c27fc1e1934ab95deff2ca615925"
+    },
+    {
+      "path": "docs/press/X_THREAD_10.md",
+      "bytes": 2526,
+      "sha256": "234d9d39c5b5613a191896c381d95178fbf52469c214b9b95778b713c9df3a58"
+    },
+    {
+      "path": "docs/press/index.html",
+      "bytes": 3446,
+      "sha256": "e00d422bfff9f6cf51c73f56c1eac984723e417fa9a0e9d704b8ce3d876dc403"
+    },
+    {
+      "path": "docs/replay/index.html",
+      "bytes": 5179,
+      "sha256": "a1a52d15bebb2cedd554270780223aa06c3153774251942375a494c8cb91ff14"
+    },
+    {
+      "path": "docs/replay/replay.css",
+      "bytes": 2205,
+      "sha256": "18b9443edf20da6573ce754837143a62e90cc4d17e9e9a1052ecbbd6e20a937c"
+    },
+    {
+      "path": "docs/replay/replay.mjs",
+      "bytes": 11647,
+      "sha256": "7c22a48df1ae76d383ef50269b9b5d09ffe07e2d0bf2e643d24b571aa6e34406"
+    },
+    {
+      "path": "docs/roi/index.html",
+      "bytes": 6627,
+      "sha256": "4fb1b888a135571bcc61438f02e0a8cfa47baead898e0a37999f25b6fe693dd1"
+    },
+    {
+      "path": "docs/roi/roi.css",
+      "bytes": 1568,
+      "sha256": "95b8e2fcb3a00c4226bfc877a19b22c88f23d29df0c85ad828480ae189d548c8"
+    },
+    {
+      "path": "docs/roi/roi.mjs",
+      "bytes": 10821,
+      "sha256": "192c16d2b98aab6c67bd1183b502c6e1be611f70cf701ea8fef4f0146146f318"
+    },
+    {
+      "path": "docs/social/brand/github-social-preview-1280x640.png",
+      "bytes": 553780,
+      "sha256": "fbff1d1a0b6ebe072973c9390d97e32770a71aa697c4c306e7ce29a3b2f62890"
+    },
+    {
+      "path": "docs/social/brand/og-01-home.png",
+      "bytes": 505408,
+      "sha256": "e4f0033e99751f9226ee323e1e6a0287583da83624b57a4f5bb4db504163a5e4"
+    },
+    {
+      "path": "docs/social/brand/og-02-guide.png",
+      "bytes": 505099,
+      "sha256": "a11380007ed5a516de0939d9eda97f99d6025ee269b1eb681baaad531b190751"
+    },
+    {
+      "path": "docs/social/brand/og-03-hub.png",
+      "bytes": 506806,
+      "sha256": "c6fa9a2934e503cb6cac4c442ec558ba7de433afe30670aa8161726063a95118"
+    },
+    {
+      "path": "docs/social/brand/og-04-roi.png",
+      "bytes": 509475,
+      "sha256": "858dd96c42e79ac41819bb8b89b2352407bd32895ea074ee0396f070d6845318"
+    },
+    {
+      "path": "docs/social/brand/og-05-benchmarks.png",
+      "bytes": 510899,
+      "sha256": "ab0fb8501e2b1111abee3a30292e6de07b63a06e36c5880d4e4e1d5e64eeda06"
+    },
+    {
+      "path": "docs/social/brand/thumb-01-launch.png",
+      "bytes": 586227,
+      "sha256": "ac26d3e6b53c62f359ba63ea02d00052908e6c6cef2fa584aa28f87dd91b08fa"
+    },
+    {
+      "path": "docs/social/brand/thumb-02-4lang.png",
+      "bytes": 587163,
+      "sha256": "6f988c0835b8b13d81fd02dfa8e45197a6aae1c978c09c3316f5a849494e87f8"
+    },
+    {
+      "path": "docs/social/brand/thumb-03-reuse.png",
+      "bytes": 590192,
+      "sha256": "c2419438ca229c952d88ab620b70befae6538d525a66e159a49284cf71279c3f"
+    },
+    {
+      "path": "docs/social/brand/thumb-04-trace.png",
+      "bytes": 591902,
+      "sha256": "d2ca74fe0d43860fce9cda57f2327144adb38e0cbc03aa11542ba11ea8251a07"
+    },
+    {
+      "path": "docs/social/brand/thumb-05-mcp.png",
+      "bytes": 597946,
+      "sha256": "9069705fae6a736f51a84f43b7c19cde493c8783ef97030ad622a5edb2674e58"
+    },
+    {
+      "path": "docs/social/brand/x-header-1500x500.png",
+      "bytes": 505366,
+      "sha256": "61cb300e297541f2669bcf5392763491d2e0c95dd9d38d0ba6b9578cf2fd65b3"
+    },
+    {
+      "path": "docs/social/nol-eater-v3-launch-60s-1080p.mp4",
+      "bytes": 2178504,
+      "sha256": "1dffa7907a0b90d0c758f15dff5cbf554e6dc8748641f232bdf808171be65d31"
+    },
+    {
+      "path": "docs/social/nol-eater-v3-shorts-30s-1080x1920.mp4",
+      "bytes": 918695,
+      "sha256": "abebeedf40647ffcd4372e670cc0b9828630175b46a29aad42d528715cea98f9"
+    },
+    {
+      "path": "docs/social/nol-eater-v3-teaser-15s.gif",
+      "bytes": 1031632,
+      "sha256": "c0144477dcc0dc0ca9968aa48a01fed45d574f2aad68184345b26d8715eb3892"
+    },
+    {
+      "path": "docs/studio_shared.css",
+      "bytes": 4823,
+      "sha256": "9c80b929120eb44fa1257f4670466bcaeea51270ef401a9c3b947b2ed55af2f6"
+    },
+    {
+      "path": "docs/tour.css",
+      "bytes": 1722,
+      "sha256": "cca11226f923cbccc64ad25fcfb3469f631e9d95bf8cdbacacab2be834d78447"
+    },
+    {
+      "path": "docs/tour.mjs",
+      "bytes": 5679,
+      "sha256": "4d69ef61b046902d50270c437377ce6b5fa07f9397549b7bdc77ba77309de2d5"
+    }
+  ]
+}

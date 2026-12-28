@@ -1,0 +1,204 @@
+{
+  "scenarios": 33,
+  "checks": 66,
+  "rows": [
+    {
+      "name": "shared_quota",
+      "node": "agent.model_inventory.v1",
+      "sha256": "57e507b48e53a233b57e659991beff0163333cc11b5cf8e894c762534cd2024d",
+      "result": "match"
+    },
+    {
+      "name": "stale_quota",
+      "node": "agent.model_inventory.v1",
+      "sha256": "190e9e00f7055aafd7eb86e2342427c284a99529678f8f219182943ae1d031f5",
+      "result": "match"
+    },
+    {
+      "name": "unknown_overage",
+      "node": "agent.model_inventory.v1",
+      "sha256": "230a99409005530b59e5b285a2f2cda86f50624161405084187bbbcca1abaf6a",
+      "result": "match"
+    },
+    {
+      "name": "unverified_list",
+      "node": "agent.model_inventory.v1",
+      "sha256": "263267419f50ee858649a157cb1f59b47ad2d91afc8f198d5449f8e9344621e1",
+      "result": "match"
+    },
+    {
+      "name": "duplicate_quota",
+      "node": "agent.model_inventory.v1",
+      "sha256": null,
+      "result": "reject"
+    },
+    {
+      "name": "bad_model_id",
+      "node": "agent.model_inventory.v1",
+      "sha256": null,
+      "result": "reject"
+    },
+    {
+      "name": "state_indeterminate",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "4a67b24dfd35dba1ae776026dd66a8c2641c2964e065603ba2410ce3905e8b05",
+      "result": "match"
+    },
+    {
+      "name": "state_assigned",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "af973fb60dc9ce04f2bb7406c73b414098c93566ec21489b2ad90510882157a7",
+      "result": "match"
+    },
+    {
+      "name": "state_preflight",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "7c1b5fe148b17597f78cdc02eb260968b7f0d97877a87c0d11fb65625ecc4144",
+      "result": "match"
+    },
+    {
+      "name": "state_running",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "31fac5dae6565a7645f4d0191f4582cac4f7c6d62a0773ff735d645e7fe85cb3",
+      "result": "match"
+    },
+    {
+      "name": "state_completed",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "6d0599d11a23a7cd71418a42e1756b3e2e621782fd73ca6c9d5e76c01043b989",
+      "result": "match"
+    },
+    {
+      "name": "state_failed",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "227e5525f3b72e182b8078af3c9539e1b06211f86b720c339d5c8c67a9e46669",
+      "result": "match"
+    },
+    {
+      "name": "state_HOLD",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "cbfa59ebbe3bf567be5c6f1530868ae491fe0a85bbedc0b9f569e14d237c45d6",
+      "result": "match"
+    },
+    {
+      "name": "stale_heartbeat",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "74521388c98a0a3a1119197dd9665562c447bd7ab8d7b60209cf44e9e90a48b5",
+      "result": "match"
+    },
+    {
+      "name": "skip_assignment",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "ae319b2948976dce45525f914477e398b6cc4fa0ca620d7cfcfe08b6e163f095",
+      "result": "match"
+    },
+    {
+      "name": "terminal_reopen",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "ae319b2948976dce45525f914477e398b6cc4fa0ca620d7cfcfe08b6e163f095",
+      "result": "match"
+    },
+    {
+      "name": "wrong_source",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "ae319b2948976dce45525f914477e398b6cc4fa0ca620d7cfcfe08b6e163f095",
+      "result": "match"
+    },
+    {
+      "name": "bad_receipt_hash",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "ae319b2948976dce45525f914477e398b6cc4fa0ca620d7cfcfe08b6e163f095",
+      "result": "match"
+    },
+    {
+      "name": "future_heartbeat",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "ae319b2948976dce45525f914477e398b6cc4fa0ca620d7cfcfe08b6e163f095",
+      "result": "match"
+    },
+    {
+      "name": "verified_usage",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "ef310c52bb51703453dcb4c21655c7b54a29ef6b17953cb618d152afe058ccd2",
+      "result": "match"
+    },
+    {
+      "name": "unknown_usage",
+      "node": "agent.dispatch_status.v1",
+      "sha256": "6d0599d11a23a7cd71418a42e1756b3e2e621782fd73ca6c9d5e76c01043b989",
+      "result": "match"
+    },
+    {
+      "name": "fallback_review",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "5007187235cebbd1250f364beddc377afd84b77e82776a3a0cc66c5e0fc31fa8",
+      "result": "match"
+    },
+    {
+      "name": "uncertain_turn",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "23bdaad8a727fb22c6ada7d90d0dad03d403baa40334efdd4dc3bfd0a99fcb86",
+      "result": "match"
+    },
+    {
+      "name": "unconfirmed_completion",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "23bdaad8a727fb22c6ada7d90d0dad03d403baa40334efdd4dc3bfd0a99fcb86",
+      "result": "match"
+    },
+    {
+      "name": "auth",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "b41d59c8012781182bfcde13bedcd073ad79b1fc86b110b569fd55baef95edfa",
+      "result": "match"
+    },
+    {
+      "name": "rate_limit",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "1c1df53535f327ba76e835e1a7392625316858c1bdd923c4018ab8f3e918beaa",
+      "result": "match"
+    },
+    {
+      "name": "post_turn",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "d11bb22a943daeb28185693769252e8116810633cd28dde0a8be92c2439a0d6a",
+      "result": "match"
+    },
+    {
+      "name": "unknown_spend",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "e14c0d502b71f2c687c06a3e0aa9634c4f4ebd34235bc72898df8a396f4b782a",
+      "result": "match"
+    },
+    {
+      "name": "unknown_effects",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "e14c0d502b71f2c687c06a3e0aa9634c4f4ebd34235bc72898df8a396f4b782a",
+      "result": "match"
+    },
+    {
+      "name": "no_approval",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "e14c0d502b71f2c687c06a3e0aa9634c4f4ebd34235bc72898df8a396f4b782a",
+      "result": "match"
+    },
+    {
+      "name": "retry_exhausted",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "e14c0d502b71f2c687c06a3e0aa9634c4f4ebd34235bc72898df8a396f4b782a",
+      "result": "match"
+    },
+    {
+      "name": "same_provider",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "e14c0d502b71f2c687c06a3e0aa9634c4f4ebd34235bc72898df8a396f4b782a",
+      "result": "match"
+    },
+    {
+      "name": "exhausted_fallback",
+      "node": "agent.dispatch_failure_gate.v1",
+      "sha256": "e14c0d502b71f2c687c06a3e0aa9634c4f4ebd34235bc72898df8a396f4b782a",
+      "result": "match"
+    }
+  ]
+}

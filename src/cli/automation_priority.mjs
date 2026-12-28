@@ -28,7 +28,7 @@ function timestamp(x){
 function utcText(u){const ms=floorDiv(u,1000n),sec=floorDiv(u,1000000n);return new Date(Number(ms)).toISOString().slice(0,19)+'.'+String(u-sec*1000000n).padStart(6,'0')+'Z'}
 function restState(data,required=false){const rest=flag(Object.hasOwn(data,'rest')?data.rest:false),now=data.now_kst;req(!(required||rest)||now!==undefined&&now!==null,'now_kst is required');if(now===undefined||now===null)return false;const d=timestamp(now);req(d.offset===540,'now_kst must use +09:00');return rest&&d.h<5}
 function notion(data){
- fields(data,['rows','seen','speakers'],['now_kst','rest']);const suppressed=restState(data),speakers=arr(data.speakers,'speakers',100);for(const s of speakers)text(s,'speaker',256);req(new Set(speakers).size===speakers.length,'Duplicate speaker');
+ fields(data,['rows','seen','speakers'],['now_kst','rest']);if(data.now_kst!==undefined&&data.now_kst!==null)req(typeof data.now_kst==='string'&&data.now_kst.endsWith('+09:00'),'now_kst must use +09:00');const suppressed=restState(data),speakers=arr(data.speakers,'speakers',100);for(const s of speakers)text(s,'speaker',256);req(new Set(speakers).size===speakers.length,'Duplicate speaker');
  req(obj(data.seen)&&Object.keys(data.seen).length<=10000,'Invalid seen map');const previous=new Map();for(const [key,stamp] of Object.entries(data.seen)){text(key,'seen ID',256);previous.set(key,timestamp(stamp).u)}
  const next_seen=Object.assign(Object.create(null),data.seen),changes=[],ids=new Set();
  for(const row of arr(data.rows,'rows')){

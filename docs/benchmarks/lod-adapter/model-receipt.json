@@ -1,0 +1,22 @@
+{
+  "model": "gpt-6-sol",
+  "exit": 0,
+  "elapsed_s": 20.02515269999276,
+  "response": "import { readFileSync, lstatSync, realpathSync } from 'node:fs';\nimport { resolve, dirname } from 'node:path';\nimport { createHash } from 'node:crypto';\nimport { fileURLToPath } from 'node:url';\n\nconst NODE = 'universe.registry_lod_sync.v1';\nconst base = dirname(fileURLToPath(import.meta.url));\nconst decoder = new TextDecoder('utf-8', { fatal: true });\nconst pins = Object.freeze({\n  core: Object.freeze({\n    name: 'registry_lod_sync.mjs',\n    path: '../universe/preview/registry_lod_sync.mjs',\n    sha256: '7ce1a0438c84ae814dbce122e3f63cee47f6975301bc720eec50eb31e78f5a09',\n  }),\n  dependency: Object.freeze({\n    name: 'sha256_preview.mjs',\n    path: '../universe/preview/sha256_preview.mjs',\n    sha256: 'd08bcc684acd73778409f19a66efe83e210d9aa5fa5781791b08a8613d181678',\n  }),\n});\n\nfunction integrity(message) {\n  const error = new Error(message);\n  error.code = 'INTEGRITY';\n  return error;\n}\n\nfunction verifiedSource(pin) {\n  try {\n    const path = resolve(base, pin.path);\n    const stat = lstatSync(path);\n    if (!stat.isFile() || stat.isSymbolicLink() || realpathSync(path) !== path)\n      throw integrity(`${pin.name}: invalid path`);\n    if (stat.size >= 65536) throw integrity(`${pin.name}: too large`);\n    const bytes = readFileSync(path);\n    if (bytes.length >= 65536) throw integrity(`${pin.name}: too large`);\n    const digest = createHash('sha256').update(bytes).digest('hex');\n    if (digest !== pin.sha256) throw integrity(`${pin.name}: hash mismatch`);\n    return decoder.decode(bytes);\n  } catch (error) {\n    if (error.code === 'INTEGRITY') throw error;\n    throw integrity(`${pin.name}: verification failed`);\n  }\n}\n\nconst dependency = verifiedSource(pins.dependency);\nconst core = verifiedSource(pins.core);\nconst literal = \"'./sha256_preview.mjs'\";\nif (core.split(literal).length !== 2)\n  throw integrity('registry_lod_sync.mjs: dependency import mismatch');\n\nconst dependencyUrl = `data:text/javascript;base64,${Buffer.from(dependency, 'utf8').toString('base64')}`;\nconst transformed = core.replace(literal, JSON.stringify(dependencyUrl));\nconst coreUrl = `data:text/javascript;base64,${Buffer.from(transformed, 'utf8').toString('base64')}`;\nconst loaded = await import(coreUrl);\nif (loaded.NODE !== NODE || typeof loaded.run !== 'function')\n  throw integrity('registry_lod_sync.mjs: exports mismatch');\n\nexport const IDS = Object.freeze({ [NODE]: NODE });\n\nexport function describe(id) {\n  if (id !== NODE) throw new Error(`Unknown node ID: ${id}`);\n  return {\n    id,\n    source: { name: pins.core.name, sha256: pins.core.sha256 },\n    dependency: { name: pins.dependency.name, sha256: pins.dependency.sha256 },\n    advisory_only: true,\n    capabilities: { network: false, llm: false, file: false },\n    extra_llm_calls: 0,\n  };\n}\n\nexport function run(id, input) {\n  if (id !== NODE) throw new Error(`Unknown node ID: ${id}`);\n  return loaded.run(id, input);\n}",
+  "response_sha256": "136c152b040c90c2458f03374a268dd02f2961922251e145a3926cd843e6dcf3",
+  "usage": {
+    "input_tokens": 17301,
+    "cached_input_tokens": 9984,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 870,
+    "reasoning_output_tokens": 91
+  },
+  "tool_calls": 0,
+  "auth_chatgpt": true,
+  "api_key_absent": true,
+  "overage_disabled_readback": null,
+  "quota_before": {
+    "codex-primary": 9400,
+    "codex-secondary": 9200
+  }
+}

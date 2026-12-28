@@ -1,0 +1,138 @@
+[
+  {
+    "case": "valid",
+    "receipt": {
+      "backend": "python-automation",
+      "duration_ms": 0.61,
+      "extra_llm_calls": 0,
+      "node_id": "agent.implementation_evidence_gate.v1",
+      "result": {
+        "type": "object",
+        "value": {
+          "evidence_scope": "Caller-supplied attestations only. Execution and actual quota reservation are unauthenticated.",
+          "evidence_sha256": "c66d7b4ceecc056f515a6936c3fb9283a0f2b9273f8a5351a15f94c250772ce5",
+          "external_actions": 0,
+          "extra_llm_calls": 0,
+          "label": "CLI_IMPLEMENTATION_VERIFIED",
+          "next_action": {
+            "advisory_only": true,
+            "retry_authorized": false,
+            "route": null
+          },
+          "node": "agent.implementation_evidence_gate.v1",
+          "reason_codes": [],
+          "result_sha256": "20d5c3463bc88664750cdd5f08974bab7f0c6876d12a283aa590ca8774e185be",
+          "status": "CLI_IMPLEMENTATION_VERIFIED",
+          "verified_cli_implementation": true,
+          "verified_evidence": {
+            "applied_diff_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "catalog_sha256": "e896b8a62149bfbd024d198be1718528c38b3c93648e1ef2a7b15f35ba2054e0",
+            "dag_sha256": "1b26673d199210e182f787a9c0faad1c7427959fdf71aa507986d44d280ff956",
+            "independent_test_receipt_sha256": "3360bf46695b247db51ceb04dda21eb97bd94b3f9168942f9da6f5e32bc459b6",
+            "provider_receipt_sha256": "93f3ea97474bf10e4967350e335cb484038c3105d22a31195cc4a53f7ebfc471"
+          }
+        }
+      },
+      "result_sha256": "15c61d51696cf08a2f3e4814148e5581de484deeae87b778ddec881d91d7c4e0"
+    }
+  },
+  {
+    "case": "review",
+    "receipt": {
+      "backend": "python-automation",
+      "duration_ms": 0.293,
+      "extra_llm_calls": 0,
+      "node_id": "agent.implementation_evidence_gate.v1",
+      "result": {
+        "type": "object",
+        "value": {
+          "evidence_scope": "Caller-supplied attestations only. Execution and actual quota reservation are unauthenticated.",
+          "evidence_sha256": "ac7913f9ba20758defe6377fc7057614abc345f14ed89e1903f161fbd075d39b",
+          "external_actions": 0,
+          "extra_llm_calls": 0,
+          "label": "review_only",
+          "next_action": {
+            "advisory_only": true,
+            "retry_authorized": false,
+            "route": "agent.execution_dag.v1"
+          },
+          "node": "agent.implementation_evidence_gate.v1",
+          "reason_codes": [
+            "REVIEW_ONLY"
+          ],
+          "result_sha256": "ae02624078e9e8684f7daa4dba5e0bc53d1a21eeb22f89b963260d636c3d1b36",
+          "status": "HOLD",
+          "verified_cli_implementation": false,
+          "verified_evidence": null
+        }
+      },
+      "result_sha256": "f334690ff479f29f76865e11facf2dbb7d53ca06aa3d775eb643100a7c9e7145"
+    }
+  },
+  {
+    "case": "manual",
+    "receipt": {
+      "backend": "python-automation",
+      "duration_ms": 0.286,
+      "extra_llm_calls": 0,
+      "node_id": "agent.implementation_evidence_gate.v1",
+      "result": {
+        "type": "object",
+        "value": {
+          "evidence_scope": "Caller-supplied attestations only. Execution and actual quota reservation are unauthenticated.",
+          "evidence_sha256": "139dbdf1eb7451ba7280467467cb5a57f9b5b23b7dd0cb2bbe1e60729cea512a",
+          "external_actions": 0,
+          "extra_llm_calls": 0,
+          "label": "root_manual",
+          "next_action": {
+            "advisory_only": true,
+            "retry_authorized": false,
+            "route": "agent.execution_dag.v1"
+          },
+          "node": "agent.implementation_evidence_gate.v1",
+          "reason_codes": [
+            "ROOT_MANUAL"
+          ],
+          "result_sha256": "d1848e1cfb384916f661995ad446e63a7b197bfb5381138c5649fa2f084699d2",
+          "status": "HOLD",
+          "verified_cli_implementation": false,
+          "verified_evidence": null
+        }
+      },
+      "result_sha256": "b44718a3df0ecd7a0fae449410a1f65c08ce5ab47cb1c5d81cc235f516c1241c"
+    }
+  },
+  {
+    "case": "patch_drift",
+    "receipt": {
+      "backend": "python-automation",
+      "duration_ms": 0.538,
+      "extra_llm_calls": 0,
+      "node_id": "agent.implementation_evidence_gate.v1",
+      "result": {
+        "type": "object",
+        "value": {
+          "evidence_scope": "Caller-supplied attestations only. Execution and actual quota reservation are unauthenticated.",
+          "evidence_sha256": "83342c4b1c15d8524d3b6e7668ed468480931ecd7dfbacf26e7131e72125fd64",
+          "external_actions": 0,
+          "extra_llm_calls": 0,
+          "label": "HOLD",
+          "next_action": {
+            "advisory_only": true,
+            "retry_authorized": false,
+            "route": "agent.execution_dag.v1"
+          },
+          "node": "agent.implementation_evidence_gate.v1",
+          "reason_codes": [
+            "PATCH_MISMATCH"
+          ],
+          "result_sha256": "80674af0eed7c21c5c59daa557f0bc8addcd549c1e67df1a48fd02e13686b608",
+          "status": "HOLD",
+          "verified_cli_implementation": false,
+          "verified_evidence": null
+        }
+      },
+      "result_sha256": "7868a98ba1590c2be4736947aa301d3d29c5d8f3ed67fd484ef3fa5be253e3c6"
+    }
+  }
+]

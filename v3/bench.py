@@ -1,0 +1,80 @@
+import math, time, psutil, csv
+from v2.host import raw, read, write, call, sha, check
+from .engine import Graph, encode_graph
+import hashlib
+
+
+def dataset(n):
+    return dict(
+        nodes=[
+            dict(
+                id=str(i), op="sha", value=str(i), deps=[] if i < 10 else [str(i % 10)]
+            )
+            for i in range(n)
+        ]
+    )
+
+
+def execute(doc, path):
+    key = hashlib.sha256(encode_graph(doc)[:-1]).hexdigest()
+    if path.exists():
+        data = read(path)
+        if key == data["key"] and data["digest"] == call(
+            "lock", manifest=data["values"]
+        ):
+            return data["digest"]
+    g = Graph(doc, path.parent)
+    g.execute()
+    digest = call("lock", manifest=g.values)
+    write(path, dict(key=key, digest=digest, values=g.values))
+    return digest
+
+
+def bench(d, proof):
+    proc = psutil.Process()
+    rows = []
+    summary = []
+    for n in [100, 1000, 10000, 50000]:
+        doc = dataset(n)
+        path = d / "cache"
+        for i in range(30):
+            path.unlink(missing_ok=True)
+            for state in ["cold", "warm"]:
+                start = time.perf_counter_ns()
+                h = execute(doc, path)
+                ns = time.perf_counter_ns() - start
+                if state == "cold":
+                    expected = h
+                check(h == expected)
+                rows.append(
+                    dict(
+                        nodes=n,
+                        run=i,
+                        state=state,
+                        ns=ns,
+                        rss=proc.memory_info().rss,
+                        disk=path.stat().st_size,
+                        sha256=h,
+                    )
+                )
+        for state in ["cold", "warm"]:
+            subset = [r for r in rows if r["nodes"] == n and r["state"] == state]
+            vals = sorted(r["ns"] for r in subset)
+            summary.append(
+                dict(
+                    nodes=n,
+                    state=state,
+                    **{
+                        "p" + str(p): vals[math.ceil(0.3 * p) - 1] for p in (50, 95, 99)
+                    },
+                    rss=max(r["rss"] for r in subset),
+                    disk=subset[0]["disk"]
+                )
+            )
+        print(n, flush=True)
+    with (proof / "bench.csv").open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    write(proof / "bench.json", rows)
+    return summary

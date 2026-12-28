@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NOL-EATER · Let AI click once too.">
+  <meta property="og:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:image" content="social/brand/github-social-preview-1280x640.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NOL-EATER · Let AI click once too.">
+  <meta name="twitter:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta name="twitter:image" content="social/brand/github-social-preview-1280x640.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>NOL-EATER · Let AI click once too.</title>
+  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="tour.css">
+</head>
+<body>
+  <header class="nav-header">
+    <a href="index.html" class="brand" aria-label="NOL-EATER home">NOL<span> / </span>EATER</a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="demo/index.html" class="nav-link">Demo v3</a>
+      <a href="guide/index.html" class="nav-link">Guide</a>
+      <a href="hub/index.html" class="nav-link">nol-hub</a>
+      <a href="replay/index.html" class="nav-link">Replay</a>
+      <a href="roi/index.html" class="nav-link">ROI</a>
+      <a href="benchmarks/index.html" class="nav-link">Benchmarks</a>
+      <a href="deck/index.html" class="nav-link">Deck</a>
+    </nav>
+    <div class="nav-utils">
+      <button id="btnLang" type="button" class="util-btn" aria-label="Toggle language EN / KR">EN</button>
+      <button id="btnContrast" type="button" class="util-btn" aria-label="Toggle high contrast accessibility mode">HC</button>
+      <a class="gh-star" href="https://github.com/wwwjangwoncom/nol-eater" target="_blank" rel="noopener noreferrer" aria-label="Star NOL-EATER on GitHub">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+        <span data-i18n="starGithub">Star on GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="heroEyebrow">DETERMINISTIC EXECUTION GRAPH FOR AI AGENTS</p>
+        <h1 id="hero-title" data-i18n="heroTitle">Let AI click once too.</h1>
+        <p class="hero-sub" data-i18n="heroSub">Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.</p>
+        <div class="hero-ctas">
+          <a href="demo/index.html" class="cta-primary" data-i18n="ctaDemo">Launch Interactive Demo v3</a>
+          <button id="btnStartTour" type="button" class="cta-secondary">3-Min Challenge</button>
+          <a href="https://github.com/wwwjangwoncom/nol-eater" target="_blank" rel="noopener noreferrer" class="cta-secondary">Star on GitHub ↗</a>
+        </div>
+      </div>
+
+      <div class="hero-metrics" aria-label="Verified benchmarks">
+        <div class="metric-card highlight">
+          <span class="m-eyebrow">MEASURED SPEEDUP</span>
+          <strong>22.91s vs 0.40s (5,580% faster)</strong>
+          <div class="mini-bars" aria-hidden="true">
+            <div class="mb-row"><span>Standard AI</span><i class="mb-track"><b class="mb-base"></b></i><em>22.91s</em></div>
+            <div class="mb-row"><span>NOL-EATER</span><i class="mb-track"><b class="mb-fast"></b></i><em class="cyan">0.40s</em></div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <span class="m-eyebrow">CROSS-LANGUAGE PARITY</span>
+          <strong>4 languages (Python/JS/Rust/C++) 72/72 identical SHA</strong>
+          <p>Bit-identical receipts across all four runtimes · runtime LLM 0</p>
+        </div>
+        <div class="metric-card">
+          <span class="m-eyebrow">BATCH THROUGHPUT</span>
+          <strong>201 real jobs in 22.9ms</strong>
+          <p>135 nodes · 38 constellations · 0.348ms 100K coarse p95</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="install-grid" aria-label="Quick install and MCP configuration">
+      <article class="code-card">
+        <div class="code-head">
+          <span class="m-eyebrow" data-i18n="ctaInstallTitle">1-LINE INSTALL</span>
+          <button id="btnCopyInstall" type="button" class="copy-btn" data-i18n="btnCopy">Copy</button>
+        </div>
+        <pre id="installCode">git clone https://github.com/wwwjangwoncom/nol-eater.git &amp;&amp; cd nol-eater &amp;&amp; python nol.py run demo.add_one.v1 --input '{"version":"1.0.0","value":41}'</pre>
+      </article>
+
+      <article class="code-card">
+        <div class="code-head">
+          <span class="m-eyebrow" data-i18n="ctaMcpTitle">MCP CONFIG (1-BLOCK COPY)</span>
+          <button id="btnCopyMcp" type="button" class="copy-btn" data-i18n="btnCopy">Copy</button>
+        </div>
+        <pre id="mcpCode">{
+  "mcpServers": {
+    "nol-eater": {
+      "command": "node",
+      "args": ["nol-mcp.mjs"]
+    }
+  }
+}</pre>
+      </article>
+    </section>
+
+    <section id="examples" class="gallery-section" aria-labelledby="gallery-title">
+      <p class="eyebrow" data-i18n="galleryEyebrow">REAL-WORLD PRACTICAL EXAMPLES</p>
+      <h2 id="gallery-title" data-i18n="galleryTitle">10 Deterministic Pipelines You Can Click &amp; Verify Now</h2>
+      <p class="gallery-sub" data-i18n="gallerySub">Click any card to run its deterministic node graph locally and inspect its SHA-256 receipt, or open it directly in the Live Wire Lab.</p>
+      <div id="examplesGrid" class="examples-grid"></div>
+      <div id="exampleOutput" class="ex-receipt" aria-live="polite" hidden></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>NOL-EATER · Deterministic Execution Graph · Strict CSP · Zero External CDN · Runtime LLM 0</span>
+    <a href="https://github.com/wwwjangwoncom/nol-eater" target="_blank" rel="noopener noreferrer">github.com/wwwjangwoncom/nol-eater</a>
+  </footer>
+
+  <script type="module" src="landing.mjs"></script>
+</body>
+</html>

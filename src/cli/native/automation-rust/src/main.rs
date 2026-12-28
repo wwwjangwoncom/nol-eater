@@ -9,6 +9,8 @@ use unicode_normalization::UnicodeNormalization;
 mod casefold;
 mod notion_room;
 mod promo_idea;
+mod launch_phase1;
+mod launch_publish;
 type R<T>=Result<T,String>;
 fn fail<T>(s:&str)->R<T>{Err(s.into())}
 fn check(c:bool,s:&str)->R<()> {if c {Ok(())}else{fail(s)}}
@@ -278,6 +280,8 @@ fn run(id:&str,v:&V)->R<V>{match id{
  "daily.midnight_stats.v1"=>midpoint(v),"deals.board_html.v1"=>deal(v),"briefing.rank_pack.v1"=>briefing(v),"customs.shipment_verify.v1"=>customs(v),"patec.outro_contact_check.v1"=>outro(v),"calendar.event_check.v1"=>calendar(v),"patec.lead_filter.v1"=>leads(v),
  "notion.chat_room.v1"=>notion_room::run(v),
  "promo.idea_capture.v1"=>promo_idea::run(v),
+ "social.text_weight_check.v1"=>launch_phase1::run(id,v),
+ "promo.publish_pack.v1"=>launch_publish::run(id,v),
  _=>fail("Unknown Rust automation node")
 }}
 // serde_json parses the grammar; this bounded lexical pass additionally rejects

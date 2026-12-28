@@ -1,0 +1,23 @@
+{
+  "expected": [
+    {
+      "node_id": "qa.test.v1",
+      "backend": "python",
+      "case_id": "A"
+    },
+    {
+      "node_id": "qa.test.v1",
+      "backend": "rust",
+      "case_id": "A"
+    }
+  ],
+  "observed": [
+    {
+      "node_id": "qa.test.v1",
+      "backend": "python",
+      "case_id": "A",
+      "status": "PASS",
+      "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

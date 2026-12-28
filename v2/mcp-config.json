@@ -1,0 +1,1 @@
+{"mcpServers":{"nol":{"command":"python","args":["/absolute/path/to/nol_v2.py","mcp","serve"]}}}

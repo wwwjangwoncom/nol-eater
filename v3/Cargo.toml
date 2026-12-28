@@ -1,0 +1,10 @@
+[package]
+name="nol-v3"
+version="3.0.0-alpha"
+edition="2021"
+[[bin]]
+name="nol-v3"
+path="core.rs"
+[dependencies]
+serde_json="1"
+

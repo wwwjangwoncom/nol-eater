@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "actual_cli_calls": 9,
+  "calls": [
+    {
+      "node_id": "agent.catalog_refresh_diff.v1",
+      "expected_accept": true,
+      "result_sha256": "079264a5e48e9c6297cef45bf3d5b3d624a199f02285a9e64751bca791dbc72d",
+      "error": null
+    },
+    {
+      "node_id": "agent.dispatch_status.v1",
+      "expected_accept": true,
+      "result_sha256": "72eedf7480a095083567391c65c9b8fb95a0381511b2da90429e1ccab544f54e",
+      "error": null
+    },
+    {
+      "node_id": "agent.model_constellation.v1",
+      "expected_accept": true,
+      "result_sha256": "ae830e4d012ca75056c9c1a9502c026d23075d762485e67e643e27e0f10f8f20",
+      "error": null
+    },
+    {
+      "node_id": "agent.model_constellation.v1",
+      "expected_accept": true,
+      "result_sha256": "ae830e4d012ca75056c9c1a9502c026d23075d762485e67e643e27e0f10f8f20",
+      "error": null
+    },
+    {
+      "node_id": "agent.model_constellation.v1",
+      "expected_accept": false,
+      "result_sha256": null,
+      "error": "SCHEMA"
+    },
+    {
+      "node_id": "agent.model_constellation.v1",
+      "expected_accept": false,
+      "result_sha256": null,
+      "error": "SCHEMA"
+    },
+    {
+      "node_id": "agent.model_constellation.v1",
+      "expected_accept": false,
+      "result_sha256": null,
+      "error": "SCHEMA"
+    },
+    {
+      "node_id": "agent.model_constellation.v1",
+      "expected_accept": false,
+      "result_sha256": null,
+      "error": "SCHEMA"
+    },
+    {
+      "node_id": "agent.model_constellation.v1",
+      "expected_accept": false,
+      "result_sha256": null,
+      "error": "SCHEMA"
+    }
+  ],
+  "catalog_sha256": "e0247d0f53597a045578722c1f45543ebdba1e00cc660df6624b70a344c08772",
+  "dispatch_sha256": "31fac5dae6565a7645f4d0191f4582cac4f7c6d62a0773ff735d645e7fe85cb3",
+  "constellation_sha256": "090bccb89c01c1a22ca7aa46e351a906bd94d9a3e10c5083bf2f94cb46356dd1",
+  "geometry": {
+    "nodes": 7,
+    "model_count": 3,
+    "edges": 4,
+    "verified_assignment_edges": 1
+  },
+  "runtime_llm_calls": 0
+}

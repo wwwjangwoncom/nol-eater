@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOL single-node debug</title><style>body{font:16px system-ui;background:#0b1725;color:#e9f5ff;max-width:1100px;margin:auto;padding:24px}h1{color:#70e7c7}section{background:#13283a;padding:20px;border-radius:14px;margin:18px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#09131f;padding:14px;border-radius:8px}li{padding:7px}.bp{border:2px solid #ffb45e;border-radius:8px}summary{cursor:pointer;color:#8fe6dc}</style><h1>Single-node replay — VERIFIED PATCH</h1><p>Actual synthetic Notion malformed KST offset. Two original and two fixed replays per language. No model calls in runtime.</p><section><h2>PYTHON — VERIFIED_PATCH</h2><p>Result SHA-256: e7aa9e800152e487f36eda5b1e8a0c4ea59ac6666ae4c8e9faf3747945ab58c9</p><ol><li><strong>binding</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;node_id&quot;: &quot;notion.poll_diff.v1&quot;,
+  &quot;source_sha256&quot;: &quot;ebe980b16a4c360e00320de22ab66887a57d00f6da44263466ef028d31b1db9c&quot;,
+  &quot;input_sha256&quot;: &quot;6a8c20e2d20dacdc204d5364883f24ae5f556781dea625d699f89f04dcfe55bb&quot;,
+  &quot;env_sha256&quot;: &quot;e3db47e4e4c7515fe5be31f1add3b6019cafa2eaec701410cd9bbb5f9f304d4d&quot;
+}</pre></details></li><li><strong>oracle</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;expected_sha256&quot;: &quot;d11823a413a12e406a577f510f37df328dadeac4f599e4849a8479f7b441f980&quot;,
+  &quot;evidence_sha256&quot;: &quot;659aa7a5a93477262e8374dd5069b3d6c1f3021f258ed84f0bd84afc5d66320d&quot;
+}</pre></details></li><li><strong>pre_replay_1</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;outcome_sha256&quot;: &quot;bbcf160d22ed6c8f70c4a348346bff9fb654361c012b852441ba07ab8ef94fb2&quot;,
+  &quot;stdout_sha256&quot;: &quot;580082299c26dec85d4354e7ec0dec60fa033b6963578214bd006cccf2f11a24&quot;,
+  &quot;stderr_sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,
+  &quot;exit_code&quot;: 0
+}</pre></details></li><li><strong>pre_replay_2</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;outcome_sha256&quot;: &quot;bbcf160d22ed6c8f70c4a348346bff9fb654361c012b852441ba07ab8ef94fb2&quot;,
+  &quot;stdout_sha256&quot;: &quot;afd955bc812d77475a1dc39062512265c61bba80bfe8e418f19413cf8891b1dc&quot;,
+  &quot;stderr_sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,
+  &quot;exit_code&quot;: 0
+}</pre></details></li><li class="bp"><strong>diff</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;difference_count&quot;: 3,
+  &quot;truncated&quot;: false
+}</pre></details></li><li><strong>patch_scope</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;before_source_sha256&quot;: &quot;ebe980b16a4c360e00320de22ab66887a57d00f6da44263466ef028d31b1db9c&quot;,
+  &quot;after_source_sha256&quot;: &quot;157b0657a92362780b6970723e2665128c3553805ba9f9f23480e10315da43fb&quot;,
+  &quot;scope_evidence_sha256&quot;: &quot;cdfd6cad94eb9d5f6be9ead0f9fca4ebb43d173bfa3075c1d31a573046c536cd&quot;
+}</pre></details></li><li><strong>post_replay_1</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;outcome_sha256&quot;: &quot;d11823a413a12e406a577f510f37df328dadeac4f599e4849a8479f7b441f980&quot;,
+  &quot;stdout_sha256&quot;: &quot;bcc2e2fcec29038e5016205b31e05902ea68b2bf47883d8e8af5c416ad482b8c&quot;,
+  &quot;stderr_sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,
+  &quot;exit_code&quot;: 1
+}</pre></details></li><li><strong>post_replay_2</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;outcome_sha256&quot;: &quot;d11823a413a12e406a577f510f37df328dadeac4f599e4849a8479f7b441f980&quot;,
+  &quot;stdout_sha256&quot;: &quot;bcc2e2fcec29038e5016205b31e05902ea68b2bf47883d8e8af5c416ad482b8c&quot;,
+  &quot;stderr_sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,
+  &quot;exit_code&quot;: 1
+}</pre></details></li></ol><h3>Expected vs original observed</h3><pre>[
+  {
+    &quot;pointer&quot;: &quot;/code&quot;,
+    &quot;kind&quot;: &quot;missing&quot;,
+    &quot;expected&quot;: &quot;SCHEMA&quot;,
+    &quot;observed&quot;: null
+  },
+  {
+    &quot;pointer&quot;: &quot;/kind&quot;,
+    &quot;kind&quot;: &quot;different&quot;,
+    &quot;expected&quot;: &quot;error&quot;,
+    &quot;observed&quot;: &quot;value&quot;
+  },
+  {
+    &quot;pointer&quot;: &quot;/value&quot;,
+    &quot;kind&quot;: &quot;unexpected&quot;,
+    &quot;expected&quot;: null,
+    &quot;observed&quot;: {
+      &quot;changes&quot;: [
+        {
+          &quot;kind&quot;: &quot;new&quot;,
+          &quot;row&quot;: {
+            &quot;detail&quot;: &quot;synthetic&quot;,
+            &quot;id&quot;: &quot;synthetic-row&quot;,
+            &quot;last_edited_time&quot;: &quot;2026-12-28T00:00:00Z&quot;,
+            &quot;speaker&quot;: &quot;synthetic-agent&quot;,
+            &quot;status&quot;: &quot;pending&quot;,
+            &quot;title&quot;: &quot;Synthetic task&quot;
+          }
+        }
+      ],
+      &quot;next_seen&quot;: {},
+      &quot;rest_suppressed&quot;: true,
+      &quot;should_fire&quot;: false
+    }
+  }
+]</pre></section><section><h2>JAVASCRIPT — VERIFIED_PATCH</h2><p>Result SHA-256: a2aec81ea37d073a50a218e3e5f34a7262eb1c249a4e3e893d1a2db738177998</p><ol><li><strong>binding</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;node_id&quot;: &quot;notion.poll_diff.v1&quot;,
+  &quot;source_sha256&quot;: &quot;fce9c91cdadea197014b50d5a97bc8f7952a7f58facd5aa88e0e9c7c0c936c05&quot;,
+  &quot;input_sha256&quot;: &quot;6a8c20e2d20dacdc204d5364883f24ae5f556781dea625d699f89f04dcfe55bb&quot;,
+  &quot;env_sha256&quot;: &quot;f5beb813b9129398beedf6f81158a20ff8993218d07d08ec7ada03db83ef1ad5&quot;
+}</pre></details></li><li><strong>oracle</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;expected_sha256&quot;: &quot;d11823a413a12e406a577f510f37df328dadeac4f599e4849a8479f7b441f980&quot;,
+  &quot;evidence_sha256&quot;: &quot;659aa7a5a93477262e8374dd5069b3d6c1f3021f258ed84f0bd84afc5d66320d&quot;
+}</pre></details></li><li><strong>pre_replay_1</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;outcome_sha256&quot;: &quot;bbcf160d22ed6c8f70c4a348346bff9fb654361c012b852441ba07ab8ef94fb2&quot;,
+  &quot;stdout_sha256&quot;: &quot;f5ae37ecf030ac73c4fb046e294471274ba4ea5d89b697b61c9d67cc28af6f09&quot;,
+  &quot;stderr_sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,
+  &quot;exit_code&quot;: 0
+}</pre></details></li><li><strong>pre_replay_2</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;outcome_sha256&quot;: &quot;bbcf160d22ed6c8f70c4a348346bff9fb654361c012b852441ba07ab8ef94fb2&quot;,
+  &quot;stdout_sha256&quot;: &quot;de1108c76ada44b0c6cbe8a7be284a54031a7cb1a6bfc0f6e9ea6e0040462a6d&quot;,
+  &quot;stderr_sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,
+  &quot;exit_code&quot;: 0
+}</pre></details></li><li class="bp"><strong>diff</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;difference_count&quot;: 3,
+  &quot;truncated&quot;: false
+}</pre></details></li><li><strong>patch_scope</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;before_source_sha256&quot;: &quot;fce9c91cdadea197014b50d5a97bc8f7952a7f58facd5aa88e0e9c7c0c936c05&quot;,
+  &quot;after_source_sha256&quot;: &quot;08b1daa4dfbee9ac20926b5ff50015070574bb10de5f2975ba506fc8a50ac421&quot;,
+  &quot;scope_evidence_sha256&quot;: &quot;cdfd6cad94eb9d5f6be9ead0f9fca4ebb43d173bfa3075c1d31a573046c536cd&quot;
+}</pre></details></li><li><strong>post_replay_1</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;outcome_sha256&quot;: &quot;d11823a413a12e406a577f510f37df328dadeac4f599e4849a8479f7b441f980&quot;,
+  &quot;stdout_sha256&quot;: &quot;a38ecb7f859428b111ef1e3b2fdcef6791653de7d6826eabf20967daf4c3787c&quot;,
+  &quot;stderr_sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,
+  &quot;exit_code&quot;: 1
+}</pre></details></li><li><strong>post_replay_2</strong> — pass<details><summary>Receipt</summary><pre>{
+  &quot;outcome_sha256&quot;: &quot;d11823a413a12e406a577f510f37df328dadeac4f599e4849a8479f7b441f980&quot;,
+  &quot;stdout_sha256&quot;: &quot;a38ecb7f859428b111ef1e3b2fdcef6791653de7d6826eabf20967daf4c3787c&quot;,
+  &quot;stderr_sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,
+  &quot;exit_code&quot;: 1
+}</pre></details></li></ol><h3>Expected vs original observed</h3><pre>[
+  {
+    &quot;pointer&quot;: &quot;/code&quot;,
+    &quot;kind&quot;: &quot;missing&quot;,
+    &quot;expected&quot;: &quot;SCHEMA&quot;,
+    &quot;observed&quot;: null
+  },
+  {
+    &quot;pointer&quot;: &quot;/kind&quot;,
+    &quot;kind&quot;: &quot;different&quot;,
+    &quot;expected&quot;: &quot;error&quot;,
+    &quot;observed&quot;: &quot;value&quot;
+  },
+  {
+    &quot;pointer&quot;: &quot;/value&quot;,
+    &quot;kind&quot;: &quot;unexpected&quot;,
+    &quot;expected&quot;: null,
+    &quot;observed&quot;: {
+      &quot;changes&quot;: [
+        {
+          &quot;kind&quot;: &quot;new&quot;,
+          &quot;row&quot;: {
+            &quot;detail&quot;: &quot;synthetic&quot;,
+            &quot;id&quot;: &quot;synthetic-row&quot;,
+            &quot;last_edited_time&quot;: &quot;2026-12-28T00:00:00Z&quot;,
+            &quot;speaker&quot;: &quot;synthetic-agent&quot;,
+            &quot;status&quot;: &quot;pending&quot;,
+            &quot;title&quot;: &quot;Synthetic task&quot;
+          }
+        }
+      ],
+      &quot;next_seen&quot;: {},
+      &quot;rest_suppressed&quot;: true,
+      &quot;should_fire&quot;: false
+    }
+  }
+]</pre></section><p>Scope: caller supplied authenticated local replay evidence for one node only. No universal causal proof, no execution in viewer.</p></html>

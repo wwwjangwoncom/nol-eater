@@ -6,3 +6,12 @@ __pycache__/
 src/cli/native/bin/
 
 .nol-workflow/
+
+*.local.json
+*.local.png
+*.local-*.png
+*.local.cjs
+*.local.py
+*.local.html
+browser-model-test-profile*/
+.nol-v2/

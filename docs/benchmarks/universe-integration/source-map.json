@@ -1,0 +1,380 @@
+{
+  "source_commit": "6678d2f14db5bfe529abcb28bad821471243e4b6",
+  "base_commit": "d7c33120bb23e6175f24a6e7a48da26194d0fa66",
+  "plan": {
+    "status": "PASS",
+    "add": [
+      {
+        "id": "community.reply_fetch.v1",
+        "backend": "javascript",
+        "module": "community_reply.mjs",
+        "source_sha256": "1b33268a2445e8e815465947fb007881b2b23ef121090d4df7ded3ef94b42248"
+      },
+      {
+        "id": "dev.native_pin_manifest.v1",
+        "backend": "javascript",
+        "module": "launch_native_pin_gate.mjs",
+        "source_sha256": "d55b0fa15c1e193f1e1c3d75c42b7e40bff089bad8f7da032ba81946896100d4"
+      },
+      {
+        "id": "dev.source_pin_manifest.v1",
+        "backend": "javascript",
+        "module": "launch_integration_gate.mjs",
+        "source_sha256": "2482aa13e10ced6035014e0cbc19c361b5beed996ef99fadab71bd3853935683"
+      },
+      {
+        "id": "github.profile_readme_sync.v1",
+        "backend": "javascript",
+        "module": "launch_phase2a.mjs",
+        "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+      },
+      {
+        "id": "launch.channel_capability_check.v1",
+        "backend": "javascript",
+        "module": "launch_phase2b.mjs",
+        "source_sha256": "2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7"
+      },
+      {
+        "id": "launch.post_monitor.v1",
+        "backend": "javascript",
+        "module": "launch_phase2b.mjs",
+        "source_sha256": "2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7"
+      },
+      {
+        "id": "launch.preflight_check.v1",
+        "backend": "javascript",
+        "module": "launch_phase2b.mjs",
+        "source_sha256": "2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7"
+      },
+      {
+        "id": "launch.report_bundle.v1",
+        "backend": "javascript",
+        "module": "launch_phase2a.mjs",
+        "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+      },
+      {
+        "id": "mail.reply_extract.v1",
+        "backend": "javascript",
+        "module": "community_reply.mjs",
+        "source_sha256": "1b33268a2445e8e815465947fb007881b2b23ef121090d4df7ded3ef94b42248"
+      },
+      {
+        "id": "meta.repeat_detect_nudge.v1",
+        "backend": "javascript",
+        "module": "launch_meta_nudge.mjs",
+        "source_sha256": "e612da9e0bb37478f421d42befde2a1593cdb59fd8510d06ecc86a43cb50b055"
+      },
+      {
+        "id": "profile.sync_manifest.v1",
+        "backend": "javascript",
+        "module": "launch_phase2a.mjs",
+        "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+      },
+      {
+        "id": "promo.draft_from_diff.v1",
+        "backend": "javascript",
+        "module": "launch_phase2a.mjs",
+        "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+      },
+      {
+        "id": "qa.test_result_aggregate.v1",
+        "backend": "javascript",
+        "module": "launch_qa_aggregate.mjs",
+        "source_sha256": "7abbad40d4342dd8549723aa6d2af8f1eac65332f75db90caab9aaa1e9884406"
+      },
+      {
+        "id": "task.eta_progress.v1",
+        "backend": "javascript",
+        "module": "launch_eta_progress.mjs",
+        "source_sha256": "04617bd2de2e19c224bedbdc71740ef6f4eb8e60fd33eb8a52dd046adeaa9847"
+      },
+      {
+        "id": "community.reply_fetch.v1",
+        "backend": "python",
+        "module": "community_reply.py",
+        "source_sha256": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711"
+      },
+      {
+        "id": "dev.native_pin_manifest.v1",
+        "backend": "python",
+        "module": "launch_native_pin_gate.py",
+        "source_sha256": "f90ba933cdf95b196fa84a6dd34e7f4ec6bcde4787b8edd1a2f4d0ac5fefc66d"
+      },
+      {
+        "id": "dev.source_pin_manifest.v1",
+        "backend": "python",
+        "module": "launch_integration_gate.py",
+        "source_sha256": "d1cd7637e41561c3b2602dc55fe4f1cd640997ff5a7ea13d53decd2205fc31f3"
+      },
+      {
+        "id": "github.profile_readme_sync.v1",
+        "backend": "python",
+        "module": "launch_phase2a.py",
+        "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+      },
+      {
+        "id": "launch.channel_capability_check.v1",
+        "backend": "python",
+        "module": "launch_phase2b.py",
+        "source_sha256": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b"
+      },
+      {
+        "id": "launch.post_monitor.v1",
+        "backend": "python",
+        "module": "launch_phase2b.py",
+        "source_sha256": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b"
+      },
+      {
+        "id": "launch.preflight_check.v1",
+        "backend": "python",
+        "module": "launch_phase2b.py",
+        "source_sha256": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b"
+      },
+      {
+        "id": "launch.report_bundle.v1",
+        "backend": "python",
+        "module": "launch_phase2a.py",
+        "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+      },
+      {
+        "id": "mail.reply_extract.v1",
+        "backend": "python",
+        "module": "community_reply.py",
+        "source_sha256": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711"
+      },
+      {
+        "id": "meta.repeat_detect_nudge.v1",
+        "backend": "python",
+        "module": "launch_meta_nudge.py",
+        "source_sha256": "fa7741f12aff1f2242abfd62bf9e7a1a54e487fd5a41a7827ea42e10fa8b6021"
+      },
+      {
+        "id": "profile.sync_manifest.v1",
+        "backend": "python",
+        "module": "launch_phase2a.py",
+        "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+      },
+      {
+        "id": "promo.draft_from_diff.v1",
+        "backend": "python",
+        "module": "launch_phase2a.py",
+        "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+      },
+      {
+        "id": "qa.test_result_aggregate.v1",
+        "backend": "python",
+        "module": "launch_qa_aggregate.py",
+        "source_sha256": "04850b831d0216d2471371227027725e8473520c740830b25b8e5d4c0ab1cd69"
+      },
+      {
+        "id": "task.eta_progress.v1",
+        "backend": "python",
+        "module": "launch_eta_progress.py",
+        "source_sha256": "39219869ce02223cbc6df233b50e5897c02281b26d61c2b94a3645f82f60aeb6"
+      }
+    ],
+    "reuse": [],
+    "conflicts": [],
+    "external_actions": 0,
+    "runtime_llm_calls": 0,
+    "plan_sha256": "00374ed45b2059880ebf87bd0a3d33cce2bce0d4d19f7897e613e1476da24071"
+  },
+  "repeat": {
+    "status": "PASS",
+    "add": [],
+    "reuse": [
+      {
+        "id": "community.reply_fetch.v1",
+        "backend": "javascript",
+        "module": "community_reply.mjs",
+        "source_sha256": "1b33268a2445e8e815465947fb007881b2b23ef121090d4df7ded3ef94b42248"
+      },
+      {
+        "id": "dev.native_pin_manifest.v1",
+        "backend": "javascript",
+        "module": "launch_native_pin_gate.mjs",
+        "source_sha256": "d55b0fa15c1e193f1e1c3d75c42b7e40bff089bad8f7da032ba81946896100d4"
+      },
+      {
+        "id": "dev.source_pin_manifest.v1",
+        "backend": "javascript",
+        "module": "launch_integration_gate.mjs",
+        "source_sha256": "2482aa13e10ced6035014e0cbc19c361b5beed996ef99fadab71bd3853935683"
+      },
+      {
+        "id": "github.profile_readme_sync.v1",
+        "backend": "javascript",
+        "module": "launch_phase2a.mjs",
+        "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+      },
+      {
+        "id": "launch.channel_capability_check.v1",
+        "backend": "javascript",
+        "module": "launch_phase2b.mjs",
+        "source_sha256": "2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7"
+      },
+      {
+        "id": "launch.post_monitor.v1",
+        "backend": "javascript",
+        "module": "launch_phase2b.mjs",
+        "source_sha256": "2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7"
+      },
+      {
+        "id": "launch.preflight_check.v1",
+        "backend": "javascript",
+        "module": "launch_phase2b.mjs",
+        "source_sha256": "2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7"
+      },
+      {
+        "id": "launch.report_bundle.v1",
+        "backend": "javascript",
+        "module": "launch_phase2a.mjs",
+        "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+      },
+      {
+        "id": "mail.reply_extract.v1",
+        "backend": "javascript",
+        "module": "community_reply.mjs",
+        "source_sha256": "1b33268a2445e8e815465947fb007881b2b23ef121090d4df7ded3ef94b42248"
+      },
+      {
+        "id": "meta.repeat_detect_nudge.v1",
+        "backend": "javascript",
+        "module": "launch_meta_nudge.mjs",
+        "source_sha256": "e612da9e0bb37478f421d42befde2a1593cdb59fd8510d06ecc86a43cb50b055"
+      },
+      {
+        "id": "profile.sync_manifest.v1",
+        "backend": "javascript",
+        "module": "launch_phase2a.mjs",
+        "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+      },
+      {
+        "id": "promo.draft_from_diff.v1",
+        "backend": "javascript",
+        "module": "launch_phase2a.mjs",
+        "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+      },
+      {
+        "id": "qa.test_result_aggregate.v1",
+        "backend": "javascript",
+        "module": "launch_qa_aggregate.mjs",
+        "source_sha256": "7abbad40d4342dd8549723aa6d2af8f1eac65332f75db90caab9aaa1e9884406"
+      },
+      {
+        "id": "task.eta_progress.v1",
+        "backend": "javascript",
+        "module": "launch_eta_progress.mjs",
+        "source_sha256": "04617bd2de2e19c224bedbdc71740ef6f4eb8e60fd33eb8a52dd046adeaa9847"
+      },
+      {
+        "id": "community.reply_fetch.v1",
+        "backend": "python",
+        "module": "community_reply.py",
+        "source_sha256": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711"
+      },
+      {
+        "id": "dev.native_pin_manifest.v1",
+        "backend": "python",
+        "module": "launch_native_pin_gate.py",
+        "source_sha256": "f90ba933cdf95b196fa84a6dd34e7f4ec6bcde4787b8edd1a2f4d0ac5fefc66d"
+      },
+      {
+        "id": "dev.source_pin_manifest.v1",
+        "backend": "python",
+        "module": "launch_integration_gate.py",
+        "source_sha256": "d1cd7637e41561c3b2602dc55fe4f1cd640997ff5a7ea13d53decd2205fc31f3"
+      },
+      {
+        "id": "github.profile_readme_sync.v1",
+        "backend": "python",
+        "module": "launch_phase2a.py",
+        "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+      },
+      {
+        "id": "launch.channel_capability_check.v1",
+        "backend": "python",
+        "module": "launch_phase2b.py",
+        "source_sha256": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b"
+      },
+      {
+        "id": "launch.post_monitor.v1",
+        "backend": "python",
+        "module": "launch_phase2b.py",
+        "source_sha256": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b"
+      },
+      {
+        "id": "launch.preflight_check.v1",
+        "backend": "python",
+        "module": "launch_phase2b.py",
+        "source_sha256": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b"
+      },
+      {
+        "id": "launch.report_bundle.v1",
+        "backend": "python",
+        "module": "launch_phase2a.py",
+        "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+      },
+      {
+        "id": "mail.reply_extract.v1",
+        "backend": "python",
+        "module": "community_reply.py",
+        "source_sha256": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711"
+      },
+      {
+        "id": "meta.repeat_detect_nudge.v1",
+        "backend": "python",
+        "module": "launch_meta_nudge.py",
+        "source_sha256": "fa7741f12aff1f2242abfd62bf9e7a1a54e487fd5a41a7827ea42e10fa8b6021"
+      },
+      {
+        "id": "profile.sync_manifest.v1",
+        "backend": "python",
+        "module": "launch_phase2a.py",
+        "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+      },
+      {
+        "id": "promo.draft_from_diff.v1",
+        "backend": "python",
+        "module": "launch_phase2a.py",
+        "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+      },
+      {
+        "id": "qa.test_result_aggregate.v1",
+        "backend": "python",
+        "module": "launch_qa_aggregate.py",
+        "source_sha256": "04850b831d0216d2471371227027725e8473520c740830b25b8e5d4c0ab1cd69"
+      },
+      {
+        "id": "task.eta_progress.v1",
+        "backend": "python",
+        "module": "launch_eta_progress.py",
+        "source_sha256": "39219869ce02223cbc6df233b50e5897c02281b26d61c2b94a3645f82f60aeb6"
+      }
+    ],
+    "conflicts": [],
+    "external_actions": 0,
+    "runtime_llm_calls": 0,
+    "plan_sha256": "26165dcfbaf175b692c25d0fcf61e55d74017637bef32658038de7fe2e2f964c"
+  },
+  "native": "HOLD",
+  "source_pins": {
+    "launch_phase2a.py": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c",
+    "launch_phase2a.mjs": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e",
+    "launch_phase2b.py": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b",
+    "launch_phase2b.mjs": "2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7",
+    "launch_eta_progress.py": "39219869ce02223cbc6df233b50e5897c02281b26d61c2b94a3645f82f60aeb6",
+    "launch_eta_progress.mjs": "04617bd2de2e19c224bedbdc71740ef6f4eb8e60fd33eb8a52dd046adeaa9847",
+    "launch_meta_nudge.py": "fa7741f12aff1f2242abfd62bf9e7a1a54e487fd5a41a7827ea42e10fa8b6021",
+    "launch_meta_nudge.mjs": "e612da9e0bb37478f421d42befde2a1593cdb59fd8510d06ecc86a43cb50b055",
+    "launch_integration_gate.py": "d1cd7637e41561c3b2602dc55fe4f1cd640997ff5a7ea13d53decd2205fc31f3",
+    "launch_integration_gate.mjs": "2482aa13e10ced6035014e0cbc19c361b5beed996ef99fadab71bd3853935683",
+    "launch_native_pin_gate.py": "f90ba933cdf95b196fa84a6dd34e7f4ec6bcde4787b8edd1a2f4d0ac5fefc66d",
+    "launch_native_pin_gate.mjs": "d55b0fa15c1e193f1e1c3d75c42b7e40bff089bad8f7da032ba81946896100d4",
+    "launch_qa_aggregate.py": "04850b831d0216d2471371227027725e8473520c740830b25b8e5d4c0ab1cd69",
+    "launch_qa_aggregate.mjs": "7abbad40d4342dd8549723aa6d2af8f1eac65332f75db90caab9aaa1e9884406",
+    "community_reply.py": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711",
+    "community_reply.mjs": "1b33268a2445e8e815465947fb007881b2b23ef121090d4df7ded3ef94b42248"
+  },
+  "model_code_review": "allow digits in bounded module names, cap node id length"
+}

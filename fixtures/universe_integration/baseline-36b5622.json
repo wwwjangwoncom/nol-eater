@@ -1,0 +1,553 @@
+{
+  "source_commit": "36b56228a036f4c89f1a6b86bcfbd47308a805a9",
+  "counts": {
+    "python": 48,
+    "javascript": 42
+  },
+  "actual_cli_receipt_sha256": {
+    "python": "895cce1eb65dbc418ff52c15356daf26c2cc1876a7f63428019af1843b126a6a",
+    "javascript": "1b236ec0bd312a7244dd9d8bb074b2c6599f7220024f29bff74cd02a3a9a07a2"
+  },
+  "rows": [
+    {
+      "id": "agent.catalog_refresh_diff.v1",
+      "backend": "javascript",
+      "module": "agent_catalog_refresh.mjs",
+      "source_sha256": "02ae617e3fa57e426eeb042cabdbb85fcc8430df4dcbcf5e0fac05eb03e4e7b8"
+    },
+    {
+      "id": "agent.dispatch_failure_gate.v1",
+      "backend": "javascript",
+      "module": "agent_dispatch_status.mjs",
+      "source_sha256": "bc0cc44ce9ac16263e91c2d97d96a00dd15e75ef2938d3a1d9f00f61bbda6bc2"
+    },
+    {
+      "id": "agent.dispatch_status.v1",
+      "backend": "javascript",
+      "module": "agent_dispatch_status.mjs",
+      "source_sha256": "bc0cc44ce9ac16263e91c2d97d96a00dd15e75ef2938d3a1d9f00f61bbda6bc2"
+    },
+    {
+      "id": "agent.model_inventory.v1",
+      "backend": "javascript",
+      "module": "agent_dispatch_status.mjs",
+      "source_sha256": "bc0cc44ce9ac16263e91c2d97d96a00dd15e75ef2938d3a1d9f00f61bbda6bc2"
+    },
+    {
+      "id": "briefing.rank_pack.v1",
+      "backend": "javascript",
+      "module": "automation_secondary.mjs",
+      "source_sha256": "154ad5a04f22c921bcc7f3aa8f090798410b0a39ac2c953b40ccd79d326a07fc"
+    },
+    {
+      "id": "build.incremental_dag.v1",
+      "backend": "javascript",
+      "module": "repo_dag.mjs",
+      "source_sha256": "597c3781759b3f77362d2b2fd3bc81169d021c04834938716897dd630df1730f"
+    },
+    {
+      "id": "calendar.event_check.v1",
+      "backend": "javascript",
+      "module": "automation_calendar_lead.mjs",
+      "source_sha256": "93069dd6dbe50a3d3cc5d0551cd2568739ecf7dfae9f2ff4659df14cced4f36a"
+    },
+    {
+      "id": "community.reply_fetch.v1",
+      "backend": "javascript",
+      "module": "community_reply.mjs",
+      "source_sha256": "1b33268a2445e8e815465947fb007881b2b23ef121090d4df7ded3ef94b42248"
+    },
+    {
+      "id": "customs.shipment_verify.v1",
+      "backend": "javascript",
+      "module": "automation_secondary.mjs",
+      "source_sha256": "154ad5a04f22c921bcc7f3aa8f090798410b0a39ac2c953b40ccd79d326a07fc"
+    },
+    {
+      "id": "daily.midnight_stats.v1",
+      "backend": "javascript",
+      "module": "automation_secondary.mjs",
+      "source_sha256": "154ad5a04f22c921bcc7f3aa8f090798410b0a39ac2c953b40ccd79d326a07fc"
+    },
+    {
+      "id": "deals.board_html.v1",
+      "backend": "javascript",
+      "module": "automation_secondary.mjs",
+      "source_sha256": "154ad5a04f22c921bcc7f3aa8f090798410b0a39ac2c953b40ccd79d326a07fc"
+    },
+    {
+      "id": "debug.node_replay.v1",
+      "backend": "javascript",
+      "module": "debug_node_replay.mjs",
+      "source_sha256": "3c5025992a9197c9fdfeb97826a2a5443a6cd227167859d6d08537ae985c44f5"
+    },
+    {
+      "id": "dev.native_pin_manifest.v1",
+      "backend": "javascript",
+      "module": "launch_native_pin_gate.mjs",
+      "source_sha256": "d55b0fa15c1e193f1e1c3d75c42b7e40bff089bad8f7da032ba81946896100d4"
+    },
+    {
+      "id": "dev.source_pin_manifest.v1",
+      "backend": "javascript",
+      "module": "launch_integration_gate.mjs",
+      "source_sha256": "2482aa13e10ced6035014e0cbc19c361b5beed996ef99fadab71bd3853935683"
+    },
+    {
+      "id": "github.profile_readme_sync.v1",
+      "backend": "javascript",
+      "module": "launch_phase2a.mjs",
+      "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+    },
+    {
+      "id": "launch.channel_capability_check.v1",
+      "backend": "javascript",
+      "module": "launch_phase2b.mjs",
+      "source_sha256": "2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7"
+    },
+    {
+      "id": "launch.post_monitor.v1",
+      "backend": "javascript",
+      "module": "launch_phase2b.mjs",
+      "source_sha256": "2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7"
+    },
+    {
+      "id": "launch.preflight_check.v1",
+      "backend": "javascript",
+      "module": "launch_phase2b.mjs",
+      "source_sha256": "2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7"
+    },
+    {
+      "id": "launch.report_bundle.v1",
+      "backend": "javascript",
+      "module": "launch_phase2a.mjs",
+      "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+    },
+    {
+      "id": "mail.reply_extract.v1",
+      "backend": "javascript",
+      "module": "community_reply.mjs",
+      "source_sha256": "1b33268a2445e8e815465947fb007881b2b23ef121090d4df7ded3ef94b42248"
+    },
+    {
+      "id": "mail.triage_filter.v1",
+      "backend": "javascript",
+      "module": "automation_priority.mjs",
+      "source_sha256": "08b1daa4dfbee9ac20926b5ff50015070574bb10de5f2975ba506fc8a50ac421"
+    },
+    {
+      "id": "meta.repeat_detect_nudge.v1",
+      "backend": "javascript",
+      "module": "launch_meta_nudge.mjs",
+      "source_sha256": "e612da9e0bb37478f421d42befde2a1593cdb59fd8510d06ecc86a43cb50b055"
+    },
+    {
+      "id": "notion.chat_room.v1",
+      "backend": "javascript",
+      "module": "notion_chat_room.mjs",
+      "source_sha256": "bab0671e6afac36c36da049a465ad8ca351a3e1b1782adef0c40e00e94515aa7"
+    },
+    {
+      "id": "notion.poll_diff.v1",
+      "backend": "javascript",
+      "module": "automation_priority.mjs",
+      "source_sha256": "08b1daa4dfbee9ac20926b5ff50015070574bb10de5f2975ba506fc8a50ac421"
+    },
+    {
+      "id": "patec.lead_filter.v1",
+      "backend": "javascript",
+      "module": "automation_calendar_lead.mjs",
+      "source_sha256": "93069dd6dbe50a3d3cc5d0551cd2568739ecf7dfae9f2ff4659df14cced4f36a"
+    },
+    {
+      "id": "patec.outro_contact_check.v1",
+      "backend": "javascript",
+      "module": "automation_secondary.mjs",
+      "source_sha256": "154ad5a04f22c921bcc7f3aa8f090798410b0a39ac2c953b40ccd79d326a07fc"
+    },
+    {
+      "id": "profile.sync_manifest.v1",
+      "backend": "javascript",
+      "module": "launch_phase2a.mjs",
+      "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+    },
+    {
+      "id": "promo.draft_from_diff.v1",
+      "backend": "javascript",
+      "module": "launch_phase2a.mjs",
+      "source_sha256": "4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e"
+    },
+    {
+      "id": "promo.idea_capture.v1",
+      "backend": "javascript",
+      "module": "promo_idea_capture.mjs",
+      "source_sha256": "d935f363cefd5d50d6f5647dcdf6b5732a8e2ab33615bf2ebb77140027a72bf4"
+    },
+    {
+      "id": "promo.publish_pack.v1",
+      "backend": "javascript",
+      "module": "launch_publish.mjs",
+      "source_sha256": "9432131b81867552f4db44b997a7cf6ce3bee5bd9c5ae16470eee3b1453d4d1e"
+    },
+    {
+      "id": "qa.test_result_aggregate.v1",
+      "backend": "javascript",
+      "module": "launch_qa_aggregate.mjs",
+      "source_sha256": "7abbad40d4342dd8549723aa6d2af8f1eac65332f75db90caab9aaa1e9884406"
+    },
+    {
+      "id": "radar.metrics_diff.v1",
+      "backend": "javascript",
+      "module": "automation_priority.mjs",
+      "source_sha256": "08b1daa4dfbee9ac20926b5ff50015070574bb10de5f2975ba506fc8a50ac421"
+    },
+    {
+      "id": "release.asset_pack.v1",
+      "backend": "javascript",
+      "module": "launch_phase1.mjs",
+      "source_sha256": "db3bf9ecf239913cb6301c7fcb8c64f14b5caf85fc8ef52a09d1d9936c4dfbb4"
+    },
+    {
+      "id": "release.facts_verify.v1",
+      "backend": "javascript",
+      "module": "launch_phase1.mjs",
+      "source_sha256": "db3bf9ecf239913cb6301c7fcb8c64f14b5caf85fc8ef52a09d1d9936c4dfbb4"
+    },
+    {
+      "id": "release.github_publish.v1",
+      "backend": "javascript",
+      "module": "launch_publish.mjs",
+      "source_sha256": "9432131b81867552f4db44b997a7cf6ce3bee5bd9c5ae16470eee3b1453d4d1e"
+    },
+    {
+      "id": "repo.checkout_integrity.v1",
+      "backend": "javascript",
+      "module": "repo_checkout_integrity.mjs",
+      "source_sha256": "47331834f27a936e1459e905aea5988af9f496cb1e33a3923c8c7574de435e4e"
+    },
+    {
+      "id": "repo.graph_index.v1",
+      "backend": "javascript",
+      "module": "repo_dag.mjs",
+      "source_sha256": "597c3781759b3f77362d2b2fd3bc81169d021c04834938716897dd630df1730f"
+    },
+    {
+      "id": "repo.snapshot_delta.v1",
+      "backend": "javascript",
+      "module": "repo_snapshot_delta.mjs",
+      "source_sha256": "84dbd66bb893fc260632f03af792067a5a3524e1f87e204645ef4e7f588a8827"
+    },
+    {
+      "id": "slack.thread_diff.v1",
+      "backend": "javascript",
+      "module": "automation_priority.mjs",
+      "source_sha256": "08b1daa4dfbee9ac20926b5ff50015070574bb10de5f2975ba506fc8a50ac421"
+    },
+    {
+      "id": "social.text_weight_check.v1",
+      "backend": "javascript",
+      "module": "launch_phase1.mjs",
+      "source_sha256": "db3bf9ecf239913cb6301c7fcb8c64f14b5caf85fc8ef52a09d1d9936c4dfbb4"
+    },
+    {
+      "id": "social.verify_live.v1",
+      "backend": "javascript",
+      "module": "launch_phase1.mjs",
+      "source_sha256": "db3bf9ecf239913cb6301c7fcb8c64f14b5caf85fc8ef52a09d1d9936c4dfbb4"
+    },
+    {
+      "id": "task.eta_progress.v1",
+      "backend": "javascript",
+      "module": "launch_eta_progress.mjs",
+      "source_sha256": "04617bd2de2e19c224bedbdc71740ef6f4eb8e60fd33eb8a52dd046adeaa9847"
+    },
+    {
+      "id": "agent.catalog_refresh_diff.v1",
+      "backend": "python",
+      "module": "agent_catalog_refresh.py",
+      "source_sha256": "8ceff9249bc94d3eb46e9d4ec56f8ffef8eeee8ce82e8fdcfdad4ee2a3ea02e3"
+    },
+    {
+      "id": "agent.cli_probe.v1",
+      "backend": "python",
+      "module": "agent_cli_probe.py",
+      "source_sha256": "970e563f8cf6af40e3ae6acbfaef7a8a6e6250b49d002ded1b24b08c91ba2c90"
+    },
+    {
+      "id": "agent.cli_route.v1",
+      "backend": "python",
+      "module": "agent_cli_route.py",
+      "source_sha256": "76076f4f775ac958afec640e34662f0b8459adeeaae1afb688476b4dddcd5614"
+    },
+    {
+      "id": "agent.dispatch_failure_gate.v1",
+      "backend": "python",
+      "module": "agent_dispatch_status.py",
+      "source_sha256": "67ed20d9eca7e17d7fffbcc77e2cd6bfc0d6b8db41153229df72af5e61dee58b"
+    },
+    {
+      "id": "agent.dispatch_status.v1",
+      "backend": "python",
+      "module": "agent_dispatch_status.py",
+      "source_sha256": "67ed20d9eca7e17d7fffbcc77e2cd6bfc0d6b8db41153229df72af5e61dee58b"
+    },
+    {
+      "id": "agent.execution_dag.v1",
+      "backend": "python",
+      "module": "agent_execution_dag.py",
+      "source_sha256": "29c407b67408933e01a60273868ba36e00bd7fb9e6cea54cdf7bd62dacc52e21"
+    },
+    {
+      "id": "agent.model_inventory.v1",
+      "backend": "python",
+      "module": "agent_dispatch_status.py",
+      "source_sha256": "67ed20d9eca7e17d7fffbcc77e2cd6bfc0d6b8db41153229df72af5e61dee58b"
+    },
+    {
+      "id": "briefing.rank_pack.v1",
+      "backend": "python",
+      "module": "automation_secondary.py",
+      "source_sha256": "fec696726f303cc738f232d12100d67585237cbfa3bb2e35395f99c27366df5c"
+    },
+    {
+      "id": "build.incremental_dag.v1",
+      "backend": "python",
+      "module": "repo_dag.py",
+      "source_sha256": "6aa69f38935a9b09adc6a5231168c26742b43686346af13979ec064fbc95a3dc"
+    },
+    {
+      "id": "calendar.event_check.v1",
+      "backend": "python",
+      "module": "automation_calendar_lead.py",
+      "source_sha256": "cb34f668a1b3632229aba45dfc25cc102dc8a20b33cd57c05d70dc8912439f1f"
+    },
+    {
+      "id": "community.reply_fetch.v1",
+      "backend": "python",
+      "module": "community_reply.py",
+      "source_sha256": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711"
+    },
+    {
+      "id": "customs.shipment_verify.v1",
+      "backend": "python",
+      "module": "automation_secondary.py",
+      "source_sha256": "fec696726f303cc738f232d12100d67585237cbfa3bb2e35395f99c27366df5c"
+    },
+    {
+      "id": "daily.midnight_stats.v1",
+      "backend": "python",
+      "module": "automation_secondary.py",
+      "source_sha256": "fec696726f303cc738f232d12100d67585237cbfa3bb2e35395f99c27366df5c"
+    },
+    {
+      "id": "deals.board_html.v1",
+      "backend": "python",
+      "module": "automation_secondary.py",
+      "source_sha256": "fec696726f303cc738f232d12100d67585237cbfa3bb2e35395f99c27366df5c"
+    },
+    {
+      "id": "debug.node_replay.v1",
+      "backend": "python",
+      "module": "debug_node_replay.py",
+      "source_sha256": "d1b16b09a202df1476e8189b8b593d57016da355650f066080f14c702dc1bcee"
+    },
+    {
+      "id": "dev.multilang.orchestrate.v1",
+      "backend": "python",
+      "module": "dev_multilang_orchestrate.py",
+      "source_sha256": "1a4caf649fb5843da8a0dd62ad3cef3b5c21e6e85a6778190b756b5b8ba17b88"
+    },
+    {
+      "id": "dev.native_pin_manifest.v1",
+      "backend": "python",
+      "module": "launch_native_pin_gate.py",
+      "source_sha256": "f90ba933cdf95b196fa84a6dd34e7f4ec6bcde4787b8edd1a2f4d0ac5fefc66d"
+    },
+    {
+      "id": "dev.source_pin_manifest.v1",
+      "backend": "python",
+      "module": "launch_integration_gate.py",
+      "source_sha256": "d1cd7637e41561c3b2602dc55fe4f1cd640997ff5a7ea13d53decd2205fc31f3"
+    },
+    {
+      "id": "github.profile_readme_sync.v1",
+      "backend": "python",
+      "module": "launch_phase2a.py",
+      "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+    },
+    {
+      "id": "launch.channel_capability_check.v1",
+      "backend": "python",
+      "module": "launch_phase2b.py",
+      "source_sha256": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b"
+    },
+    {
+      "id": "launch.post_monitor.v1",
+      "backend": "python",
+      "module": "launch_phase2b.py",
+      "source_sha256": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b"
+    },
+    {
+      "id": "launch.preflight_check.v1",
+      "backend": "python",
+      "module": "launch_phase2b.py",
+      "source_sha256": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b"
+    },
+    {
+      "id": "launch.report_bundle.v1",
+      "backend": "python",
+      "module": "launch_phase2a.py",
+      "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+    },
+    {
+      "id": "mail.reply_extract.v1",
+      "backend": "python",
+      "module": "community_reply.py",
+      "source_sha256": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711"
+    },
+    {
+      "id": "mail.triage_filter.v1",
+      "backend": "python",
+      "module": "automation_priority.py",
+      "source_sha256": "157b0657a92362780b6970723e2665128c3553805ba9f9f23480e10315da43fb"
+    },
+    {
+      "id": "meta.repeat_detect_nudge.v1",
+      "backend": "python",
+      "module": "launch_meta_nudge.py",
+      "source_sha256": "fa7741f12aff1f2242abfd62bf9e7a1a54e487fd5a41a7827ea42e10fa8b6021"
+    },
+    {
+      "id": "notion.chat_room.v1",
+      "backend": "python",
+      "module": "notion_chat_room.py",
+      "source_sha256": "0c95a2c9682fe510b30c945b22d43d3e615b3cf1d5046e8534a05519cc428f55"
+    },
+    {
+      "id": "notion.poll_diff.v1",
+      "backend": "python",
+      "module": "automation_priority.py",
+      "source_sha256": "157b0657a92362780b6970723e2665128c3553805ba9f9f23480e10315da43fb"
+    },
+    {
+      "id": "patec.lead_filter.v1",
+      "backend": "python",
+      "module": "automation_calendar_lead.py",
+      "source_sha256": "cb34f668a1b3632229aba45dfc25cc102dc8a20b33cd57c05d70dc8912439f1f"
+    },
+    {
+      "id": "patec.outro_contact_check.v1",
+      "backend": "python",
+      "module": "automation_secondary.py",
+      "source_sha256": "fec696726f303cc738f232d12100d67585237cbfa3bb2e35395f99c27366df5c"
+    },
+    {
+      "id": "plugin.cluster_verify.v1",
+      "backend": "python",
+      "module": "plugin_manifest.py",
+      "source_sha256": "e6d46a38d3e87e841eb649e613e57bacd383c65e309fbc5485a9fa9a6fe6cd81"
+    },
+    {
+      "id": "plugin.manifest.v1",
+      "backend": "python",
+      "module": "plugin_manifest.py",
+      "source_sha256": "e6d46a38d3e87e841eb649e613e57bacd383c65e309fbc5485a9fa9a6fe6cd81"
+    },
+    {
+      "id": "profile.sync_manifest.v1",
+      "backend": "python",
+      "module": "launch_phase2a.py",
+      "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+    },
+    {
+      "id": "promo.draft_from_diff.v1",
+      "backend": "python",
+      "module": "launch_phase2a.py",
+      "source_sha256": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c"
+    },
+    {
+      "id": "promo.idea_capture.v1",
+      "backend": "python",
+      "module": "promo_idea_capture.py",
+      "source_sha256": "bf762db17aa2ff5264132c685efc968ecfabdde232e87c210771768838cb9268"
+    },
+    {
+      "id": "promo.publish_pack.v1",
+      "backend": "python",
+      "module": "launch_publish.py",
+      "source_sha256": "2d2328208e6c6a6fc4bb2e5883fd9e477e88f390d55a5e601727022643c2d881"
+    },
+    {
+      "id": "qa.test_result_aggregate.v1",
+      "backend": "python",
+      "module": "launch_qa_aggregate.py",
+      "source_sha256": "04850b831d0216d2471371227027725e8473520c740830b25b8e5d4c0ab1cd69"
+    },
+    {
+      "id": "radar.metrics_diff.v1",
+      "backend": "python",
+      "module": "automation_priority.py",
+      "source_sha256": "157b0657a92362780b6970723e2665128c3553805ba9f9f23480e10315da43fb"
+    },
+    {
+      "id": "release.asset_pack.v1",
+      "backend": "python",
+      "module": "launch_phase1.py",
+      "source_sha256": "79463594686f6a7f6bbab363d1af3669018074749db9b5040910b49dc4f5ab3f"
+    },
+    {
+      "id": "release.facts_verify.v1",
+      "backend": "python",
+      "module": "launch_phase1.py",
+      "source_sha256": "79463594686f6a7f6bbab363d1af3669018074749db9b5040910b49dc4f5ab3f"
+    },
+    {
+      "id": "release.github_publish.v1",
+      "backend": "python",
+      "module": "launch_publish.py",
+      "source_sha256": "2d2328208e6c6a6fc4bb2e5883fd9e477e88f390d55a5e601727022643c2d881"
+    },
+    {
+      "id": "repo.checkout_integrity.v1",
+      "backend": "python",
+      "module": "repo_checkout_integrity.py",
+      "source_sha256": "3a31a28f41d629555d4d7523c7a3d0708af81cc8413283a6b525f748e2f2b88c"
+    },
+    {
+      "id": "repo.graph_index.v1",
+      "backend": "python",
+      "module": "repo_dag.py",
+      "source_sha256": "6aa69f38935a9b09adc6a5231168c26742b43686346af13979ec064fbc95a3dc"
+    },
+    {
+      "id": "repo.snapshot_delta.v1",
+      "backend": "python",
+      "module": "repo_snapshot_delta.py",
+      "source_sha256": "e8516ce0f6c62f40633f3f5edb973ddaf8254db82e354db735eac8fb55b6035c"
+    },
+    {
+      "id": "slack.thread_diff.v1",
+      "backend": "python",
+      "module": "automation_priority.py",
+      "source_sha256": "157b0657a92362780b6970723e2665128c3553805ba9f9f23480e10315da43fb"
+    },
+    {
+      "id": "social.text_weight_check.v1",
+      "backend": "python",
+      "module": "launch_phase1.py",
+      "source_sha256": "79463594686f6a7f6bbab363d1af3669018074749db9b5040910b49dc4f5ab3f"
+    },
+    {
+      "id": "social.verify_live.v1",
+      "backend": "python",
+      "module": "launch_phase1.py",
+      "source_sha256": "79463594686f6a7f6bbab363d1af3669018074749db9b5040910b49dc4f5ab3f"
+    },
+    {
+      "id": "task.eta_progress.v1",
+      "backend": "python",
+      "module": "launch_eta_progress.py",
+      "source_sha256": "39219869ce02223cbc6df233b50e5897c02281b26d61c2b94a3645f82f60aeb6"
+    }
+  ]
+}

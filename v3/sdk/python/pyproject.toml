@@ -1,0 +1,5 @@
+[project]
+name="nol-sdk"
+version="3.0.0a1"
+[tool.setuptools]
+py-modules=["nol_sdk"]

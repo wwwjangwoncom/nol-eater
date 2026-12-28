@@ -1,0 +1,9 @@
+# Provider-neutral agent bridge
+
+`agent.bridge.v1` is a pure deterministic request/receipt reducer. It does not authenticate a provider, send any request, poll a service, store a credential, run an agent, or establish real-time delivery. Any transport must be independently authorized and verified outside this node.
+
+- Identity: stable opaque `agent_id`, `provider_id`, `interface_id` and immutable `version_sha256`; three capability classes (`llm_model`, `async_assistant`, `local_engine`). A missing pinned version or detached provider becomes a HOLD tombstone, not a silent reroute. All provider identifiers are data, not hardcoded routes.
+- Envelope: exact `task_id`, agent/version/input SHA, destination ID/approval, creation time and TTL. Future/stale/malformed/unapproved requests fail closed. `READY_REVIEW_ONLY` does not authorize execution. Expiration and cancellation are intents only; they do not signal successful external cancellation.
+- Receipts: accepted then terminal states, matching request provenance and in-window timestamps, exact canonical receipt SHA, unique artifact hashes; repeated identical receipts deduplicate, conflicts and phantom terminals HOLD. A supplied hash-matched terminal remains historical if a provider detaches. Its proof is integrity, not independent sender authentication. No automatic retry/redispatch.
+- No raw input or credentials: only hashes and opaque IDs. Host connector remains separate. For example an authorized Notion transport may provide connection evidence, but an absent or unverified transport remains HOLD/UNCONNECTED. Adding providers requires only a fresh verified capability descriptor, not code changes.
+- Test: `python -B src/tests/test_agent_bridge.py` invokes actual pinned Python and JS CLI; native Rust/C++ not implemented/verified.

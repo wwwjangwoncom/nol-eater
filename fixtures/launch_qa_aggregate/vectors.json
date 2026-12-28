@@ -1,0 +1,1450 @@
+[
+  {
+    "name": "mixed",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": {
+      "totals": {
+        "expected": 4,
+        "observed": 3,
+        "passed": 1,
+        "failed": 1,
+        "held": 2,
+        "missing": 1,
+        "status": "FAIL"
+      },
+      "by_backend": [
+        {
+          "backend": "cpp",
+          "expected": 1,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        },
+        {
+          "backend": "javascript",
+          "expected": 1,
+          "observed": 1,
+          "passed": 0,
+          "failed": 1,
+          "held": 0,
+          "missing": 0,
+          "status": "FAIL"
+        },
+        {
+          "backend": "python",
+          "expected": 1,
+          "observed": 1,
+          "passed": 1,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        },
+        {
+          "backend": "rust",
+          "expected": 1,
+          "observed": 1,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 0,
+          "status": "HOLD"
+        }
+      ],
+      "by_node": [
+        {
+          "node_id": "qa.first.v1",
+          "expected": 2,
+          "observed": 2,
+          "passed": 1,
+          "failed": 1,
+          "held": 0,
+          "missing": 0,
+          "status": "FAIL"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "expected": 2,
+          "observed": 1,
+          "passed": 0,
+          "failed": 0,
+          "held": 2,
+          "missing": 1,
+          "status": "HOLD"
+        }
+      ],
+      "cases": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C",
+          "status": "HOLD",
+          "evidence_sha256": null,
+          "observed": false
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        }
+      ],
+      "evidence_summary_sha256": "199363ebdca8e45376a22ab9d77a6f17b8ed31b0c9c071c6f44f94fcc8403db9",
+      "advisory_only": true,
+      "actual_tests_performed": 0,
+      "external_actions": 0,
+      "extra_llm_calls": 0,
+      "evidence_scope": "caller-supplied receipts; hashes checked for syntax, not source authenticity",
+      "result_sha256": "932c13233875a5cf07516266c88004e74f47cb9c42e4623e741736bae60c369e"
+    }
+  },
+  {
+    "name": "order",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": {
+      "totals": {
+        "expected": 4,
+        "observed": 3,
+        "passed": 1,
+        "failed": 1,
+        "held": 2,
+        "missing": 1,
+        "status": "FAIL"
+      },
+      "by_backend": [
+        {
+          "backend": "cpp",
+          "expected": 1,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        },
+        {
+          "backend": "javascript",
+          "expected": 1,
+          "observed": 1,
+          "passed": 0,
+          "failed": 1,
+          "held": 0,
+          "missing": 0,
+          "status": "FAIL"
+        },
+        {
+          "backend": "python",
+          "expected": 1,
+          "observed": 1,
+          "passed": 1,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        },
+        {
+          "backend": "rust",
+          "expected": 1,
+          "observed": 1,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 0,
+          "status": "HOLD"
+        }
+      ],
+      "by_node": [
+        {
+          "node_id": "qa.first.v1",
+          "expected": 2,
+          "observed": 2,
+          "passed": 1,
+          "failed": 1,
+          "held": 0,
+          "missing": 0,
+          "status": "FAIL"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "expected": 2,
+          "observed": 1,
+          "passed": 0,
+          "failed": 0,
+          "held": 2,
+          "missing": 1,
+          "status": "HOLD"
+        }
+      ],
+      "cases": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C",
+          "status": "HOLD",
+          "evidence_sha256": null,
+          "observed": false
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        }
+      ],
+      "evidence_summary_sha256": "199363ebdca8e45376a22ab9d77a6f17b8ed31b0c9c071c6f44f94fcc8403db9",
+      "advisory_only": true,
+      "actual_tests_performed": 0,
+      "external_actions": 0,
+      "extra_llm_calls": 0,
+      "evidence_scope": "caller-supplied receipts; hashes checked for syntax, not source authenticity",
+      "result_sha256": "932c13233875a5cf07516266c88004e74f47cb9c42e4623e741736bae60c369e"
+    }
+  },
+  {
+    "name": "pass",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": {
+      "totals": {
+        "expected": 4,
+        "observed": 4,
+        "passed": 4,
+        "failed": 0,
+        "held": 0,
+        "missing": 0,
+        "status": "PASS"
+      },
+      "by_backend": [
+        {
+          "backend": "cpp",
+          "expected": 1,
+          "observed": 1,
+          "passed": 1,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        },
+        {
+          "backend": "javascript",
+          "expected": 1,
+          "observed": 1,
+          "passed": 1,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        },
+        {
+          "backend": "python",
+          "expected": 1,
+          "observed": 1,
+          "passed": 1,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        },
+        {
+          "backend": "rust",
+          "expected": 1,
+          "observed": 1,
+          "passed": 1,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        }
+      ],
+      "by_node": [
+        {
+          "node_id": "qa.first.v1",
+          "expected": 2,
+          "observed": 2,
+          "passed": 2,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "expected": 2,
+          "observed": 2,
+          "passed": 2,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        }
+      ],
+      "cases": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        }
+      ],
+      "evidence_summary_sha256": "7b3509a3fd4b83105982479a13f2bd1e4ee5fff49e7f2fbc6d2672c34921128a",
+      "advisory_only": true,
+      "actual_tests_performed": 0,
+      "external_actions": 0,
+      "extra_llm_calls": 0,
+      "evidence_scope": "caller-supplied receipts; hashes checked for syntax, not source authenticity",
+      "result_sha256": "408212c5b28cc54807ebae59a9482eacb3cacf019e5648168aaff8161f099c7e"
+    }
+  },
+  {
+    "name": "missing",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": {
+      "totals": {
+        "expected": 4,
+        "observed": 3,
+        "passed": 3,
+        "failed": 0,
+        "held": 1,
+        "missing": 1,
+        "status": "HOLD"
+      },
+      "by_backend": [
+        {
+          "backend": "cpp",
+          "expected": 1,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        },
+        {
+          "backend": "javascript",
+          "expected": 1,
+          "observed": 1,
+          "passed": 1,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        },
+        {
+          "backend": "python",
+          "expected": 1,
+          "observed": 1,
+          "passed": 1,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        },
+        {
+          "backend": "rust",
+          "expected": 1,
+          "observed": 1,
+          "passed": 1,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        }
+      ],
+      "by_node": [
+        {
+          "node_id": "qa.first.v1",
+          "expected": 2,
+          "observed": 2,
+          "passed": 2,
+          "failed": 0,
+          "held": 0,
+          "missing": 0,
+          "status": "PASS"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "expected": 2,
+          "observed": 1,
+          "passed": 1,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        }
+      ],
+      "cases": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C",
+          "status": "HOLD",
+          "evidence_sha256": null,
+          "observed": false
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        }
+      ],
+      "evidence_summary_sha256": "39d881eba9df82c7bade7abad8510b610d7fa4bd6de9ec17a19f15e95e53a525",
+      "advisory_only": true,
+      "actual_tests_performed": 0,
+      "external_actions": 0,
+      "extra_llm_calls": 0,
+      "evidence_scope": "caller-supplied receipts; hashes checked for syntax, not source authenticity",
+      "result_sha256": "c7928f3d98be0c1c6fa9089bfde67bb37f58ac8c30b2c334b7916d7de0a49ecf"
+    }
+  },
+  {
+    "name": "empty receipts",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": []
+    },
+    "expected": {
+      "totals": {
+        "expected": 4,
+        "observed": 0,
+        "passed": 0,
+        "failed": 0,
+        "held": 4,
+        "missing": 4,
+        "status": "HOLD"
+      },
+      "by_backend": [
+        {
+          "backend": "cpp",
+          "expected": 1,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        },
+        {
+          "backend": "javascript",
+          "expected": 1,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        },
+        {
+          "backend": "python",
+          "expected": 1,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        },
+        {
+          "backend": "rust",
+          "expected": 1,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        }
+      ],
+      "by_node": [
+        {
+          "node_id": "qa.first.v1",
+          "expected": 2,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 2,
+          "missing": 2,
+          "status": "HOLD"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "expected": 2,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 2,
+          "missing": 2,
+          "status": "HOLD"
+        }
+      ],
+      "cases": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "HOLD",
+          "evidence_sha256": null,
+          "observed": false
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "HOLD",
+          "evidence_sha256": null,
+          "observed": false
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C",
+          "status": "HOLD",
+          "evidence_sha256": null,
+          "observed": false
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": null,
+          "observed": false
+        }
+      ],
+      "evidence_summary_sha256": "4cc10a58019eb2968db0cd64edf1f8bc4fa761f466f7e7739564e84b81d858a0",
+      "advisory_only": true,
+      "actual_tests_performed": 0,
+      "external_actions": 0,
+      "extra_llm_calls": 0,
+      "evidence_scope": "caller-supplied receipts; hashes checked for syntax, not source authenticity",
+      "result_sha256": "1a088eebff47510815b645e016e516e4152a03c4ef170ecbae235c7e2af3ba13"
+    }
+  },
+  {
+    "name": "hold",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": {
+      "totals": {
+        "expected": 4,
+        "observed": 1,
+        "passed": 0,
+        "failed": 0,
+        "held": 4,
+        "missing": 3,
+        "status": "HOLD"
+      },
+      "by_backend": [
+        {
+          "backend": "cpp",
+          "expected": 1,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        },
+        {
+          "backend": "javascript",
+          "expected": 1,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        },
+        {
+          "backend": "python",
+          "expected": 1,
+          "observed": 1,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 0,
+          "status": "HOLD"
+        },
+        {
+          "backend": "rust",
+          "expected": 1,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 1,
+          "missing": 1,
+          "status": "HOLD"
+        }
+      ],
+      "by_node": [
+        {
+          "node_id": "qa.first.v1",
+          "expected": 2,
+          "observed": 1,
+          "passed": 0,
+          "failed": 0,
+          "held": 2,
+          "missing": 1,
+          "status": "HOLD"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "expected": 2,
+          "observed": 0,
+          "passed": 0,
+          "failed": 0,
+          "held": 2,
+          "missing": 2,
+          "status": "HOLD"
+        }
+      ],
+      "cases": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "HOLD",
+          "evidence_sha256": null,
+          "observed": false
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed": true
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C",
+          "status": "HOLD",
+          "evidence_sha256": null,
+          "observed": false
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": null,
+          "observed": false
+        }
+      ],
+      "evidence_summary_sha256": "029cf63f47d1842f2731204c2995b845aa3a83a8ccfd7a7bef8d603aa43c7202",
+      "advisory_only": true,
+      "actual_tests_performed": 0,
+      "external_actions": 0,
+      "extra_llm_calls": 0,
+      "evidence_scope": "caller-supplied receipts; hashes checked for syntax, not source authenticity",
+      "result_sha256": "9f27262e67388bab310e83344d40c274068b52e2a3a7b002e1f472cfeda961fd"
+    }
+  },
+  {
+    "name": "unknown",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "unknown",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": null
+  },
+  {
+    "name": "bad hash",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "SHORT"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": null
+  },
+  {
+    "name": "lowercase status",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "pass",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": null
+  },
+  {
+    "name": "backend",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "unknown",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": null
+  },
+  {
+    "name": "newline",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A\n"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": null
+  },
+  {
+    "name": "extra receipt field",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "proof": "untrusted"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": null
+  },
+  {
+    "name": "duplicate expected",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": null
+  },
+  {
+    "name": "duplicate receipt",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": null
+  },
+  {
+    "name": "empty expected",
+    "input": {
+      "expected": [],
+      "observed": []
+    },
+    "expected": null
+  },
+  {
+    "name": "extra top",
+    "input": {
+      "expected": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "cpp",
+          "case_id": "C"
+        }
+      ],
+      "observed": [
+        {
+          "node_id": "qa.first.v1",
+          "backend": "python",
+          "case_id": "A",
+          "status": "PASS",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.first.v1",
+          "backend": "javascript",
+          "case_id": "A",
+          "status": "FAIL",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "node_id": "qa.second.v1",
+          "backend": "rust",
+          "case_id": "B",
+          "status": "HOLD",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "extra": true
+    },
+    "expected": null
+  }
+]

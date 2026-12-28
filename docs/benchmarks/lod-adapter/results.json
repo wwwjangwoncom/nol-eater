@@ -1,0 +1,130 @@
+{
+  "status": "PASS",
+  "node_id": "universe.registry_lod_sync.v1",
+  "calls": 11,
+  "results": [
+    {
+      "args": [
+        "list",
+        "--automation"
+      ],
+      "ok": true,
+      "result_sha256": null,
+      "error": null
+    },
+    {
+      "args": [
+        "inspect",
+        "universe.registry_lod_sync.v1"
+      ],
+      "ok": true,
+      "result_sha256": null,
+      "error": null
+    },
+    {
+      "args": [
+        "preflight",
+        "--workflow",
+        "{\"signature\":\"universe.registry_lod_sync.v1\",\"completed_runs\":3,\"locale\":\"en\"}"
+      ],
+      "ok": true,
+      "result_sha256": null,
+      "error": null
+    },
+    {
+      "args": [
+        "run",
+        "universe.registry_lod_sync.v1",
+        "--input",
+        "-"
+      ],
+      "ok": true,
+      "result_sha256": "6da9b1825feb37875724523ceb85d8f77a165251f4f65f1afbaef29eeb00744f",
+      "error": null
+    },
+    {
+      "args": [
+        "run",
+        "auto",
+        "--input",
+        "-",
+        "--workflow",
+        "{\"signature\":\"universe.registry_lod_sync.v1\",\"completed_runs\":3,\"locale\":\"en\"}"
+      ],
+      "ok": true,
+      "result_sha256": "6da9b1825feb37875724523ceb85d8f77a165251f4f65f1afbaef29eeb00744f",
+      "error": null
+    },
+    {
+      "args": [
+        "run",
+        "universe.registry_lod_sync.v1",
+        "--input",
+        "-"
+      ],
+      "ok": true,
+      "result_sha256": "d60bdfae3db7aae2e743da8b6d0549014432b2ea203320b45f9bd37d30096b74",
+      "error": null
+    },
+    {
+      "args": [
+        "run",
+        "auto",
+        "--input",
+        "-",
+        "--workflow",
+        "{\"signature\":\"universe.registry_lod_sync.v1\",\"completed_runs\":3,\"locale\":\"en\"}"
+      ],
+      "ok": true,
+      "result_sha256": "d60bdfae3db7aae2e743da8b6d0549014432b2ea203320b45f9bd37d30096b74",
+      "error": null
+    },
+    {
+      "args": [
+        "run",
+        "universe.registry_lod_sync.v1",
+        "--input",
+        "-"
+      ],
+      "ok": false,
+      "result_sha256": null,
+      "error": "SCHEMA"
+    },
+    {
+      "args": [
+        "inspect",
+        "universe.registry_lod_sync.v1"
+      ],
+      "ok": false,
+      "result_sha256": null,
+      "error": "INTEGRITY"
+    },
+    {
+      "args": [
+        "inspect",
+        "universe.registry_lod_sync.v1"
+      ],
+      "ok": false,
+      "result_sha256": null,
+      "error": "INTEGRITY"
+    },
+    {
+      "args": [
+        "run",
+        "universe.registry_lod_sync.v1",
+        "--input",
+        "-"
+      ],
+      "ok": true,
+      "result_sha256": "d60bdfae3db7aae2e743da8b6d0549014432b2ea203320b45f9bd37d30096b74",
+      "error": null
+    }
+  ],
+  "dependency_pins": {
+    "registry_lod_sync.mjs": "7ce1a0438c84ae814dbce122e3f63cee47f6975301bc720eec50eb31e78f5a09",
+    "sha256_preview.mjs": "d08bcc684acd73778409f19a66efe83e210d9aa5fa5781791b08a8613d181678"
+  },
+  "actual_backend": "javascript",
+  "native_python_rust_cpp": "HOLD",
+  "runtime_llm_calls": 0
+}

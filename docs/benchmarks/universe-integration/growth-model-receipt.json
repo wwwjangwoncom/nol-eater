@@ -1,0 +1,22 @@
+{
+  "model": "gpt-6-luna",
+  "exit": 0,
+  "elapsed_s": 16.517337500001304,
+  "response": "def verify_registry_growth(baseline, current, inspect):\n    import re\n\n    backends = {\n        \"python-automation\": \"py\",\n        \"javascript-automation\": \"js\",\n    }\n    row_keys = {\"id\", \"backend\", \"module\", \"source_sha256\"}\n    description_keys = {\"id\", \"backend\", \"source_sha256\"}\n\n    def validate_rows(rows, name):\n        assert isinstance(rows, list), f\"{name} must be a list\"\n        by_key = {}\n        module_hashes = {}\n        hash_modules = {}\n        for row in rows:\n            assert isinstance(row, dict) and set(row) == row_keys, (\n                f\"malformed {name} row\"\n            )\n            ident, backend, module, digest = (\n                row[\"id\"], row[\"backend\"], row[\"module\"], row[\"source_sha256\"]\n            )\n            assert isinstance(ident, str) and ident, f\"invalid {name} id\"\n            assert backend in backends, f\"invalid {name} backend\"\n            assert isinstance(module, str) and module.endswith(\".\" + backends[backend]), (\n                f\"unsafe or mismatched {name} module\"\n            )\n            assert re.fullmatch(r\"[0-9a-f]{64}\", digest or \"\"), (\n                f\"invalid {name} SHA256\"\n            )\n            key = (backend, ident)\n            assert key not in by_key, f\"duplicate {name} key: {key}\"\n            by_key[key] = row\n            module_key = (backend, module)\n            assert module_hashes.setdefault(module_key, digest) == digest, (\n                f\"conflicting hashes for {module_key}\"\n            )\n            hash_key = (backend, digest)\n            assert hash_modules.setdefault(hash_key, module) == module, (\n                f\"hash maps to multiple modules: {hash_key}\"\n            )\n        return by_key\n\n    old = validate_rows(baseline, \"baseline\")\n    new = validate_rows(current, \"current\")\n    for key, pinned in old.items():\n        assert key in new, f\"missing baseline row: {key}\"\n        assert new[key] == pinned, f\"changed baseline row: {key}\"\n\n    new_keys = sorted(set(new) - set(old))\n    for backend, ident in new_keys:\n        description = inspect(backend, ident)\n        assert isinstance(description, dict) and set(description) == description_keys, (\n            f\"malformed CLI description: {(backend, ident)}\"\n        )\n        assert description[\"id\"] == ident, f\"CLI id mismatch: {(backend, ident)}\"\n        assert description[\"backend\"] == backend, f\"CLI backend mismatch: {(backend, ident)}\"\n        assert description[\"backend\"] in backends, f\"invalid CLI backend: {(backend, ident)}\"\n        assert re.fullmatch(r\"[0-9a-f]{64}\", description[\"source_sha256\"] or \"\"), (\n            f\"invalid CLI SHA256: {(backend, ident)}\"\n        )\n        assert description[\"source_sha256\"] == new[(backend, ident)][\"source_sha256\"], (\n            f\"CLI pin mismatch: {(backend, ident)}\"\n        )\n\n    return {\n        \"baseline_count\": len(old),\n        \"current_count\": len(new),\n        \"new_count\": len(new_keys),\n        \"new_inspect_calls\": len(new_keys),\n        \"new_ids\": new_keys,\n    }",
+  "response_sha256": "2d34dd8a9484fc2c2669828690ae715da7bf8dbca56ce60f214bb21b44ac02e5",
+  "usage": {
+    "input_tokens": 15624,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 709,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "auth_chatgpt": true,
+  "api_key_absent": true,
+  "overage_disabled_readback": null,
+  "quota_before": {
+    "codex-primary": 9400,
+    "codex-secondary": 9200
+  }
+}

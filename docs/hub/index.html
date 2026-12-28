@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="nol-hub · NOL-EATER · Let AI click once too.">
+  <meta property="og:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:image" content="../social/brand/og-03-hub.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="nol-hub · NOL-EATER · Let AI click once too.">
+  <meta name="twitter:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta name="twitter:image" content="../social/brand/og-03-hub.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>nol-hub · Deterministic Node Marketplace</title>
+  <link rel="stylesheet" href="../studio_shared.css">
+  <link rel="stylesheet" href="hub.css">
+</head>
+<body>
+  <header class="studio-header">
+    <a href="../index.html" class="studio-brand" aria-label="NOL-EATER home">NOL<span> / </span>EATER</a>
+    <nav class="studio-nav" aria-label="Primary navigation">
+      <a href="../index.html">Landing</a>
+      <a href="../demo/index.html">Demo v3</a>
+      <a href="../guide/index.html">Guide</a>
+      <a href="index.html" aria-current="page">nol-hub</a>
+      <a href="../roi/index.html">ROI</a>
+      <a href="../benchmarks/index.html">Benchmarks</a>
+      <a href="../deck/index.html">Deck</a>
+    </nav>
+    <div class="studio-utils">
+      <button id="btnLang" type="button" class="util-btn" aria-label="Toggle language EN / KR">EN</button>
+      <button id="btnContrast" type="button" class="util-btn" aria-label="Toggle high contrast mode">HC</button>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <p class="eyebrow" data-i18n="eyebrow">SIGNED DATA-ONLY NODE REGISTRY PROTOTYPE</p>
+    <h1 data-i18n="title">nol-hub · Deterministic Node Marketplace</h1>
+    <p class="lead" data-i18n="lead">Browse 12 verified deterministic nodes with P-256 signed SHA-256 badges. Click "Connect to Graph" to wire nodes into your live local execution pipeline and compute the chained SHA-256 receipt.</p>
+
+    <section class="hub-controls card" aria-label="Search and filter nodes">
+      <input id="hubSearch" class="input hub-search" type="search" placeholder="Search nodes (e.g. sha, cache, mcp, video, triage)..." aria-label="Search marketplace nodes">
+      <div id="catFilters" class="cat-filters" role="group" aria-label="Filter by category"></div>
+    </section>
+
+    <section class="hub-workspace">
+      <div id="nodeGrid" class="node-grid" aria-live="polite"></div>
+
+      <aside class="card graph-tray" aria-label="Connected graph simulation">
+        <div class="tray-head">
+          <div>
+            <p class="eyebrow" data-i18n="trayEyebrow">LIVE GRAPH SIMULATION</p>
+            <h2 data-i18n="trayTitle">Connected Pipeline</h2>
+          </div>
+          <button id="btnClearGraph" type="button" class="util-btn" data-i18n="clearBtn">Clear</button>
+        </div>
+        <div id="connectedList" class="connected-list"></div>
+        <div class="tray-receipt">
+          <div class="receipt-row"><span data-i18n="nodesWired">Nodes wired</span><strong id="wiredCount">0</strong></div>
+          <div class="receipt-row"><span data-i18n="estLatency">Est. warm latency</span><strong id="wiredMs">0.00 ms</strong></div>
+          <div class="receipt-row"><span data-i18n="llmCalls">Runtime LLM calls</span><strong class="cyan">0</strong></div>
+          <div class="receipt-sha">
+            <span class="eyebrow" data-i18n="chainSha">CHAINED SHA-256 RECEIPT</span>
+            <code id="wiredSha">empty-graph</code>
+          </div>
+        </div>
+        <a id="openInDemo" href="../demo/index.html?mode=wire" class="btn btn-primary tray-cta" data-i18n="openDemo">Open in Live Wire Lab ↗</a>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <span data-i18n="footer">nol-hub UI Prototype · ECDSA P-256 content-addressed manifests · 0 external CDNs · </span>
+    <a href="../index.html">Home</a> · <a href="../guide/index.html">Guide</a>
+  </footer>
+
+  <script type="module" src="hub.mjs"></script>
+</body>
+</html>

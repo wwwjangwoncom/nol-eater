@@ -1,0 +1,22 @@
+{
+  "model": "gpt-6.2-astra",
+  "exit": 0,
+  "elapsed_s": 19.164057699992554,
+  "response": "import hashlib\nimport json\nimport re\n\n\ndef plan(existing, candidates):\n    id_pattern = re.compile(r\"[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)*\\.v1\")\n    module_patterns = {\n        \"python\": re.compile(r\"[a-z_][a-z_]*\\.py\"),\n        \"javascript\": re.compile(r\"[a-z_][a-z_]*\\.mjs\"),\n    }\n    hash_pattern = re.compile(r\"[0-9a-f]{64}\")\n    fields = (\"id\", \"backend\", \"module\", \"source_sha256\")\n\n    def index(rows, label):\n        if type(rows) is not list or len(rows) > 4096:\n            raise ValueError(f\"{label} must be a list of at most 4096 rows\")\n        identities = {}\n        module_pins = {}\n        for position, row in enumerate(rows):\n            if (type(row) is not dict or len(row) != len(fields)\n                    or any(type(k) is not str or k not in fields for k in row)\n                    or any(type(v) is not str for v in row.values())):\n                raise ValueError(f\"invalid {label} row at index {position}\")\n            node_id, backend, module, digest = (row[k] for k in fields)\n            if (backend not in module_patterns or not id_pattern.fullmatch(node_id)\n                    or not module_patterns[backend].fullmatch(module)\n                    or not hash_pattern.fullmatch(digest)):\n                raise ValueError(f\"invalid {label} row at index {position}\")\n            key = (backend, node_id)\n            if key in identities:\n                if identities[key] != row:\n                    raise ValueError(f\"inconsistent {label} identity: {backend}/{node_id}\")\n                if label == \"candidates\":\n                    raise ValueError(f\"duplicate candidate: {backend}/{node_id}\")\n                continue\n            module_key = (backend, module)\n            if module_key in module_pins and module_pins[module_key] != digest:\n                raise ValueError(f\"inconsistent {label} module pin: {backend}/{module}\")\n            module_pins[module_key] = digest\n            identities[key] = row.copy()\n        return identities, module_pins\n\n    current, current_pins = index(existing, \"existing\")\n    proposed, proposed_pins = index(candidates, \"candidates\")\n    conflicts = []\n    for (backend, module), digest in proposed_pins.items():\n        pinned = current_pins.get((backend, module))\n        if pinned is not None and pinned != digest:\n            conflicts.append(f\"module pin conflict: {backend}/{module}\")\n\n    add = []\n    reuse = []\n    for key, row in sorted(proposed.items()):\n        if key not in current:\n            add.append(row)\n        elif row == current[key]:\n            reuse.append(current[key])\n        else:\n            conflicts.append(f\"identity conflict: {key[0]}/{key[1]}\")\n\n    result = {\n        \"status\": \"HOLD\" if conflicts else \"PASS\",\n        \"add\": [] if conflicts else add,\n        \"reuse\": reuse,\n        \"conflicts\": sorted(conflicts),\n        \"external_actions\": 0,\n        \"runtime_llm_calls\": 0,\n    }\n    canonical = json.dumps(result, sort_keys=True, separators=(\",\", \":\")).encode(\"utf-8\")\n    result[\"plan_sha256\"] = hashlib.sha256(canonical).hexdigest()\n    return result",
+  "response_sha256": "4ef4a798438ce2ba172b12d661a6ad351142cab19853eecfb74632150b67073b",
+  "usage": {
+    "input_tokens": 18691,
+    "cached_input_tokens": 11520,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 731,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": 0,
+  "auth_chatgpt": true,
+  "api_key_absent": true,
+  "overage_disabled_readback": null,
+  "quota_before": {
+    "primary_remaining_bp": 9600,
+    "weekly_remaining_bp": 9200
+  }
+}

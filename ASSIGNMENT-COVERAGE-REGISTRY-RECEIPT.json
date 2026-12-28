@@ -1,0 +1,226 @@
+{
+  "backend": "python-automation",
+  "duration_ms": 11.705,
+  "extra_llm_calls": 0,
+  "node_id": "agent.assignment_coverage.v1",
+  "result": {
+    "type": "object",
+    "value": {
+      "advisory_only": true,
+      "auto_retry": false,
+      "auto_spend": false,
+      "coverage_counts": {
+        "applied_implementations": 0,
+        "assigned_reserved": 0,
+        "attempted_execution": 0,
+        "catalog_models": 3,
+        "completed_output_receipts": 0,
+        "distinct_ready_models": 2,
+        "eligible_models": 3,
+        "failed": 0,
+        "failed_no_turn": 0,
+        "idle_unobserved_models": 1,
+        "ready_proposed": 2,
+        "rejected_evidence": 0,
+        "running_active": 0,
+        "suppressed_ready": 0,
+        "tracked_models": 3,
+        "unknown_receipts": 0
+      },
+      "dispatch_authorized": false,
+      "evidence_decisions": [],
+      "external_actions": 0,
+      "extra_llm_calls": 0,
+      "model_stats": [
+        {
+          "applied_implementation_count": 0,
+          "assigned_count": 0,
+          "attempted_execution_count": 0,
+          "catalog_route": "synthetic-a",
+          "completed_count": 0,
+          "completed_output_receipts": 0,
+          "eligible": true,
+          "failed_count": 0,
+          "failed_no_turn_count": 0,
+          "groups": [
+            [
+              "antigravity",
+              "shared-gemini"
+            ]
+          ],
+          "has_current_verified_receipt": false,
+          "model_id": "synthetic-a",
+          "provider": "antigravity",
+          "ready_proposed_count": 1,
+          "running_count": 0,
+          "status": "ready_proposed",
+          "unknown_count": 0,
+          "verified_operational_idle": false
+        },
+        {
+          "applied_implementation_count": 0,
+          "assigned_count": 0,
+          "attempted_execution_count": 0,
+          "catalog_route": "synthetic-b",
+          "completed_count": 0,
+          "completed_output_receipts": 0,
+          "eligible": true,
+          "failed_count": 0,
+          "failed_no_turn_count": 0,
+          "groups": [
+            [
+              "antigravity",
+              "shared-gemini"
+            ]
+          ],
+          "has_current_verified_receipt": false,
+          "model_id": "synthetic-b",
+          "provider": "antigravity",
+          "ready_proposed_count": 1,
+          "running_count": 0,
+          "status": "ready_proposed",
+          "unknown_count": 0,
+          "verified_operational_idle": false
+        },
+        {
+          "applied_implementation_count": 0,
+          "assigned_count": 0,
+          "attempted_execution_count": 0,
+          "catalog_route": "synthetic-c",
+          "completed_count": 0,
+          "completed_output_receipts": 0,
+          "eligible": true,
+          "failed_count": 0,
+          "failed_no_turn_count": 0,
+          "groups": [
+            [
+              "codex",
+              "shared-codex"
+            ]
+          ],
+          "has_current_verified_receipt": false,
+          "model_id": "synthetic-c",
+          "provider": "codex",
+          "ready_proposed_count": 0,
+          "running_count": 0,
+          "status": "idle_unobserved",
+          "unknown_count": 0,
+          "verified_operational_idle": false
+        }
+      ],
+      "no_auto_retry_or_spend": true,
+      "node": "agent.assignment_coverage.v1",
+      "plan_comparison": {
+        "baseline_distinct_models": 1,
+        "baseline_ready_count": 2,
+        "diversity_distinct_models": 2,
+        "diversity_ready_count": 2,
+        "selected_strategy": "diversity_first"
+      },
+      "plan_strategy": "diversity_first",
+      "ready_proposals": [
+        {
+          "attempt": 1,
+          "dependency_artifacts": {},
+          "dispatch_key": "9edc5b0414cda4819ed50369a61954e68a5b4c92d797efed449cfc265e72acfc",
+          "graph_sha256": "ec1ee59aeb55c394d4191ac0b9b4b987bd35b236cced288cd9ed65a9b591f705",
+          "model_id": "synthetic-a",
+          "provider": "antigravity",
+          "route_id": "synthetic-a",
+          "source_sha256": "ac8d8342bbb2362d13f0a559a3621bb407011368895164b628a54f7fc33fc43c",
+          "task_id": "a"
+        },
+        {
+          "attempt": 1,
+          "dependency_artifacts": {},
+          "dispatch_key": "595b85debb468cbc0cc4674af0d63366effb45297e413bc3524ec1b7692b1ac3",
+          "graph_sha256": "ec1ee59aeb55c394d4191ac0b9b4b987bd35b236cced288cd9ed65a9b591f705",
+          "model_id": "synthetic-b",
+          "provider": "antigravity",
+          "route_id": "synthetic-b",
+          "source_sha256": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+          "task_id": "b"
+        }
+      ],
+      "result_sha256": "8da4be7d454cf25cb2c0b996264ec3438a94169c192bb9e0f41556fc6413b12c",
+      "route_decisions": [
+        {
+          "action": "allow_cli_proposal",
+          "allowed_providers": [
+            "antigravity",
+            "codex"
+          ],
+          "alternative_providers": [
+            "antigravity"
+          ],
+          "dispatch_authorized": false,
+          "route": "OFFICIAL_CLI",
+          "route_result_sha256": "83c2b20108a80b7ab45849b3805301d0a0363fe30fd51f0a94b59c719dc64807",
+          "selected_provider": "codex",
+          "task_id": "a"
+        },
+        {
+          "action": "allow_cli_proposal",
+          "allowed_providers": [
+            "antigravity",
+            "codex"
+          ],
+          "alternative_providers": [
+            "antigravity"
+          ],
+          "dispatch_authorized": false,
+          "route": "OFFICIAL_CLI",
+          "route_result_sha256": "83c2b20108a80b7ab45849b3805301d0a0363fe30fd51f0a94b59c719dc64807",
+          "selected_provider": "codex",
+          "task_id": "b"
+        },
+        {
+          "action": "allow_cli_proposal",
+          "allowed_providers": [
+            "antigravity",
+            "codex"
+          ],
+          "alternative_providers": [
+            "antigravity"
+          ],
+          "dispatch_authorized": false,
+          "route": "OFFICIAL_CLI",
+          "route_result_sha256": "83c2b20108a80b7ab45849b3805301d0a0363fe30fd51f0a94b59c719dc64807",
+          "selected_provider": "codex",
+          "task_id": "c"
+        }
+      ],
+      "schema": "agent.assignment_coverage.v1",
+      "source_result_hashes": {
+        "baseline_dag_result_sha256": "718595aca284b0d31ee84836900dd36a07ffc6fd84e2f3cff9f04829d92c0fa8",
+        "dag_input_sha256": "b9ae55755db2cf80f5770a6f1375e2b630d43bdbf51bf554084fa7480662d856",
+        "implementation_evidence_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "routes_sha256": "b4dc9ad1a489bbefc3b88ad5353ea9b739331b50e98bf4777096589b172d101d",
+        "selected_dag_result_sha256": "1b26673d199210e182f787a9c0faad1c7427959fdf71aa507986d44d280ff956"
+      },
+      "status": "READY_PROPOSALS",
+      "suppressed_ready": [],
+      "task_states": [
+        {
+          "route": "OFFICIAL_CLI",
+          "route_action": "allow_cli_proposal",
+          "state": "READY",
+          "task_id": "a"
+        },
+        {
+          "route": "OFFICIAL_CLI",
+          "route_action": "allow_cli_proposal",
+          "state": "READY",
+          "task_id": "b"
+        },
+        {
+          "route": "OFFICIAL_CLI",
+          "route_action": "allow_cli_proposal",
+          "state": "WAIT_DEPENDENCY",
+          "task_id": "c"
+        }
+      ]
+    }
+  },
+  "result_sha256": "ca1834bca26aac2fe088b565847432ba9e678cfe157577b838fefc48c602e39b"
+}

@@ -1,0 +1,919 @@
+[
+  {
+    "name": "add_remove_version",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "binary_version": "1.2.0",
+          "binary_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-future-medium",
+              "route_id": "gemini-future-medium",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "partial_not_removal",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "binary_version": "1.2.0",
+          "binary_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": false,
+          "source_verified": false,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "effort_change",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low",
+                "high"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "alias_unknown",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "new-group"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "stale_quota",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "binary_version": "1.2.0",
+          "binary_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-future-medium",
+              "route_id": "gemini-future-medium",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999699999,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "stale_list",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999399999,
+          "binary_version": "1.2.0",
+          "binary_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-future-medium",
+              "route_id": "gemini-future-medium",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "unknown_overage",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "binary_version": "1.2.0",
+          "binary_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": null,
+          "models": [
+            {
+              "id": "gemini-future-medium",
+              "route_id": "gemini-future-medium",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "listed_not_routed",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "binary_version": "1.2.0",
+          "binary_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-future-medium",
+              "route_id": "gemini-future-medium",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": false,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "duplicate_model",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "binary_version": "1.2.0",
+          "binary_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-future-medium",
+              "route_id": "gemini-future-medium",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            },
+            {
+              "id": "gemini-future-medium",
+              "route_id": "gemini-future-medium",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "duplicate_group",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "binary_version": "1.2.0",
+          "binary_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-future-medium",
+              "route_id": "gemini-future-medium",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "provider_missing",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1699999999000,
+          "binary_version": "1.1.0",
+          "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-old-low",
+              "route_id": "gemini-old-low",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "current": []
+    }
+  },
+  {
+    "name": "first_snapshot",
+    "data": {
+      "as_of": 1700000000000,
+      "prior": [],
+      "current": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "binary_version": "1.2.0",
+          "binary_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "catalog_complete": true,
+          "source_verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "id": "gemini-future-medium",
+              "route_id": "gemini-future-medium",
+              "efforts": [
+                "low"
+              ],
+              "default_effort": "low",
+              "listed": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "gemini-5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "gemini-5h",
+              "observed_at": 1699999999000,
+              "remaining_bp": 8000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

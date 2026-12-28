@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NOL-EATER · Interactive Demo v3 · Let AI click once too.">
+  <meta property="og:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:image" content="../social/brand/og-01-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NOL-EATER · Interactive Demo v3 · Let AI click once too.">
+  <meta name="twitter:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta name="twitter:image" content="../social/brand/og-01-home.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>NOL-EATER · 135-Node Radial Universe &amp; Live Wire Demo v3</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <a href="../index.html" class="brand" aria-label="NOL-EATER home">NOL<span> / </span>EATER</a>
+      <span class="subhead" data-i18n="subhead">135-NODE RADIAL UNIVERSE · INTERACTIVE DEMO V3</span>
+    </div>
+    <div class="top-actions">
+      <nav class="scene-nav" aria-label="Universe and workbench modes">
+        <button id="btnOverview" type="button" class="nav-btn active" data-i18n="btnOverview">01 · Universe</button>
+        <button id="btnModels" type="button" class="nav-btn" data-i18n="btnModels">02 · AI Models</button>
+        <button id="btnPlugin" type="button" class="nav-btn" data-i18n="btnPlugin">03 · Connect &amp; Run</button>
+        <button id="btnAgent" type="button" class="nav-btn" data-i18n="btnAgent">04 · Agent Domain</button>
+        <button id="btnResources" type="button" class="nav-btn" data-i18n="btnResources">05 · Resources</button>
+        <button id="btnLiveWire" type="button" class="nav-btn accent-btn" data-i18n="btnLiveWire">Live Wire Lab</button>
+        <button id="btnCompare" type="button" class="nav-btn" data-i18n="btnCompare">Before vs After</button>
+        <button id="btnLod100k" type="button" class="nav-btn" data-i18n="btnLod100k">100K LOD</button>
+      </nav>
+      <div class="util-btns">
+        <button id="btnCmdPalette" type="button" class="util-btn" title="Command Palette (Ctrl+K)" aria-label="Open Command Palette">⌘K</button>
+        <button id="btnLang" type="button" class="util-btn" title="Switch EN / KR" aria-label="Toggle language">EN</button>
+        <button id="btnContrast" type="button" class="util-btn" title="Toggle High Contrast" aria-label="Toggle high contrast accessibility mode">HC</button>
+        <a class="gh-star" href="https://github.com/wwwjangwoncom/nol-eater" target="_blank" rel="noopener noreferrer" aria-label="Star NOL-EATER on GitHub">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+          <span data-i18n="starGithub">Star on GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="proof-strip" aria-label="Measured verification highlights">
+    <article class="proof-card bench-card">
+      <div class="proof-head">
+        <span class="proof-eyebrow" data-i18n="eyebrowSpeed">MEASURED END-TO-END SPEEDUP</span>
+        <strong class="proof-title">22.91s vs 0.40s (5,580% faster)</strong>
+      </div>
+      <div class="bench-bars" aria-hidden="true">
+        <div class="bar-row"><span class="bar-lbl">Baseline</span><span class="bar-track"><span class="bar-fill base"></span></span><span class="bar-val">22.91s</span></div>
+        <div class="bar-row"><span class="bar-lbl">NOL-EATER</span><span class="bar-track"><span class="bar-fill fast"></span></span><span class="bar-val accent">0.40s</span></div>
+      </div>
+    </article>
+
+    <article class="proof-card badge-card">
+      <span class="proof-eyebrow" data-i18n="eyebrowLang">CROSS-LANGUAGE DETERMINISM</span>
+      <div class="proof-badge">4 languages (Python/JS/Rust/C++) 72/72 identical SHA</div>
+      <span class="proof-note">Zero drift across all four runtimes · runtime LLM 0</span>
+    </article>
+
+    <article class="proof-card summary-card">
+      <span class="proof-eyebrow" data-i18n="eyebrowJobs">VERIFIED BATCH THROUGHPUT</span>
+      <strong class="proof-metric">201 real jobs in 22.9ms</strong>
+      <span class="proof-note">135 nodes · 38 constellations · 0 label overlaps</span>
+    </article>
+  </section>
+
+  <main class="workspace">
+    <section id="stage" aria-label="Interactive workspace stage">
+      <!-- Mode 1: 135-Node Radial Universe SVG -->
+      <svg id="graph" viewBox="0 0 1280 860" role="img" aria-label="NOL-EATER 135-node radial universe"></svg>
+
+      <!-- Mode 2: Live Node Wiring Workbench (Phases 2-4) -->
+      <div id="wireView" class="mode-view" hidden>
+        <div class="wire-toolbar">
+          <div id="wirePalette" class="wire-palette" aria-label="Node palette"></div>
+          <div class="wire-actions">
+            <button id="btnRunWire" type="button" class="nav-btn active" data-i18n="btnRunWire">RUN Pipeline</button>
+            <button id="btnInjectBug" type="button" class="nav-btn danger-btn" data-i18n="btnInjectBug">Inject Bug (trace_localize)</button>
+            <button id="btnResetWire" type="button" class="nav-btn" data-i18n="btnResetWire">Reset Chain</button>
+          </div>
+        </div>
+        <svg id="wireSvg" viewBox="0 0 1080 440" role="img" aria-label="Live node wiring canvas"></svg>
+        <div id="wireToast" class="wire-toast" role="status" aria-live="polite" hidden></div>
+      </div>
+
+      <!-- Mode 3: Before vs After Comparison Simulator (Phase 5) -->
+      <div id="compareView" class="mode-view scroll-mode" hidden></div>
+
+      <!-- Mode 4: 100,000-Node Canvas LOD Viewer (Phase 6) -->
+      <div id="lod100kView" class="mode-view" hidden>
+        <canvas id="lodCanvas" aria-label="100,000-node LOD universe canvas"></canvas>
+        <div id="lodHud" class="lod-hud">100,000 nodes · LOD ready</div>
+      </div>
+
+      <div id="stageBadge">UNIVERSE | 38 DOMAINS</div>
+      <div class="zoom-controls" aria-label="Zoom controls">
+        <button id="btnZoomIn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+        <button id="btnZoomOut" type="button" title="Zoom out" aria-label="Zoom out">&minus;</button>
+        <button id="btnZoomReset" type="button" title="Reset view (R)" aria-label="Reset view">Reset</button>
+      </div>
+      <div id="stageLegend">Click any constellation or node to inspect · Scroll or use +/− to zoom</div>
+    </section>
+
+    <aside class="inspector" aria-label="Node receipt inspector">
+      <div class="inspector-head">
+        <div class="eyebrow" data-i18n="eyebrowInspector">RECORDED PROOF INSPECTOR</div>
+        <button id="btnCopyJson" type="button" class="mini-btn" data-i18n="btnCopyJson">Copy JSON</button>
+      </div>
+      <h1 id="feature">One universe. 135 nodes.</h1>
+      <p id="status" class="status-text">Loading verified 135-node universe…</p>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-label" data-i18n="kpiTime">Query / Exec Time</span>
+          <strong id="kpiTime">—</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label" data-i18n="kpiLlm">Runtime LLM</span>
+          <strong id="kpiLlm">0</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label" data-i18n="kpiCount">Visible Members</span>
+          <strong id="kpiCount">135</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label" data-i18n="kpiRole">Node Role</span>
+          <strong id="kpiRole">constellation</strong>
+        </div>
+      </div>
+
+      <div class="receipt-box">
+        <div class="receipt-label" data-i18n="shaLabel">RECORDED SHA-256</div>
+        <code id="kpiSha">Select any node to inspect its recorded SHA-256</code>
+      </div>
+
+      <div id="metaSection" class="meta-box" hidden>
+        <div class="receipt-label" data-i18n="metaLabel">VERIFIED METADATA &amp; RECEIPT</div>
+        <pre id="metaPre"></pre>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="metrics" class="statusbar">Initializing 135-node universe…</footer>
+  <script type="module" src="demo_v2.mjs"></script>
+</body>
+</html>

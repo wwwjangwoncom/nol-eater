@@ -1,0 +1,81 @@
+{
+  "node_id": "promo.idea_capture.v1",
+  "result": {
+    "type": "object",
+    "value": {
+      "idea_id": "idea-d3bd48987a90241954e56be7b783751e788dfe5e82c575b1e092dcb9e790896a",
+      "status": "updated",
+      "version": 1,
+      "artifacts": {
+        "brand_voice_md": "# NOL-EATER brand voice\n\nApproved bilingual slogan:\n\n- KO: AI도 솔직히 딸깍하게 해주고 싶다.\n- EN: Let AI click once too.\n\n## Approved promo slogan\n- KO: 새로운 언어, 새로운 철학, 새로운 연결. 그것이 바로 놀, 놀이터 NOL-EATER.\n- EN: A new language. A new philosophy. A new connection. NOL-EATER.\n",
+        "readme_md": "## Approved promo slogan\n- KO: 새로운 언어, 새로운 철학, 새로운 연결. 그것이 바로 놀, 놀이터 NOL-EATER.\n- EN: A new language. A new philosophy. A new connection. NOL-EATER.\n",
+        "profile_draft_md": "## Approved promo slogan\n- KO: 새로운 언어, 새로운 철학, 새로운 연결. 그것이 바로 놀, 놀이터 NOL-EATER.\n- EN: A new language. A new philosophy. A new connection. NOL-EATER.\n",
+        "promo_pack": {
+          "schema": "nol-promo-pack/1",
+          "version": 1,
+          "ideas": [
+            {
+              "id": "idea-d3bd48987a90241954e56be7b783751e788dfe5e82c575b1e092dcb9e790896a",
+              "ko": "새로운 언어, 새로운 철학, 새로운 연결. 그것이 바로 놀, 놀이터 NOL-EATER.",
+              "en": "A new language. A new philosophy. A new connection. NOL-EATER."
+            }
+          ]
+        }
+      },
+      "change_log": [
+        {
+          "version": 1,
+          "idea_id": "idea-d3bd48987a90241954e56be7b783751e788dfe5e82c575b1e092dcb9e790896a",
+          "changed": [
+            "brand_voice_md",
+            "readme_md",
+            "profile_draft_md",
+            "promo_pack"
+          ]
+        }
+      ],
+      "change_manifest": [
+        {
+          "artifact": "brand_voice_md",
+          "changed": true,
+          "before_sha256": "a6ddd2646c9bed05061fdb0c3f3bc6b6ac35456a99c89baa9df9136e64728739",
+          "after_sha256": "12856e87552cb12ce575c505e120599f4e4ff063afab3f7a7e2fedb5c82efa97"
+        },
+        {
+          "artifact": "readme_md",
+          "changed": true,
+          "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after_sha256": "290d99e961dae92a081855029ae8904bdcf6407c91f1f0e6bc13bc4128c93b4a"
+        },
+        {
+          "artifact": "profile_draft_md",
+          "changed": true,
+          "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after_sha256": "290d99e961dae92a081855029ae8904bdcf6407c91f1f0e6bc13bc4128c93b4a"
+        },
+        {
+          "artifact": "promo_pack",
+          "changed": true,
+          "before_sha256": "db972884e80932e5a9697b489f53b45e67e0541dcc8bfbffed350af9377b6cdf",
+          "after_sha256": "52df442d3cd42b398f69dc5c72f097546565a0224d9f7c0938c8622488b188eb"
+        },
+        {
+          "artifact": "change_log",
+          "changed": true,
+          "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_sha256": "44ac7a11eb1852955572fb0c75f60deb5eb87b6b146eb751b6f4b0946296f32b"
+        }
+      ],
+      "advisory_only": true,
+      "external_actions": 0,
+      "written": false,
+      "published": false,
+      "extra_llm_calls": 0,
+      "result_sha256": "d6f73549bf22475b87f5f5dd3820d2a0c19ce746fe9d6efc8e690fae67586b15"
+    }
+  },
+  "result_sha256": "eab38b6cb690dc3f9453a9ec3ef63b5d75d103f57770c6ce6601d2d7922dce71",
+  "duration_ms": 0.818,
+  "backend": "python-automation",
+  "extra_llm_calls": 0
+}

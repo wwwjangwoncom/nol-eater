@@ -1,0 +1,10 @@
+grpcio>=1.70
+cryptography>=44
+psutil>=6
+watchdog>=6
+semver>=3
+setuptools>=75
+pywin32>=308; sys_platform=="win32"
+pillow>=11
+pyyaml>=6
+orjson>=3.10

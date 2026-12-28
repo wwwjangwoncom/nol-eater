@@ -1,0 +1,11 @@
+{
+  "pairs": [
+    {
+      "stem": "launch_example",
+      "python_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "javascript_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "reviewed": true
+    }
+  ],
+  "existing": {}
+}

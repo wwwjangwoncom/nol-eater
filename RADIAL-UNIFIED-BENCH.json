@@ -1,0 +1,84 @@
+{
+  "node": "v24.23.0",
+  "results": [
+    {
+      "baseline": {
+        "build_ms": 13.015999999999998,
+        "coarse_leaf_visits": 0,
+        "coarse_p95_ms": 0.14150000000000773,
+        "detail_items": 25,
+        "detail_p95_ms": 1.2604000000000042,
+        "edges": 999,
+        "heap_retained_bytes": 651840,
+        "nodes": 1000,
+        "query_rate_per_s_at_detail_p95": 793.3989209774649
+      },
+      "coarse_ratio": 1.4777385159012262,
+      "combined": {
+        "build_ms": 12.848800000000011,
+        "coarse_leaf_visits": 0,
+        "coarse_p95_ms": 0.20910000000003492,
+        "detail_items": 25,
+        "detail_p95_ms": 1.0483000000000118,
+        "edges": 1052,
+        "heap_retained_bytes": 590592,
+        "nodes": 1068,
+        "query_rate_per_s_at_detail_p95": 953.9254030334721
+      },
+      "detail_ratio": 0.8317200888606857
+    },
+    {
+      "baseline": {
+        "build_ms": 108.87079999999997,
+        "coarse_leaf_visits": 0,
+        "coarse_p95_ms": 0.3209000000000515,
+        "detail_items": 25,
+        "detail_p95_ms": 1.1742000000000417,
+        "edges": 9999,
+        "heap_retained_bytes": 6080408,
+        "nodes": 10000,
+        "query_rate_per_s_at_detail_p95": 851.6436722874847
+      },
+      "coarse_ratio": 0.8753505765033628,
+      "combined": {
+        "build_ms": 112.46300000000008,
+        "coarse_leaf_visits": 0,
+        "coarse_p95_ms": 0.28089999999997417,
+        "detail_items": 25,
+        "detail_p95_ms": 0.9576999999999316,
+        "edges": 10052,
+        "heap_retained_bytes": 6094608,
+        "nodes": 10068,
+        "query_rate_per_s_at_detail_p95": 1044.1683199332479
+      },
+      "detail_ratio": 0.8156191449496658
+    },
+    {
+      "baseline": {
+        "build_ms": 920.2742000000001,
+        "coarse_leaf_visits": 0,
+        "coarse_p95_ms": 0.3791999999998552,
+        "detail_items": 150,
+        "detail_p95_ms": 6.28430000000003,
+        "edges": 99931,
+        "heap_retained_bytes": 56860528,
+        "nodes": 99932,
+        "query_rate_per_s_at_detail_p95": 159.1267126012436
+      },
+      "coarse_ratio": 0.917457805908074,
+      "combined": {
+        "build_ms": 804.281,
+        "coarse_leaf_visits": 0,
+        "coarse_p95_ms": 0.3479000000002088,
+        "detail_items": 150,
+        "detail_p95_ms": 5.718799999999646,
+        "edges": 99984,
+        "heap_retained_bytes": 56082184,
+        "nodes": 100000,
+        "query_rate_per_s_at_detail_p95": 174.8618591312971
+      },
+      "detail_ratio": 0.9100138440239357
+    }
+  ],
+  "scope": "same Node runtime, fixed synthetic graph + actual 68 metadata projection nodes and 53 contained relations; 99,932+68=100,000 exact cap; no GPU/FPS claim; retained heap estimate after gc"
+}

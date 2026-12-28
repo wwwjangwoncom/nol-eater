@@ -1,0 +1,23 @@
+{
+  "denied_actions": null,
+  "duration_seconds": 26.4413335,
+  "extra_credits_enabled": false,
+  "model": "gemini-4-neon-low",
+  "num_turns": 1,
+  "raw_sha256": "841306821032dd6d0cb1c683204be69d5b513e0277c5335439e780d27a7a39e5",
+  "review_changes": [
+    "exact LOD shape; numeric revision; null code/result",
+    "preserve registry coordinates; plugin offset",
+    "stable vendor/model slots with bounded fallback",
+    "2D preview z=0; strict assignment receipt"
+  ],
+  "source_sha256": "a9169081b5e5e2bfe394d9cde4bcd7c284ec55901a4858f0e2b0a32f04b967fb",
+  "status": "SUCCESS",
+  "usage": {
+    "cache_read_tokens": 0,
+    "input_tokens": 13278,
+    "output_tokens": 3970,
+    "thinking_tokens": 1745,
+    "total_tokens": 17248
+  }
+}

@@ -1,0 +1,11 @@
+test_dependency_ordering_and_shared_group_cap_preserved (test_agent_assignment_coverage.TestAgentAssignmentCoverage.test_dependency_ordering_and_shared_group_cap_preserved) ... ok
+test_diversity_and_float_cli (test_agent_assignment_coverage.TestAgentAssignmentCoverage.test_diversity_and_float_cli) ... ok
+test_idle_no_claimed_execution_and_safety_flags (test_agent_assignment_coverage.TestAgentAssignmentCoverage.test_idle_no_claimed_execution_and_safety_flags) ... ok
+test_no_applied_without_gate_and_verified_applied_and_reject_duplicate_mismatch (test_agent_assignment_coverage.TestAgentAssignmentCoverage.test_no_applied_without_gate_and_verified_applied_and_reject_duplicate_mismatch) ... ok
+test_no_forced_cli_when_nol_or_direct_route (test_agent_assignment_coverage.TestAgentAssignmentCoverage.test_no_forced_cli_when_nol_or_direct_route) ... ok
+test_unverified_failed_or_stale_not_credited (test_agent_assignment_coverage.TestAgentAssignmentCoverage.test_unverified_failed_or_stale_not_credited) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.079s
+
+OK

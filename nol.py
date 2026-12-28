@@ -22,23 +22,52 @@ WORKFLOW_PIN = "cff7920c98c1dafaac137fb6376bd42c60079873ff6a058fd1346f5c94e2b492
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
 CPP_AUTOMATION_FILE = ROOT / "src/cli/automation_native_cpp.py"
-CPP_AUTOMATION_PIN = "4d2c5bfedddf409edf6a450b52cff8aaadbcb4423754abd848c33771e57aae8c"
+CPP_AUTOMATION_PIN = "bb5c3d353c123085ebab3af0d329a25a2acb2094e74761eb2614e8eb9bce09bd"
 RUST_AUTOMATION_FILE = ROOT / "src/cli/automation_native_rust.py"
-RUST_AUTOMATION_PIN = "3268d11b8afbe66373cdda86177e5d6a39dd3fd3200835d4229a11c51c96e889"
+RUST_AUTOMATION_PIN = "fc4be59e46f979dc1e6aa3db1596de432019ec41e23e65c362159cc98681dc43"
 AUTOMATION_PINS = {
+    "lod_media_nodes.py": "bb6568bb9f2fbd5b147a52a919be144eebfca319b3b469a20905939d67ced7fe",
+    "agent_assignment_coverage.py": "e8393e21246b093594b5c4680f15f916484acea4e3a1467abd4addc7c08eeb05",
+    "universe_resource_index.py": "e23bd85102f180533015f3e2beeca9d295308599bf5111348afbacb0b39c81e0",
+    "qa_node_role_gate.py": "8351fbcb470f79b304b3a33398ed58602ba1388273e570910e711357d3825976",
+    "agent_bridge.py": "f7478f3b744cc7555e28b67259f702c376ede5839fdc6d75ec1de0ccd7776005",
+    "agent_implementation_evidence_gate.py": "0fbf09270b02315094da15bdb565ce54d7e7e276e87ac07c9241dd1613ccd3d9",
+    "launch3_delivery_gate.py": "519eca95a713750fa13be8250d8d444425d98b684421c1f03c121e76ee260756",
+    "agent_execution_dag.py": "29c407b67408933e01a60273868ba36e00bd7fb9e6cea54cdf7bd62dacc52e21",
+    "agent_model_constellation.py": "15dbe748316771b169883a04b70df8905ba96ff77b15ef07552b2ce7dc944a4d",
+    "repo_dag.py": "6aa69f38935a9b09adc6a5231168c26742b43686346af13979ec064fbc95a3dc",
+    "repo_checkout_integrity.py": "3a31a28f41d629555d4d7523c7a3d0708af81cc8413283a6b525f748e2f2b88c",
+    "plugin_manifest.py": "e6d46a38d3e87e841eb649e613e57bacd383c65e309fbc5485a9fa9a6fe6cd81",
     "dev_multilang_orchestrate.py": "1a4caf649fb5843da8a0dd62ad3cef3b5c21e6e85a6778190b756b5b8ba17b88",
     "agent_cli_probe.py": "970e563f8cf6af40e3ae6acbfaef7a8a6e6250b49d002ded1b24b08c91ba2c90",
     "notion_chat_room.py": "0c95a2c9682fe510b30c945b22d43d3e615b3cf1d5046e8534a05519cc428f55",
     "promo_idea_capture.py": "bf762db17aa2ff5264132c685efc968ecfabdde232e87c210771768838cb9268",
     "agent_cli_route.py": "76076f4f775ac958afec640e34662f0b8459adeeaae1afb688476b4dddcd5614",
     "automation_calendar_lead.py": "cb34f668a1b3632229aba45dfc25cc102dc8a20b33cd57c05d70dc8912439f1f",
-    "automation_priority.py": "ebe980b16a4c360e00320de22ab66887a57d00f6da44263466ef028d31b1db9c",
+    "automation_priority.py": "157b0657a92362780b6970723e2665128c3553805ba9f9f23480e10315da43fb",
     "automation_secondary.py": "fec696726f303cc738f232d12100d67585237cbfa3bb2e35395f99c27366df5c",
+    "agent_dispatch_status.py": "67ed20d9eca7e17d7fffbcc77e2cd6bfc0d6b8db41153229df72af5e61dee58b",
+    "agent_catalog_refresh.py": "8ceff9249bc94d3eb46e9d4ec56f8ffef8eeee8ce82e8fdcfdad4ee2a3ea02e3",
+    "debug_node_replay.py": "d1b16b09a202df1476e8189b8b593d57016da355650f066080f14c702dc1bcee",
+    "repo_snapshot_delta.py": "e8516ce0f6c62f40633f3f5edb973ddaf8254db82e354db735eac8fb55b6035c",
+    "launch_phase1.py": "79463594686f6a7f6bbab363d1af3669018074749db9b5040910b49dc4f5ab3f",
+    "launch_phase2a.py": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c",
+    "launch_phase2b.py": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b",
+    "launch_eta_progress.py": "39219869ce02223cbc6df233b50e5897c02281b26d61c2b94a3645f82f60aeb6",
+    "launch_meta_nudge.py": "fa7741f12aff1f2242abfd62bf9e7a1a54e487fd5a41a7827ea42e10fa8b6021",
+    "launch_integration_gate.py": "d1cd7637e41561c3b2602dc55fe4f1cd640997ff5a7ea13d53decd2205fc31f3",
+    "launch_native_pin_gate.py": "f90ba933cdf95b196fa84a6dd34e7f4ec6bcde4787b8edd1a2f4d0ac5fefc66d",
+    "launch_qa_aggregate.py": "04850b831d0216d2471371227027725e8473520c740830b25b8e5d4c0ab1cd69",
+    "community_reply.py": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711",
+    "launch_publish.py": "2d2328208e6c6a6fc4bb2e5883fd9e477e88f390d55a5e601727022643c2d881"
 }
 
 def automation_registry():
     import types
-    nodes={}
+    nodes={}; verified=[]
+    # Verify every registered source before executing any module. Explicitly
+    # resolve already loaded pinned sibling modules; never add an unpinned
+    # directory to sys.path. Restore prior module bindings after registration.
     for name,pin in AUTOMATION_PINS.items():
         file=ROOT/"src"/"cli"/name
         try:
@@ -47,12 +76,23 @@ def automation_registry():
         except (OSError,UnicodeError):
             fail("INTEGRITY","Cannot read pinned automation source")
         if sha(source)!=pin: fail("INTEGRITY","Automation source SHA-256 mismatch")
-        module=types.ModuleType(name.removesuffix(".py"))
-        module.__file__=str(file)
-        exec(compile(source,str(file),"exec"),module.__dict__)
-        for node_id in module.IDS:
-            if not isinstance(node_id,str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{1,120}\.v1",node_id) or node_id in nodes: fail("INTEGRITY","Duplicate or invalid automation node ID")
-            nodes[node_id]=(module,pin)
+        verified.append((name,pin,file,source))
+    saved={}
+    try:
+        for name,pin,file,source in verified:
+            module=types.ModuleType(name.removesuffix(".py"))
+            module.__file__=str(file)
+            key=module.__name__
+            saved[key]=(key in sys.modules,sys.modules.get(key))
+            sys.modules[key]=module
+            exec(compile(source,str(file),"exec"),module.__dict__)
+            for node_id in module.IDS:
+                if not isinstance(node_id,str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{1,120}\.v1",node_id) or node_id in nodes: fail("INTEGRITY","Duplicate or invalid automation node ID")
+                nodes[node_id]=(module,pin)
+    finally:
+        for key,(present,previous) in saved.items():
+            if present:sys.modules[key]=previous
+            else:sys.modules.pop(key,None)
     return nodes
 
 def describe_automation(node_id,entry):
@@ -345,6 +385,19 @@ def run_with_workflow(node_id,data,backend,workflow):
 
 
 
+def plugin_host_command(args):
+    """Local host execution is explicit and never a pure graph operation."""
+    host = ROOT / "src/cli/plugin_host.py"
+    if host.is_symlink() or not host.is_file() or sha(host.read_bytes()) != "e31ba4968e875db55941fc877179245d209735c70933af224df8cb5923f6a25c":
+        fail("INTEGRITY", "Pinned plugin host unavailable or changed; use an extracted trusted checkout")
+    rest = list(args[1:])
+    if args[0] == "install":
+        if len(rest) < 2 or rest[0] != "--state-dir":
+            fail("USAGE", "nol install --state-dir DIR --manifest FILE --pin SHA --trust-unsigned-local --grant TOOL")
+        rest[2:2] = ["attach"]
+    return subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", str(host), *rest], check=False).returncode
+
+
 def main(args):
     if args == ["list"]:
         return dict(registry_sha256=PIN, universe=UNIVERSE, nodes=[describe(n) for n in registry()])
@@ -375,7 +428,13 @@ def main(args):
         if len(set(extras[::2]))==len(extras[::2]) and set(extras[::2])<={"--workflow","--backend"}:
             opts=dict(zip(extras[::2],extras[1::2]))
             backend=opts.get("--backend","python")
-            data=parse_json(args[3])
+            if args[3]=="-":
+                try:
+                    raw=sys.stdin.buffer.read(2_000_001)
+                    if len(raw)>2_000_000: fail("JSON","Input too large")
+                    data=parse_json(raw.decode("utf-8","strict"))
+                except UnicodeError: fail("JSON","Input must be valid UTF-8 JSON")
+            else: data=parse_json(args[3])
             if "--workflow" in opts:
                 return run_with_workflow(args[1],data,backend,parse_json(opts["--workflow"]))
             return run(args[1],data,backend)
@@ -393,7 +452,23 @@ def room_invocation(args):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:3] == ["list", "--t15"] or (
+        len(sys.argv) >= 3 and sys.argv[1] in ("run", "inspect") and
+        sys.argv[2] in ["qa.require_4lang_parity.v1","reply.check_nol_offer.v1","launch.channel_media_caps.v1","launch.media_upload_pack.v1","launch.publish_api.v1"]
+    ):
+        sys.path.insert(0, str(ROOT / "src/cli/t15"))
+        from nodes import cli
+        sys.exit(cli(sys.argv[1:]))
+    if sys.argv[1:2] == ['universe.auto_capture.v1']:
+        sys.path.insert(0, str(ROOT / 'src/cli/auto_capture'))
+        from capture import cli
+        cli(sys.argv[2:])
+        sys.exit(0)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="strict")
     try:
+        if sys.argv[1:2] and sys.argv[1] in ("plugin", "install"):
+            raise SystemExit(plugin_host_command(sys.argv[1:]))
         result=main(sys.argv[1:])
         print(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
         if isinstance(result,dict) and result.get("node_id")=="notion.chat_room.v1" and result.get("result",{}).get("value",{}).get("quiet") is True:

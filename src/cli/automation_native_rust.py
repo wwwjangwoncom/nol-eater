@@ -11,8 +11,8 @@ CRATE=ROOT/"src/cli/native/automation-rust"
 BIN=ROOT/"src/cli/native/bin"
 SUPPORTED_IDS=frozenset(("notion.poll_diff.v1","radar.metrics_diff.v1","mail.triage_filter.v1","slack.thread_diff.v1",
     "daily.midnight_stats.v1","deals.board_html.v1","briefing.rank_pack.v1","customs.shipment_verify.v1",
-    "calendar.event_check.v1","patec.lead_filter.v1","patec.outro_contact_check.v1","notion.chat_room.v1","promo.idea_capture.v1"))
-SOURCE_PINS={'Cargo.toml': 'e76238d5e6a49795b637e5a0b1c34abbe9ad4f506ff569dedfb5c26e3fffedb6', 'Cargo.lock': '2edd178a27664b6a951afdd5f29c479949631f57c075d1c1d81635c6c1dfa816', 'src/main.rs': '1fe60a175f234ba509ae90558811f03041c9c890e4bb73387ac68b845f1f4862', 'src/casefold.rs': 'a4dca46c87046a57696e590add22ab64a4a8de542c7dfcc3a6e18024b5bd2529', 'src/notion_room.rs': 'd7a0c184cc9e7b5655403632e7e1a734367ba22b891802769b93de3a76f60a57', 'src/promo_idea.rs': '6226befa1fa316c6fa7acacddd2b0d29e6317f265001d729de5b9883d8b740c7'}
+    "calendar.event_check.v1","patec.lead_filter.v1","patec.outro_contact_check.v1","notion.chat_room.v1","promo.idea_capture.v1","social.text_weight_check.v1","promo.publish_pack.v1"))
+SOURCE_PINS={'Cargo.toml': 'e76238d5e6a49795b637e5a0b1c34abbe9ad4f506ff569dedfb5c26e3fffedb6', 'Cargo.lock': '2edd178a27664b6a951afdd5f29c479949631f57c075d1c1d81635c6c1dfa816', 'src/main.rs': 'c012b8226c490bdec4ecdba999aef10a5ae5676b936e8503af9e2430b9618810', 'src/casefold.rs': 'a4dca46c87046a57696e590add22ab64a4a8de542c7dfcc3a6e18024b5bd2529', 'src/notion_room.rs': 'd7a0c184cc9e7b5655403632e7e1a734367ba22b891802769b93de3a76f60a57', 'src/promo_idea.rs': '6226befa1fa316c6fa7acacddd2b0d29e6317f265001d729de5b9883d8b740c7', 'src/launch_phase1.rs': '2bec7a1642742701f580804929d667d018dfc427ff769ff3921e80d51bff57d4', 'src/launch_publish.rs': '48dae7db48b2f66bc0d223353fc92976abd0251d466c7ad319f8046292142555'}
 
 class RustAutomationError(ValueError):
     def __init__(self,code,message):

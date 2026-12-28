@@ -1,0 +1,12 @@
+{
+  "readme_url": "https://raw.githubusercontent.com/example/project/main/README.md",
+  "evidence": {
+    "url": "https://raw.githubusercontent.com/example/project/main/README.md",
+    "status": 200,
+    "body": "Preserve me.\n<!-- NOL-LAUNCH:START -->\nold\n<!-- NOL-LAUNCH:END -->\nPreserve too.\n",
+    "body_sha256": "13fb47249a454d4149a2997400d087f7b4f970ab0630cc29de786a278f3ee39c"
+  },
+  "slogan": "Let AI click once too.",
+  "version": "v1.0",
+  "link": "https://github.com/example/project"
+}

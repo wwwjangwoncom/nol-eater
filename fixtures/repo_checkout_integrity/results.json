@@ -1,0 +1,111 @@
+{
+  "scenarios": 21,
+  "checks": 42,
+  "rows": [
+    {
+      "name": "actual_lf_clone",
+      "sha256": "2c3fc82b5c6e0b4f3f63ae403a9acdec3044d1fb86123ff717d20808205cbbae",
+      "status": "RAW_MATCH"
+    },
+    {
+      "name": "actual_crlf_clone",
+      "sha256": "47f8d535334d3707ef0fae72d37e33c3cfee855240ba1452ac59608b1e8f5fee",
+      "status": "LINE_ENDING_ONLY"
+    },
+    {
+      "name": "actual_non_eol_edit",
+      "sha256": "039d5c91a5836969c6c7aac8a12ffc245a550f1f817e5bed5ae5d9abd3c6e621",
+      "status": "HOLD"
+    },
+    {
+      "name": "actual_bare_cr",
+      "sha256": "5edbd6cadc14e374c745170456554fdaf4401e1239caf6f6de9dd9412b1187df",
+      "status": "HOLD"
+    },
+    {
+      "name": "actual_missing",
+      "sha256": "a0fc50067ae80e9718968cd91e491a136c22436676840ea1af1631c688b742b8",
+      "status": "HOLD"
+    },
+    {
+      "name": "actual_symlink_git_mode",
+      "sha256": "316d6b1795206e5ec3a1ac14334718045da2cbfbcc04a292479128a28c7d4d56",
+      "status": "HOLD"
+    },
+    {
+      "name": "unknown_autocrlf",
+      "sha256": "790daf8d884653c34cbe786d8b53a38d6eea047b8d8732beb9454b4db60281ac",
+      "status": "RAW_MATCH"
+    },
+    {
+      "name": "unknown_eol",
+      "sha256": "7f6d476f72d89686f1f072fcc535b0eb258611ac732a709db78cc6a234053795",
+      "status": "RAW_MATCH"
+    },
+    {
+      "name": "true_config_current_raw",
+      "sha256": "edf9445c3eea0f63a53aadb236a366fbd4b69b9114dcb9c7702a56378f1a35d1",
+      "status": "RAW_MATCH"
+    },
+    {
+      "name": "unverified_source",
+      "sha256": "45c00dc8ac910089bdd27a38e57146a01e70ab14c913df3267e800c953dbcbe1",
+      "status": "HOLD"
+    },
+    {
+      "name": "wrong_commit",
+      "sha256": "bcc58c7ebbd99340328aefa34acea67e1dd355e6e718f6285015f392ab18d9a1",
+      "status": "HOLD"
+    },
+    {
+      "name": "wrong_pin",
+      "sha256": "55d2de06cede4db1951dcf2d08b62071f6de4086bb4ce27c3463b7aa616beb3f",
+      "status": "HOLD"
+    },
+    {
+      "name": "bad_receipt",
+      "sha256": "0895c77439ee9e7b374eefb9f3a8efdb0ca0fac1dd2f61cbce1e4123567b1a21",
+      "status": "HOLD"
+    },
+    {
+      "name": "supplied_symlink_metadata",
+      "sha256": "a0fc50067ae80e9718968cd91e491a136c22436676840ea1af1631c688b742b8",
+      "status": "HOLD"
+    },
+    {
+      "name": "traversal",
+      "sha256": null,
+      "status": "INVALID"
+    },
+    {
+      "name": "absolute_path",
+      "sha256": null,
+      "status": "INVALID"
+    },
+    {
+      "name": "git_admin_path",
+      "sha256": null,
+      "status": "INVALID"
+    },
+    {
+      "name": "duplicate",
+      "sha256": null,
+      "status": "INVALID"
+    },
+    {
+      "name": "wrong_normalized_hash",
+      "sha256": "0c009dae8b7fea12a2020d75c855db43af5abf865d457544b3aea0b9e14177fc",
+      "status": "HOLD"
+    },
+    {
+      "name": "bare_cr_claim",
+      "sha256": "0c009dae8b7fea12a2020d75c855db43af5abf865d457544b3aea0b9e14177fc",
+      "status": "HOLD"
+    },
+    {
+      "name": "false_normalization_size",
+      "sha256": null,
+      "status": "INVALID"
+    }
+  ]
+}

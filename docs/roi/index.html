@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NOL-EATER ROI Calculator · Let AI click once too.">
+  <meta property="og:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:image" content="../social/brand/og-04-roi.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NOL-EATER ROI Calculator · Let AI click once too.">
+  <meta name="twitter:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta name="twitter:image" content="../social/brand/og-04-roi.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>NOL-EATER · Cost &amp; Token ROI Calculator</title>
+  <link rel="stylesheet" href="../studio_shared.css">
+  <link rel="stylesheet" href="roi.css">
+</head>
+<body>
+  <header class="studio-header">
+    <a href="../index.html" class="studio-brand" aria-label="NOL-EATER home">NOL<span> / </span>EATER</a>
+    <nav class="studio-nav" aria-label="Primary navigation">
+      <a href="../index.html">Landing</a>
+      <a href="../demo/index.html">Demo v3</a>
+      <a href="../guide/index.html">Guide</a>
+      <a href="../hub/index.html">nol-hub</a>
+      <a href="../replay/index.html">Replay</a>
+      <a href="index.html" aria-current="page">ROI</a>
+      <a href="../benchmarks/index.html">Benchmarks</a>
+      <a href="../deck/index.html">Deck</a>
+    </nav>
+    <div class="studio-utils">
+      <button id="btnLang" type="button" class="util-btn" aria-label="Toggle language EN / KR">EN</button>
+      <button id="btnContrast" type="button" class="util-btn" aria-label="Toggle high contrast mode">HC</button>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <p class="eyebrow" data-i18n="eyebrow">AGENT TOKEN &amp; API COST SIMULATOR</p>
+    <h1 data-i18n="title">Cost / Token ROI Calculator</h1>
+    <p class="lead" data-i18n="lead">Enter your team size, daily agent calls, and monthly LLM API spend to calculate projected savings by deterministic reuse rate and time to break even. Model assumptions are transparent and editable.</p>
+
+    <section class="roi-grid">
+      <form class="card roi-form" aria-label="ROI input parameters">
+        <div class="field">
+          <div class="field-head"><label for="teamSize" data-i18n="teamLabel">Team Size (engineers)</label><strong id="teamVal">12</strong></div>
+          <input id="teamSize" type="range" min="1" max="200" value="12" step="1">
+        </div>
+
+        <div class="field">
+          <div class="field-head"><label for="dailyCalls" data-i18n="callsLabel">Agent Calls / Dev / Day</label><strong id="callsVal">80</strong></div>
+          <input id="dailyCalls" type="range" min="10" max="1000" value="80" step="10">
+        </div>
+
+        <div class="field">
+          <div class="field-head"><label for="monthlySpend" data-i18n="spendLabel">Monthly LLM API Spend ($)</label><strong id="spendVal">$6,000</strong></div>
+          <input id="monthlySpend" type="range" min="200" max="100000" value="6000" step="200">
+        </div>
+
+        <div class="field">
+          <div class="field-head"><label for="reuseRate" data-i18n="reuseLabel">Deterministic Reuse Rate (%)</label><strong id="reuseVal">90.0%</strong></div>
+          <input id="reuseRate" type="range" min="30" max="99.8" value="90" step="0.2">
+          <div class="preset-row">
+            <button type="button" class="util-btn preset-btn" data-reuse="70">70%</button>
+            <button type="button" class="util-btn preset-btn" data-reuse="85">85%</button>
+            <button type="button" class="util-btn preset-btn" data-reuse="95">95%</button>
+            <button type="button" class="util-btn preset-btn" data-reuse="99.8">99.8% (1K-DAG)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><label for="setupCost" data-i18n="setupLabel">One-Time Graph Wiring Cost ($)</label><strong id="setupVal">$1,500</strong></div>
+          <input id="setupCost" type="range" min="200" max="20000" value="1500" step="100">
+        </div>
+      </form>
+
+      <div class="roi-results">
+        <div class="kpi-grid">
+          <article class="card kpi">
+            <span class="eyebrow" data-i18n="kpiMonth">MONTHLY SAVINGS</span>
+            <strong id="outMonthly" class="kpi-val cyan">$5,400</strong>
+            <small id="outRemain" class="kpi-sub">Residual spend: $600/mo</small>
+          </article>
+          <article class="card kpi">
+            <span class="eyebrow" data-i18n="kpiYear">ANNUAL SAVINGS</span>
+            <strong id="outAnnual" class="kpi-val green">$64,800</strong>
+            <small id="outCallsSaved" class="kpi-sub">25,920 calls/mo eliminated</small>
+          </article>
+          <article class="card kpi">
+            <span class="eyebrow" data-i18n="kpiBreakeven">BREAK-EVEN POINT</span>
+            <strong id="outBreakeven" class="kpi-val gold">8.3 days</strong>
+            <small id="outRoi12" class="kpi-sub">12-mo Net ROI: 4,220%</small>
+          </article>
+        </div>
+
+        <article class="card chart-card">
+          <h2 data-i18n="chartTitle">Savings by Reuse Rate &amp; 12-Month Cumulative Payback</h2>
+          <svg id="roiChart" class="roi-svg" viewBox="0 0 720 310" role="img" aria-label="Savings and break-even chart"></svg>
+          <p class="disclaimer" data-i18n="disclaimer">Note: Projection formula = Monthly Spend × Reuse Rate. The 99.8% preset reflects verified v2.0-rc incremental reuse (998/1,000 nodes reused on 1-root mutation); real-world team savings depend on workflow repetition ratio.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <span data-i18n="footer">NOL-EATER ROI Simulator · Client-side math only · 0 external CDNs · </span>
+    <a href="../index.html">Home</a> · <a href="../benchmarks/index.html">Benchmarks</a>
+  </footer>
+
+  <script type="module" src="roi.mjs"></script>
+</body>
+</html>

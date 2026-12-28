@@ -60,6 +60,9 @@ def rest_state(data, required_now=False):
 
 def notion(data):
     fields(data,("rows","seen","speakers"),("now_kst","rest"))
+    now_kst=data.get("now_kst")
+    if now_kst is not None:
+        require(type(now_kst) is str and now_kst.endswith("+09:00"),"now_kst must use +09:00")
     suppressed=rest_state(data)
     speakers=array(data["speakers"],"speakers",100)
     for s in speakers: text(s,"speaker",256)

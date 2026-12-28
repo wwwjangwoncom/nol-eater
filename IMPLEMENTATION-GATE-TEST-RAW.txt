@@ -1,0 +1,12 @@
+test_applied_path_diff_tamper (test_agent_implementation_evidence_gate.EvidenceGateTests.test_applied_path_diff_tamper) ... ok
+test_catalog_dag_quota_scope (test_agent_implementation_evidence_gate.EvidenceGateTests.test_catalog_dag_quota_scope) ... ok
+test_exact_valid_and_float_cli (test_agent_implementation_evidence_gate.EvidenceGateTests.test_exact_valid_and_float_cli) ... ok
+test_independent_coverage (test_agent_implementation_evidence_gate.EvidenceGateTests.test_independent_coverage) ... ok
+test_manual_review_and_missing (test_agent_implementation_evidence_gate.EvidenceGateTests.test_manual_review_and_missing) ... ok
+test_provider_mismatch_and_no_code (test_agent_implementation_evidence_gate.EvidenceGateTests.test_provider_mismatch_and_no_code) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.042s
+
+OK
+valid_semantic_receipt={"evidence_scope": "Caller-supplied attestations only. Execution and actual quota reservation are unauthenticated.", "evidence_sha256": "c66d7b4ceecc056f515a6936c3fb9283a0f2b9273f8a5351a15f94c250772ce5", "external_actions": 0, "extra_llm_calls": 0, "label": "CLI_IMPLEMENTATION_VERIFIED", "next_action": {"advisory_only": true, "retry_authorized": false, "route": null}, "node": "agent.implementation_evidence_gate.v1", "reason_codes": [], "result_sha256": "20d5c3463bc88664750cdd5f08974bab7f0c6876d12a283aa590ca8774e185be", "status": "CLI_IMPLEMENTATION_VERIFIED", "verified_cli_implementation": true, "verified_evidence": {"applied_diff_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "catalog_sha256": "e896b8a62149bfbd024d198be1718528c38b3c93648e1ef2a7b15f35ba2054e0", "dag_sha256": "1b26673d199210e182f787a9c0faad1c7427959fdf71aa507986d44d280ff956", "independent_test_receipt_sha256": "3360bf46695b247db51ceb04dda21eb97bd94b3f9168942f9da6f5e32bc459b6", "provider_receipt_sha256": "93f3ea97474bf10e4967350e335cb484038c3105d22a31195cc4a53f7ebfc471"}}

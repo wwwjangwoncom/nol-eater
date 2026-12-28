@@ -1,0 +1,107 @@
+.timeline-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 220px;
+}
+.play-group {
+  display: flex;
+  gap: 8px;
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#stepSlider {
+  width: 100%;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+.step-ticks {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  font: 600 11.5px "Consolas", monospace;
+  color: var(--muted);
+}
+.step-ticks span.active { color: var(--cyan); }
+
+.replay-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.dag-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.diff-svg {
+  width: 100%;
+  height: auto;
+  background: #060e1a;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: block;
+}
+
+.fault-banner {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font: 600 13px "Consolas", monospace;
+  border: 1px solid var(--border);
+  background: #081322;
+}
+.fault-banner.ok { border-color: #26604b; color: var(--green); background: #09201a; }
+.fault-banner.fault { border-color: #6f2d38; color: var(--red); background: #260d14; }
+
+.diff-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+.diff-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #071220;
+  font: 12px/1.45 "Consolas", monospace;
+}
+.diff-item.match { border-left: 4px solid var(--green); }
+.diff-item.diverge { border-left: 4px solid var(--red); background: #1d0c12; }
+.diff-item.pending { border-left: 4px solid var(--gold); opacity: 0.72; }
+.diff-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.diff-shas { color: var(--muted); word-break: break-all; }
+
+@media (max-width: 960px) {
+  .replay-grid { grid-template-columns: 1fr; }
+  .step-ticks { grid-template-columns: repeat(3, 1fr); }
+}

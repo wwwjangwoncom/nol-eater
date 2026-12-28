@@ -1,0 +1,25 @@
+{
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "low",
+  "exit": 0,
+  "elapsed_s": 22.713,
+  "response": [
+    "1. **`repo.graph_index.v1`: inventory separately from executable graph.** Record normalized relative path, language, byte SHA-256, declared dependency paths, parser/grammar version, and per-file status. Define a versioned, restricted grammar for Python/JS/Rust/C++; accept only enumerated numeric expressions and dependency forms. Parse actual bytes without executing source. Unknown syntax/imports, undeclared references, missing dependencies, or cycles \u2192 **HOLD**. For arbitrary repositories, permit read-only inventory, but mark graph completeness **HOLD** when manifests are missing or dependency languages are unsupported. Claim only restricted-grammar evaluation.\n\n2. **`build.incremental_dag.v1`: deterministic, bounded evaluation.** Freeze an input snapshot containing the complete path/hash inventory, manifests, graph, grammar version, and evaluator configuration; evaluate those exact bytes. Use a stable topological order, checked integer arithmetic, canonical artifact encoding, and explicit limits on file size, graph size, expression depth, operations, and artifact size. Each node computes from its parsed numeric source and declared dependency artifacts. No runtime LLM, source execution, network, subprocesses, or external operations.\n\n3. **Make cache reuse verifiable.** Derive each key from a domain-separated canonical encoding of evaluator/schema versions, arithmetic configuration, normalized node identity, source-byte hash, dependency identities, and dependency artifact hashes. Bind entries to their key and verify artifact bytes against the recorded digest before reuse; publish atomically only after successful validation. Corrupt or inconsistent entries must trigger recomputation or **HOLD**. A digest stored beside an artifact cannot establish authenticity against a malicious writer: require a trusted cache boundary or authenticated metadata, otherwise recompute.\n\n4. **Handle deletion and graph changes explicitly.** Compare old/new inventories and dependency edges. Invalidate changed, added, deleted, and edge-modified nodes plus their **transitive consumers**, traversing both old and new reverse graphs. Remove deleted nodes from the active manifest; never resurrect them from cache. A surviving reference to a deleted node \u2192 **HOLD**. Publish a fresh output manifest containing exactly the current nodes, and hash that canonical manifest with its artifact digests so stale files cannot contaminate results.\n\n5. **Require reproducible evidence and negative tests.** Use at least 512 actual synthetic files spanning all four languages. For at least three distinct edits, compare an incremental run with an independent empty-cache cold run of the same resulting snapshot; require identical fresh output SHA-256 and report executed-node sets. Exercise leaf/shared-dependency edits, dependency-edge changes, deletion, and rename. Negative cases: hidden imports, unsupported syntax, missing manifests, cycles, overflow, path escape/case collision, mid-build mutation, truncated/tampered cache entries, and stale deleted artifacts. Any failed validation blocks publication with **HOLD**."
+  ],
+  "usage": {
+    "input_tokens": 17595,
+    "cached_input_tokens": 10496,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 583,
+    "reasoning_output_tokens": 0
+  },
+  "auth_chatgpt": true,
+  "api_key_absent": true,
+  "actual_model": true,
+  "tool_calls": 0,
+  "overage_disabled_readback": null,
+  "quota_before": {
+    "primary_remaining_bp": 10000,
+    "weekly_remaining_bp": 9300
+  }
+}

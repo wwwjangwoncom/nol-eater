@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NOL-EATER Guide · Let AI click once too.">
+  <meta property="og:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:image" content="../social/brand/og-02-guide.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NOL-EATER Guide · Let AI click once too.">
+  <meta name="twitter:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta name="twitter:image" content="../social/brand/og-02-guide.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>NOL-EATER · Interactive Guide &amp; Docs</title>
+  <link rel="stylesheet" href="../studio_shared.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header class="studio-header">
+    <a href="../index.html" class="studio-brand" aria-label="NOL-EATER home">NOL<span> / </span>EATER</a>
+    <nav class="studio-nav" aria-label="Primary navigation">
+      <a href="../index.html">Landing</a>
+      <a href="../demo/index.html">Demo v3</a>
+      <a href="index.html" aria-current="page">Guide</a>
+      <a href="../hub/index.html">nol-hub</a>
+      <a href="../roi/index.html">ROI</a>
+      <a href="../benchmarks/index.html">Benchmarks</a>
+      <a href="../deck/index.html">Deck</a>
+    </nav>
+    <div class="studio-utils">
+      <button id="btnLang" type="button" class="util-btn" aria-label="Toggle language EN / KR">EN</button>
+      <button id="btnContrast" type="button" class="util-btn" aria-label="Toggle high contrast mode">HC</button>
+    </div>
+  </header>
+
+  <main class="studio-main guide-layout">
+    <aside class="guide-sidebar card" aria-label="Documentation sections">
+      <div class="search-box">
+        <label for="guideSearch" class="eyebrow" data-i18n="searchLabel">LIVE DOCS SEARCH</label>
+        <input id="guideSearch" class="input" type="search" placeholder="Search CLI, MCP, P-256, SHA..." aria-label="Search documentation">
+        <div id="searchMeta" class="search-meta" aria-live="polite"></div>
+      </div>
+      <nav id="guideToc" class="toc-list" aria-label="Table of contents"></nav>
+    </aside>
+
+    <section class="guide-content">
+      <p class="eyebrow" data-i18n="eyebrow">INTERACTIVE DOCUMENTATION PORTAL</p>
+      <h1 data-i18n="title">NOL-EATER Technical Guide</h1>
+      <p class="lead" data-i18n="lead">5-minute Quickstart, CLI Reference, MCP Stdio Integration, 4-Language Deterministic Architecture, and Security Boundary — verified against v2.0-rc receipts with 0 external CDNs.</p>
+      <div id="guideSections" class="sections-stack"></div>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <span data-i18n="footer">NOL-EATER v2.0-rc · Deterministic Execution Graph · Zero runtime LLM calls · </span>
+    <a href="../index.html">Home</a> · <a href="../demo/index.html">Demo v3</a> · <a href="../hub/index.html">nol-hub</a>
+  </footer>
+
+  <script type="module" src="guide.mjs"></script>
+</body>
+</html>

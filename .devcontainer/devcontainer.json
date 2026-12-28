@@ -1,0 +1,1 @@
+{"name":"nol-v3","build":{"dockerfile":"../Dockerfile","context":".."},"overrideCommand":true}

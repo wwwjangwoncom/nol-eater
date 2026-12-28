@@ -1,0 +1,6 @@
+[package]
+name="nol-sdk"
+version="3.0.0-alpha"
+edition="2021"
+[lib]
+path="lib.rs"

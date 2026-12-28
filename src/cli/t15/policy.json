@@ -1,0 +1,74 @@
+{
+  "nodes": [
+    "qa.require_4lang_parity.v1",
+    "reply.check_nol_offer.v1",
+    "launch.channel_media_caps.v1",
+    "launch.media_upload_pack.v1",
+    "launch.publish_api.v1"
+  ],
+  "channels": {
+    "x": [
+      1920,
+      1080,
+      5242880,
+      280,
+      [
+        "mp4",
+        "png",
+        "gif"
+      ]
+    ],
+    "peerlist": [
+      1200,
+      630,
+      5242880,
+      480,
+      [
+        "png",
+        "gif"
+      ]
+    ],
+    "hashnode": [
+      1600,
+      900,
+      5242880,
+      0,
+      [
+        "png",
+        "gif"
+      ]
+    ],
+    "youtube": [
+      1920,
+      1080,
+      134217728,
+      5000,
+      [
+        "mp4"
+      ]
+    ],
+    "github_discussions": [
+      1920,
+      1080,
+      10485760,
+      0,
+      [
+        "mp4",
+        "png",
+        "gif"
+      ]
+    ],
+    "github_profile_readme": [
+      1600,
+      900,
+      5242880,
+      0,
+      [
+        "png",
+        "gif"
+      ]
+    ]
+  },
+  "github": "mutation Create($input: CreateDiscussionInput!) { createDiscussion(input: $input) { discussion { id url } } }",
+  "hashnode": "mutation Publish($input: PublishPostInput!) { publishPost(input: $input) { post { id url } } }"
+}

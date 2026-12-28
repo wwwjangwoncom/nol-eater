@@ -1,0 +1,31 @@
+{
+  "base_commit": "05c6618265e5f4c2ce4f5e46fb8c19409eaca5aa",
+  "nodes": [
+    {
+      "id": "repo.graph_index.v1",
+      "verified_backends": [
+        "python",
+        "javascript"
+      ],
+      "rust_cpp": "HOLD"
+    },
+    {
+      "id": "build.incremental_dag.v1",
+      "verified_backends": [
+        "python",
+        "javascript"
+      ],
+      "rust_cpp": "HOLD"
+    }
+  ],
+  "automation_pins": {
+    "python": {
+      "repo_dag.py": "6aa69f38935a9b09adc6a5231168c26742b43686346af13979ec064fbc95a3dc"
+    },
+    "javascript": {
+      "repo_dag.mjs": "597c3781759b3f77362d2b2fd3bc81169d021c04834938716897dd630df1730f"
+    }
+  },
+  "input_route": "bounded source rows; host actual filesystem snapshot explicit",
+  "registry_files_not_modified": true
+}

@@ -8,8 +8,8 @@ NATIVE=ROOT/"src/cli/native"
 BIN=NATIVE/"bin"
 SUPPORTED_IDS=frozenset(("notion.poll_diff.v1","radar.metrics_diff.v1","mail.triage_filter.v1","slack.thread_diff.v1",
     "daily.midnight_stats.v1","deals.board_html.v1","briefing.rank_pack.v1","customs.shipment_verify.v1",
-    "calendar.event_check.v1","patec.lead_filter.v1","patec.outro_contact_check.v1","notion.chat_room.v1","promo.idea_capture.v1"))
-SOURCE_PINS={"automation_cpp.cpp":"248962a74d31106268e3bb3bbcbf4dd2d3b23ff3f43c14c7371fb60fcf286e90"}
+    "calendar.event_check.v1","patec.lead_filter.v1","patec.outro_contact_check.v1","notion.chat_room.v1","promo.idea_capture.v1","social.text_weight_check.v1","promo.publish_pack.v1"))
+SOURCE_PINS={'automation_cpp.cpp': '5a9cd193373370167a2f824e3231326ac5e498e94db939d96fbceefbd2150a9d', 'launch_phase1.hpp': 'f9ca2e0321265bda8e689286f176c0f18c87a4ba4fa82ca8f8bacdc1aecb3eaf', 'launch_publish.hpp': '59c1c45d73ee8c2a2753c0113d8a3e6cd88e9693e649e74b174bc08668999033'}
 class CppAutomationError(ValueError):
     def __init__(self,code,message):
         super().__init__(message);self.code=code

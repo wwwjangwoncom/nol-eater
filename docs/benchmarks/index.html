@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NOL-EATER Benchmarks · Let AI click once too.">
+  <meta property="og:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta property="og:image" content="../social/brand/og-05-benchmarks.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NOL-EATER Benchmarks · Let AI click once too.">
+  <meta name="twitter:description" content="Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust &amp; C++.">
+  <meta name="twitter:image" content="../social/brand/og-05-benchmarks.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>NOL-EATER · Verified Benchmarks Dashboard</title>
+  <link rel="stylesheet" href="../studio_shared.css">
+  <link rel="stylesheet" href="benchmarks.css">
+</head>
+<body>
+  <header class="studio-header">
+    <a href="../index.html" class="studio-brand" aria-label="NOL-EATER home">NOL<span> / </span>EATER</a>
+    <nav class="studio-nav" aria-label="Primary navigation">
+      <a href="../index.html">Landing</a>
+      <a href="../demo/index.html">Demo v3</a>
+      <a href="../guide/index.html">Guide</a>
+      <a href="../hub/index.html">nol-hub</a>
+      <a href="../replay/index.html">Replay</a>
+      <a href="../roi/index.html">ROI</a>
+      <a href="index.html" aria-current="page">Benchmarks</a>
+      <a href="../deck/index.html">Deck</a>
+    </nav>
+    <div class="studio-utils">
+      <button id="btnLang" type="button" class="util-btn" aria-label="Toggle language EN / KR">EN</button>
+      <button id="btnContrast" type="button" class="util-btn" aria-label="Toggle high contrast mode">HC</button>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <p class="eyebrow" data-i18n="eyebrow">RAW MEASURED JSON RECEIPTS · ZERO SYNTHETIC CHARTS</p>
+    <h1 data-i18n="title">4-Language Benchmark Visualization Dashboard</h1>
+    <p class="lead" data-i18n="lead">Loaded live from <code>bench_v2_rc.json</code> (30 cold/warm pairs per runtime on a 1,000-node / 10,000-edge DAG, including CLI process startup) plus verified 99.8% incremental reuse receipts.</p>
+
+    <section class="bench-kpis">
+      <article class="card"><span class="eyebrow">END-TO-END SPEEDUP</span><strong class="big cyan">5,580%</strong><p class="sub">22.91s vs 0.40s · runtime LLM 0</p></article>
+      <article class="card"><span class="eyebrow">INCREMENTAL DAG REUSE</span><strong class="big green">99.8%</strong><p class="sub">998 / 1,000 nodes reused on 1-root edit</p></article>
+      <article class="card"><span class="eyebrow">4-LANGUAGE PARITY</span><strong class="big gold">72 / 72</strong><p class="sub">+ 5,000 fuzz cases (seed 120015), 0 diffs</p></article>
+      <article class="card"><span class="eyebrow">INPUT RECEIPT SHA</span><strong id="inputSha" class="big mono">loading…</strong><p class="sub">bench_v2_rc.json · 30 pairs × 4 langs</p></article>
+    </section>
+
+    <section class="bench-grid">
+      <article class="card">
+        <div class="panel-head">
+          <h2 data-i18n="boxTitle">p50 / p95 / p99 Distribution Boxplot (ms)</h2>
+          <div class="mode-toggle" role="group" aria-label="Cold or Warm mode">
+            <button id="btnWarm" type="button" class="util-btn active">Warm</button>
+            <button id="btnCold" type="button" class="util-btn">Cold</button>
+          </div>
+        </div>
+        <svg id="boxplotSvg" class="chart-svg" viewBox="0 0 680 300" role="img" aria-label="p50 p95 p99 boxplot chart"></svg>
+        <p id="methodNote" class="method-note"></p>
+      </article>
+
+      <article class="card">
+        <h2 data-i18n="barTitle">4-Language 1-File Warm Reuse Latency (ms)</h2>
+        <svg id="barSvg" class="chart-svg" viewBox="0 0 560 220" role="img" aria-label="4-language warm latency bar chart"></svg>
+        <h2 class="mt" data-i18n="reuseTitle">Incremental Reuse Breakdown (1,000-Node DAG)</h2>
+        <svg id="reuseSvg" class="chart-svg" viewBox="0 0 560 150" role="img" aria-label="99.8 percent incremental reuse chart"></svg>
+      </article>
+    </section>
+
+    <section class="card stats-card">
+      <h2 data-i18n="tableTitle">Raw Measured Summary Table (bench_v2_rc.json)</h2>
+      <div class="table-wrap">
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>Runtime</th><th>Mode</th><th>Min (ms)</th><th>p50 (ms)</th><th>p95 (ms)</th><th>p99 (ms)</th><th>Max (ms)</th><th>Stddev</th>
+            </tr>
+          </thead>
+          <tbody id="statsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <span data-i18n="footer">NOL-EATER Benchmarks · Source: verification/v2/bench.json · 0 external CDNs · </span>
+    <a href="../index.html">Home</a> · <a href="../roi/index.html">ROI Calculator</a>
+  </footer>
+
+  <script type="module" src="benchmarks.mjs"></script>
+</body>
+</html>

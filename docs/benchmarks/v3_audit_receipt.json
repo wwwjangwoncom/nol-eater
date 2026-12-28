@@ -1,0 +1,221 @@
+{
+  "timestamp": "2026-12-28T08:42:34.379Z",
+  "p12_i18n": {
+    "passed": 8,
+    "total": 8,
+    "items": [
+      {
+        "page": "landing",
+        "pass": true,
+        "enH1": "Let AI click once too.",
+        "koLang": "ko",
+        "koH1": "Let AI click once too.",
+        "koOverflow": 0,
+        "koBroken": false,
+        "switched": true,
+        "errors": 0
+      },
+      {
+        "page": "demo",
+        "pass": true,
+        "enH1": "One universe. 135 nodes.",
+        "koLang": "ko",
+        "koH1": "One universe. 135 nodes.",
+        "koOverflow": 0,
+        "koBroken": false,
+        "switched": true,
+        "errors": 0
+      },
+      {
+        "page": "guide",
+        "pass": true,
+        "enH1": "NOL-EATER Technical Guide",
+        "koLang": "ko",
+        "koH1": "NOL-EATER 기술 가이드",
+        "koOverflow": 0,
+        "koBroken": false,
+        "switched": true,
+        "errors": 0
+      },
+      {
+        "page": "hub",
+        "pass": true,
+        "enH1": "nol-hub · Deterministic Node Marketplace",
+        "koLang": "ko",
+        "koH1": "nol-hub · 결정론 노드 마켓플레이스",
+        "koOverflow": 0,
+        "koBroken": false,
+        "switched": true,
+        "errors": 0
+      },
+      {
+        "page": "replay",
+        "pass": true,
+        "enH1": "Time-Travel Replay & Execution Diff",
+        "koLang": "ko",
+        "koH1": "실시간 타임트래블 리플레이 & 실행 Diff",
+        "koOverflow": 0,
+        "koBroken": false,
+        "switched": true,
+        "errors": 0
+      },
+      {
+        "page": "roi",
+        "pass": true,
+        "enH1": "Cost / Token ROI Calculator",
+        "koLang": "ko",
+        "koH1": "비용 / 토큰 ROI 계산기",
+        "koOverflow": 0,
+        "koBroken": false,
+        "switched": true,
+        "errors": 0
+      },
+      {
+        "page": "benchmarks",
+        "pass": true,
+        "enH1": "4-Language Benchmark Visualization Dashboard",
+        "koLang": "ko",
+        "koH1": "4언어 비교 벤치마크 시각화 대시보드",
+        "koOverflow": 0,
+        "koBroken": false,
+        "switched": true,
+        "errors": 0
+      },
+      {
+        "page": "deck",
+        "pass": true,
+        "enH1": "NOL-EATER: Let AI click once too.",
+        "koLang": "ko",
+        "koH1": "NOL-EATER: AI도 한 번만 클릭하게 하라.",
+        "koOverflow": 0,
+        "koBroken": false,
+        "switched": true,
+        "errors": 0
+      }
+    ]
+  },
+  "p13_a11y_sec": {
+    "passed": 10,
+    "total": 10,
+    "totalJsBytes": 89701,
+    "jsBudgetOk": true,
+    "items": [
+      {
+        "page": "landing",
+        "pass": true,
+        "hasCsp": true,
+        "externalCdn": 0,
+        "hcOk": true,
+        "hasMain": true,
+        "hasNav": true,
+        "unlabeledBtns": 0,
+        "inlineScripts": 0
+      },
+      {
+        "page": "demo",
+        "pass": true,
+        "hasCsp": true,
+        "externalCdn": 0,
+        "hcOk": true,
+        "hasMain": true,
+        "hasNav": true,
+        "unlabeledBtns": 0,
+        "inlineScripts": 0
+      },
+      {
+        "page": "guide",
+        "pass": true,
+        "hasCsp": true,
+        "externalCdn": 0,
+        "hcOk": true,
+        "hasMain": true,
+        "hasNav": true,
+        "unlabeledBtns": 0,
+        "inlineScripts": 0
+      },
+      {
+        "page": "hub",
+        "pass": true,
+        "hasCsp": true,
+        "externalCdn": 0,
+        "hcOk": true,
+        "hasMain": true,
+        "hasNav": true,
+        "unlabeledBtns": 0,
+        "inlineScripts": 0
+      },
+      {
+        "page": "replay",
+        "pass": true,
+        "hasCsp": true,
+        "externalCdn": 0,
+        "hcOk": true,
+        "hasMain": true,
+        "hasNav": true,
+        "unlabeledBtns": 0,
+        "inlineScripts": 0
+      },
+      {
+        "page": "roi",
+        "pass": true,
+        "hasCsp": true,
+        "externalCdn": 0,
+        "hcOk": true,
+        "hasMain": true,
+        "hasNav": true,
+        "unlabeledBtns": 0,
+        "inlineScripts": 0
+      },
+      {
+        "page": "benchmarks",
+        "pass": true,
+        "hasCsp": true,
+        "externalCdn": 0,
+        "hcOk": true,
+        "hasMain": true,
+        "hasNav": true,
+        "unlabeledBtns": 0,
+        "inlineScripts": 0
+      },
+      {
+        "page": "deck",
+        "pass": true,
+        "hasCsp": true,
+        "externalCdn": 0,
+        "hcOk": true,
+        "hasMain": true,
+        "hasNav": true,
+        "unlabeledBtns": 0,
+        "inlineScripts": 0
+      },
+      {
+        "page": "investor",
+        "pass": true,
+        "hasCsp": true,
+        "externalCdn": 0,
+        "hcOk": true,
+        "hasMain": true,
+        "hasNav": true,
+        "unlabeledBtns": 0,
+        "inlineScripts": 0
+      },
+      {
+        "page": "press",
+        "pass": true,
+        "hasCsp": true,
+        "externalCdn": 0,
+        "hcOk": true,
+        "hasMain": true,
+        "hasNav": true,
+        "unlabeledBtns": 0,
+        "inlineScripts": 0
+      }
+    ]
+  },
+  "p14_viewports": {
+    "passed": 40,
+    "total": 40,
+    "screenshotsDir": "C:\\Users\\bangm\\.gemini\\antigravity\\brain\\717c4d41-27dd-4e8d-81cc-e7a8a0a3074f\\scratch\\v3-screenshots",
+    "failedItems": []
+  }
+}

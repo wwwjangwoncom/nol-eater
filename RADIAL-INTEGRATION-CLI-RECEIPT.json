@@ -1,0 +1,17 @@
+{
+  "error": "print timeout after 1m15s with the turn still in progress; the response is partial",
+  "extra_credits_enabled": false,
+  "finished_reason": "print_timeout",
+  "model": "gemini-4-hydrogen-high",
+  "num_turns": 1,
+  "raw_sha256": "d962ebe53378430586004f5b7c80591760920e6cd93fdf3e2480c9a4ca6abd3a",
+  "scope": "No code returned; completion uncertain; no retry. Integration reused exact previously verified AGY output and radial source.",
+  "status": "ERROR",
+  "usage": {
+    "cache_read_tokens": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "total_tokens": 0
+  }
+}

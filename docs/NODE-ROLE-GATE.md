@@ -1,0 +1,12 @@
+# One-node role gate (preview)
+
+`qa.node_role_gate.v1` checks a bounded caller-supplied descriptor, a declaration, and an explicit review receipt. It does not infer semantics from a node name, count lines of code, execute arbitrary code, prove single responsibility, attest review identity, or authorize effects. `PASS_METADATA` means only the supplied declarations and hash bindings are consistent. Missing or mismatched evidence is `HOLD`; malformed input is SCHEMA.
+
+## Contract
+- `descriptor`: existing registry descriptor with id, source_sha256 and declared boolean capabilities. Additional descriptor metadata is ignored. A descriptor alone (declaration and review null) is HOLD.
+- `declaration` leaf: kind, mode (pure/advisory/host), roles and operations arrays (one unique responsibility and one declared operation), effect (pure/file/network/process/state/env/time/random/llm), capabilities (all eight boolean flags), inputs/outputs (unique name and type). Multiport outputs are allowed; semantic unity must be reviewed, not inferred. A pure leaf has no effects; advisory may describe effects but executes none; host effect has exactly one matching capability and matching descriptor. Mixed effects must be decomposed.
+- Composite: kind, nodes, edges, inputs, outputs. Each child has stable node ID, provided source and expected SHA, supplied identity_verified, gate_status and gate_result_sha256, typed input/output ports. Edges and external boundaries name child ports. Multiple roles across a composite are legitimate. Reject or hold duplicate/dangling edges, incompatible types, multiple drivers, cycles, unbound inputs and absent child approval. Identity and receipt hashes are supplied observations, not independently retrieved or authenticated; a trusted executor should source them from its existing pinned gate results.
+- `review`: status verified/unverified, source_sha256, declaration_sha256 (canonical JSON), evidence_sha256 of external reviewed evidence. The review is caller metadata, not a signature or proof of human/code review. Missing review, unverifiable/mismatched pins, or missing declaration remain HOLD.
+
+## Verification
+`python -B src/tests/test_node_role_gate.py` runs actual source-pinned Python and JavaScript CLI for positive/negative synthetic fixtures and enumerates existing registry descriptors; absent role declaration stays HOLD. No LLM, network or third-party writes. Rust/C++ native ports and actual code semantic proofs are not claimed.

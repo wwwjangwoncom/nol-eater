@@ -1,0 +1,25 @@
+{
+  "title": "Launch **report**",
+  "links": [
+    {
+      "label": "Public repo",
+      "url": "https://github.com/example/project"
+    }
+  ],
+  "screenshots": [
+    {
+      "label": "Actual frame",
+      "path": "assets/proof.png",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "http_evidence": [
+    {
+      "url": "https://github.com/example/project",
+      "status": 200,
+      "body": "Synthetic response",
+      "body_sha256": "ed4658e8160a5f61f758bb9f029d02ce84c71eb32a59dcb3b4a059656ccdd4d1"
+    }
+  ],
+  "notion_data_source_id": "synthetic-source"
+}

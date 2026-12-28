@@ -1,0 +1,155 @@
+{
+  "status": "PASS",
+  "nodes": 14,
+  "actual_cli_calls": 114,
+  "python_js_parity": 14,
+  "growth": {
+    "baseline_count": 90,
+    "current_count": 103,
+    "new_count": 13,
+    "new_inspect_calls": 13,
+    "new_ids": [
+      [
+        "javascript",
+        "agent.bridge.v1"
+      ],
+      [
+        "javascript",
+        "qa.node_role_gate.v1"
+      ],
+      [
+        "javascript",
+        "universe.registry_lod_sync.v1"
+      ],
+      [
+        "python",
+        "agent.bridge.v1"
+      ],
+      [
+        "python",
+        "agent.implementation_evidence_gate.v1"
+      ],
+      [
+        "python",
+        "media.comparison_card.v1"
+      ],
+      [
+        "python",
+        "media.encode_clip_receipt.v1"
+      ],
+      [
+        "python",
+        "media.frame_extract_receipt.v1"
+      ],
+      [
+        "python",
+        "media.ui_capture_receipt.v1"
+      ],
+      [
+        "python",
+        "media.verify_clip.v1"
+      ],
+      [
+        "python",
+        "qa.launch3_delivery_gate.v1"
+      ],
+      [
+        "python",
+        "qa.node_role_gate.v1"
+      ],
+      [
+        "python",
+        "universe.resource_index.v1"
+      ]
+    ]
+  },
+  "actual_growth_inspect_calls": 13,
+  "native": "HOLD",
+  "rows": [
+    {
+      "node_id": "community.reply_fetch.v1",
+      "actual_call_count": 8,
+      "result_sha256": "408d1bd94afa272bb921163e40e12966bb61a18c7097576a6af4136b57d63642",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "dev.native_pin_manifest.v1",
+      "actual_call_count": 8,
+      "result_sha256": "3875d819b03009663a46d30e780f70dc2b600f4672a34fc590c2536ba362d8f6",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "dev.source_pin_manifest.v1",
+      "actual_call_count": 8,
+      "result_sha256": "444e1eecfac20fa4054486b508da776f31c74a2197125395487c3cf6b6b476fe",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "github.profile_readme_sync.v1",
+      "actual_call_count": 8,
+      "result_sha256": "814fd17931dd82afc08c20ef56725baf1d9948e8ce9fce08d2ce214ad03deee7",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "launch.channel_capability_check.v1",
+      "actual_call_count": 8,
+      "result_sha256": "64a68aa59f0deb7a5495ba5eaccb351013e5b937175171c17e287c46cc550999",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "launch.post_monitor.v1",
+      "actual_call_count": 8,
+      "result_sha256": "4a641e6ed0a7b44ffc00f2e9a4c178bff7b48e68b2be58e081b28d4244899651",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "launch.preflight_check.v1",
+      "actual_call_count": 8,
+      "result_sha256": "f3bbf93004351a2a0dc209f278df373f65156ebddad81c9e8bcb8a167545a439",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "launch.report_bundle.v1",
+      "actual_call_count": 8,
+      "result_sha256": "d75154482a7c4dd06c550a00f0897a990d83dc7f9135548cf44bb4f013f2fbcb",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "mail.reply_extract.v1",
+      "actual_call_count": 8,
+      "result_sha256": "8099161d138532c1df0b6bce061ec0c4b671207ab5d3ea5c84473a95dfb0ec99",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "meta.repeat_detect_nudge.v1",
+      "actual_call_count": 8,
+      "result_sha256": "9002a18e17472112bbdba57400b07732d55d38a94ca924517d435e25f8c3cc6e",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "profile.sync_manifest.v1",
+      "actual_call_count": 8,
+      "result_sha256": "4a103dd430b4c90cacddb34a8fc10b1fe471bd235518e0662bef673f8e02a811",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "promo.draft_from_diff.v1",
+      "actual_call_count": 8,
+      "result_sha256": "406ddcbdfcbf5f2868198d8244178a6c44a97f574664e1be2b7bbaa6deca8513",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "qa.test_result_aggregate.v1",
+      "actual_call_count": 8,
+      "result_sha256": "973cd79b05660f4de6af71f3c07136675d109f52e0422d0e3b2b64a03a6c9a09",
+      "verified_reuse": true
+    },
+    {
+      "node_id": "task.eta_progress.v1",
+      "actual_call_count": 8,
+      "result_sha256": "ec7f3629d80a0aea258f230f0c43194b65e00bee7fddcf343fed64c070915832",
+      "verified_reuse": true
+    }
+  ],
+  "runtime_llm_calls": 0
+}

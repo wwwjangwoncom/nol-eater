@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.15)
+project(nol_sdk LANGUAGES CXX)
+add_library(nol_sdk INTERFACE)
+target_include_directories(nol_sdk INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_features(nol_sdk INTERFACE cxx_std_17)
