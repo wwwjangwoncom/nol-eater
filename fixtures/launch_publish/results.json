@@ -1,0 +1,147 @@
+{
+  "scenarios": 28,
+  "checks": 56,
+  "matched": 28,
+  "cases": [
+    {
+      "name": "release_no_readback",
+      "sha256": "19408b640d5505cf10e5db29064e34f2350f9826c5a1cc1265837b6d306c2160",
+      "state": "matching"
+    },
+    {
+      "name": "all_matches",
+      "sha256": "4d4885c678963066bcf35a6f1033c43c0daa91e3dfd918131dcd85b0a45ff316",
+      "state": "matching"
+    },
+    {
+      "name": "bad_receipt",
+      "sha256": "0014a2b61ce02f2d4f5638aa96c53bdeed1e81efe077da8770260b5e42feec2d",
+      "state": "matching"
+    },
+    {
+      "name": "not_anonymous",
+      "sha256": "86cc1c7d7a21861b2bfd1ce5a01cf1c9471448403ba2d7fee3711b3aced78637",
+      "state": "matching"
+    },
+    {
+      "name": "403_permission",
+      "sha256": "226a9f34a3f0fb11da822219e27eddc2e1f86c307473bb4551f108a1d72c84f1",
+      "state": "matching"
+    },
+    {
+      "name": "403_rate_limit",
+      "sha256": "43ae247867dd8afd038144dab930d4ef561a8699964afd878279ca431aee05e4",
+      "state": "matching"
+    },
+    {
+      "name": "403_exhausted",
+      "sha256": "226a9f34a3f0fb11da822219e27eddc2e1f86c307473bb4551f108a1d72c84f1",
+      "state": "matching"
+    },
+    {
+      "name": "404",
+      "sha256": "cbb639774d0db502ef5cc21081a2d049e661a5de09ee4737deb860addbb6bb83",
+      "state": "matching"
+    },
+    {
+      "name": "wrong_commit",
+      "sha256": "2a4d7fa3f95df4f89ecba40583818e5c62d800e3e547cb165fc7b767f5215643",
+      "state": "matching"
+    },
+    {
+      "name": "source_unapproved",
+      "sha256": "070c4a65b9914dd79cf28885885c97f3e316a5a3482b460ca74b8a21324ff688",
+      "state": "matching"
+    },
+    {
+      "name": "duplicate_asset",
+      "sha256": null,
+      "state": "rejected"
+    },
+    {
+      "name": "seven_reviews",
+      "sha256": "58b2acf95e73fc5940dea236724370eafd52115968dd2c17926842cd8203cdf9",
+      "state": "matching"
+    },
+    {
+      "name": "stale_rules",
+      "sha256": "bfbf15f821d15cadc23d10252a2b539f77a2c722f7f45bc0dc4b4141345dd9ff",
+      "state": "matching"
+    },
+    {
+      "name": "blocked_rules",
+      "sha256": "bfbf15f821d15cadc23d10252a2b539f77a2c722f7f45bc0dc4b4141345dd9ff",
+      "state": "matching"
+    },
+    {
+      "name": "unexpected_rule_host",
+      "sha256": "bfbf15f821d15cadc23d10252a2b539f77a2c722f7f45bc0dc4b4141345dd9ff",
+      "state": "matching"
+    },
+    {
+      "name": "unverified_rule_source",
+      "sha256": "bfbf15f821d15cadc23d10252a2b539f77a2c722f7f45bc0dc4b4141345dd9ff",
+      "state": "matching"
+    },
+    {
+      "name": "source_mismatch",
+      "sha256": "05b94f0e21443bb23650528879241bf0fda6cf789904557fad45524496b08c50",
+      "state": "matching"
+    },
+    {
+      "name": "undeclared_link",
+      "sha256": "184e910981576a8b9ffdbd18414d5f63ad1e6da0869032ca0c7e58dca5e59a8d",
+      "state": "matching"
+    },
+    {
+      "name": "unicode_whitespace_url",
+      "sha256": "291219563cfdbb93462a91157693b434c233eff09ae2d63e3a4bd6b326e0b9ca",
+      "state": "matching"
+    },
+    {
+      "name": "unicode_bom_url",
+      "sha256": "7d6aa0768c502afcf810ab2488aefb324e72e55b049a9eb3fd8df1c54c19332d",
+      "state": "matching"
+    },
+    {
+      "name": "unicode",
+      "sha256": "f24018536743e06aac159185e3473cae72c58347d1cd9de3d78e564640665b06",
+      "state": "matching"
+    },
+    {
+      "name": "image_limit",
+      "sha256": "17124a2ea868b17547b18887b27520892e3c8943d90480edca7fa815ce5a19f9",
+      "state": "matching"
+    },
+    {
+      "name": "duplicate_history",
+      "sha256": "db49935b547aee4e7f5f5f2c8cd6a5d030ff1ff8ecc771af3ce84f6b184c7092",
+      "state": "matching"
+    },
+    {
+      "name": "duplicate_link",
+      "sha256": "3bb8548e782b37e1c3ffd280fbafb6796acf1e3043c5378d670852d0f38870d1",
+      "state": "matching"
+    },
+    {
+      "name": "missing_draft",
+      "sha256": "8b8f5951d0f3684b9d11d10c111930f3c60ce9599c6f845b9e24ed2580d755d3",
+      "state": "matching"
+    },
+    {
+      "name": "not_launch_channel",
+      "sha256": null,
+      "state": "rejected"
+    },
+    {
+      "name": "dev_human_only",
+      "sha256": "0e4de2883fcb7fff864440336d65f16a6b0c96e458868afb78a8c21a6cb8fd72",
+      "state": "matching"
+    },
+    {
+      "name": "x_text_limit",
+      "sha256": "00aa7ce726701917dbee02317cfd64d86b2dc3f6d90d6c1c23897ba176ad4344",
+      "state": "matching"
+    }
+  ]
+}

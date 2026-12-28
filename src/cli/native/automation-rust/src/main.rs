@@ -9,6 +9,13 @@ use unicode_normalization::UnicodeNormalization;
 mod casefold;
 mod notion_room;
 mod promo_idea;
+mod launch_phase1;
+mod launch_publish;
+mod launch_phase2b;
+mod launch_phase2a;
+mod launch_meta_nudge;
+mod launch_eta_progress;
+mod launch_qa_aggregate;
 type R<T>=Result<T,String>;
 fn fail<T>(s:&str)->R<T>{Err(s.into())}
 fn check(c:bool,s:&str)->R<()> {if c {Ok(())}else{fail(s)}}
@@ -278,6 +285,15 @@ fn run(id:&str,v:&V)->R<V>{match id{
  "daily.midnight_stats.v1"=>midpoint(v),"deals.board_html.v1"=>deal(v),"briefing.rank_pack.v1"=>briefing(v),"customs.shipment_verify.v1"=>customs(v),"patec.outro_contact_check.v1"=>outro(v),"calendar.event_check.v1"=>calendar(v),"patec.lead_filter.v1"=>leads(v),
  "notion.chat_room.v1"=>notion_room::run(v),
  "promo.idea_capture.v1"=>promo_idea::run(v),
+ "release.asset_pack.v1"|"release.facts_verify.v1"|"social.text_weight_check.v1"|"social.verify_live.v1"=>launch_phase1::run(id,v),
+ "release.github_publish.v1"|"promo.publish_pack.v1"=>launch_publish::run(id,v),
+ "launch.preflight_check.v1"=>launch_phase2b::preflight(v),
+ "launch.channel_capability_check.v1"=>launch_phase2b::capability(v),
+ "launch.post_monitor.v1"=>launch_phase2b::monitor(v),
+ "profile.sync_manifest.v1"|"github.profile_readme_sync.v1"|"launch.report_bundle.v1"|"promo.draft_from_diff.v1"=>launch_phase2a::run(id,v),
+ "meta.repeat_detect_nudge.v1"=>launch_meta_nudge::run(v),
+ "task.eta_progress.v1"=>launch_eta_progress::run(id,v),
+ "qa.test_result_aggregate.v1"=>launch_qa_aggregate::run(v),
  _=>fail("Unknown Rust automation node")
 }}
 // serde_json parses the grammar; this bounded lexical pass additionally rejects

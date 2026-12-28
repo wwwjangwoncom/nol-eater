@@ -1,0 +1,26 @@
+{
+  "stages": [
+    {
+      "id": "a",
+      "depends_on": [],
+      "status": "completed",
+      "actual_ms": 120,
+      "elapsed_ms": null,
+      "history_ms": []
+    },
+    {
+      "id": "b",
+      "depends_on": [
+        "a"
+      ],
+      "status": "pending",
+      "actual_ms": null,
+      "elapsed_ms": null,
+      "history_ms": [
+        100,
+        200,
+        300
+      ]
+    }
+  ]
+}

@@ -22,9 +22,9 @@ WORKFLOW_PIN = "cff7920c98c1dafaac137fb6376bd42c60079873ff6a058fd1346f5c94e2b492
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
 CPP_AUTOMATION_FILE = ROOT / "src/cli/automation_native_cpp.py"
-CPP_AUTOMATION_PIN = "4d2c5bfedddf409edf6a450b52cff8aaadbcb4423754abd848c33771e57aae8c"
+CPP_AUTOMATION_PIN = 'ff9ba0f34ee2190ae368ae12488ffaa3d6b2bf0a43b6a1ff3e60d445562a6d3d'
 RUST_AUTOMATION_FILE = ROOT / "src/cli/automation_native_rust.py"
-RUST_AUTOMATION_PIN = "3268d11b8afbe66373cdda86177e5d6a39dd3fd3200835d4229a11c51c96e889"
+RUST_AUTOMATION_PIN = '2ec95b85bbedfe2234bafcccb2cbcdf0748516bc04088261845107967a76617c'
 AUTOMATION_PINS = {
     "dev_multilang_orchestrate.py": "1a4caf649fb5843da8a0dd62ad3cef3b5c21e6e85a6778190b756b5b8ba17b88",
     "agent_cli_probe.py": "970e563f8cf6af40e3ae6acbfaef7a8a6e6250b49d002ded1b24b08c91ba2c90",
@@ -34,11 +34,23 @@ AUTOMATION_PINS = {
     "automation_calendar_lead.py": "cb34f668a1b3632229aba45dfc25cc102dc8a20b33cd57c05d70dc8912439f1f",
     "automation_priority.py": "ebe980b16a4c360e00320de22ab66887a57d00f6da44263466ef028d31b1db9c",
     "automation_secondary.py": "fec696726f303cc738f232d12100d67585237cbfa3bb2e35395f99c27366df5c",
+    "launch_integration_gate.py": "d1cd7637e41561c3b2602dc55fe4f1cd640997ff5a7ea13d53decd2205fc31f3",
+    "launch_phase2a.py": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c",
+    "launch_phase2b.py": "688ad220df6b97472b8b840ad51a8fa2cf9b56941ec33bf1b118b10a53429b8b",
+    "launch_phase1.py": "7bd34bd287c69293659644f1a9ee443925fe1429e6e06a41ee44ecf4643410ac",
+    "launch_publish.py": "a5211f042d8bbd01ceaac0feefd10068d15d4143e50804e827a98463a6bcadc0",
+    "launch_eta_progress.py": "39219869ce02223cbc6df233b50e5897c02281b26d61c2b94a3645f82f60aeb6",
+    "launch_meta_nudge.py": "fa7741f12aff1f2242abfd62bf9e7a1a54e487fd5a41a7827ea42e10fa8b6021",
+    "launch_native_pin_gate.py": "f90ba933cdf95b196fa84a6dd34e7f4ec6bcde4787b8edd1a2f4d0ac5fefc66d",
+    "launch_qa_aggregate.py": "04850b831d0216d2471371227027725e8473520c740830b25b8e5d4c0ab1cd69"
 }
 
 def automation_registry():
     import types
-    nodes={}
+    nodes={}; verified=[]
+    # Verify every registered source before executing any module. Explicitly
+    # resolve already loaded pinned sibling modules; never add an unpinned
+    # directory to sys.path. Restore prior module bindings after registration.
     for name,pin in AUTOMATION_PINS.items():
         file=ROOT/"src"/"cli"/name
         try:
@@ -47,19 +59,32 @@ def automation_registry():
         except (OSError,UnicodeError):
             fail("INTEGRITY","Cannot read pinned automation source")
         if sha(source)!=pin: fail("INTEGRITY","Automation source SHA-256 mismatch")
-        module=types.ModuleType(name.removesuffix(".py"))
-        module.__file__=str(file)
-        exec(compile(source,str(file),"exec"),module.__dict__)
-        for node_id in module.IDS:
-            if not isinstance(node_id,str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{1,120}\.v1",node_id) or node_id in nodes: fail("INTEGRITY","Duplicate or invalid automation node ID")
-            nodes[node_id]=(module,pin)
+        verified.append((name,pin,file,source))
+    saved={}
+    try:
+        for name,pin,file,source in verified:
+            module=types.ModuleType(name.removesuffix(".py"))
+            module.__file__=str(file)
+            key=module.__name__
+            saved[key]=(key in sys.modules,sys.modules.get(key))
+            sys.modules[key]=module
+            exec(compile(source,str(file),"exec"),module.__dict__)
+            for node_id in module.IDS:
+                if not isinstance(node_id,str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{1,120}\.v1",node_id) or node_id in nodes: fail("INTEGRITY","Duplicate or invalid automation node ID")
+                nodes[node_id]=(module,pin)
+    finally:
+        for key,(present,previous) in saved.items():
+            if present:sys.modules[key]=previous
+            else:sys.modules.pop(key,None)
     return nodes
 
 def describe_automation(node_id,entry):
     module,pin=entry
     return {**module.describe(node_id),"id":node_id,"source_sha256":pin,"backend":"python-automation","extra_llm_calls":0}
 
-def bounded_automation_input(data):
+def bounded_automation_input(data,node_id=None):
+    # Launch bodies have their own tighter field limits; preserve all other nodes.
+    string_limit=125000 if node_id in ("release.github_publish.v1","promo.publish_pack.v1") else 32768
     stack=[(data,0)];count=0
     while stack:
         value,depth=stack.pop();count+=1
@@ -68,7 +93,7 @@ def bounded_automation_input(data):
             if any(k in ("__proto__","prototype","constructor") for k in value): fail("SCHEMA","Forbidden field")
             stack.extend((x,depth+1) for x in value.values())
         elif isinstance(value,list): stack.extend((x,depth+1) for x in value)
-        elif isinstance(value,str) and len(value)>32768: fail("SCHEMA","Automation string too large")
+        elif isinstance(value,str) and len(value)>string_limit: fail("SCHEMA","Automation string too large")
         elif type(value) in (int,float) and not math.isfinite(value): fail("SCHEMA","Non-finite automation value")
 
 def qa_registry():
@@ -235,7 +260,7 @@ def run(node_id, data, backend="python"):
     if not node_id.startswith("demo."):
         automation=automation_registry()
         if node_id in automation:
-            bounded_automation_input(data)
+            bounded_automation_input(data,node_id)
             if backend=="cpp": return run_cpp_automation(node_id,data)
             if backend=="rust": return run_rust_automation(node_id,data)
             if backend!="python": fail("UNSUPPORTED","Requested automation backend is unavailable")
@@ -375,7 +400,13 @@ def main(args):
         if len(set(extras[::2]))==len(extras[::2]) and set(extras[::2])<={"--workflow","--backend"}:
             opts=dict(zip(extras[::2],extras[1::2]))
             backend=opts.get("--backend","python")
-            data=parse_json(args[3])
+            if args[3]=="-":
+                try:
+                    raw=sys.stdin.buffer.read(2_000_001)
+                    if len(raw)>2_000_000: fail("JSON","Input too large")
+                    data=parse_json(raw.decode("utf-8","strict"))
+                except UnicodeError: fail("JSON","Input must be valid UTF-8 JSON")
+            else: data=parse_json(args[3])
             if "--workflow" in opts:
                 return run_with_workflow(args[1],data,backend,parse_json(opts["--workflow"]))
             return run(args[1],data,backend)
@@ -393,6 +424,7 @@ def room_invocation(args):
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout,"reconfigure"): sys.stdout.reconfigure(encoding="utf-8",errors="strict")
     try:
         result=main(sys.argv[1:])
         print(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")))

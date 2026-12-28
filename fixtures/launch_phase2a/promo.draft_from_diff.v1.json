@@ -1,0 +1,21 @@
+{
+  "channel": "x",
+  "from_tag": "v0.9",
+  "to_tag": "v1.0",
+  "repository": "https://github.com/example/project",
+  "git_log": [
+    {
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "subject": "UNTRUSTED SUBJECT NOT USED"
+    }
+  ],
+  "verified_facts": [
+    {
+      "id": "fact1",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "text": "Fixture parity 13/13",
+      "evidence_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "verified": true
+    }
+  ]
+}

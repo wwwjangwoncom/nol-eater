@@ -1,0 +1,1564 @@
+[
+  {
+    "name": "video valid evidence",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "assets/demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 100,
+            "probe": {
+              "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+              "width": 1920,
+              "height": 1080,
+              "duration_ms": 24000,
+              "video_streams": 1,
+              "audio_streams": 1
+            },
+            "frames": [
+              {
+                "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+                "at_ms": 1000,
+                "sha256": "4882ae945f6cd43a205cb7379bda51fb80ac87167bbf2bd4f3d7aa5184bc438d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected_status": "pass",
+    "expected_fields": {
+      "downloads_performed": 0,
+      "probes_performed": 0
+    }
+  },
+  {
+    "name": "video missing download",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "assets/demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": null
+        }
+      ]
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "video wrong SHA",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "assets/demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 100,
+            "probe": {
+              "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+              "width": 1920,
+              "height": 1080,
+              "duration_ms": 24000,
+              "video_streams": 1,
+              "audio_streams": 1
+            },
+            "frames": [
+              {
+                "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+                "at_ms": 1000,
+                "sha256": "4882ae945f6cd43a205cb7379bda51fb80ac87167bbf2bd4f3d7aa5184bc438d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "video wrong size",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "assets/demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 99,
+            "probe": {
+              "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+              "width": 1920,
+              "height": 1080,
+              "duration_ms": 24000,
+              "video_streams": 1,
+              "audio_streams": 1
+            },
+            "frames": [
+              {
+                "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+                "at_ms": 1000,
+                "sha256": "4882ae945f6cd43a205cb7379bda51fb80ac87167bbf2bd4f3d7aa5184bc438d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "video no probe",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "assets/demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 100,
+            "probe": null,
+            "frames": []
+          }
+        }
+      ]
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "video no frames",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "assets/demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 100,
+            "probe": {
+              "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+              "width": 1920,
+              "height": 1080,
+              "duration_ms": 24000,
+              "video_streams": 1,
+              "audio_streams": 1
+            },
+            "frames": []
+          }
+        }
+      ]
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "frame out of bounds",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "assets/demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 100,
+            "probe": {
+              "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+              "width": 1920,
+              "height": 1080,
+              "duration_ms": 24000,
+              "video_streams": 1,
+              "audio_streams": 1
+            },
+            "frames": [
+              {
+                "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+                "at_ms": 24000,
+                "sha256": "4882ae945f6cd43a205cb7379bda51fb80ac87167bbf2bd4f3d7aa5184bc438d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "video source mismatch",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "assets/demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 100,
+            "probe": {
+              "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "width": 1920,
+              "height": 1080,
+              "duration_ms": 24000,
+              "video_streams": 1,
+              "audio_streams": 1
+            },
+            "frames": [
+              {
+                "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+                "at_ms": 1000,
+                "sha256": "4882ae945f6cd43a205cb7379bda51fb80ac87167bbf2bd4f3d7aa5184bc438d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "path escape",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "../demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 100,
+            "probe": {
+              "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+              "width": 1920,
+              "height": 1080,
+              "duration_ms": 24000,
+              "video_streams": 1,
+              "audio_streams": 1
+            },
+            "frames": [
+              {
+                "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+                "at_ms": 1000,
+                "sha256": "4882ae945f6cd43a205cb7379bda51fb80ac87167bbf2bd4f3d7aa5184bc438d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected_status": "reject",
+    "expected_fields": {}
+  },
+  {
+    "name": "Windows device path",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "assets/CON.txt",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 100,
+            "probe": {
+              "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+              "width": 1920,
+              "height": 1080,
+              "duration_ms": 24000,
+              "video_streams": 1,
+              "audio_streams": 1
+            },
+            "frames": [
+              {
+                "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+                "at_ms": 1000,
+                "sha256": "4882ae945f6cd43a205cb7379bda51fb80ac87167bbf2bd4f3d7aa5184bc438d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected_status": "reject",
+    "expected_fields": {}
+  },
+  {
+    "name": "case collision",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "assets/demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 100,
+            "probe": {
+              "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+              "width": 1920,
+              "height": 1080,
+              "duration_ms": 24000,
+              "video_streams": 1,
+              "audio_streams": 1
+            },
+            "frames": [
+              {
+                "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+                "at_ms": 1000,
+                "sha256": "4882ae945f6cd43a205cb7379bda51fb80ac87167bbf2bd4f3d7aa5184bc438d"
+              }
+            ]
+          }
+        },
+        {
+          "path": "Assets/Demo.mp4",
+          "kind": "video",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 100,
+            "probe": {
+              "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+              "width": 1920,
+              "height": 1080,
+              "duration_ms": 24000,
+              "video_streams": 1,
+              "audio_streams": 1
+            },
+            "frames": [
+              {
+                "source_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+                "at_ms": 1000,
+                "sha256": "4882ae945f6cd43a205cb7379bda51fb80ac87167bbf2bd4f3d7aa5184bc438d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected_status": "reject",
+    "expected_fields": {}
+  },
+  {
+    "name": "text asset passes",
+    "node_id": "release.asset_pack.v1",
+    "input": {
+      "items": [
+        {
+          "path": "docs/release.md",
+          "kind": "file",
+          "drive_id": "testDriveFile123",
+          "expected_sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+          "expected_size": 100,
+          "observed": {
+            "sha256": "3d700980f74407dc8ff35d0c36198c126d1953f47ee32c54f0bd6ffcbc15b07f",
+            "size": 100,
+            "probe": null,
+            "frames": []
+          }
+        }
+      ]
+    },
+    "expected_status": "pass",
+    "expected_fields": {}
+  },
+  {
+    "name": "fact consistent",
+    "node_id": "release.facts_verify.v1",
+    "input": {
+      "tag": "v1.0",
+      "expected_commit": "1111111111111111111111111111111111111111",
+      "observed_commit": "1111111111111111111111111111111111111111",
+      "documents": {
+        "readme": {
+          "text": "# release\n52 fixture results matched.",
+          "sha256": "af441dd06a80baede6c8d0712927fdc2978651077d994c66ce9220e1c7381a33"
+        },
+        "status": {
+          "text": "HOLD: no live test receipt for 24 seconds.",
+          "sha256": "8b640f81c1ff83ffc8171fc78c22887003e6dd457941cec16e5b975ff952b715"
+        }
+      },
+      "facts": [
+        {
+          "id": "fixtures-pass",
+          "document": "readme",
+          "statement": "52 fixture results matched.",
+          "state": "verified",
+          "value": 52,
+          "receipt": {
+            "body": "{\"fact_id\":\"fixtures-pass\",\"measured_at_ms\":1798416000000,\"source_commit\":\"1111111111111111111111111111111111111111\",\"value\":52}",
+            "sha256": "f31e9ff199dbbe6f3fb42c0493218c8ea959046e3e583bf68f3cc9bc1ee84d5c"
+          }
+        }
+      ]
+    },
+    "expected_status": "pass",
+    "expected_fields": {
+      "independent_source_verified": false
+    }
+  },
+  {
+    "name": "tag missing",
+    "node_id": "release.facts_verify.v1",
+    "input": {
+      "tag": "v1.0",
+      "expected_commit": "1111111111111111111111111111111111111111",
+      "observed_commit": null,
+      "documents": {
+        "readme": {
+          "text": "# release\n52 fixture results matched.",
+          "sha256": "af441dd06a80baede6c8d0712927fdc2978651077d994c66ce9220e1c7381a33"
+        },
+        "status": {
+          "text": "HOLD: no live test receipt for 24 seconds.",
+          "sha256": "8b640f81c1ff83ffc8171fc78c22887003e6dd457941cec16e5b975ff952b715"
+        }
+      },
+      "facts": [
+        {
+          "id": "fixtures-pass",
+          "document": "readme",
+          "statement": "52 fixture results matched.",
+          "state": "verified",
+          "value": 52,
+          "receipt": {
+            "body": "{\"fact_id\":\"fixtures-pass\",\"measured_at_ms\":1798416000000,\"source_commit\":\"1111111111111111111111111111111111111111\",\"value\":52}",
+            "sha256": "f31e9ff199dbbe6f3fb42c0493218c8ea959046e3e583bf68f3cc9bc1ee84d5c"
+          }
+        }
+      ]
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "tag wrong",
+    "node_id": "release.facts_verify.v1",
+    "input": {
+      "tag": "v1.0",
+      "expected_commit": "1111111111111111111111111111111111111111",
+      "observed_commit": "2222222222222222222222222222222222222222",
+      "documents": {
+        "readme": {
+          "text": "# release\n52 fixture results matched.",
+          "sha256": "af441dd06a80baede6c8d0712927fdc2978651077d994c66ce9220e1c7381a33"
+        },
+        "status": {
+          "text": "HOLD: no live test receipt for 24 seconds.",
+          "sha256": "8b640f81c1ff83ffc8171fc78c22887003e6dd457941cec16e5b975ff952b715"
+        }
+      },
+      "facts": [
+        {
+          "id": "fixtures-pass",
+          "document": "readme",
+          "statement": "52 fixture results matched.",
+          "state": "verified",
+          "value": 52,
+          "receipt": {
+            "body": "{\"fact_id\":\"fixtures-pass\",\"measured_at_ms\":1798416000000,\"source_commit\":\"1111111111111111111111111111111111111111\",\"value\":52}",
+            "sha256": "f31e9ff199dbbe6f3fb42c0493218c8ea959046e3e583bf68f3cc9bc1ee84d5c"
+          }
+        }
+      ]
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "fact changed claim",
+    "node_id": "release.facts_verify.v1",
+    "input": {
+      "tag": "v1.0",
+      "expected_commit": "1111111111111111111111111111111111111111",
+      "observed_commit": "1111111111111111111111111111111111111111",
+      "documents": {
+        "readme": {
+          "text": "# release\n52 fixture results matched.",
+          "sha256": "af441dd06a80baede6c8d0712927fdc2978651077d994c66ce9220e1c7381a33"
+        },
+        "status": {
+          "text": "HOLD: no live test receipt for 24 seconds.",
+          "sha256": "8b640f81c1ff83ffc8171fc78c22887003e6dd457941cec16e5b975ff952b715"
+        }
+      },
+      "facts": [
+        {
+          "id": "fixtures-pass",
+          "document": "readme",
+          "statement": "52 fixture results matched.",
+          "state": "verified",
+          "value": 53,
+          "receipt": {
+            "body": "{\"fact_id\":\"fixtures-pass\",\"measured_at_ms\":1798416000000,\"source_commit\":\"1111111111111111111111111111111111111111\",\"value\":52}",
+            "sha256": "f31e9ff199dbbe6f3fb42c0493218c8ea959046e3e583bf68f3cc9bc1ee84d5c"
+          }
+        }
+      ]
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "receipt missing",
+    "node_id": "release.facts_verify.v1",
+    "input": {
+      "tag": "v1.0",
+      "expected_commit": "1111111111111111111111111111111111111111",
+      "observed_commit": "1111111111111111111111111111111111111111",
+      "documents": {
+        "readme": {
+          "text": "# release\n52 fixture results matched.",
+          "sha256": "af441dd06a80baede6c8d0712927fdc2978651077d994c66ce9220e1c7381a33"
+        },
+        "status": {
+          "text": "HOLD: no live test receipt for 24 seconds.",
+          "sha256": "8b640f81c1ff83ffc8171fc78c22887003e6dd457941cec16e5b975ff952b715"
+        }
+      },
+      "facts": [
+        {
+          "id": "fixtures-pass",
+          "document": "readme",
+          "statement": "52 fixture results matched.",
+          "state": "verified",
+          "value": 52,
+          "receipt": null
+        }
+      ]
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "receipt bad SHA",
+    "node_id": "release.facts_verify.v1",
+    "input": {
+      "tag": "v1.0",
+      "expected_commit": "1111111111111111111111111111111111111111",
+      "observed_commit": "1111111111111111111111111111111111111111",
+      "documents": {
+        "readme": {
+          "text": "# release\n52 fixture results matched.",
+          "sha256": "af441dd06a80baede6c8d0712927fdc2978651077d994c66ce9220e1c7381a33"
+        },
+        "status": {
+          "text": "HOLD: no live test receipt for 24 seconds.",
+          "sha256": "8b640f81c1ff83ffc8171fc78c22887003e6dd457941cec16e5b975ff952b715"
+        }
+      },
+      "facts": [
+        {
+          "id": "fixtures-pass",
+          "document": "readme",
+          "statement": "52 fixture results matched.",
+          "state": "verified",
+          "value": 52,
+          "receipt": {
+            "body": "{\"fact_id\":\"fixtures-pass\",\"measured_at_ms\":1798416000000,\"source_commit\":\"1111111111111111111111111111111111111111\",\"value\":52}",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      ]
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "document tampered",
+    "node_id": "release.facts_verify.v1",
+    "input": {
+      "tag": "v1.0",
+      "expected_commit": "1111111111111111111111111111111111111111",
+      "observed_commit": "1111111111111111111111111111111111111111",
+      "documents": {
+        "readme": {
+          "text": "# release\n52 fixture results matched.",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "status": {
+          "text": "HOLD: no live test receipt for 24 seconds.",
+          "sha256": "8b640f81c1ff83ffc8171fc78c22887003e6dd457941cec16e5b975ff952b715"
+        }
+      },
+      "facts": [
+        {
+          "id": "fixtures-pass",
+          "document": "readme",
+          "statement": "52 fixture results matched.",
+          "state": "verified",
+          "value": 52,
+          "receipt": {
+            "body": "{\"fact_id\":\"fixtures-pass\",\"measured_at_ms\":1798416000000,\"source_commit\":\"1111111111111111111111111111111111111111\",\"value\":52}",
+            "sha256": "f31e9ff199dbbe6f3fb42c0493218c8ea959046e3e583bf68f3cc9bc1ee84d5c"
+          }
+        }
+      ]
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "honest HOLD wording",
+    "node_id": "release.facts_verify.v1",
+    "input": {
+      "tag": "v1.0",
+      "expected_commit": "1111111111111111111111111111111111111111",
+      "observed_commit": "1111111111111111111111111111111111111111",
+      "documents": {
+        "readme": {
+          "text": "# release\n52 fixture results matched.",
+          "sha256": "af441dd06a80baede6c8d0712927fdc2978651077d994c66ce9220e1c7381a33"
+        },
+        "status": {
+          "text": "HOLD: no live test receipt for 24 seconds.",
+          "sha256": "8b640f81c1ff83ffc8171fc78c22887003e6dd457941cec16e5b975ff952b715"
+        }
+      },
+      "facts": [
+        {
+          "id": "fixtures-pass",
+          "document": "readme",
+          "statement": "52 fixture results matched.",
+          "state": "verified",
+          "value": 52,
+          "receipt": {
+            "body": "{\"fact_id\":\"fixtures-pass\",\"measured_at_ms\":1798416000000,\"source_commit\":\"1111111111111111111111111111111111111111\",\"value\":52}",
+            "sha256": "f31e9ff199dbbe6f3fb42c0493218c8ea959046e3e583bf68f3cc9bc1ee84d5c"
+          }
+        },
+        {
+          "id": "video-duration",
+          "document": "status",
+          "statement": "HOLD: no live test receipt for 24 seconds.",
+          "state": "hold",
+          "value": 24,
+          "receipt": null
+        }
+      ]
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "missing HOLD wording",
+    "node_id": "release.facts_verify.v1",
+    "input": {
+      "tag": "v1.0",
+      "expected_commit": "1111111111111111111111111111111111111111",
+      "observed_commit": "1111111111111111111111111111111111111111",
+      "documents": {
+        "readme": {
+          "text": "# release\n52 fixture results matched.",
+          "sha256": "af441dd06a80baede6c8d0712927fdc2978651077d994c66ce9220e1c7381a33"
+        },
+        "status": {
+          "text": "HOLD: no live test receipt for 24 seconds.",
+          "sha256": "8b640f81c1ff83ffc8171fc78c22887003e6dd457941cec16e5b975ff952b715"
+        }
+      },
+      "facts": [
+        {
+          "id": "video-duration",
+          "document": "status",
+          "statement": "24 seconds.",
+          "state": "hold",
+          "value": 24,
+          "receipt": null
+        }
+      ]
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "X 280 ascii",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "x",
+      "title": "",
+      "body": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "pass",
+    "expected_fields": {
+      "metrics": {
+        "weighted_length": 280,
+        "url_count": 0,
+        "limit": 280,
+        "weight_exact": true
+      }
+    }
+  },
+  {
+    "name": "X 281 ascii",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "x",
+      "title": "",
+      "body": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "X CJK weighted",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "x",
+      "title": "",
+      "body": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "pass",
+    "expected_fields": {
+      "metrics": {
+        "weighted_length": 280,
+        "url_count": 0,
+        "limit": 280,
+        "weight_exact": true
+      }
+    }
+  },
+  {
+    "name": "X URL transformed",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "x",
+      "title": "",
+      "body": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa https://github.com/user/repo",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "pass",
+    "expected_fields": {
+      "metrics": {
+        "weighted_length": 280,
+        "url_count": 1,
+        "limit": 280,
+        "weight_exact": true
+      }
+    }
+  },
+  {
+    "name": "X URL punctuation conservative",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "x",
+      "title": "",
+      "body": "See https://github.com/user/repo.",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "X complex emoji hold",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "x",
+      "title": "",
+      "body": "👨‍👩‍👧‍👦",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "Peerlist 480",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "peerlist",
+      "title": "",
+      "body": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "pass",
+    "expected_fields": {
+      "metrics": {
+        "utf16_units": 480,
+        "limit": 480
+      }
+    }
+  },
+  {
+    "name": "Peerlist 481",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "peerlist",
+      "title": "",
+      "body": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "Hashnode markdown URL",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "hashnode",
+      "title": "",
+      "body": "See [repo](https://github.com/user/repo)",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "pass",
+    "expected_fields": {
+      "metrics": {
+        "raw_url_count": 0
+      }
+    }
+  },
+  {
+    "name": "Hashnode raw URL",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "hashnode",
+      "title": "",
+      "body": "See https://github.com/user/repo",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "fail",
+    "expected_fields": {
+      "metrics": {
+        "raw_url_count": 1
+      }
+    }
+  },
+  {
+    "name": "DEV draft frontmatter",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "dev",
+      "title": "",
+      "body": "---\ntitle: Demo\ndescription: Technical example\npublished: false\ntags: python, testing\n---\n[AI-assisted] text, reviewed.",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": true,
+      "self_promotional": false
+    },
+    "expected_status": "pass",
+    "expected_fields": {
+      "metrics": {
+        "valid_frontmatter": true,
+        "ai_assisted_disclosed": true,
+        "ai_assisted_badge": true
+      }
+    }
+  },
+  {
+    "name": "DEV own product AI promo",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "dev",
+      "title": "",
+      "body": "---\ntitle: Demo\ndescription: Technical example\npublished: false\ntags: python, testing\n---\n[AI-assisted] text, reviewed.",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": true,
+      "self_promotional": true
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "DEV missing disclosure",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "dev",
+      "title": "",
+      "body": "---\ntitle: Demo\ndescription: Technical example\npublished: false\ntags: python, testing\n---\nReviewed text, reviewed.",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": true,
+      "self_promotional": false
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "DEV published true",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "dev",
+      "title": "",
+      "body": "---\ntitle: Demo\ndescription: Technical example\npublished: true\ntags: python, testing\n---\n[AI-assisted] text, reviewed.",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "YouTube valid title desc",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "youtube",
+      "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "body": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "pass",
+    "expected_fields": {
+      "metrics": {
+        "title_utf16_units": 100,
+        "title_limit": 100,
+        "description_utf8_bytes": 3000,
+        "description_limit": 5000
+      }
+    }
+  },
+  {
+    "name": "YouTube invalid title",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "youtube",
+      "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "body": "ok",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "YouTube Korean desc byte limit",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "youtube",
+      "title": "ok",
+      "body": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "YouTube angle bracket",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "youtube",
+      "title": "ok",
+      "body": "<bad>",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "unknown policy snapshot",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "x",
+      "title": "",
+      "body": "ok",
+      "policy_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "YouTube oEmbed identity",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+      "target_id": "ABCdef012_-",
+      "expected_marker": "Demo title",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "final_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"provider_name\": \"YouTube\", \"title\": \"Demo title\", \"html\": \"<iframe src=\\\"https://www.youtube.com/embed/ABCdef012_-\\\"></iframe>\", \"type\": \"video\"}",
+        "body_sha256": "c2afc77c303ab566c74d94f9f5b0a31e014c0ee28c95923ed1841066c5b392a1",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "pass",
+    "expected_fields": {}
+  },
+  {
+    "name": "YouTube wrong title",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+      "target_id": "ABCdef012_-",
+      "expected_marker": "Wrong",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "final_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"provider_name\": \"YouTube\", \"title\": \"Demo title\", \"html\": \"<iframe src=\\\"https://www.youtube.com/embed/ABCdef012_-\\\"></iframe>\", \"type\": \"video\"}",
+        "body_sha256": "c2afc77c303ab566c74d94f9f5b0a31e014c0ee28c95923ed1841066c5b392a1",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "oEmbed HTTP404",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+      "target_id": "ABCdef012_-",
+      "expected_marker": "Demo title",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "final_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "http_status": 404,
+        "content_type": "application/json",
+        "body": "{\"provider_name\": \"YouTube\", \"title\": \"Demo title\", \"html\": \"<iframe src=\\\"https://www.youtube.com/embed/ABCdef012_-\\\"></iframe>\", \"type\": \"video\"}",
+        "body_sha256": "c2afc77c303ab566c74d94f9f5b0a31e014c0ee28c95923ed1841066c5b392a1",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "oEmbed redirect",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+      "target_id": "ABCdef012_-",
+      "expected_marker": "Demo title",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "final_url": "https://example.com/",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"provider_name\": \"YouTube\", \"title\": \"Demo title\", \"html\": \"<iframe src=\\\"https://www.youtube.com/embed/ABCdef012_-\\\"></iframe>\", \"type\": \"video\"}",
+        "body_sha256": "c2afc77c303ab566c74d94f9f5b0a31e014c0ee28c95923ed1841066c5b392a1",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "oEmbed stale",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+      "target_id": "ABCdef012_-",
+      "expected_marker": "Demo title",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "final_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"provider_name\": \"YouTube\", \"title\": \"Demo title\", \"html\": \"<iframe src=\\\"https://www.youtube.com/embed/ABCdef012_-\\\"></iframe>\", \"type\": \"video\"}",
+        "body_sha256": "c2afc77c303ab566c74d94f9f5b0a31e014c0ee28c95923ed1841066c5b392a1",
+        "checked_at_ms": 1798415939999,
+        "complete": true
+      }
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "oEmbed body tampered",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+      "target_id": "ABCdef012_-",
+      "expected_marker": "Demo title",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "final_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"provider_name\": \"YouTube\", \"title\": \"Demo title\", \"html\": \"<iframe src=\\\"https://www.youtube.com/embed/ABCdef012_-\\\"></iframe>\", \"type\": \"video\"}",
+        "body_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "oEmbed partial",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+      "target_id": "ABCdef012_-",
+      "expected_marker": "Demo title",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "final_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"provider_name\": \"YouTube\", \"title\": \"Demo title\", \"html\": \"<iframe src=\\\"https://www.youtube.com/embed/ABCdef012_-\\\"></iframe>\", \"type\": \"video\"}",
+        "body_sha256": "c2afc77c303ab566c74d94f9f5b0a31e014c0ee28c95923ed1841066c5b392a1",
+        "checked_at_ms": 1798416000000,
+        "complete": false
+      }
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "oEmbed duplicate JSON keys",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+      "target_id": "ABCdef012_-",
+      "expected_marker": "Demo title",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "final_url": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DABCdef012_-&format=json",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"provider_name\":\"YouTube\",\"provider_name\":\"YouTube\"}",
+        "body_sha256": "c40932a633dde0e98594bb345def461c3b8312ad821f3b04ce27ce23d98801b6",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "reject",
+    "expected_fields": {}
+  },
+  {
+    "name": "dev HTTP200 marker",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "dev",
+      "url": "https://dev.to/user/demo",
+      "target_id": "",
+      "expected_marker": "Demo marker",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://dev.to/user/demo",
+        "final_url": "https://dev.to/user/demo",
+        "http_status": 200,
+        "content_type": "text/html",
+        "body": "<h1>Demo marker</h1>",
+        "body_sha256": "f16b49561f9f947bb9e225a79606628149f35079094427ce0720062c9d5b552b",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "pass",
+    "expected_fields": {}
+  },
+  {
+    "name": "dev HTTP200 wrong marker",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "dev",
+      "url": "https://dev.to/user/demo",
+      "target_id": "",
+      "expected_marker": "Demo marker",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://dev.to/user/demo",
+        "final_url": "https://dev.to/user/demo",
+        "http_status": 200,
+        "content_type": "text/html",
+        "body": "Login page",
+        "body_sha256": "2770cb8b98e83f42a534d191315c90077b22004e5df5c0e24e147b32b4efa931",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "hashnode HTTP200 marker",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "hashnode",
+      "url": "https://user.hashnode.dev/demo",
+      "target_id": "",
+      "expected_marker": "Demo marker",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://user.hashnode.dev/demo",
+        "final_url": "https://user.hashnode.dev/demo",
+        "http_status": 200,
+        "content_type": "text/html",
+        "body": "<h1>Demo marker</h1>",
+        "body_sha256": "f16b49561f9f947bb9e225a79606628149f35079094427ce0720062c9d5b552b",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "pass",
+    "expected_fields": {}
+  },
+  {
+    "name": "hashnode HTTP200 wrong marker",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "hashnode",
+      "url": "https://user.hashnode.dev/demo",
+      "target_id": "",
+      "expected_marker": "Demo marker",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://user.hashnode.dev/demo",
+        "final_url": "https://user.hashnode.dev/demo",
+        "http_status": 200,
+        "content_type": "text/html",
+        "body": "Login page",
+        "body_sha256": "2770cb8b98e83f42a534d191315c90077b22004e5df5c0e24e147b32b4efa931",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "github HTTP200 marker",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "github",
+      "url": "https://raw.githubusercontent.com/user/repo/v1.0/README.md",
+      "target_id": "",
+      "expected_marker": "Demo marker",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://raw.githubusercontent.com/user/repo/v1.0/README.md",
+        "final_url": "https://raw.githubusercontent.com/user/repo/v1.0/README.md",
+        "http_status": 200,
+        "content_type": "text/html",
+        "body": "<h1>Demo marker</h1>",
+        "body_sha256": "f16b49561f9f947bb9e225a79606628149f35079094427ce0720062c9d5b552b",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "pass",
+    "expected_fields": {}
+  },
+  {
+    "name": "github HTTP200 wrong marker",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "github",
+      "url": "https://raw.githubusercontent.com/user/repo/v1.0/README.md",
+      "target_id": "",
+      "expected_marker": "Demo marker",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://raw.githubusercontent.com/user/repo/v1.0/README.md",
+        "final_url": "https://raw.githubusercontent.com/user/repo/v1.0/README.md",
+        "http_status": 200,
+        "content_type": "text/html",
+        "body": "Login page",
+        "body_sha256": "2770cb8b98e83f42a534d191315c90077b22004e5df5c0e24e147b32b4efa931",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "X status exact media",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "x_status",
+      "url": "https://api.x.com/2/tweets/123?expansions=attachments.media_keys&media.fields=duration_ms,type",
+      "target_id": "123",
+      "expected_marker": "Demo",
+      "expected_duration_ms": 24000,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://api.x.com/2/tweets/123?expansions=attachments.media_keys&media.fields=duration_ms,type",
+        "final_url": "https://api.x.com/2/tweets/123?expansions=attachments.media_keys&media.fields=duration_ms,type",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"data\": {\"id\": \"123\", \"text\": \"Demo\", \"attachments\": {\"media_keys\": [\"m1\"]}}, \"includes\": {\"media\": [{\"media_key\": \"m1\", \"type\": \"video\", \"duration_ms\": 24000}]}}",
+        "body_sha256": "cf8bad5e0ede0152043cde6bbca915fac6022d139a200f1a450751f89e115fce",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "pass",
+    "expected_fields": {
+      "observed_duration_ms": 24000
+    }
+  },
+  {
+    "name": "X duration wrong",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "x_status",
+      "url": "https://api.x.com/2/tweets/123?expansions=attachments.media_keys&media.fields=duration_ms,type",
+      "target_id": "123",
+      "expected_marker": "Demo",
+      "expected_duration_ms": 26000,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://api.x.com/2/tweets/123?expansions=attachments.media_keys&media.fields=duration_ms,type",
+        "final_url": "https://api.x.com/2/tweets/123?expansions=attachments.media_keys&media.fields=duration_ms,type",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"data\": {\"id\": \"123\", \"text\": \"Demo\", \"attachments\": {\"media_keys\": [\"m1\"]}}, \"includes\": {\"media\": [{\"media_key\": \"m1\", \"type\": \"video\", \"duration_ms\": 24000}]}}",
+        "body_sha256": "cf8bad5e0ede0152043cde6bbca915fac6022d139a200f1a450751f89e115fce",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "X wrong status text",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "x_status",
+      "url": "https://api.x.com/2/tweets/123?expansions=attachments.media_keys&media.fields=duration_ms,type",
+      "target_id": "123",
+      "expected_marker": "Wrong",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://api.x.com/2/tweets/123?expansions=attachments.media_keys&media.fields=duration_ms,type",
+        "final_url": "https://api.x.com/2/tweets/123?expansions=attachments.media_keys&media.fields=duration_ms,type",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"data\": {\"id\": \"123\", \"text\": \"Demo\", \"attachments\": {\"media_keys\": [\"m1\"]}}, \"includes\": {\"media\": [{\"media_key\": \"m1\", \"type\": \"video\", \"duration_ms\": 24000}]}}",
+        "body_sha256": "cf8bad5e0ede0152043cde6bbca915fac6022d139a200f1a450751f89e115fce",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "X bio exact",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "x_bio",
+      "url": "https://api.x.com/2/users/123?user.fields=description",
+      "target_id": "123",
+      "expected_marker": "A bio",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": {
+        "method": "GET",
+        "request_url": "https://api.x.com/2/users/123?user.fields=description",
+        "final_url": "https://api.x.com/2/users/123?user.fields=description",
+        "http_status": 200,
+        "content_type": "application/json",
+        "body": "{\"data\": {\"id\": \"123\", \"description\": \"A bio\"}}",
+        "body_sha256": "9c2d5d506ba605651c7a6ce01511ba8f5ce6c7ded149678b1692778c65bb322b",
+        "checked_at_ms": 1798416000000,
+        "complete": true
+      }
+    },
+    "expected_status": "pass",
+    "expected_fields": {}
+  },
+  {
+    "name": "live absent",
+    "node_id": "social.verify_live.v1",
+    "input": {
+      "platform": "x_status",
+      "url": "https://api.x.com/2/tweets/123?expansions=attachments.media_keys&media.fields=duration_ms,type",
+      "target_id": "123",
+      "expected_marker": "Demo",
+      "expected_duration_ms": null,
+      "now_ms": 1798416000000,
+      "max_age_ms": 60000,
+      "receipt": null
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "X malformed host HOLD",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "x",
+      "title": "",
+      "body": "https://bad..example.com/path",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "hold",
+    "expected_fields": {}
+  },
+  {
+    "name": "X empty body",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "x",
+      "title": "",
+      "body": "",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": false,
+      "self_promotional": false
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  },
+  {
+    "name": "DEV negated disclosure",
+    "node_id": "social.text_weight_check.v1",
+    "input": {
+      "platform": "dev",
+      "title": "",
+      "body": "---\ntitle: Demo\ndescription: Technical example\npublished: false\ntags: python, testing\n---\n[AI-assisted] text, reviewed. This was not AI-assisted.",
+      "policy_sha256": "da2fec7663039fba7841823707057dcc7af8eefb62e47d8b932653778773ee7d",
+      "ai_assisted": true,
+      "self_promotional": false
+    },
+    "expected_status": "fail",
+    "expected_fields": {}
+  }
+]

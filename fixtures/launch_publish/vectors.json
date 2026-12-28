@@ -1,0 +1,2641 @@
+[
+  {
+    "name": "release_no_readback",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": true,
+      "observed": [],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "all_matches",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": true,
+      "observed": [
+        {
+          "target": "release",
+          "url": "https://github.com/test-owner/synthetic/releases/tag/v1.0.0",
+          "http_status": 200,
+          "anonymous": true,
+          "observed_sha256": "3acc11426483a02f76ed1495cd11c673eea7e3bc126eeb7863b543ef0e52674a",
+          "observed_size_bytes": null,
+          "observed_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempts": 1,
+          "rate_limited": false,
+          "retry_after_seconds": null,
+          "receipt_sha256": "9ad42a3d5f080041e99a74c32cf9eacb2c57e18fe4cbb9086615690f2862ca9c"
+        },
+        {
+          "target": "asset:artifact.zip",
+          "url": "https://github.com/test-owner/synthetic/releases/download/v1.0.0/artifact.zip",
+          "http_status": 200,
+          "anonymous": true,
+          "observed_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "observed_size_bytes": 100,
+          "observed_commit": null,
+          "attempts": 1,
+          "rate_limited": false,
+          "retry_after_seconds": null,
+          "receipt_sha256": "8394440b14c7a6b594fa670fa89a70b92e987617a05675f5d28b081bbde34e85"
+        },
+        {
+          "target": "discussion",
+          "url": "https://github.com/test-owner/synthetic/discussions/1",
+          "http_status": 200,
+          "anonymous": true,
+          "observed_sha256": "853d7d27621f660f9396ef83ebc4480432f2eaba1726e4a22390e32741a737d5",
+          "observed_size_bytes": null,
+          "observed_commit": null,
+          "attempts": 1,
+          "rate_limited": false,
+          "retry_after_seconds": null,
+          "receipt_sha256": "b3f0a0507150c4685dc3b7ec283acb2dc5561159d318b2ced55a34ab5d72dc50"
+        }
+      ],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "SUPPLIED_READBACK_MATCH"
+  },
+  {
+    "name": "bad_receipt",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": true,
+      "observed": [
+        {
+          "target": "release",
+          "url": "https://github.com/test-owner/synthetic/releases/tag/v1.0.0",
+          "http_status": 200,
+          "anonymous": true,
+          "observed_sha256": "3acc11426483a02f76ed1495cd11c673eea7e3bc126eeb7863b543ef0e52674a",
+          "observed_size_bytes": null,
+          "observed_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempts": 1,
+          "rate_limited": false,
+          "retry_after_seconds": null,
+          "receipt_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        {
+          "target": "asset:artifact.zip",
+          "url": "https://github.com/test-owner/synthetic/releases/download/v1.0.0/artifact.zip",
+          "http_status": 200,
+          "anonymous": true,
+          "observed_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "observed_size_bytes": 100,
+          "observed_commit": null,
+          "attempts": 1,
+          "rate_limited": false,
+          "retry_after_seconds": null,
+          "receipt_sha256": "8394440b14c7a6b594fa670fa89a70b92e987617a05675f5d28b081bbde34e85"
+        },
+        {
+          "target": "discussion",
+          "url": "https://github.com/test-owner/synthetic/discussions/1",
+          "http_status": 200,
+          "anonymous": true,
+          "observed_sha256": "853d7d27621f660f9396ef83ebc4480432f2eaba1726e4a22390e32741a737d5",
+          "observed_size_bytes": null,
+          "observed_commit": null,
+          "attempts": 1,
+          "rate_limited": false,
+          "retry_after_seconds": null,
+          "receipt_sha256": "b3f0a0507150c4685dc3b7ec283acb2dc5561159d318b2ced55a34ab5d72dc50"
+        }
+      ],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "not_anonymous",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": true,
+      "observed": [
+        {
+          "target": "release",
+          "url": "https://github.com/test-owner/synthetic/releases/tag/v1.0.0",
+          "http_status": 200,
+          "anonymous": false,
+          "observed_sha256": "3acc11426483a02f76ed1495cd11c673eea7e3bc126eeb7863b543ef0e52674a",
+          "observed_size_bytes": null,
+          "observed_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempts": 1,
+          "rate_limited": false,
+          "retry_after_seconds": null,
+          "receipt_sha256": "5ad4f1002b6ffd1a1901b8e8c6a28a0f6aea869527ef60f7d86ea78b07bc007f"
+        }
+      ],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "403_permission",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": true,
+      "observed": [
+        {
+          "target": "release",
+          "url": "https://github.com/test-owner/synthetic/releases/tag/v1.0.0",
+          "http_status": 403,
+          "anonymous": true,
+          "observed_sha256": "3acc11426483a02f76ed1495cd11c673eea7e3bc126eeb7863b543ef0e52674a",
+          "observed_size_bytes": null,
+          "observed_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempts": 1,
+          "rate_limited": false,
+          "retry_after_seconds": null,
+          "receipt_sha256": "5cc8fd0926e57baee743f5cfed41ea21e10a38f7b09f36a5d1bb2b465701e813"
+        }
+      ],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "403_rate_limit",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": true,
+      "observed": [
+        {
+          "target": "release",
+          "url": "https://github.com/test-owner/synthetic/releases/tag/v1.0.0",
+          "http_status": 403,
+          "anonymous": true,
+          "observed_sha256": "3acc11426483a02f76ed1495cd11c673eea7e3bc126eeb7863b543ef0e52674a",
+          "observed_size_bytes": null,
+          "observed_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempts": 1,
+          "rate_limited": true,
+          "retry_after_seconds": 30,
+          "receipt_sha256": "c0b77d16d309c56f8d7079bba61647db993d78d5632a26b9e0686cbfa30b571d"
+        }
+      ],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "MANUAL_RETRY_REVIEW"
+  },
+  {
+    "name": "403_exhausted",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": true,
+      "observed": [
+        {
+          "target": "release",
+          "url": "https://github.com/test-owner/synthetic/releases/tag/v1.0.0",
+          "http_status": 403,
+          "anonymous": true,
+          "observed_sha256": "3acc11426483a02f76ed1495cd11c673eea7e3bc126eeb7863b543ef0e52674a",
+          "observed_size_bytes": null,
+          "observed_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempts": 2,
+          "rate_limited": true,
+          "retry_after_seconds": 30,
+          "receipt_sha256": "956fd718670e2ed272265eb478b5df3e4d6dd8d4ddd219fa1b3f658955321853"
+        }
+      ],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "404",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": true,
+      "observed": [
+        {
+          "target": "release",
+          "url": "https://github.com/test-owner/synthetic/releases/tag/v1.0.0",
+          "http_status": 404,
+          "anonymous": true,
+          "observed_sha256": "3acc11426483a02f76ed1495cd11c673eea7e3bc126eeb7863b543ef0e52674a",
+          "observed_size_bytes": null,
+          "observed_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempts": 1,
+          "rate_limited": false,
+          "retry_after_seconds": null,
+          "receipt_sha256": "2bd84f5edcef66e92ab2b41c7d090075b893b7a5125cb5fa8365a9afed483235"
+        }
+      ],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "wrong_commit",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": true,
+      "observed": [
+        {
+          "target": "release",
+          "url": "https://github.com/test-owner/synthetic/releases/tag/v1.0.0",
+          "http_status": 200,
+          "anonymous": true,
+          "observed_sha256": "3acc11426483a02f76ed1495cd11c673eea7e3bc126eeb7863b543ef0e52674a",
+          "observed_size_bytes": null,
+          "observed_commit": "cccccccccccccccccccccccccccccccccccccccc",
+          "attempts": 1,
+          "rate_limited": false,
+          "retry_after_seconds": null,
+          "receipt_sha256": "9e29a227d4965efe8eb0e1ed4bba7e1fd7edc2da2a16b74a4b9b81a1f5d8629a"
+        }
+      ],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "source_unapproved",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": false,
+      "observed": [],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "duplicate_asset",
+    "node": "release.github_publish.v1",
+    "data": {
+      "repo": "test-owner/synthetic",
+      "tag": "v1.0.0",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Draft launch",
+      "body": "Fixture release description",
+      "discussion": "Discussion draft",
+      "assets": [
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        },
+        {
+          "name": "artifact.zip",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "size_bytes": 100
+        }
+      ],
+      "source_approved": true,
+      "observed": [],
+      "source_sha256": "e6b2325cdedfb4d7b23e36c48821a7c131aaaa1127659322d876c493a8464855"
+    },
+    "expected_status": "INVALID"
+  },
+  {
+    "name": "seven_reviews",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "b94b15a2a8e19c263e7382a773b82564e115a1af207e16d4bce98104cdadaae0"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "REVIEW_ONLY"
+  },
+  {
+    "name": "stale_rules",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-10",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "b94b15a2a8e19c263e7382a773b82564e115a1af207e16d4bce98104cdadaae0"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "blocked_rules",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": false,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "b94b15a2a8e19c263e7382a773b82564e115a1af207e16d4bce98104cdadaae0"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "unexpected_rule_host",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://example.org/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "b94b15a2a8e19c263e7382a773b82564e115a1af207e16d4bce98104cdadaae0"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "unverified_rule_source",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": false
+          },
+          "source_sha256": "b94b15a2a8e19c263e7382a773b82564e115a1af207e16d4bce98104cdadaae0"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "source_mismatch",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "unapproved changes",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "b94b15a2a8e19c263e7382a773b82564e115a1af207e16d4bce98104cdadaae0"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "undeclared_link",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Unlisted https://example.org/page",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "d807f3b1841dcc47b973540ff5df93c28729ff7978f6986661096bf703120e45"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "unicode_whitespace_url",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Read https://example.org/pagenext",
+          "links": [
+            "https://example.org/page"
+          ],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "e9c6d3d8789288986df6d7b17c8b083d4038942f1b5b7d4a23b212025bb1728d"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "unicode_bom_url",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Read https://example.org/page﻿next",
+          "links": [
+            "https://example.org/page"
+          ],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "dd0b0201aaa2a95e5fb6533c12bcf99b8d8874a112fe3e6a97260184937edfef"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "unicode",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "📦 한글",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "5805ce6b77e8567b36b1af17b7911e648a86f6f49754f24587566243d3f78edb"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "REVIEW_ONLY"
+  },
+  {
+    "name": "image_limit",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [],
+          "images": [
+            {
+              "name": "test.png",
+              "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "size_bytes": 3000001
+            }
+          ],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "6ecbc5c70253e74fc80a1dd59e835b7f3273589e07801186fdb5758b2efc5c01"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "duplicate_history",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [
+        "bf5fe170a6dbc87b38c80782f9c090a96372f2fa6bef0b4cc779c43b9029a536"
+      ],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "b94b15a2a8e19c263e7382a773b82564e115a1af207e16d4bce98104cdadaae0"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "duplicate_link",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [
+            "https://example.org/test",
+            "https://example.org/test/"
+          ],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "2541d7fb7cc0674c9a6b6e34c2aad8a7c3d3a0f5cd0e5564a720476394229b6a"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "missing_draft",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": []
+    },
+    "expected_status": "HOLD"
+  },
+  {
+    "name": "not_launch_channel",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "show_hn",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "b94b15a2a8e19c263e7382a773b82564e115a1af207e16d4bce98104cdadaae0"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": "INVALID"
+  },
+  {
+    "name": "dev_human_only",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "b94b15a2a8e19c263e7382a773b82564e115a1af207e16d4bce98104cdadaae0"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "Synthetic x",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "433d0003bff5701e617cf35069bc2c2dd08e798493e22e6e6f73ba23bf6e2693"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "ai_generated",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "8e62a9a62474ad45b3fca6b36c85f8e9af848f04c7c4aa32b5fe8d02e2632ab3"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": null
+  },
+  {
+    "name": "x_text_limit",
+    "node": "promo.publish_pack.v1",
+    "data": {
+      "as_of": "2026-12-28",
+      "previous_content_sha256": [],
+      "drafts": [
+        {
+          "channel": "github_release",
+          "title": "Draft github_release",
+          "body": "Synthetic github_release",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "b94b15a2a8e19c263e7382a773b82564e115a1af207e16d4bce98104cdadaae0"
+        },
+        {
+          "channel": "github_discussions",
+          "title": "Draft github_discussions",
+          "body": "Synthetic github_discussions",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://docs.github.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "414e11e6c23af42c846a9ca61fcff2f9808fca19ea125f5f81ae39e1efb31582"
+        },
+        {
+          "channel": "youtube",
+          "title": "Draft youtube",
+          "body": "Synthetic youtube",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://support.google.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "95d4df9d663c2c8c263e5a2e9e5f0af9ebb0ab61e9d3517659ccb72c0af4c6e3"
+        },
+        {
+          "channel": "x",
+          "title": "",
+          "body": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.x.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "606cd83f546bec8da9168f713ac92dc583d4c236ad4b818f1488e267d24b7ebe"
+        },
+        {
+          "channel": "peerlist",
+          "title": "Draft peerlist",
+          "body": "Synthetic peerlist",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://help.peerlist.io/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "cae85559912be6bbddfdd1ebf7cdeff74af799f3276fbf98d8a087e65e3bc8fd"
+        },
+        {
+          "channel": "dev",
+          "title": "Draft dev",
+          "body": "Synthetic dev",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://dev.to/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "63cd9f6cf2762efc5dda328b2f2fc96cdbab83b71a0092705bc1acec204260fc"
+        },
+        {
+          "channel": "hashnode",
+          "title": "Draft hashnode",
+          "body": "Synthetic hashnode",
+          "links": [],
+          "images": [],
+          "author": "human",
+          "source_approved": true,
+          "rules": {
+            "checked_on": "2026-12-28",
+            "rules_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_url": "https://hashnode.com/rules",
+            "promotion_allowed": true,
+            "author_allowed": true,
+            "source_verified": true
+          },
+          "source_sha256": "967885d477caeccf3562ce1d4629f4d9cb640406dd8200047659b09d52a2f389"
+        }
+      ]
+    },
+    "expected_status": null
+  }
+]

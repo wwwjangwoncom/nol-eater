@@ -14,7 +14,16 @@ try{
   out=await nolResolve(workflow)
  }else if(command==='run'&&id&&flag==='--input'&&value!==undefined&&(extra.length===0||(extra.length===2&&extra[0]==='--workflow'))){
   let input
-  try{input=parseStrictJson(value)}catch{throw Object.assign(Error('Input must be valid JSON'),{code:'JSON'})}
+  try{
+   let raw=value;
+   if(value==='-'){
+    const chunks=[];let size=0;
+    for await(const c of process.stdin){size+=c.length;if(size>2000000)throw Error('Input too large');chunks.push(c)}
+    raw=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));
+   }
+   if(Buffer.byteLength(raw,'utf8')>2000000)throw Error('Input too large');
+   input=parseStrictJson(raw)
+  }catch{throw Object.assign(Error('Input must be valid JSON'),{code:'JSON'})}
   let workflow
   if(extra.length){try{workflow=parseStrictJson(extra[1])}catch{throw Object.assign(Error('Workflow must be valid JSON'),{code:'JSON'})}}
   out=await nolRun(id,input,workflow)

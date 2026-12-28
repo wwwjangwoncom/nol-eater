@@ -1,0 +1,62 @@
+{
+  "desired": {
+    "dev": {
+      "bio": "Synthetic project",
+      "tagline": "Let AI click once too.",
+      "link": "https://example.com/project"
+    },
+    "github": {
+      "bio": "Synthetic project",
+      "tagline": "Let AI click once too.",
+      "link": "https://example.com/project"
+    },
+    "hashnode": {
+      "bio": "Synthetic project",
+      "tagline": "Let AI click once too.",
+      "link": "https://example.com/project"
+    },
+    "peerlist": {
+      "bio": "Synthetic project",
+      "tagline": "Let AI click once too.",
+      "link": "https://example.com/project"
+    },
+    "x": {
+      "bio": "Synthetic project",
+      "tagline": "Let AI click once too.",
+      "link": "https://example.com/project"
+    },
+    "youtube": {
+      "bio": "Synthetic project",
+      "tagline": "Let AI click once too.",
+      "link": "https://example.com/project"
+    }
+  },
+  "observed": {
+    "dev": {
+      "bio": "Synthetic project",
+      "tagline": "Let AI click once too.",
+      "link": "https://example.com/project"
+    },
+    "github": {
+      "bio": "Synthetic project",
+      "tagline": "Let AI click once too.",
+      "link": "https://example.com/project"
+    },
+    "hashnode": {
+      "bio": "Synthetic project",
+      "tagline": "Let AI click once too.",
+      "link": "https://example.com/project"
+    },
+    "peerlist": {
+      "bio": "Synthetic project",
+      "tagline": "Let AI click once too.",
+      "link": "https://example.com/project"
+    },
+    "x": {
+      "bio": "Synthetic project",
+      "tagline": "old",
+      "link": "https://example.com/project"
+    },
+    "youtube": null
+  }
+}

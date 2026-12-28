@@ -1,0 +1,30 @@
+{
+  "actual_cli_backends": [
+    "python",
+    "javascript",
+    "rust"
+  ],
+  "frames": [
+    {
+      "at_ms": 6000,
+      "sha256": "63790e55df85a82bb10be69c016da8adb9697176f0e49675a9315265f9c3cf95",
+      "source_sha256": "932438590f97c51d7064be48ca8f04b08a53fbe9074308d3730257180f7275b0"
+    }
+  ],
+  "manifest_sha256": "f5a5fb4bb4c6f3e86e92101a5add313152d236ee2975ddda8963ca4220d00d1f",
+  "outer_cli_result_sha256": "94a01bec8cd78db0781ddee732653afe422af36f2d08ce1726a08db7bde238d5",
+  "probe": {
+    "audio_streams": 0,
+    "duration_ms": 24000,
+    "height": 1080,
+    "source_sha256": "932438590f97c51d7064be48ca8f04b08a53fbe9074308d3730257180f7275b0",
+    "video_streams": 1,
+    "width": 1920
+  },
+  "publication_performed": false,
+  "result_sha256": "8aa771bb2308e012383998c2ea4fd0366e7361ca20cb7ca0fb5e6db5ce574466",
+  "runtime_extra_llm_calls": 0,
+  "size_bytes": 2858641,
+  "source_sha256": "932438590f97c51d7064be48ca8f04b08a53fbe9074308d3730257180f7275b0",
+  "status": "PASS"
+}
