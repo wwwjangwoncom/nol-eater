@@ -24,6 +24,44 @@ def hash_(x):
 def labels(x):
     require(isinstance(x,list) and len(x)<=64 and all(isinstance(v,str) and re.fullmatch(r"[a-z][a-z0-9_.-]{0,119}",v) for v in x) and len(set(x))==len(x))
     return sorted(x)
+def parse_claude_auth(raw):
+    """Actual Claude auth status JSON; discard all identity/account fields."""
+    if not isinstance(raw,dict) or type(raw.get("loggedIn")) is not bool:return None
+    if raw["loggedIn"] is False:return False
+    # Existing subscription method confirmed; API-key/unknown auth must not qualify.
+    return True if raw.get("authMethod")=="claude.ai" and raw.get("subscriptionType") in ("pro","max","team","enterprise") else None
+
+def parse_agy_usage(raw):
+    """Parse official agy usage --json without exporting raw identity or account data."""
+    if not isinstance(raw,dict):return []
+    cmd=raw.get("command")
+    if not isinstance(cmd,dict) or cmd.get("name")!="usage":return []
+    # Provider observed command status at top level or command.status.
+    status=raw.get("status",cmd.get("status"))
+    if status!="SUCCESS":return []
+    data=cmd.get("data")
+    if not isinstance(data,dict) or not isinstance(data.get("groups"),list):return []
+    allowed={"Gemini Models":{"gemini-weekly":("weekly",10080),"gemini-5h":("5h",300)},
+             "Claude and GPT models":{"3p-weekly":("weekly",10080),"3p-5h":("5h",300)}}
+    out=[];seen=set()
+    for group in data["groups"]:
+        if not isinstance(group,dict) or group.get("name") not in allowed:continue
+        if not isinstance(group.get("buckets"),list):return []
+        rule=allowed[group["name"]]
+        for b in group["buckets"]:
+            if not isinstance(b,dict) or b.get("id") not in rule:continue
+            ident=b["id"]
+            if ident in seen:return []
+            seen.add(ident)
+            if b.get("disabled",False) is not False:continue
+            window,minutes=rule[ident]
+            n=b.get("remaining_fraction")
+            if b.get("window")!=window or not num(n,0,1):return []
+            # Actual response omitted reset timestamp. Do not invent it.
+            out.append({"bucket":ident.replace("3p-","third-party-",1),"remaining_percent":n*100,
+                        "window_minutes":minutes,"resets_at":None})
+    return sorted(out,key=lambda b:b["bucket"])
+
 def normalize(x):
     require(isinstance(x,dict) and set(x)==FIELDS and x["id"] in PROVIDERS)
     ident=x["id"]

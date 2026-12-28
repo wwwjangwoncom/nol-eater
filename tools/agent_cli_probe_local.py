@@ -3,25 +3,25 @@
 import json, os, queue, re, shutil, subprocess, sys, threading, time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"/"cli"))
-from agent_cli_probe import NODE, run, SOURCES
+from agent_cli_probe import NODE, run, SOURCES, parse_agy_usage, parse_claude_auth
+from model_cli_router import _bounded_run, _safe_env
 COMMANDS={"codex":("codex",("login","status")),"claude":("claude",("auth","status")),
           "antigravity":("agy",("login","--status")),"gemini":("gemini",None)}
 def call(path,args):
     start=time.monotonic_ns()
     try:
-        p=subprocess.run([path,*args],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,timeout=6,shell=False,check=False,
-            cwd=Path.home())
-        if len(p.stdout)>65536: return None,b"",round((time.monotonic_ns()-start)/1e6,3)
-        return p.returncode,p.stdout,round((time.monotonic_ns()-start)/1e6,3)
-    except (OSError,subprocess.TimeoutExpired):
+        p=_bounded_run([path,*args],stdin=subprocess.DEVNULL,env=_safe_env(),timeout=6,cwd=Path.home())
+        raw=(p.stdout+'\n'+p.stderr).strip().encode() if tuple(args)==('login','status') else p.stdout.encode()
+        if len(raw)>65536: return None,b"",round((time.monotonic_ns()-start)/1e6,3)
+        return p.returncode,raw,round((time.monotonic_ns()-start)/1e6,3)
+    except (OSError,subprocess.SubprocessError):
         return None,b"",round((time.monotonic_ns()-start)/1e6,3)
 def codex_quota(path):
     """Official app-server read-only JSON-RPC; no thread/turn/model methods."""
     proc=None; lines=queue.Queue(maxsize=32)
     try:
         proc=subprocess.Popen([path,"app-server"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
-             stderr=subprocess.DEVNULL,cwd=Path.home(),shell=False)
+             stderr=subprocess.DEVNULL,cwd=Path.home(),env=_safe_env(),shell=False)
         def reader():
             try:
                 while True:
@@ -68,7 +68,7 @@ def parse_codex_quota(result):
         if any(v is not None and (type(v) is not int or v<0 or v>2**53-1) for v in vals):continue
         buckets.append({"bucket":key,"remaining_percent":100-n,"window_minutes":vals[0],"resets_at":vals[1]})
     return buckets
-def collect(include_quota=False):
+def collect(include_quota=False,include_agy_quota=False):
     rows=[]; timings={}
     for ident,(exe,auth) in COMMANDS.items():
         start=time.monotonic_ns(); path=shutil.which(exe)
@@ -81,13 +81,23 @@ def collect(include_quota=False):
                 if m: version=m.group(1).decode("ascii")
             if auth and version:
                 code,raw,ms=call(path,auth);timings[ident]["auth_ms"]=ms
-                if code==0: authenticated=True
-                elif code==1 and ident in ("claude","antigravity"): authenticated=False
-                # For Codex only success exit is documented; other errors remain unknown.
+                if ident=="claude":
+                    try:authenticated=parse_claude_auth(json.loads(raw)) if code==0 else None
+                    except (ValueError,UnicodeDecodeError):authenticated=None
+                elif ident=="codex" and code==0 and b"Logged in using ChatGPT" in raw:
+                    authenticated=True
+                # Antigravity login status output has not been verified; exit 0 alone
+                # does not establish account authentication or subscription.
         if include_quota and ident=="codex" and authenticated is True and version:
             qstart=time.monotonic_ns(); buckets=codex_quota(path)
             timings[ident]["quota_ms"]=round((time.monotonic_ns()-qstart)/1e6,3)
             if buckets:quota_source="codex_app_server_rate_limits"
+        if include_agy_quota and ident=="antigravity" and path and version:
+            code,raw,ms=call(path,("usage","--json"));timings[ident]["quota_ms"]=ms
+            if code==0:
+                try:buckets=parse_agy_usage(json.loads(raw))
+                except (ValueError,UnicodeDecodeError):buckets=[]
+                if buckets:quota_source="agy_usage_json"
         timings[ident]["elapsed_ms"]=round((time.monotonic_ns()-start)/1e6,3)
         rows.append({"id":ident,"checked_at":int(time.time()),"installed":bool(path),
                      "version":version,"authenticated":authenticated,"source":SOURCES[ident],
@@ -95,8 +105,8 @@ def collect(include_quota=False):
                      "authorized":None,"zero_cost":None,"capabilities":[],"permissions":[],"tools":[]})
     return rows,timings
 def main():
-    if sys.argv[1:] not in ([],["--read-codex-quota"]): raise SystemExit("Only --read-codex-quota accepted")
-    t=time.monotonic_ns(); start=int(time.time()); records,timings=collect(bool(sys.argv[1:]))
+    if len(set(sys.argv[1:]))!=len(sys.argv[1:]) or not set(sys.argv[1:])<={"--read-codex-quota","--read-agy-quota"}: raise SystemExit("Only --read-codex-quota and --read-agy-quota accepted")
+    t=time.monotonic_ns(); start=int(time.time()); records,timings=collect("--read-codex-quota" in sys.argv[1:],"--read-agy-quota" in sys.argv[1:])
     out=run(NODE,{"records":records,"thresholds":{}})
     print(json.dumps({"probe_result":out,"probe_timing":{"started_at":start,"finished_at":int(time.time()),
           "wall_ms":round((time.monotonic_ns()-t)/1e6,3),"provider_elapsed":timings},
