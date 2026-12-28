@@ -340,6 +340,16 @@ def main(args):
     fail("USAGE", "Usage: nol list | nol inspect <node-id> | nol preflight --workflow <json> | nol run <node-id|auto> --input <json> [--backend python|rust|cpp] [--workflow <json>]")
 
 
+def room_invocation(args):
+    if len(args)>1 and args[0]=="run":
+        if args[1]=="notion.chat_room.v1":return True
+        if args[1]=="auto" and "--workflow" in args:
+            try:
+                meta=json.loads(args[args.index("--workflow")+1]);return isinstance(meta,dict) and meta.get("signature")=="notion.chat_room.v1"
+            except (ValueError,IndexError):pass
+    return False
+
+
 if __name__ == "__main__":
     try:
         result=main(sys.argv[1:])
@@ -348,4 +358,4 @@ if __name__ == "__main__":
             sys.exit(1)
     except CLIError as error:
         print(json.dumps({"error": {"code": error.code, "message": str(error)}}, ensure_ascii=False))
-        sys.exit(2 if len(sys.argv)>2 and sys.argv[1]=="run" and sys.argv[2]=="notion.chat_room.v1" else 1)
+        sys.exit(2 if room_invocation(sys.argv[1:]) else 1)

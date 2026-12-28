@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {nolList,nolAutomationList,nolInspect,nolRun,nolResolve,errorObject,parseStrictJson} from './src/cli/nol_core.mjs'
+const isRoomInvocation=()=>{const args=process.argv.slice(2);if(args[0]!=='run')return false;if(args[1]==='notion.chat_room.v1')return true;if(args[1]==='auto'&&args.includes('--workflow')){try{return JSON.parse(args[args.indexOf('--workflow')+1])?.signature==='notion.chat_room.v1'}catch{}}return false};
 try{
  const [command,id,flag,value,...extra]=process.argv.slice(2)
  let out
@@ -18,4 +19,4 @@ try{
  }else throw Object.assign(Error('Usage: nol list | nol inspect <node-id> | nol preflight --workflow <json> | nol run <node-id|auto> --input <json> [--workflow <json>]'),{code:'USAGE'})
  process.stdout.write(JSON.stringify(out)+'\n')
  if(out?.node_id==='notion.chat_room.v1'&&out?.result?.value?.quiet===true)process.exitCode=1
-}catch(e){process.stdout.write(JSON.stringify(errorObject(e))+'\n');process.exitCode=process.argv[2]==='run'&&process.argv[3]==='notion.chat_room.v1'?2:1}
+}catch(e){process.stdout.write(JSON.stringify(errorObject(e))+'\n');process.exitCode=isRoomInvocation()?2:1}
