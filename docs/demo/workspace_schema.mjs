@@ -1,10 +1,11 @@
+import {sha256Hex} from './vendor/sha256_preview.mjs';
 const SCHEMA_VERSION = "nol.demo.workspace.v1";
 const SHARE_PREFIX = "nol1.";
 const MAX_JSON_BYTES = 2 * 1024 * 1024;
 const MAX_SHARE_CHARS = 20 * 1024;
-const MAX_NODES = 3000;
-const MAX_EDGES = 12000;
-const MAX_GROUPS = 200;
+const MAX_NODES = Math.floor(MAX_JSON_BYTES / 32);
+const MAX_EDGES = Math.floor(MAX_JSON_BYTES / 32);
+const MAX_GROUPS = Math.floor(MAX_JSON_BYTES / 32);
 const MAX_COORD = 1e7;
 
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
@@ -167,7 +168,7 @@ function normalizeCatalogDef(defId, def) {
   return {
     id: defId,
     acceptsAnyInput,
-    validPorts
+    validPorts, parameterSchema:def.parameterSchema??{}, definition_sha256: sha256Hex(JSON.stringify({id:defId,role:def.role??null,inType:def.inType??null,outType:def.outType??null,inputs:def.inputs??null,parameterSchema:def.parameterSchema??null,exec:typeof def.exec==="function"?String(def.exec):null}))
   };
 }
 
@@ -229,8 +230,20 @@ function buildCatalogIndex(catalog) {
 const ROOT_KEYS = new Set(["schema", "nodes", "edges", "groups"]);
 const NODE_KEYS = new Set(["uid", "defId", "x", "y", "params"]);
 const EDGE_KEYS = new Set(["id", "from", "to", "toPort"]);
-const GROUP_KEYS = new Set(["id", "members", "collapsed"]);
-const EMPTY_KEYS = new Set();
+const GROUP_KEYS = new Set(["id", "members", "collapsed", "version_sha256"]);
+// Only parameters declared by trusted local definitions; arbitrary strings are never portable.
+function cleanParams(def,params) {
+  if(params===undefined)return undefined;
+  const schema=def.parameterSchema?.properties??def.parameterSchema??{};
+  const allowed=new Set(Object.keys(schema).filter(k=>["number","integer","boolean"].includes(schema[k]?.type)));
+  assertExactKeys(params,allowed,"ERR_INVALID_PARAMS");
+  const out={};for(const k of Object.keys(params).sort()){
+    const v=params[k],r=schema[k];if(r.type==="boolean"){if(typeof v!=="boolean")fail("ERR_INVALID_PARAM_VALUE")}
+    else if(typeof v!=="number"||!Number.isFinite(v)||Math.abs(v)>1e9||(r.type==="integer"&&!Number.isInteger(v))||(typeof r.minimum==="number"&&v<r.minimum)||(typeof r.maximum==="number"&&v>r.maximum))fail("ERR_INVALID_PARAM_VALUE");
+    out[k]=v
+  }
+  return Object.keys(out).length?out:undefined;
+}
 
 function normalizeCoord(n) {
   if (typeof n !== "number" || !Number.isFinite(n) || Math.abs(n) > MAX_COORD) {
@@ -330,9 +343,7 @@ export function validateWorkspace(raw, catalog) {
     const x = normalizeCoord(n.x);
     const y = normalizeCoord(n.y);
 
-    if (Object.prototype.hasOwnProperty.call(n, "params") && n.params !== undefined) {
-      assertExactKeys(n.params, EMPTY_KEYS, "ERR_NON_EMPTY_PARAMS");
-    }
+    const params=cleanParams(def,n.params);
 
     nodeDefs.set(n.uid, def);
     nodeUids.push(n.uid);
@@ -342,13 +353,14 @@ export function validateWorkspace(raw, catalog) {
       uid: n.uid,
       defId: n.defId,
       x,
-      y
+      y, ...(params?{params}:{})
     };
     cleanNodes.push(cleanNode);
   }
 
   const edgeIds = new Set();
   const edgeSignatures = new Set();
+  const occupiedInputs=new Set();
   const cleanEdges = [];
 
   for (let i = 0; i < parsed.edges.length; i++) {
@@ -397,6 +409,8 @@ export function validateWorkspace(raw, catalog) {
       fail("ERR_DUPLICATE_EDGE");
     }
     edgeSignatures.add(sig);
+    const portKey=hasToPort?toPortVal:targetDef.validPorts?.size===1?[...targetDef.validPorts][0]:"in";
+    const inputKey=e.to+"\0"+portKey;if(occupiedInputs.has(inputKey))fail("ERR_DUPLICATE_INPUT");occupiedInputs.add(inputKey);
 
     adjacency.get(e.from).push(e.to);
 
@@ -409,6 +423,8 @@ export function validateWorkspace(raw, catalog) {
   detectCycles(nodeUids, adjacency);
 
   const groupIds = new Set();
+  const memberMap=new Map(cleanNodes.map(n=>[n.uid,n]));
+  const edgeIndex=new Map(cleanNodes.map(n=>[n.uid,[]]));for(const e of cleanEdges){edgeIndex.get(e.from).push(e);edgeIndex.get(e.to).push(e)}
   const cleanGroups = [];
 
   for (let i = 0; i < parsed.groups.length; i++) {
@@ -416,11 +432,7 @@ export function validateWorkspace(raw, catalog) {
     assertExactKeys(g, GROUP_KEYS, "ERR_INVALID_GROUP");
 
     assertSafeId(g.id, "ERR_INVALID_GROUP_ID");
-    if (groupIds.has(g.id) || nodeDefs.has(g.id) || edgeIds.has(g.id)) {
-      if (groupIds.has(g.id)) {
-        fail("ERR_DUPLICATE_GROUP_ID");
-      }
-    }
+    if (groupIds.has(g.id) || nodeDefs.has(g.id) || edgeIds.has(g.id)) fail("ERR_DUPLICATE_GROUP_ID");
     groupIds.add(g.id);
 
     if (typeof g.collapsed !== "boolean") {
@@ -451,23 +463,20 @@ export function validateWorkspace(raw, catalog) {
 
     cleanMembers.sort();
 
-    cleanGroups.push({
-      id: g.id,
-      members: cleanMembers,
-      collapsed: g.collapsed
-    });
+    const related=new Map();for(const m of cleanMembers)for(const e of edgeIndex.get(m))related.set(e.id,e);
+    const graphVersion={members:cleanMembers.map(uid=>{const n=memberMap.get(uid);return {uid,defId:n.defId,definition_sha256:nodeDefs.get(uid).definition_sha256,params:n.params??null}}),edges:[...related.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)};
+    const version_sha256=sha256Hex(JSON.stringify(graphVersion));
+    if(g.version_sha256!==undefined&&g.version_sha256!==version_sha256)fail("ERR_GROUP_VERSION_MISMATCH");
+    cleanGroups.push({id:g.id,members:cleanMembers,collapsed:g.collapsed,version_sha256});
   }
 
   cleanNodes.sort((a, b) => (a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0));
   cleanEdges.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   cleanGroups.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
-  return {
-    schema: SCHEMA_VERSION,
-    nodes: cleanNodes,
-    edges: cleanEdges,
-    groups: cleanGroups
-  };
+  const result={schema:SCHEMA_VERSION,nodes:cleanNodes,edges:cleanEdges,groups:cleanGroups};
+  if(textEncoder.encode(JSON.stringify(result)).byteLength>MAX_JSON_BYTES)fail("ERR_PAYLOAD_TOO_LARGE");
+  return result;
 }
 
 const B64URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -553,6 +562,9 @@ function base64UrlToBytes(b64) {
 
 export function encodeShare(workspace, catalog) {
   const sanitized = validateWorkspace(workspace, catalog);
+  const nid=/^n(?:[0-9]+|_[a-z0-9]+_[a-z0-9]+)$/;
+  const eid=/^e(?:[0-9]+|_n(?:[0-9]+|_[a-z0-9]+_[a-z0-9]+)_n(?:[0-9]+|_[a-z0-9]+_[a-z0-9]+)(?:_[a-z][a-z0-9]{0,15})?|_[a-z0-9]+_[a-z0-9]+)$/;
+  if(!sanitized.nodes.every(n=>nid.test(n.uid))||!sanitized.edges.every(e=>eid.test(e.id))||!sanitized.groups.every(g=>/^g_[a-f0-9]{22}$/.test(g.id)))fail("ERR_NON_STRUCTURAL_SHARE_ID");
   const json = JSON.stringify(sanitized);
   const utf8 = textEncoder.encode(json);
   const encoded = SHARE_PREFIX + bytesToBase64Url(utf8);

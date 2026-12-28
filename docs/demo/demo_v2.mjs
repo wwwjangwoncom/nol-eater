@@ -1,9 +1,10 @@
 import { composeUniverse } from './vendor/radial_unified_layout.mjs';
 import { RegistryLodIndex, registrySnapshot, viewDelta, sha } from './vendor/registry_lod_sync.mjs';
-import { createLiveRunner } from './live_runner.mjs';
+import { createLiveRunner, NODE_CATALOG } from './live_runner.mjs';
 import { createCompareSimulator } from './compare_sim.mjs';
 import { createLod100kViewer } from './lod_100k_canvas.mjs';
 import { createCommandPalette } from './command_palette.mjs';
+import { createWorkspaceEditor } from './workspace_editor.mjs';
 import { createWorkspaceIntro } from './workspace_intro.mjs';
 import { applyI18n } from '../i18n.mjs';
 
@@ -61,6 +62,7 @@ const modelDomain = domains.find(g => g.members.some(id => modelIds.includes(id)
 const agentDomain = domains.find(g => g.group === 'agent') || domains[0];
 const resourceDomain = domains.find(g => g.group === 'resource drive') || domains.find(g => g.group.startsWith('resource'));
 
+let workspaceEditor=null;
 let activeMode = 'universe'; // universe | wire | compare | lod100k
 let lang = 'en';
 let highContrast = false;
@@ -100,8 +102,9 @@ function setMode(mode) {
   else lod100k.stop();
 
   if (mode === 'wire') {
-    $('stageBadge').textContent = 'LIVE WIRE LAB · DEMO V3';
-    $('stageLegend').textContent = 'Click right port → left port to install wire · Click wire to detach · Drag nodes';
+    $('stageBadge').textContent = 'LIVE WIRE LAB | LOCAL WORKSPACE';
+    $('stageLegend').textContent = lang==='kr' ? '입력·출력 포트 중 어느 쪽부터 눌러도 됩니다.' : 'Click either port first; choose its matching partner.';
+    workspaceEditor?.activate();
   } else if (mode === 'compare') {
     $('stageBadge').textContent = 'BEFORE VS AFTER · SIMULATOR';
     $('stageLegend').textContent = 'Simultaneous playback of Standard AI rewrite vs NOL-EATER locked reuse';
@@ -523,6 +526,7 @@ function showOverview() {
 }
 
 function zoomViewBox(factor) {
+  if(activeMode==='wire'){if(factor<1)workspaceEditor?.zoomIn();else workspaceEditor?.zoomOut();return;}
   if (activeMode === 'lod100k') {
     if (factor < 1) lod100k.zoomIn(); else lod100k.zoomOut();
     return;
@@ -570,8 +574,9 @@ const lod100k = createLod100kViewer($('lodCanvas'), $('lodHud'), {domains,regist
 const intro=createWorkspaceIntro({host:document.querySelector('.inspector'),getLanguage:()=>lang,openWire:(kind)=>{
  setActiveButton('btnLiveWire');setMode('wire');
  if(kind==='broken'){liveRunner.resetPipeline();liveRunner.injectBugNode();}
- else {liveRunner.resetPipeline();liveRunner.runPipeline();}
+ else {workspaceEditor?.newWorkspace();}
 }});
+workspaceEditor=createWorkspaceEditor({runner:liveRunner,catalog:NODE_CATALOG,svg:$('wireSvg'),host:$('wireView'),language:()=>lang,active:()=>activeMode==='wire',openWire:()=>{setActiveButton('btnLiveWire');setMode('wire')},onInspect:(detail)=>setInspectorPayload(detail.node.defId,lang==='kr'?'로컬 노드 입출력·실행 증거':'Local node ports and execution evidence',detail.definition?.role||'node',detail.receipt?.output_sha256||'HOLD: no execution receipt',detail.receipt?.elapsed_ms??'–',detail.incoming.length+detail.outgoing.length,detail),onStatus:(detail)=>setInspectorPayload(lang==='kr'?'연결 변경':'Connection change',lang==='kr'?'선택 노드와 관련 연결만 제거':'Only selected nodes and incident connections detached','connection_diff','—','—',detail.removed_edges,detail)});
 const paletteItems = registryGraph.nodes.map(n => ({
   kind: 'node',
   id: n.id,
@@ -593,7 +598,7 @@ const cmdPalette = createCommandPalette({
   onAction: (actionId) => {
     if (actionId === 'cmd:run') { setActiveButton('btnLiveWire'); setMode('wire'); liveRunner.runPipeline(); }
     else if (actionId === 'cmd:bug') { setActiveButton('btnLiveWire'); setMode('wire'); liveRunner.injectBugNode(); }
-    else if (actionId === 'cmd:reset') { if (activeMode === 'lod100k') lod100k.reset(); else showOverview(); }
+    else if (actionId === 'cmd:reset') { if (activeMode === 'lod100k') lod100k.reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); }
     else if (actionId === 'cmd:copy') { copyReceiptJson(); }
     else if (actionId === 'cmd:compare') { setActiveButton('btnCompare'); setMode('compare'); compareSim.play(); }
     else if (actionId === 'cmd:lod100k') { setActiveButton('btnLod100k'); setMode('lod100k'); }
@@ -612,7 +617,7 @@ function copyReceiptJson() {
 function toggleLang() {
   lang = lang === 'en' ? 'kr' : 'en';
   $('btnLang').textContent = lang.toUpperCase();
-  applyI18n(lang); intro.update(); if(activeMode==='wire') $('stageLegend').textContent=intro.dict().wire;
+  applyI18n(lang); intro.update(); workspaceEditor?.updateLanguage(); if(activeMode==='wire') $('stageLegend').textContent=intro.dict().wire;
 }
 
 function toggleContrast() {
@@ -638,7 +643,7 @@ $('btnInjectBug').onclick = () => liveRunner.injectBugNode();
 $('btnResetWire').onclick = () => { liveRunner.resetPipeline(); liveRunner.runPipeline(); };
 $('btnZoomIn').onclick = () => zoomViewBox(0.75);
 $('btnZoomOut').onclick = () => zoomViewBox(1.33);
-$('btnZoomReset').onclick = () => { if (activeMode === 'lod100k') lod100k.reset(); else showOverview(); };
+$('btnZoomReset').onclick = () => { if (activeMode === 'lod100k') lod100k.reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); };
 $('btnCmdPalette').onclick = () => cmdPalette.open();
 $('btnLang').onclick = toggleLang;
 $('btnContrast').onclick = toggleContrast;
@@ -650,7 +655,7 @@ render(false);
 setDetails();
 
 // Expose clean handles for automated Chromium verification
-window.demoV3 = { liveRunner, compareSim, lod100k, cmdPalette, setMode, toggleLang, toggleContrast };
+window.demoV3 = { liveRunner, workspaceEditor, compareSim, lod100k, cmdPalette, setMode, toggleLang, toggleContrast };
 window.demoV2Ready = true;
 
 // Support deep-link from landing page examples (?mode=wire&preset=...)

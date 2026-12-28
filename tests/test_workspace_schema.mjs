@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {validateWorkspace,encodeShare,decodeShare} from '../docs/demo/workspace_schema.mjs';
+import {NODE_CATALOG} from '../docs/demo/live_runner.mjs';
+const schema='nol.demo.workspace.v1';
+const catalog=NODE_CATALOG;
+const nodes=[{uid:'n1',defId:'ingest.ci_log.v1',x:0,y:1},{uid:'n2',defId:'json.normalize.v1',x:30,y:1}];
+const edges=[{id:'e1',from:'n1',to:'n2'}];
+let passed=0;const check=(name,fn)=>{fn();console.log('PASS '+name);passed++};
+check('roundtrip 1000 real catalog instances',()=>{const g={schema,nodes:Array.from({length:1000},(_,i)=>({uid:'n'+(i+1),defId:'ingest.ci_log.v1',x:i*20,y:0})),edges:[],groups:[]};const v=validateWorkspace(g,catalog);assert.equal(v.nodes.length,1000);assert.deepEqual(validateWorkspace(JSON.stringify(v),catalog),v)});
+check('safe share / exact ids',()=>{const v=validateWorkspace({schema,nodes,edges,groups:[]},catalog),text=encodeShare(v,catalog);assert.deepEqual(decodeShare('#'+text,catalog),v)});
+check('group refs preserve graph and address',()=>{const gr={id:'g_a',members:['n1','n2'],collapsed:true},alias={...gr,id:'g_b',collapsed:false};const v=validateWorkspace({schema,nodes,edges,groups:[gr,alias]},catalog);assert.equal(v.groups[0].version_sha256,v.groups[1].version_sha256);assert.match(v.groups[0].version_sha256,/^[a-f0-9]{64}$/);assert.deepEqual(v.nodes,nodes);assert.deepEqual(v.edges,edges);const moved=validateWorkspace({schema,nodes:nodes.map(n=>({...n,x:n.x+9})),edges,groups:[gr]},catalog);assert.equal(v.groups[0].version_sha256,moved.groups[0].version_sha256);const disconnected=validateWorkspace({schema,nodes,edges:[],groups:[gr]},catalog);assert.notEqual(v.groups[0].version_sha256,disconnected.groups[0].version_sha256);assert.throws(()=>validateWorkspace({...v,groups:[{...v.groups[0],version_sha256:'f'.repeat(64)}]},catalog))});
+check('unknown credentials / duplicate IDs / missing edge / cycle blocked',()=>{const g={schema,nodes,edges,groups:[]};assert.throws(()=>validateWorkspace({...g,api_key:'SECRET'},catalog));assert.throws(()=>validateWorkspace({...g,nodes:[...nodes,nodes[0]]},catalog));assert.throws(()=>validateWorkspace({...g,edges:[{id:'x',from:'n0',to:'n2'}]},catalog));assert.throws(()=>validateWorkspace({...g,edges:[...edges,{id:'e2',from:'n2',to:'n1'}]},catalog));assert.throws(()=>validateWorkspace({...g,nodes:[{...nodes[0],params:{token:'SECRET'}},nodes[1]]},catalog));assert.throws(()=>validateWorkspace('{"schema":"nol.demo.workspace.v1","nodes":[],"edges":[],"groups":[],"__proto__":{}}',catalog));});
+console.log(JSON.stringify({passed,failed:0,runtime_llm_calls:0}));
