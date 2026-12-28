@@ -286,8 +286,3 @@ result=json.dumps(report,ensure_ascii=False,indent=2)
 if args.out:(args.out/"receipt.json").write_text(result+"\n",encoding="utf8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
 if args.strict and report["failed"]:sys.exit(1)
-
-
-
-
-

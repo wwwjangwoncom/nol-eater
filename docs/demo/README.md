@@ -1,7 +1,11 @@
-# NOL-EATER Interactive Demo v2
+# NOL-EATER Interactive Demo
 
-Static, zero-CDN interactive preview of the 135-node · 38-constellation radial universe (`UI-135-DETAIL-v2` zero-overlap layout).
+A no-login, no-install, zero-CDN browser playground. Open the live demo, choose **Start with a broken workflow**, diagnose and repair it, then **Build your own**. The ordinary wire workshop runs real local deterministic JavaScript operations; the comparison cards and 100K visualization are explicitly labeled scoped recorded/synthetic evidence.
 
-- Click any constellation to zoom in, click any node to inspect its recorded SHA-256, measured query latency, and `runtime LLM 0` proof.
-- Includes measured benchmark cards (`22.91s vs 0.40s (5,580% faster)`, `4 languages (Python/JS/Rust/C++) 72/72 identical SHA`, `201 real jobs in 22.9ms`) and a direct `Star on GitHub` link.
-- Strict Content Security Policy (`default-src 'none'`), zero external CDN dependencies, zero runtime LLM calls.
+- **One node, one role:** use named input ports; incomplete chains fail, unused nodes sleep, independent graphs may execute. Wire installation is a local graph connection, not a remote program install.
+- **Build once, reuse:** deterministic SHA separate from audit timing, cache, selective execution and versioned graph references. A group is a reference to original member IDs/edges, not a flattened program.
+- **Workspace:** pan/zoom/fit, minimap, multi-selection, group references, copy/paste, undo/redo, autosave, JSON export/import and safe structural links. Typed parameters only. No arbitrary source execution or private credentials.
+- **Universe:** actual 135 registered identities and 38 domains; separate synthetic 100K visual stress fixture. Empty-view recovery, search/focus and cursor-centered zoom.
+- **Proof:** engine regression, browser tests and raw performance receipts documented in root STATUS.md and HANDOFF.md. No universal speed claim; physical mobile and complete native feature parity remain unverified.
+- Strict same-origin CSP, zero external CDN, zero extra runtime LLM calls in the local browser runner.
+

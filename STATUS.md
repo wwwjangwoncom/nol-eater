@@ -1,3 +1,31 @@
+# NOL-EATER — live interactive demo correctness upgrade (2026-12-28)
+
+Public base: `18e761dc1df98b331c65172722dc6981d5c80acc` (v2.0). The upgrade is scoped to the GitHub Pages browser playground and its acceptance tests. The native runtimes, locked grader and verified 03b are outside the change set.
+
+## Correctness and reuse
+- Broken chain/required input is not PASS; independent complete pipelines can execute; unused nodes remain dormant. Explicit named ports reject ambiguous wiring, cycle/contract/invalid endpoint errors and isolate downstream failures.
+- Stable result SHA is separate from timing/receipts. 100 identical runs and 100 shuffled node/edge-order runs passed; the old real browser baseline produced 5 distinct result hashes for 100 unchanged outputs.
+- Numeric source, ordered add/merge, compare, eager select, validation, collection, aggregation and bounded retry/explicit fallback are real local operations. A failed retry remains a failure; fallback retains the original localized fault and does not hide it.
+- Cache/selective execution preserves stable node IDs, catalog/version fingerprints, graph dependencies and provenance. Supernodes in this browser demo are versioned group references; collapse/reuse/expand does not flatten, copy or destroy inner nodes. Group execution runs only the selected upstream closure, not unrelated nodes.
+- Adaptive workspace camera/minimap, local autosave, restore, JSON export/import, structural link sharing, copy/paste, undo/redo, safe group refs and actual numeric parameters. Untrusted import/share has byte/resource validation, not the former six-node editing cap.
+
+## Verified measurements and acceptance
+- Engine: 26/26 PASS, 100 identical + 100 permutation runs. Scale fixtures 7/10/100/1,000 nodes in 0.879/1.041/7.855/91.104 ms on a single integration run, not a universal benchmark.
+- Workspace schema: 4/4 PASS including 1,000-node roundtrip and negative cases. Real Chrome editor test: repair, group refs, autosave/reload, copy/undo/redo, camera, Korean control, share, JSON download, 12-node canvas and no horizontal overflow. Real numeric 7 + 11 = 18 with a named merge, same SHA after reload.
+- Independent frozen browser QA: 12/12 PASS including 100 repeated hashes, severed chain rejection, wiring-order regression, 1,000 executed / 1,000 reused on rerun, group reference subset and real touch emulation detach/reattach. Baseline and measurement harness: `tests/test_live_demo_acceptance.py`. Historical cold 1,000-node browser fixture 74.5 ms engine / 127.8 ms including UI, reused 62.8 ms / 102.1 ms; timing is fixture- and host-specific.
+- 100K synthetic visualization vs 135 actual registered nodes clearly distinguished; 4/4 desktop + mobile-emulated combinations PASS, empty view recovery and cursor anchor error 0, labels overlap 0, idle renders stop. Moving desktop fixture draw median 2.75→0.75 ms (single scoped comparison); overview per-render desktop is not always faster. See `docs/benchmarks/lod-p2/`.
+- Existing currently applicable demo phases 2–7, overview/detail and mega viewport (390/768/1440/1920 widths, all 10 example cards) exercised with unchanged substantive assertions; stale route and observable HUD assumptions repaired. Older pre-v2 toy tests still fail because their #run/#operation fixtures are no longer the deployed entrypoint, not counted as PASS.
+- Runtime local demo LLM calls: 0 (browser JS execution only). Development model requests actually used Gemini Carbon Low (19,007 provider-reported tokens), Neon Medium (29,787), Helium Low (14,977); Neon High/Carbon High native-edit attempts did not produce source and are not credited as implemented. No new paid API call.
+
+## Limitations / release gate
+- Browser JS demo, not full native 4-language runtime parity or universal remote installation. Real graph is 135 identities; 100K is synthetic visualization stress fixture, not 100K executed programs.
+- Eager condition selects a value; lazy conditional branch elimination remains HOLD. Group references are scoped to their workspace; full cross-project reusable executable package installs, remote runner and shared dependency uninstall beyond this browser graph are not claimed.
+- Saved graph/export stores typed catalog-defined numeric/boolean/enum data, not arbitrary private source or credentials. Share URLs are structural and bounded; review before sharing.
+- Physical mobile, real pinch gesture, long battery/memory profiling, comfortable tiny port touch without zoom, exhaustive localization audit and full native regression are not verified. Mobile touch on emulator passed (zoom for tiny fitted ports). Existing native files and verification history are unchanged.
+- GitHub Pages deploy only after fresh browser integration acceptance; production HTTP/build/asset SHA and fresh session verification are recorded separately. Do not mark unverified changes complete.
+
+---
+
 # NOL-EATER v1.0 source release — verification status
 
 - 13 nodes, 52/52 distinct fixed language/fixture SHA matches (Windows Python/JS/Rust; Linux Python/JS/C++). Core nodes unchanged by 35b7586 UTF-8 correction; actual orchestrator tests passed supported lanes on both hosts, absent native tools HOLD. Generic 26-assertion orchestration test passed; Windows standalone Rust linker missing, separate from native Rust automation. Oversized Windows argv negative harness blocked at OS boundary; passed on Linux.
