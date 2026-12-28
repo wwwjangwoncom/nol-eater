@@ -1,0 +1,4827 @@
+[
+  {
+    "name": "shared_quota",
+    "node": "agent.model_inventory.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "providers": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "synthetic-neon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-carbon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-claude",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "thirdparty"
+              ]
+            },
+            {
+              "model_id": "synthetic-orchestrator",
+              "listed": true,
+              "available": null,
+              "route_verified": false,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "weekly",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "thirdparty",
+              "remaining_bp": 0,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "provider": "codex",
+          "source": "codex_official_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "synthetic-codex",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "stale_quota",
+    "node": "agent.model_inventory.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "providers": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "synthetic-neon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-carbon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-claude",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "thirdparty"
+              ]
+            },
+            {
+              "model_id": "synthetic-orchestrator",
+              "listed": true,
+              "available": null,
+              "route_verified": false,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "weekly",
+              "remaining_bp": 8700,
+              "observed_at": 1699999699999,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "thirdparty",
+              "remaining_bp": 0,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "provider": "codex",
+          "source": "codex_official_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "synthetic-codex",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "unknown_overage",
+    "node": "agent.model_inventory.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "providers": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": null,
+          "models": [
+            {
+              "model_id": "synthetic-neon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-carbon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-claude",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "thirdparty"
+              ]
+            },
+            {
+              "model_id": "synthetic-orchestrator",
+              "listed": true,
+              "available": null,
+              "route_verified": false,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "weekly",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "thirdparty",
+              "remaining_bp": 0,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "provider": "codex",
+          "source": "codex_official_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "synthetic-codex",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "unverified_list",
+    "node": "agent.model_inventory.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "providers": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": false,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "synthetic-neon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-carbon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-claude",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "thirdparty"
+              ]
+            },
+            {
+              "model_id": "synthetic-orchestrator",
+              "listed": true,
+              "available": null,
+              "route_verified": false,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "weekly",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "thirdparty",
+              "remaining_bp": 0,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "provider": "codex",
+          "source": "codex_official_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "synthetic-codex",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "duplicate_quota",
+    "node": "agent.model_inventory.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "providers": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "synthetic-neon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-carbon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-claude",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "thirdparty"
+              ]
+            },
+            {
+              "model_id": "synthetic-orchestrator",
+              "listed": true,
+              "available": null,
+              "route_verified": false,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "weekly",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "thirdparty",
+              "remaining_bp": 0,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "weekly",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "provider": "codex",
+          "source": "codex_official_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "synthetic-codex",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "bad_model_id",
+    "node": "agent.model_inventory.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "providers": [
+        {
+          "provider": "antigravity",
+          "source": "agy_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "x\r",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-carbon",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            },
+            {
+              "model_id": "synthetic-claude",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "thirdparty"
+              ]
+            },
+            {
+              "model_id": "synthetic-orchestrator",
+              "listed": true,
+              "available": null,
+              "route_verified": false,
+              "quota_group_ids": [
+                "weekly",
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "weekly",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            },
+            {
+              "group_id": "thirdparty",
+              "remaining_bp": 0,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "provider": "codex",
+          "source": "codex_official_models",
+          "observed_at": 1700000000000,
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "official": true,
+          "verified": true,
+          "authenticated": true,
+          "overage_disabled": true,
+          "models": [
+            {
+              "model_id": "synthetic-codex",
+              "listed": true,
+              "available": true,
+              "route_verified": true,
+              "quota_group_ids": [
+                "5h"
+              ]
+            }
+          ],
+          "quotas": [
+            {
+              "group_id": "5h",
+              "remaining_bp": 8700,
+              "observed_at": 1700000000000,
+              "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "state_indeterminate",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "state_assigned",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "0046002d094945b190f6c84fcccc8fe603d439a61fb588ec4414fb92c8c6c891"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "state_preflight",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "f92bcb1cbc7171272808a5bea2c2ed5c3e0f14104058e08ae6770388bb4c2766"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "fb99988bf91901ebc9b67da7e89f278b1f897f36a2b863d663c0154ec85be295"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "state_running",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999920,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "553de5d52241f6a2792e0a83d6842e0a040cba7e0358e065e812138328de7dac"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "171d75275e75a88cbe134d33c4330dd0c953243662fb8d40146826c134467cee"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "running",
+              "evidence_kind": "process_heartbeat",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "67c2edb3656bec0fcf9801a92b54c757a9fd51ea298e8f25778d095a3e86553b"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "state_completed",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999910,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "a584bf3af658b8927b8c3fe85701ca8b29790b7048bba2569b73f17f54b4e71f"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999920,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "1c08750e41fc2bee842e6ea4488349a59e55dfe3d95239a51119d59f8ae55629"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "running",
+              "evidence_kind": "process_heartbeat",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "a1915aa9258ee1a6358b720f4359e69db7952a0e507026b168058501c67fe546"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "completed",
+              "evidence_kind": "process_result",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "24e5504befdff7fa4c02f77a86fdb109bce078d3d0e180dfe4165d91bf823e03"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "state_failed",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999910,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "a584bf3af658b8927b8c3fe85701ca8b29790b7048bba2569b73f17f54b4e71f"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999920,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "1c08750e41fc2bee842e6ea4488349a59e55dfe3d95239a51119d59f8ae55629"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "running",
+              "evidence_kind": "process_heartbeat",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "a1915aa9258ee1a6358b720f4359e69db7952a0e507026b168058501c67fe546"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "failed",
+              "evidence_kind": "process_result",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "54d10bbd47464bcae7b496f179c0209d3fa2cd3cdcd5db43bf1a272c30ab401c"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "state_HOLD",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "f92bcb1cbc7171272808a5bea2c2ed5c3e0f14104058e08ae6770388bb4c2766"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "HOLD",
+              "evidence_kind": "gate_decision",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "17e091a7c49cfe425993dbd591f4c61a745d6742630e8c9cae9bed792be05a71"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "stale_heartbeat",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999879969,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "72c282e07a583a532c653e67a36aa5e881a7b35530736ee547d1af0d2885dc8e"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999879979,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "1bd99997e6806b4c9e80d6809e88704b59cdc5d1bca7d4a5cb01948cc3da3794"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999879989,
+              "state": "running",
+              "evidence_kind": "process_heartbeat",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "e21b10adcea044ffec49930cdad5ea2895947718fc99cebc3ca29f647ef390d0"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "skip_assignment",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "running",
+              "evidence_kind": "process_heartbeat",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "67c2edb3656bec0fcf9801a92b54c757a9fd51ea298e8f25778d095a3e86553b"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "terminal_reopen",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999910,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "a584bf3af658b8927b8c3fe85701ca8b29790b7048bba2569b73f17f54b4e71f"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999920,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "1c08750e41fc2bee842e6ea4488349a59e55dfe3d95239a51119d59f8ae55629"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "completed",
+              "evidence_kind": "process_result",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "49a556c2182a7f287bb9dff1e03f2c8407e3f52e78e0e7ed32151ee35f7f5770"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "running",
+              "evidence_kind": "process_heartbeat",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "67c2edb3656bec0fcf9801a92b54c757a9fd51ea298e8f25778d095a3e86553b"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "wrong_source",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999920,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "553de5d52241f6a2792e0a83d6842e0a040cba7e0358e065e812138328de7dac"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "171d75275e75a88cbe134d33c4330dd0c953243662fb8d40146826c134467cee"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "observed_at": 1699999999940,
+              "state": "running",
+              "evidence_kind": "process_heartbeat",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "07f0cd33c3ca2e28401c34e141a8e53a2488e5e8906d83fcef35c7e15b595835"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "bad_receipt_hash",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999920,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "553de5d52241f6a2792e0a83d6842e0a040cba7e0358e065e812138328de7dac"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "171d75275e75a88cbe134d33c4330dd0c953243662fb8d40146826c134467cee"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "running",
+              "evidence_kind": "process_heartbeat",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "future_heartbeat",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999920,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "553de5d52241f6a2792e0a83d6842e0a040cba7e0358e065e812138328de7dac"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "171d75275e75a88cbe134d33c4330dd0c953243662fb8d40146826c134467cee"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1700000000001,
+              "state": "running",
+              "evidence_kind": "process_heartbeat",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "480f198ffadb5c276fce41a8723918a5a13d0f655a7e96c901aba11775dd9dc8"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "verified_usage",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999920,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "553de5d52241f6a2792e0a83d6842e0a040cba7e0358e065e812138328de7dac"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "171d75275e75a88cbe134d33c4330dd0c953243662fb8d40146826c134467cee"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "completed",
+              "evidence_kind": "process_result",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": {
+                "input_tokens": 0,
+                "output_tokens": 27,
+                "verified": true,
+                "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "receipt_sha256": "acd48b5612a5e13b913871a916540f4b7e11efc158dd9b338699fc32567d0839"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "unknown_usage",
+    "node": "agent.dispatch_status.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": [
+        {
+          "job_id": "job-1",
+          "provider": "codex",
+          "model_id": "synthetic-codex",
+          "scope": "source.review",
+          "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "receipts": [
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999920,
+              "state": "assigned",
+              "evidence_kind": "assignment",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "553de5d52241f6a2792e0a83d6842e0a040cba7e0358e065e812138328de7dac"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999930,
+              "state": "preflight",
+              "evidence_kind": "official_preflight",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": null,
+              "receipt_sha256": "171d75275e75a88cbe134d33c4330dd0c953243662fb8d40146826c134467cee"
+            },
+            {
+              "job_id": "job-1",
+              "provider": "codex",
+              "model_id": "synthetic-codex",
+              "scope": "source.review",
+              "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "observed_at": 1699999999940,
+              "state": "completed",
+              "evidence_kind": "process_result",
+              "evidence_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "verified": true,
+              "usage": {
+                "input_tokens": 0,
+                "output_tokens": 27,
+                "verified": false,
+                "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "receipt_sha256": "67021c0e542c4cad9e91e85b8e2570d30bd7af8449f0632fcedf39fa450ff438"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "fallback_review",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-neon",
+      "fallback_approved": true,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "initialization",
+        "error_category": "initialization",
+        "turn_started": false,
+        "completion_known": true,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "c89e157ddb2c93fb0828d49dbf77322e30a3c572b047b74ed57e56ca3b3d5050"
+      }
+    }
+  },
+  {
+    "name": "uncertain_turn",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-neon",
+      "fallback_approved": true,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "initialization",
+        "error_category": "initialization",
+        "turn_started": null,
+        "completion_known": true,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "3ca50e84000c21d53e7c5f04467afad088779cf3392fcd9a710bba983f7024e0"
+      }
+    }
+  },
+  {
+    "name": "unconfirmed_completion",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-neon",
+      "fallback_approved": true,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "initialization",
+        "error_category": "initialization",
+        "turn_started": false,
+        "completion_known": null,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "e99836eaa4b946ea076687d2d075b2bcd249e8abb87a8ef86b4844b0d0994c31"
+      }
+    }
+  },
+  {
+    "name": "auth",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-neon",
+      "fallback_approved": true,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "preflight",
+        "error_category": "authentication",
+        "turn_started": false,
+        "completion_known": true,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "f621591fdee0be25bc601352383224367730facde29a19f1163adc223a64cbc4"
+      }
+    }
+  },
+  {
+    "name": "rate_limit",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-neon",
+      "fallback_approved": true,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "preflight",
+        "error_category": "rate_limit",
+        "turn_started": false,
+        "completion_known": true,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "0db2ff2d4724edb3e1dd0be0c3e2fe0ea58b6814d6a02cde4dd448e935f558a8"
+      }
+    }
+  },
+  {
+    "name": "post_turn",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-neon",
+      "fallback_approved": true,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "turn",
+        "error_category": "execution",
+        "turn_started": true,
+        "completion_known": true,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "cc7437bffb7cff245c77d366f2a2d72d421acb1fc05c76491685469ddc6e4ad3"
+      }
+    }
+  },
+  {
+    "name": "unknown_spend",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-neon",
+      "fallback_approved": true,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "initialization",
+        "error_category": "initialization",
+        "turn_started": false,
+        "completion_known": true,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": false,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "e3eaee1258d2ba5ab27accdab4c91211c0081a754ef263336187a13ab1682421"
+      }
+    }
+  },
+  {
+    "name": "unknown_effects",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-neon",
+      "fallback_approved": true,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "initialization",
+        "error_category": "initialization",
+        "turn_started": false,
+        "completion_known": true,
+        "external_effects_verified_none": false,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "f9076e9f7532512270a60c196fee22408a59565c22600f1708d06269beef1e16"
+      }
+    }
+  },
+  {
+    "name": "no_approval",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-neon",
+      "fallback_approved": false,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "initialization",
+        "error_category": "initialization",
+        "turn_started": false,
+        "completion_known": true,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "c89e157ddb2c93fb0828d49dbf77322e30a3c572b047b74ed57e56ca3b3d5050"
+      }
+    }
+  },
+  {
+    "name": "retry_exhausted",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-neon",
+      "fallback_approved": true,
+      "prior_fallbacks": 1,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "initialization",
+        "error_category": "initialization",
+        "turn_started": false,
+        "completion_known": true,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "c89e157ddb2c93fb0828d49dbf77322e30a3c572b047b74ed57e56ca3b3d5050"
+      }
+    }
+  },
+  {
+    "name": "same_provider",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "codex",
+      "fallback_model_id": "synthetic-codex",
+      "fallback_approved": true,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "initialization",
+        "error_category": "initialization",
+        "turn_started": false,
+        "completion_known": true,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "c89e157ddb2c93fb0828d49dbf77322e30a3c572b047b74ed57e56ca3b3d5050"
+      }
+    }
+  },
+  {
+    "name": "exhausted_fallback",
+    "node": "agent.dispatch_failure_gate.v1",
+    "data": {
+      "as_of": 1700000000000,
+      "inventory_input": {
+        "as_of": 1700000000000,
+        "providers": [
+          {
+            "provider": "antigravity",
+            "source": "agy_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-neon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-carbon",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              },
+              {
+                "model_id": "synthetic-claude",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "thirdparty"
+                ]
+              },
+              {
+                "model_id": "synthetic-orchestrator",
+                "listed": true,
+                "available": null,
+                "route_verified": false,
+                "quota_group_ids": [
+                  "weekly",
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "weekly",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              },
+              {
+                "group_id": "thirdparty",
+                "remaining_bp": 0,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          },
+          {
+            "provider": "codex",
+            "source": "codex_official_models",
+            "observed_at": 1700000000000,
+            "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "official": true,
+            "verified": true,
+            "authenticated": true,
+            "overage_disabled": true,
+            "models": [
+              {
+                "model_id": "synthetic-codex",
+                "listed": true,
+                "available": true,
+                "route_verified": true,
+                "quota_group_ids": [
+                  "5h"
+                ]
+              }
+            ],
+            "quotas": [
+              {
+                "group_id": "5h",
+                "remaining_bp": 8700,
+                "observed_at": 1700000000000,
+                "evidence_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "verified": true
+              }
+            ]
+          }
+        ]
+      },
+      "job_id": "job-1",
+      "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "provider": "codex",
+      "model_id": "synthetic-codex",
+      "fallback_provider": "antigravity",
+      "fallback_model_id": "synthetic-claude",
+      "fallback_approved": true,
+      "prior_fallbacks": 0,
+      "failure_receipt": {
+        "job_id": "job-1",
+        "source_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "provider": "codex",
+        "model_id": "synthetic-codex",
+        "observed_at": 1699999999999,
+        "stage": "initialization",
+        "error_category": "initialization",
+        "turn_started": false,
+        "completion_known": true,
+        "external_effects_verified_none": true,
+        "spend_verified_zero": true,
+        "verified": true,
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receipt_sha256": "c89e157ddb2c93fb0828d49dbf77322e30a3c572b047b74ed57e56ca3b3d5050"
+      }
+    }
+  }
+]

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run a pinned NOL-EATER node locally and inspect the deterministic receipt.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>NOL-EATER · Run a node</title>
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="nol.js" integrity="sha256-rKKo2IDX4w3DKrI8HpItp8aYYj/uv5Ym3/B2LWu8hqs="></script>
+  <script defer src="demo.js" integrity="sha256-jgjY9OIv9VjuLhN25fzozi2Il9nxJf3jPJa3TJOyZLg="></script>
+</head>
+<body>
+  <main>
+    <header><a href="../.." class="brand" aria-label="NOL-EATER project">NOL<span> / </span>EATER</a><span class="badge">LOCAL EXECUTION LAB</span></header>
+    <div class="intro">
+      <p class="eyebrow">FROM ALGEBRA TO GEOMETRY · PINNED V1.0 SOURCE</p>
+      <h1>Run a node.<br><em>Verify the result.</em></h1>
+      <p>Two existing NOL registry examples. Real browser bytecode execution, no account, server compute, or runtime model calls.</p>
+    </div>
+    <section class="lab" aria-labelledby="lab-heading">
+      <div class="panel controls">
+        <p class="label">01 / INPUT</p><h2 id="lab-heading">Assemble the operation</h2>
+        <label for="operation">Select a pinned node</label>
+        <select id="operation" disabled><option value="demo.double.v1">Double × 2</option><option value="demo.add_one.v1">Add one + 1</option></select>
+        <label for="value">Input integer (−1,000,000 to 1,000,000)</label>
+        <input id="value" type="number" min="-1000000" max="1000000" step="1" value="21" required>
+        <div class="flow" aria-label="Input node connected to operation node"><span>Input</span><b>→</b><span id="flow-node">Double</span><b>→</b><span>Result</span></div>
+        <p class="label code-label">NOL SOURCE · READ ONLY</p><pre id="source">Loading pinned registry…</pre>
+        <button id="run" type="button" disabled>Run locally <span aria-hidden="true">↗</span></button>
+        <p id="status" class="status" role="status" aria-live="polite">Verifying release assets…</p>
+      </div>
+      <div class="panel output">
+        <p class="label">02 / ACTUAL EXECUTION RECEIPT</p><h2>Deterministic output</h2>
+        <output id="result" aria-live="polite">—</output>
+        <p class="subtle">Computed result, not a recorded animation</p>
+        <div class="stats"><div><span>VM steps</span><strong id="steps">—</strong></div><div><span>Runtime LLM calls</span><strong id="llm">—</strong></div></div>
+        <dl><dt>Backend</dt><dd id="backend">—</dd><dt>Node ID</dt><dd id="node">—</dd><dt>Registry integrity</dt><dd id="integrity">Checking…</dd><dt>Result SHA-256</dt><dd><code id="hash">—</code></dd></dl>
+        <details><summary>Inspect the machine-readable receipt</summary><pre id="receipt">Run a node to produce a receipt.</pre></details>
+      </div>
+    </section>
+    <footer><strong>What this proves</strong> · A limited, pinned browser NOL interpreter subset executes existing input and operation nodes with an empty capability grant. Same input + same node yields the same result hash. It does not benchmark the whole IDE or prove all backends equivalent.</footer>
+  </main>
+</body>
+</html>

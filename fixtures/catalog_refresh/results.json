@@ -1,0 +1,67 @@
+{
+  "scenarios": 12,
+  "checks": 24,
+  "host_parser_checks": 3,
+  "rows": [
+    {
+      "name": "add_remove_version",
+      "sha256": "0c27676c72a095c5113a3113e0e93a0a52809f21ce19b9b6dc974ea6044abc6f",
+      "result": "match"
+    },
+    {
+      "name": "partial_not_removal",
+      "sha256": "7bb3946cbb38a5ab2562b82adca0b82e23d34537f63e5a0d33395b511aceb342",
+      "result": "match"
+    },
+    {
+      "name": "effort_change",
+      "sha256": "5112aa651d7b0979e29f94d1c8b2ec4a4715d52bf32e1f6dca57bda7de635c47",
+      "result": "match"
+    },
+    {
+      "name": "alias_unknown",
+      "sha256": "2a6217bc7c7d8edb39e047c3fb64bbe9f944cb2781434fe2df038c3e11dfb8ef",
+      "result": "match"
+    },
+    {
+      "name": "stale_quota",
+      "sha256": "a6df816cdab38c58c932006fdfc47246be557e8227c40df515017cc752cfe657",
+      "result": "match"
+    },
+    {
+      "name": "stale_list",
+      "sha256": "ed5babe3f38bf50d4bdb617d235fc43411b3849e150e481ea4b7c4950dbef6b7",
+      "result": "match"
+    },
+    {
+      "name": "unknown_overage",
+      "sha256": "7e451fbc5fef05bacbfbaa53ffd0952137fbe0e89d36c7ed7dd616e1752c31c4",
+      "result": "match"
+    },
+    {
+      "name": "listed_not_routed",
+      "sha256": "b4c8cd8178d51f9ade6e0fbbb1373ae1b61004f7347e33b73038c2757e3b5543",
+      "result": "match"
+    },
+    {
+      "name": "duplicate_model",
+      "sha256": null,
+      "result": "reject"
+    },
+    {
+      "name": "duplicate_group",
+      "sha256": null,
+      "result": "reject"
+    },
+    {
+      "name": "provider_missing",
+      "sha256": "29738e1d6750fcbaa593102e96767bb31ca1fe982f9aa00d5b5f2923700b70a1",
+      "result": "match"
+    },
+    {
+      "name": "first_snapshot",
+      "sha256": "65b09d5214c1c4ee3dd556f5062764a6e56408e4f891706d9cb5013b0f868c4e",
+      "result": "match"
+    }
+  ]
+}

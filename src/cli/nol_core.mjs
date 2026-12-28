@@ -4,7 +4,7 @@ import crypto from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {performance} from 'node:perf_hooks'
 const WORKFLOW_PIN='8594d36bba40400b7b9b1af6cb1454c871e563854ad74464f6b25acb63223838'
-const AUTOMATION_JS_PINS={"notion_chat_room.mjs":"bab0671e6afac36c36da049a465ad8ca351a3e1b1782adef0c40e00e94515aa7","promo_idea_capture.mjs":"d935f363cefd5d50d6f5647dcdf6b5732a8e2ab33615bf2ebb77140027a72bf4","automation_js_canonical.mjs":"940ae94af1e8ffcceb00cddadfdd4a3b7956ee812b6b125db7ba247fd79d3f02","automation_priority.mjs":"fce9c91cdadea197014b50d5a97bc8f7952a7f58facd5aa88e0e9c7c0c936c05","automation_calendar_lead.mjs":"93069dd6dbe50a3d3cc5d0551cd2568739ecf7dfae9f2ff4659df14cced4f36a","automation_secondary.mjs":"154ad5a04f22c921bcc7f3aa8f090798410b0a39ac2c953b40ccd79d326a07fc"}
+const AUTOMATION_JS_PINS={"notion_chat_room.mjs":"bab0671e6afac36c36da049a465ad8ca351a3e1b1782adef0c40e00e94515aa7","promo_idea_capture.mjs":"d935f363cefd5d50d6f5647dcdf6b5732a8e2ab33615bf2ebb77140027a72bf4","automation_js_canonical.mjs":"940ae94af1e8ffcceb00cddadfdd4a3b7956ee812b6b125db7ba247fd79d3f02","automation_priority.mjs":"fce9c91cdadea197014b50d5a97bc8f7952a7f58facd5aa88e0e9c7c0c936c05","automation_calendar_lead.mjs":"93069dd6dbe50a3d3cc5d0551cd2568739ecf7dfae9f2ff4659df14cced4f36a","automation_secondary.mjs":"154ad5a04f22c921bcc7f3aa8f090798410b0a39ac2c953b40ccd79d326a07fc","agent_dispatch_status.mjs":"bc0cc44ce9ac16263e91c2d97d96a00dd15e75ef2938d3a1d9f00f61bbda6bc2","agent_catalog_refresh.mjs":"02ae617e3fa57e426eeb042cabdbb85fcc8430df4dcbcf5e0fac05eb03e4e7b8"}
 const CORE_PIN='7ffe6a9d13cdcea162cd869b74b16a1c599dadbb62452526bea87c054f22b679'
 
 const registryPath=path.join(path.dirname(fileURLToPath(import.meta.url)),'registry.json')

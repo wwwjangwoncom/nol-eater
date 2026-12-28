@@ -34,6 +34,8 @@ AUTOMATION_PINS = {
     "automation_calendar_lead.py": "cb34f668a1b3632229aba45dfc25cc102dc8a20b33cd57c05d70dc8912439f1f",
     "automation_priority.py": "ebe980b16a4c360e00320de22ab66887a57d00f6da44263466ef028d31b1db9c",
     "automation_secondary.py": "fec696726f303cc738f232d12100d67585237cbfa3bb2e35395f99c27366df5c",
+    "agent_dispatch_status.py": "67ed20d9eca7e17d7fffbcc77e2cd6bfc0d6b8db41153229df72af5e61dee58b",
+    "agent_catalog_refresh.py": "8ceff9249bc94d3eb46e9d4ec56f8ffef8eeee8ce82e8fdcfdad4ee2a3ea02e3"
 }
 
 def automation_registry():

@@ -1,0 +1,299 @@
+[
+  {
+    "correct": true,
+    "exit_code": 0,
+    "model": "gemini-4-neon-medium",
+    "model_calls": 1,
+    "output": {
+      "mail_blocked": [
+        "m3",
+        "m5",
+        "m6",
+        "m7"
+      ],
+      "mail_passed": [
+        "m1",
+        "m2",
+        "m4"
+      ],
+      "notion_changed": [
+        {
+          "id": "n1",
+          "kind": "new"
+        },
+        {
+          "id": "n2",
+          "kind": "edited"
+        },
+        {
+          "id": "n5",
+          "kind": "new"
+        }
+      ],
+      "ranked": [
+        {
+          "d_day": -1,
+          "id": "m1",
+          "rank": 1,
+          "source": "mail",
+          "title": "Quote update"
+        },
+        {
+          "d_day": 0,
+          "id": "m2",
+          "rank": 2,
+          "source": "mail",
+          "title": "Reply newsletter"
+        },
+        {
+          "d_day": 0,
+          "id": "n2",
+          "rank": 3,
+          "source": "notion",
+          "title": "Asset check"
+        },
+        {
+          "d_day": 0,
+          "id": "n1",
+          "rank": 4,
+          "source": "notion",
+          "title": "Release check"
+        },
+        {
+          "d_day": 1,
+          "id": "n5",
+          "rank": 5,
+          "source": "notion",
+          "title": "New plan"
+        },
+        {
+          "d_day": null,
+          "id": "m4",
+          "rank": 6,
+          "source": "mail",
+          "title": "Muted sale"
+        }
+      ]
+    },
+    "provider_envelope_keys": [
+      "conversation_id",
+      "duration_seconds",
+      "num_turns",
+      "response",
+      "status",
+      "usage"
+    ],
+    "raw_stdout_sha256": "f1bc059cdc0b932a6785e8754e2974f3fb00f84c01827119bf983048e0d8d9cf",
+    "response": "{\"mail_passed\":[\"m1\",\"m2\",\"m4\"],\"mail_blocked\":[\"m3\",\"m5\",\"m6\",\"m7\"],\"notion_changed\":[{\"id\":\"n1\",\"kind\":\"new\"},{\"id\":\"n2\",\"kind\":\"edited\"},{\"id\":\"n5\",\"kind\":\"new\"}],\"ranked\":[{\"source\":\"mail\",\"id\":\"m1\",\"title\":\"Quote update\",\"d_day\":-1,\"rank\":1},{\"source\":\"mail\",\"id\":\"m2\",\"title\":\"Reply newsletter\",\"d_day\":0,\"rank\":2},{\"source\":\"notion\",\"id\":\"n2\",\"title\":\"Asset check\",\"d_day\":0,\"rank\":3},{\"source\":\"notion\",\"id\":\"n1\",\"title\":\"Release check\",\"d_day\":0,\"rank\":4},{\"source\":\"notion\",\"id\":\"n5\",\"title\":\"New plan\",\"d_day\":1,\"rank\":5},{\"source\":\"mail\",\"id\":\"m4\",\"title\":\"Muted sale\",\"d_day\":null,\"rank\":6}]}\n",
+    "semantic_sha256": "a3b9277420c7edc31b0a7d0f48ae52797b3fc1aa6028846866affa1c856dc20f",
+    "status": "COMPLETED",
+    "stderr_sha256": "3a7f8550106d86abb322e8ed0fb30a0296c0e97c6be03d5a8033b99d16737459",
+    "tool_evidence": {},
+    "usage": {
+      "cache_read_tokens": 0,
+      "input_tokens": 13943,
+      "output_tokens": 2884,
+      "thinking_tokens": 2676,
+      "total_tokens": 16827
+    },
+    "wall_ms": 22846.73990000738
+  },
+  {
+    "correct": true,
+    "exit_code": 0,
+    "model": "gemini-4-neon-medium",
+    "model_calls": 1,
+    "output": {
+      "mail_blocked": [
+        "m3",
+        "m5",
+        "m6",
+        "m7"
+      ],
+      "mail_passed": [
+        "m1",
+        "m2",
+        "m4"
+      ],
+      "notion_changed": [
+        {
+          "id": "n1",
+          "kind": "new"
+        },
+        {
+          "id": "n2",
+          "kind": "edited"
+        },
+        {
+          "id": "n5",
+          "kind": "new"
+        }
+      ],
+      "ranked": [
+        {
+          "d_day": -1,
+          "id": "m1",
+          "rank": 1,
+          "source": "mail",
+          "title": "Quote update"
+        },
+        {
+          "d_day": 0,
+          "id": "m2",
+          "rank": 2,
+          "source": "mail",
+          "title": "Reply newsletter"
+        },
+        {
+          "d_day": 0,
+          "id": "n2",
+          "rank": 3,
+          "source": "notion",
+          "title": "Asset check"
+        },
+        {
+          "d_day": 0,
+          "id": "n1",
+          "rank": 4,
+          "source": "notion",
+          "title": "Release check"
+        },
+        {
+          "d_day": 1,
+          "id": "n5",
+          "rank": 5,
+          "source": "notion",
+          "title": "New plan"
+        },
+        {
+          "d_day": null,
+          "id": "m4",
+          "rank": 6,
+          "source": "mail",
+          "title": "Muted sale"
+        }
+      ]
+    },
+    "provider_envelope_keys": [
+      "conversation_id",
+      "duration_seconds",
+      "num_turns",
+      "response",
+      "status",
+      "usage"
+    ],
+    "raw_stdout_sha256": "a5307fa8429d13d1afd9c70f9ee67821fb618680af31378759b622a28573fa6c",
+    "response": "{\"mail_passed\":[\"m1\",\"m2\",\"m4\"],\"mail_blocked\":[\"m3\",\"m5\",\"m6\",\"m7\"],\"notion_changed\":[{\"id\":\"n1\",\"kind\":\"new\"},{\"id\":\"n2\",\"kind\":\"edited\"},{\"id\":\"n5\",\"kind\":\"new\"}],\"ranked\":[{\"source\":\"mail\",\"id\":\"m1\",\"title\":\"Quote update\",\"d_day\":-1,\"rank\":1},{\"source\":\"mail\",\"id\":\"m2\",\"title\":\"Reply newsletter\",\"d_day\":0,\"rank\":2},{\"source\":\"notion\",\"id\":\"n2\",\"title\":\"Asset check\",\"d_day\":0,\"rank\":3},{\"source\":\"notion\",\"id\":\"n1\",\"title\":\"Release check\",\"d_day\":0,\"rank\":4},{\"source\":\"notion\",\"id\":\"n5\",\"title\":\"New plan\",\"d_day\":1,\"rank\":5},{\"source\":\"mail\",\"id\":\"m4\",\"title\":\"Muted sale\",\"d_day\":null,\"rank\":6}]}\n",
+    "semantic_sha256": "a3b9277420c7edc31b0a7d0f48ae52797b3fc1aa6028846866affa1c856dc20f",
+    "status": "COMPLETED",
+    "stderr_sha256": "3a7f8550106d86abb322e8ed0fb30a0296c0e97c6be03d5a8033b99d16737459",
+    "tool_evidence": {},
+    "usage": {
+      "cache_read_tokens": 0,
+      "input_tokens": 13949,
+      "output_tokens": 2906,
+      "thinking_tokens": 2698,
+      "total_tokens": 16855
+    },
+    "wall_ms": 23425.657299987506
+  },
+  {
+    "correct": true,
+    "exit_code": 0,
+    "model": "gemini-4-neon-medium",
+    "model_calls": 1,
+    "output": {
+      "mail_blocked": [
+        "m3",
+        "m5",
+        "m6",
+        "m7"
+      ],
+      "mail_passed": [
+        "m1",
+        "m2",
+        "m4"
+      ],
+      "notion_changed": [
+        {
+          "id": "n1",
+          "kind": "new"
+        },
+        {
+          "id": "n2",
+          "kind": "edited"
+        },
+        {
+          "id": "n5",
+          "kind": "new"
+        }
+      ],
+      "ranked": [
+        {
+          "d_day": -1,
+          "id": "m1",
+          "rank": 1,
+          "source": "mail",
+          "title": "Quote update"
+        },
+        {
+          "d_day": 0,
+          "id": "m2",
+          "rank": 2,
+          "source": "mail",
+          "title": "Reply newsletter"
+        },
+        {
+          "d_day": 0,
+          "id": "n2",
+          "rank": 3,
+          "source": "notion",
+          "title": "Asset check"
+        },
+        {
+          "d_day": 0,
+          "id": "n1",
+          "rank": 4,
+          "source": "notion",
+          "title": "Release check"
+        },
+        {
+          "d_day": 1,
+          "id": "n5",
+          "rank": 5,
+          "source": "notion",
+          "title": "New plan"
+        },
+        {
+          "d_day": null,
+          "id": "m4",
+          "rank": 6,
+          "source": "mail",
+          "title": "Muted sale"
+        }
+      ]
+    },
+    "provider_envelope_keys": [
+      "conversation_id",
+      "duration_seconds",
+      "num_turns",
+      "response",
+      "status",
+      "usage"
+    ],
+    "raw_stdout_sha256": "fdbb6c91f8e60ceb8497338b9a2a18b696413126ebbfe041dbc917865458ec61",
+    "response": "{\"mail_passed\":[\"m1\",\"m2\",\"m4\"],\"mail_blocked\":[\"m3\",\"m5\",\"m6\",\"m7\"],\"notion_changed\":[{\"id\":\"n1\",\"kind\":\"new\"},{\"id\":\"n2\",\"kind\":\"edited\"},{\"id\":\"n5\",\"kind\":\"new\"}],\"ranked\":[{\"source\":\"mail\",\"id\":\"m1\",\"title\":\"Quote update\",\"d_day\":-1,\"rank\":1},{\"source\":\"mail\",\"id\":\"m2\",\"title\":\"Reply newsletter\",\"d_day\":0,\"rank\":2},{\"source\":\"notion\",\"id\":\"n2\",\"title\":\"Asset check\",\"d_day\":0,\"rank\":3},{\"source\":\"notion\",\"id\":\"n1\",\"title\":\"Release check\",\"d_day\":0,\"rank\":4},{\"source\":\"notion\",\"id\":\"n5\",\"title\":\"New plan\",\"d_day\":1,\"rank\":5},{\"source\":\"mail\",\"id\":\"m4\",\"title\":\"Muted sale\",\"d_day\":null,\"rank\":6}]}\n",
+    "semantic_sha256": "a3b9277420c7edc31b0a7d0f48ae52797b3fc1aa6028846866affa1c856dc20f",
+    "status": "COMPLETED",
+    "stderr_sha256": "3a7f8550106d86abb322e8ed0fb30a0296c0e97c6be03d5a8033b99d16737459",
+    "tool_evidence": {},
+    "usage": {
+      "cache_read_tokens": 0,
+      "input_tokens": 13951,
+      "output_tokens": 2908,
+      "thinking_tokens": 2700,
+      "total_tokens": 16859
+    },
+    "wall_ms": 22909.923900006106
+  }
+]

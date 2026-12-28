@@ -7,6 +7,12 @@ agent connect reusable, version-pinned nodes, execute deterministic work
 locally, and save the result as something it can call again. Think once.
 Reuse deterministically. Ask AI again only when judgment is needed.
 
+## Three ways in (preview branch)
+
+- **One file:** the verified Python zipapp needs an installed Python, no pip/install or runtime LLM. See the quickstart below.
+- **Browser proof lab:** [static demo source](docs/demo/index.html), executable over localhost or HTTPS. Serve docs/demo using python3 -m http.server --bind 127.0.0.1 8000 --directory docs/demo and open localhost:8000. GitHub Pages has not been deployed. Two released NOL nodes actually execute locally with SHA-256 and 0 runtime LLM calls.
+- **A/B receipt:** [one-fixture measured briefing comparison](docs/benchmarks/t12-ab/README.md). Three runs per side, both 3/3 same semantic SHA. Recorded median NOL 0.404s vs Gemini Neon Medium 22.910s (56.8x on this fixture only); 50,541 model-reported tokens vs 0 NOL runtime LLM calls. Offline replay and sanitized raw logs included.
+
 ## Install-free Quickstart (under 30 seconds, local files)
 
 With Python 3.10+ already installed, download/extract a trusted source checkout,
