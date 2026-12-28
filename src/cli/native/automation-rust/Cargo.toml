@@ -1,0 +1,12 @@
+[package]
+name = "nol-automation-rust"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde_json = "=1.0.157"
+regex = "=1.13.2"
+chrono = { version = "=0.4.45", default-features = false, features = ["std"] }
+sha2 = "=0.10.9"
+unicode-normalization = "=0.1.26"

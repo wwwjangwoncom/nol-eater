@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "native_calls": 19,
+  "positive": 6,
+  "negative": 13,
+  "fixture_hash": "9b3a43abef76b09b2441f37e39c8c78174cfe282218bb2869480a4cbe9ab7bf3",
+  "mismatches": [],
+  "runtime_extra_llm_calls": 0,
+  "external_actions": 0
+}

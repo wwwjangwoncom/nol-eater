@@ -1,0 +1,2404 @@
+[
+  {
+    "node": "briefing.rank_pack.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "today": "2028-02-29",
+      "items": [
+        {
+          "source": "mail",
+          "id": "example1",
+          "title": "Synthetic item",
+          "due": "2028-02-29",
+          "url": "https://example.test/item",
+          "priority": 1
+        },
+        {
+          "source": "mail",
+          "id": "example1",
+          "title": "Synthetic item",
+          "due": "2028-02-29",
+          "url": "https://example.test/item",
+          "priority": 1
+        },
+        {
+          "source": "todo",
+          "id": "example2",
+          "title": "Synthetic item 2",
+          "due": null,
+          "url": "https://example.test/item2",
+          "priority": 2
+        }
+      ]
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "today": "2028-02-29",
+        "dedup_scope": "exact source/id only; cross-source similar titles remain distinct",
+        "input_count": 3,
+        "unique_count": 2,
+        "deduped": [
+          {
+            "source": "mail",
+            "id": "example1",
+            "title": "Synthetic item",
+            "due": "2028-02-29",
+            "url": "https://example.test/item",
+            "priority": 1
+          },
+          {
+            "source": "todo",
+            "id": "example2",
+            "title": "Synthetic item 2",
+            "due": null,
+            "url": "https://example.test/item2",
+            "priority": 2
+          }
+        ],
+        "dropped_duplicates": [
+          {
+            "source": "mail",
+            "id": "example1"
+          }
+        ],
+        "dropped_duplicates_count": 1,
+        "with_dday": [
+          {
+            "source": "mail",
+            "id": "example1",
+            "title": "Synthetic item",
+            "due": "2028-02-29",
+            "url": "https://example.test/item",
+            "priority": 1,
+            "dday": 0,
+            "d_day": 0,
+            "day_label": "D-day"
+          },
+          {
+            "source": "todo",
+            "id": "example2",
+            "title": "Synthetic item 2",
+            "due": null,
+            "url": "https://example.test/item2",
+            "priority": 2,
+            "dday": null,
+            "d_day": null,
+            "day_label": "No due date"
+          }
+        ],
+        "ranked": [
+          {
+            "source": "mail",
+            "id": "example1",
+            "title": "Synthetic item",
+            "due": "2028-02-29",
+            "url": "https://example.test/item",
+            "priority": 1,
+            "dday": 0,
+            "d_day": 0,
+            "day_label": "D-day",
+            "rank": 1
+          },
+          {
+            "source": "todo",
+            "id": "example2",
+            "title": "Synthetic item 2",
+            "due": null,
+            "url": "https://example.test/item2",
+            "priority": 2,
+            "dday": null,
+            "d_day": null,
+            "day_label": "No due date",
+            "rank": 2
+          }
+        ],
+        "cards_json": [
+          {
+            "source": "mail",
+            "id": "example1",
+            "title": "Synthetic item",
+            "due": "2028-02-29",
+            "url": "https://example.test/item",
+            "priority": 1,
+            "dday": 0,
+            "d_day": 0,
+            "day_label": "D-day",
+            "rank": 1
+          },
+          {
+            "source": "todo",
+            "id": "example2",
+            "title": "Synthetic item 2",
+            "due": null,
+            "url": "https://example.test/item2",
+            "priority": 2,
+            "dday": null,
+            "d_day": null,
+            "day_label": "No due date",
+            "rank": 2
+          }
+        ],
+        "cards": [
+          {
+            "source": "mail",
+            "id": "example1",
+            "title": "Synthetic item",
+            "due": "2028-02-29",
+            "url": "https://example.test/item",
+            "priority": 1,
+            "dday": 0,
+            "d_day": 0,
+            "day_label": "D-day",
+            "rank": 1
+          },
+          {
+            "source": "todo",
+            "id": "example2",
+            "title": "Synthetic item 2",
+            "due": null,
+            "url": "https://example.test/item2",
+            "priority": 2,
+            "dday": null,
+            "d_day": null,
+            "day_label": "No due date",
+            "rank": 2
+          }
+        ],
+        "result_sha256": "d20056a72a483c587d125450b7c27a2f7f4abcd11b1b1f5c94062fd17a9ce42b"
+      }
+    },
+    "expected_sha256": "5ad6c9b1589b915ff91b3026541e9cd5667f2206833caeb6d4cadeaf544cb29f"
+  },
+  {
+    "node": "briefing.rank_pack.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "calendar.event_check.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "candidate": {
+        "title": "Example meeting",
+        "start": "2028-02-29T10:00:00+09:00",
+        "end": "2028-02-29T11:00:00+09:00"
+      },
+      "existing": [
+        {
+          "title": "Example meeting",
+          "start": "2028-02-29T01:00:00Z",
+          "end": "2028-02-29T02:00:00Z"
+        }
+      ],
+      "prep_minutes": 30
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "has_duplicate": true,
+        "duplicate_indices": [
+          0
+        ],
+        "conflicts": [
+          {
+            "index": 0,
+            "overlap_start": "2028-02-29T01:00:00Z",
+            "overlap_end": "2028-02-29T02:00:00Z"
+          }
+        ],
+        "prep_brief_at": "2028-02-29T00:30:00Z",
+        "advisory_only": true,
+        "result_sha256": "884db0a3e7bcd3be9ac710a5d86a051b65eeb25c01a88ae7e711708987ec092a"
+      }
+    },
+    "expected_sha256": "c034a55e777a43de10e99e81054ceb4d351fc2c973e96e3ff2a00cc988da7dad"
+  },
+  {
+    "node": "calendar.event_check.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "customs.shipment_verify.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "tracking_events_a": [
+        {
+          "source_verified": true,
+          "carrier_code": "TEST_CARRIER",
+          "waybill_sha256": "91d7fa3d44915571d2bad8a318b6ad7066335022fb0a3406714622190d3e2fb1",
+          "shipment_event_sha256": "e3550fa5b10d8ff9e500abbf9d3ec1340a04a712664989146f2edc777c103e18",
+          "document_evidence": {
+            "kind": "CI",
+            "origin": "DE",
+            "verified": true,
+            "linked_waybill_sha256": "91d7fa3d44915571d2bad8a318b6ad7066335022fb0a3406714622190d3e2fb1"
+          }
+        }
+      ],
+      "tracking_events_b": [
+        {
+          "source_verified": true,
+          "carrier_code": "TEST_CARRIER",
+          "waybill_sha256": "91d7fa3d44915571d2bad8a318b6ad7066335022fb0a3406714622190d3e2fb1",
+          "shipment_event_sha256": "e3550fa5b10d8ff9e500abbf9d3ec1340a04a712664989146f2edc777c103e18",
+          "document_evidence": null
+        }
+      ],
+      "has_ci": true,
+      "has_pl": true,
+      "has_co": false,
+      "dispatch_country": "US",
+      "claimed_origin": "DE",
+      "has_biz_cert": true,
+      "subject_has_waybill": true
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "same_shipment": true,
+        "origin_status": "verified",
+        "fta_applicable": false,
+        "fta_status": "unconfirmed_missing_eligibility_evidence",
+        "missing_docs": [],
+        "optional_missing_docs": [
+          "CO"
+        ],
+        "ready_to_send": true,
+        "advisory_only": true,
+        "independent_document_verification": false,
+        "filing_performed": false,
+        "extra_llm_calls": 0,
+        "result_sha256": "e19f10efe9f7c97f9e60f975404a5e0ed9b7b8f2bd2a26cdf0afe827b8bf0dd0"
+      }
+    },
+    "expected_sha256": "ac20e81293bc097c7de6ac49781a3221b0cdfbb991de88e4a9d43461cc3e8e4e"
+  },
+  {
+    "node": "customs.shipment_verify.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "daily.midnight_stats.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "date": "2028-02-29",
+      "github": {
+        "repo": "example/project",
+        "stars": 14,
+        "forks": 2,
+        "issues": 1
+      },
+      "tests": {
+        "passed": 57,
+        "failed": 0
+      },
+      "developers_responded": [
+        "@Example-A",
+        "example-a"
+      ]
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "date": "2028-02-29",
+        "stats": {
+          "github": {
+            "repo": "example/project",
+            "stars": 14,
+            "forks": 2,
+            "issues": 1
+          },
+          "tests": {
+            "passed": 57,
+            "failed": 0
+          },
+          "developers_responded": [
+            "example-a"
+          ],
+          "developers_responded_count": 1
+        },
+        "verified": true,
+        "github": {
+          "repo": "example/project",
+          "stars": 14,
+          "forks": 2,
+          "issues": 1
+        },
+        "tests": {
+          "passed": 57,
+          "failed": 0
+        },
+        "developers_responded": [
+          "example-a"
+        ],
+        "developers_responded_count": 1,
+        "stats_verified": true,
+        "verification_scope": "supplied fields validated; source facts not independently verified",
+        "journal_template": "## 2028-02-29\n- GitHub: example/project | stars 14 | forks 2 | issues 1\n- Tests: 57 passed / 0 failed\n- Developers responded: 1\n",
+        "drip_line": "",
+        "result_sha256": "19f972948190048a6f40f85294255a7e5884e758373842fde7179ebf60321b8c"
+      }
+    },
+    "expected_sha256": "b5e17f82238a4e2d884777745823151aa35ef76618d72f496089230649fd5f0c"
+  },
+  {
+    "node": "daily.midnight_stats.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "deals.board_html.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "today": "2028-02-29",
+      "radius_km": 5,
+      "deals": [
+        {
+          "id": "sample",
+          "title": "Synthetic deal",
+          "carrier": "LG U+",
+          "expires": "2028-02-29",
+          "done": false,
+          "distance_km": 4.5,
+          "location_tag": "Example area",
+          "url": "https://example.test/deal"
+        },
+        {
+          "id": "held",
+          "title": "Synthetic expired deal",
+          "carrier": "ALL",
+          "expires": "2028-02-28",
+          "done": false,
+          "distance_km": 1,
+          "location_tag": "Example area",
+          "url": "https://example.test/expired"
+        }
+      ]
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "today": "2028-02-29",
+        "radius_km": 5.0,
+        "visible_count": 1,
+        "cards": [
+          {
+            "id": "sample",
+            "title": "Synthetic deal",
+            "carrier": "LGU+",
+            "starts": null,
+            "expires": "2028-02-29",
+            "done": false,
+            "distance_km": 4.5,
+            "location_tag": "Example area",
+            "url": "https://example.test/deal",
+            "dday": 0,
+            "d_day": 0,
+            "day_label": "D-day"
+          }
+        ],
+        "excluded": [
+          {
+            "id": "held",
+            "reason": "expired",
+            "reasons": [
+              "expired"
+            ]
+          }
+        ],
+        "exclusions": [
+          {
+            "id": "held",
+            "reason": "expired",
+            "reasons": [
+              "expired"
+            ]
+          }
+        ],
+        "html": "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Deals</title><style>.detail-btn{display:inline-block;background:#187b42;color:#fff;padding:8px 12px;border-radius:6px;text-decoration:none}.item{padding:12px;margin:8px 0;border:1px solid #ddd}</style><main><h1>Deals · 2028-02-29</h1><article class=\"item\"><h2>Synthetic deal</h2><p>Example area · 4.5 km · LGU+</p><p>D-day · 2028-02-29</p><a class=\"detail-btn\" href=\"https://example.test/deal\">상세 보기 ↗</a></article></main></html>",
+        "result_sha256": "52a89295a85d0c1efc0ca3abe6887a0af82e4728d5b23e4babb994e705342b86"
+      }
+    },
+    "expected_sha256": "1afcb79b735afd9f0704201590527dccecb22e04e61962ef54a39a487b4a0c49"
+  },
+  {
+    "node": "deals.board_html.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "mail.triage_filter.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "messages": [
+        {
+          "id": "m1",
+          "sender": "Example <trusted@EXAMPLE.ORG>",
+          "subject": "newsletter",
+          "labels": [
+            "CATEGORY_PROMOTIONS"
+          ],
+          "is_reply": false
+        },
+        {
+          "id": "m2",
+          "sender": "noreply@example.org",
+          "subject": "promotion",
+          "labels": [
+            "CATEGORY_PROMOTIONS"
+          ],
+          "is_reply": true
+        },
+        {
+          "id": "m3",
+          "sender": "noreply@example.org",
+          "subject": "Update",
+          "labels": [],
+          "is_reply": false
+        },
+        {
+          "id": "m4",
+          "sender": "seller@example.org",
+          "subject": "Muted topic",
+          "labels": [],
+          "is_reply": false
+        },
+        {
+          "id": "m5",
+          "sender": "person@example.org",
+          "subject": "Helpful information",
+          "labels": [],
+          "is_reply": false
+        }
+      ],
+      "important_senders": [
+        "trusted@example.org"
+      ],
+      "mute_keywords": [
+        "muted topic"
+      ]
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "passed": [
+          {
+            "id": "m1",
+            "sender": "trusted@example.org",
+            "subject": "newsletter",
+            "labels": [
+              "CATEGORY_PROMOTIONS"
+            ],
+            "is_reply": false,
+            "reason": "important_sender"
+          },
+          {
+            "id": "m2",
+            "sender": "noreply@example.org",
+            "subject": "promotion",
+            "labels": [
+              "CATEGORY_PROMOTIONS"
+            ],
+            "is_reply": true,
+            "reason": "reply"
+          }
+        ],
+        "blocked": [
+          {
+            "id": "m3",
+            "sender": "noreply@example.org",
+            "subject": "Update",
+            "labels": [],
+            "is_reply": false,
+            "reason": "no_reply_sender"
+          },
+          {
+            "id": "m4",
+            "sender": "seller@example.org",
+            "subject": "Muted topic",
+            "labels": [],
+            "is_reply": false,
+            "reason": "mute_keyword"
+          },
+          {
+            "id": "m5",
+            "sender": "person@example.org",
+            "subject": "Helpful information",
+            "labels": [],
+            "is_reply": false,
+            "reason": "unimportant"
+          }
+        ],
+        "should_fire": true
+      }
+    },
+    "expected_sha256": "034cae8257011cacc24356ef5d6768f4520772fd91acf5859b0fead26c625472"
+  },
+  {
+    "node": "mail.triage_filter.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "notion.poll_diff.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "rows": [
+        {
+          "id": "r1",
+          "speaker": "Example A",
+          "last_edited_time": "2028-02-29T00:00:01Z",
+          "title": "Synthetic new",
+          "status": "waiting",
+          "detail": "fixture"
+        },
+        {
+          "id": "r2",
+          "speaker": "Example B",
+          "last_edited_time": "2028-02-29T09:00:02+09:00",
+          "title": "Synthetic edit",
+          "status": "waiting",
+          "detail": "fixture"
+        },
+        {
+          "id": "r3",
+          "speaker": "Other",
+          "last_edited_time": "2028-02-29T00:00:03Z",
+          "title": "Not selected",
+          "status": "waiting",
+          "detail": ""
+        }
+      ],
+      "seen": {
+        "r2": "2028-02-29T00:00:00Z"
+      },
+      "speakers": [
+        "Example A",
+        "Example B"
+      ],
+      "now_kst": "2028-02-29T01:00:00+09:00"
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "changes": [
+          {
+            "kind": "new",
+            "row": {
+              "id": "r1",
+              "speaker": "Example A",
+              "last_edited_time": "2028-02-29T00:00:01Z",
+              "title": "Synthetic new",
+              "status": "waiting",
+              "detail": "fixture"
+            }
+          },
+          {
+            "kind": "edited",
+            "row": {
+              "id": "r2",
+              "speaker": "Example B",
+              "last_edited_time": "2028-02-29T09:00:02+09:00",
+              "title": "Synthetic edit",
+              "status": "waiting",
+              "detail": "fixture"
+            }
+          }
+        ],
+        "next_seen": {
+          "r2": "2028-02-29T00:00:02.000000Z",
+          "r1": "2028-02-29T00:00:01.000000Z"
+        },
+        "should_fire": true,
+        "rest_suppressed": false
+      }
+    },
+    "expected_sha256": "a08428f8e34a3b8771907b97e21a7549c4cd710e39845598aad9f783a1c08a03"
+  },
+  {
+    "node": "notion.poll_diff.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "patec.lead_filter.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "candidates": [
+        {
+          "company": "Example Company Ltd.",
+          "url": "https://example.test/a",
+          "title": "Synthetic equipment",
+          "spec": "Example"
+        }
+      ],
+      "seen_urls": [],
+      "seen_companies": [],
+      "mute_keywords": []
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "new_leads": [
+          {
+            "company": "Example Company Ltd.",
+            "url": "https://example.test/a",
+            "title": "Synthetic equipment",
+            "spec": "Example"
+          }
+        ],
+        "skipped_duplicates": [],
+        "skipped_muted": [],
+        "advisory_only": true,
+        "result_sha256": "fb9bb20a3cc6c58df845190aae5d3727431e92105226d11a20b08c2186966da9"
+      }
+    },
+    "expected_sha256": "2fe4d71b70cd90c7999ca130f9d4ce0412eff5aa5eaaddf602a7b4c3fc3a434c"
+  },
+  {
+    "node": "patec.lead_filter.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "patec.outro_contact_check.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "outro_text": "Tel: +1 202 555 0100\nEmail: sales@example.test\nWhatsApp: https://wa.me/12025550101\nWeChat: ExampleTeam\nhttps://example.test",
+      "description_text": "Tel: +1 202 555 0100\nEmail: sales@example.test\nWhatsApp: https://wa.me/12025550101\nWeChat: ExampleTeam\nhttps://example.test",
+      "required_contacts": {
+        "phone": "+1 202 555 0100",
+        "email": "sales@example.test",
+        "whatsapp": "+1 202 555 0101",
+        "wechat": "ExampleTeam",
+        "website": "example.test"
+      }
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "ok": true,
+        "missing_in_outro": [],
+        "missing_in_description": [],
+        "advisory_only": true,
+        "independent_contact_verification": false,
+        "extra_llm_calls": 0,
+        "result_sha256": "534174dbff1977f139b155cc5dfe6cba937f2e3a74050ba37c6d6007b70e498d"
+      }
+    },
+    "expected_sha256": "d0ece896be853eee0549f853f5b628055db1755b4bf94dcaae8e9b29fce5fce9"
+  },
+  {
+    "node": "patec.outro_contact_check.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "radar.metrics_diff.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "prev": {
+        "github": {
+          "stars": 11,
+          "forks": 2,
+          "issues": 3,
+          "watchers": 1
+        },
+        "hn_karma": 5
+      },
+      "curr": {
+        "github": {
+          "stars": 12,
+          "forks": 2,
+          "issues": 2,
+          "watchers": 1
+        },
+        "hn_karma": 6
+      },
+      "now_kst": "2028-02-29T02:00:00+09:00"
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "deltas": {
+          "stars": 1,
+          "forks": 0,
+          "issues": -1,
+          "watchers": 0,
+          "hn_karma": 1
+        },
+        "increased": [
+          "stars",
+          "hn_karma"
+        ],
+        "should_fire": true,
+        "rest_suppressed": false
+      }
+    },
+    "expected_sha256": "c72ae3bdd7d8edf8d13a62cf373b8d63762333a92d68091b3030bc4aa1b001e7"
+  },
+  {
+    "node": "radar.metrics_diff.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "slack.thread_diff.v1",
+    "scenario": "public_fixture",
+    "input": {
+      "messages": [
+        {
+          "ts": "9007199254740993.000002",
+          "user": "U_SELF",
+          "text": "self"
+        },
+        {
+          "ts": "9007199254740993.000001",
+          "user": "U_OTHER",
+          "text": "new"
+        },
+        {
+          "ts": "9007199254740993.000000",
+          "user": "U_OTHER",
+          "text": "old"
+        }
+      ],
+      "last_ts": "9007199254740993.000000",
+      "self_user_id": "U_SELF"
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "new_messages": [
+          {
+            "ts": "9007199254740993.000001",
+            "user": "U_OTHER",
+            "text": "new"
+          }
+        ],
+        "next_last_ts": "9007199254740993.000002",
+        "should_fire": true
+      }
+    },
+    "expected_sha256": "7470f4ee87fb101bf7d6a1333b2d58040ab67d7519e0010e9888c1d133fd2174"
+  },
+  {
+    "node": "slack.thread_diff.v1",
+    "scenario": "non_object_reject",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "notion.poll_diff.v1",
+    "scenario": "rest_suppressed",
+    "input": {
+      "rows": [
+        {
+          "id": "r1",
+          "speaker": "Example A",
+          "last_edited_time": "2028-02-29T00:00:01Z",
+          "title": "Synthetic new",
+          "status": "waiting",
+          "detail": "fixture"
+        },
+        {
+          "id": "r2",
+          "speaker": "Example B",
+          "last_edited_time": "2028-02-29T09:00:02+09:00",
+          "title": "Synthetic edit",
+          "status": "waiting",
+          "detail": "fixture"
+        },
+        {
+          "id": "r3",
+          "speaker": "Other",
+          "last_edited_time": "2028-02-29T00:00:03Z",
+          "title": "Not selected",
+          "status": "waiting",
+          "detail": ""
+        }
+      ],
+      "seen": {
+        "r2": "2028-02-29T00:00:00Z"
+      },
+      "speakers": [
+        "Example A",
+        "Example B"
+      ],
+      "now_kst": "2028-02-29T01:00:00+09:00",
+      "rest": true
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "changes": [
+          {
+            "kind": "new",
+            "row": {
+              "id": "r1",
+              "speaker": "Example A",
+              "last_edited_time": "2028-02-29T00:00:01Z",
+              "title": "Synthetic new",
+              "status": "waiting",
+              "detail": "fixture"
+            }
+          },
+          {
+            "kind": "edited",
+            "row": {
+              "id": "r2",
+              "speaker": "Example B",
+              "last_edited_time": "2028-02-29T09:00:02+09:00",
+              "title": "Synthetic edit",
+              "status": "waiting",
+              "detail": "fixture"
+            }
+          }
+        ],
+        "next_seen": {
+          "r2": "2028-02-29T00:00:00Z"
+        },
+        "should_fire": false,
+        "rest_suppressed": true
+      }
+    },
+    "expected_sha256": "cf03b0edfda9bc7a4eb1329b74fde24d4152371b9deef0c9e54871037da5db4e"
+  },
+  {
+    "node": "notion.poll_diff.v1",
+    "scenario": "duplicate_id",
+    "input": {
+      "rows": [
+        {
+          "id": "r1",
+          "speaker": "Example A",
+          "last_edited_time": "2028-02-29T00:00:01Z",
+          "title": "Synthetic new",
+          "status": "waiting",
+          "detail": "fixture"
+        },
+        {
+          "id": "r2",
+          "speaker": "Example B",
+          "last_edited_time": "2028-02-29T09:00:02+09:00",
+          "title": "Synthetic edit",
+          "status": "waiting",
+          "detail": "fixture"
+        },
+        {
+          "id": "r3",
+          "speaker": "Other",
+          "last_edited_time": "2028-02-29T00:00:03Z",
+          "title": "Not selected",
+          "status": "waiting",
+          "detail": ""
+        },
+        {
+          "id": "r1",
+          "speaker": "Example A",
+          "last_edited_time": "2028-02-29T00:00:01Z",
+          "title": "Synthetic new",
+          "status": "waiting",
+          "detail": "fixture"
+        }
+      ],
+      "seen": {
+        "r2": "2028-02-29T00:00:00Z"
+      },
+      "speakers": [
+        "Example A",
+        "Example B"
+      ],
+      "now_kst": "2028-02-29T01:00:00+09:00"
+    },
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "radar.metrics_diff.v1",
+    "scenario": "rest_suppressed",
+    "input": {
+      "prev": {
+        "github": {
+          "stars": 11,
+          "forks": 2,
+          "issues": 3,
+          "watchers": 1
+        },
+        "hn_karma": 5
+      },
+      "curr": {
+        "github": {
+          "stars": 12,
+          "forks": 2,
+          "issues": 2,
+          "watchers": 1
+        },
+        "hn_karma": 6
+      },
+      "now_kst": "2028-02-29T02:00:00+09:00",
+      "rest": true
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "deltas": {
+          "stars": 1,
+          "forks": 0,
+          "issues": -1,
+          "watchers": 0,
+          "hn_karma": 1
+        },
+        "increased": [
+          "stars",
+          "hn_karma"
+        ],
+        "should_fire": false,
+        "rest_suppressed": true
+      }
+    },
+    "expected_sha256": "f9616e1d1a57f23be7a0b25be6f1cae866a2079a24ba6e28d5a7e93e6f6926f9"
+  },
+  {
+    "node": "radar.metrics_diff.v1",
+    "scenario": "invalid_counter",
+    "input": {
+      "prev": {
+        "github": {
+          "stars": 11,
+          "forks": 2,
+          "issues": 3,
+          "watchers": 1
+        },
+        "hn_karma": 5
+      },
+      "curr": {
+        "github": {
+          "stars": -1,
+          "forks": 2,
+          "issues": 2,
+          "watchers": 1
+        },
+        "hn_karma": 6
+      },
+      "now_kst": "2028-02-29T02:00:00+09:00"
+    },
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "mail.triage_filter.v1",
+    "scenario": "case_sensitive_local_part",
+    "input": {
+      "messages": [
+        {
+          "id": "m1",
+          "sender": "Example <trusted@EXAMPLE.ORG>",
+          "subject": "newsletter",
+          "labels": [
+            "CATEGORY_PROMOTIONS"
+          ],
+          "is_reply": false
+        },
+        {
+          "id": "m2",
+          "sender": "noreply@example.org",
+          "subject": "promotion",
+          "labels": [
+            "CATEGORY_PROMOTIONS"
+          ],
+          "is_reply": true
+        },
+        {
+          "id": "m3",
+          "sender": "noreply@example.org",
+          "subject": "Update",
+          "labels": [],
+          "is_reply": false
+        },
+        {
+          "id": "m4",
+          "sender": "seller@example.org",
+          "subject": "Muted topic",
+          "labels": [],
+          "is_reply": false
+        },
+        {
+          "id": "m5",
+          "sender": "person@example.org",
+          "subject": "Helpful information",
+          "labels": [],
+          "is_reply": false
+        }
+      ],
+      "important_senders": [
+        "Trusted@example.org"
+      ],
+      "mute_keywords": [
+        "muted topic"
+      ]
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "passed": [
+          {
+            "id": "m2",
+            "sender": "noreply@example.org",
+            "subject": "promotion",
+            "labels": [
+              "CATEGORY_PROMOTIONS"
+            ],
+            "is_reply": true,
+            "reason": "reply"
+          }
+        ],
+        "blocked": [
+          {
+            "id": "m1",
+            "sender": "trusted@example.org",
+            "subject": "newsletter",
+            "labels": [
+              "CATEGORY_PROMOTIONS"
+            ],
+            "is_reply": false,
+            "reason": "newsletter"
+          },
+          {
+            "id": "m3",
+            "sender": "noreply@example.org",
+            "subject": "Update",
+            "labels": [],
+            "is_reply": false,
+            "reason": "no_reply_sender"
+          },
+          {
+            "id": "m4",
+            "sender": "seller@example.org",
+            "subject": "Muted topic",
+            "labels": [],
+            "is_reply": false,
+            "reason": "mute_keyword"
+          },
+          {
+            "id": "m5",
+            "sender": "person@example.org",
+            "subject": "Helpful information",
+            "labels": [],
+            "is_reply": false,
+            "reason": "unimportant"
+          }
+        ],
+        "should_fire": true
+      }
+    },
+    "expected_sha256": "5643cc8e8738b01a2dbf18c8c3a6c639a1dce350db0b33c6f3eaeda14bc67898"
+  },
+  {
+    "node": "mail.triage_filter.v1",
+    "scenario": "bad_sender",
+    "input": {
+      "messages": [
+        {
+          "id": "m1",
+          "sender": "Broken <bad@>",
+          "subject": "newsletter",
+          "labels": [
+            "CATEGORY_PROMOTIONS"
+          ],
+          "is_reply": false
+        },
+        {
+          "id": "m2",
+          "sender": "noreply@example.org",
+          "subject": "promotion",
+          "labels": [
+            "CATEGORY_PROMOTIONS"
+          ],
+          "is_reply": true
+        },
+        {
+          "id": "m3",
+          "sender": "noreply@example.org",
+          "subject": "Update",
+          "labels": [],
+          "is_reply": false
+        },
+        {
+          "id": "m4",
+          "sender": "seller@example.org",
+          "subject": "Muted topic",
+          "labels": [],
+          "is_reply": false
+        },
+        {
+          "id": "m5",
+          "sender": "person@example.org",
+          "subject": "Helpful information",
+          "labels": [],
+          "is_reply": false
+        }
+      ],
+      "important_senders": [
+        "trusted@example.org"
+      ],
+      "mute_keywords": [
+        "muted topic"
+      ]
+    },
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "slack.thread_diff.v1",
+    "scenario": "duplicate_conflict",
+    "input": {
+      "messages": [
+        {
+          "ts": "9007199254740993.000002",
+          "user": "U_SELF",
+          "text": "self"
+        },
+        {
+          "ts": "9007199254740993.000001",
+          "user": "U_OTHER",
+          "text": "new"
+        },
+        {
+          "ts": "9007199254740993.000000",
+          "user": "U_OTHER",
+          "text": "old"
+        },
+        {
+          "ts": "9007199254740993.000002",
+          "user": "U_SELF",
+          "text": "conflict"
+        }
+      ],
+      "last_ts": "9007199254740993.000000",
+      "self_user_id": "U_SELF"
+    },
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "slack.thread_diff.v1",
+    "scenario": "equal_duplicate",
+    "input": {
+      "messages": [
+        {
+          "ts": "9007199254740993.000002",
+          "user": "U_SELF",
+          "text": "self"
+        },
+        {
+          "ts": "9007199254740993.000001",
+          "user": "U_OTHER",
+          "text": "new"
+        },
+        {
+          "ts": "9007199254740993.000000",
+          "user": "U_OTHER",
+          "text": "old"
+        },
+        {
+          "ts": "9007199254740993.000002",
+          "user": "U_SELF",
+          "text": "self"
+        }
+      ],
+      "last_ts": "9007199254740993.000000",
+      "self_user_id": "U_SELF"
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "new_messages": [
+          {
+            "ts": "9007199254740993.000001",
+            "user": "U_OTHER",
+            "text": "new"
+          }
+        ],
+        "next_last_ts": "9007199254740993.000002",
+        "should_fire": true
+      }
+    },
+    "expected_sha256": "7470f4ee87fb101bf7d6a1333b2d58040ab67d7519e0010e9888c1d133fd2174"
+  },
+  {
+    "node": "daily.midnight_stats.v1",
+    "scenario": "invalid_day",
+    "input": {
+      "date": "2027-02-29",
+      "github": {
+        "repo": "example/project",
+        "stars": 14,
+        "forks": 2,
+        "issues": 1
+      },
+      "tests": {
+        "passed": 57,
+        "failed": 0
+      },
+      "developers_responded": [
+        "@Example-A",
+        "example-a"
+      ]
+    },
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "deals.board_html.v1",
+    "scenario": "escaped_title",
+    "input": {
+      "today": "2028-02-29",
+      "radius_km": 5,
+      "deals": [
+        {
+          "id": "sample",
+          "title": "<script>&\"",
+          "carrier": "LG U+",
+          "expires": "2028-02-29",
+          "done": false,
+          "distance_km": 4.5,
+          "location_tag": "Example area",
+          "url": "https://example.test/deal"
+        },
+        {
+          "id": "held",
+          "title": "Synthetic expired deal",
+          "carrier": "ALL",
+          "expires": "2028-02-28",
+          "done": false,
+          "distance_km": 1,
+          "location_tag": "Example area",
+          "url": "https://example.test/expired"
+        }
+      ]
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "today": "2028-02-29",
+        "radius_km": 5.0,
+        "visible_count": 1,
+        "cards": [
+          {
+            "id": "sample",
+            "title": "<script>&\"",
+            "carrier": "LGU+",
+            "starts": null,
+            "expires": "2028-02-29",
+            "done": false,
+            "distance_km": 4.5,
+            "location_tag": "Example area",
+            "url": "https://example.test/deal",
+            "dday": 0,
+            "d_day": 0,
+            "day_label": "D-day"
+          }
+        ],
+        "excluded": [
+          {
+            "id": "held",
+            "reason": "expired",
+            "reasons": [
+              "expired"
+            ]
+          }
+        ],
+        "exclusions": [
+          {
+            "id": "held",
+            "reason": "expired",
+            "reasons": [
+              "expired"
+            ]
+          }
+        ],
+        "html": "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Deals</title><style>.detail-btn{display:inline-block;background:#187b42;color:#fff;padding:8px 12px;border-radius:6px;text-decoration:none}.item{padding:12px;margin:8px 0;border:1px solid #ddd}</style><main><h1>Deals · 2028-02-29</h1><article class=\"item\"><h2>&lt;script&gt;&amp;&quot;</h2><p>Example area · 4.5 km · LGU+</p><p>D-day · 2028-02-29</p><a class=\"detail-btn\" href=\"https://example.test/deal\">상세 보기 ↗</a></article></main></html>",
+        "result_sha256": "23760d43382c2c8cba0ac28e2ecdf99fba00bd66a2cc5816649bf166696f15c3"
+      }
+    },
+    "expected_sha256": "06228ad59479647fb31b0e7b758150aed72e15a5b5a6abe2554520399e8cedb7"
+  },
+  {
+    "node": "briefing.rank_pack.v1",
+    "scenario": "conflicting_duplicate",
+    "input": {
+      "today": "2028-02-29",
+      "items": [
+        {
+          "source": "mail",
+          "id": "example1",
+          "title": "Synthetic item",
+          "due": "2028-02-29",
+          "url": "https://example.test/item",
+          "priority": 1
+        },
+        {
+          "source": "mail",
+          "id": "example1",
+          "title": "different",
+          "due": "2028-02-29",
+          "url": "https://example.test/item",
+          "priority": 1
+        },
+        {
+          "source": "todo",
+          "id": "example2",
+          "title": "Synthetic item 2",
+          "due": null,
+          "url": "https://example.test/item2",
+          "priority": 2
+        }
+      ]
+    },
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "customs.shipment_verify.v1",
+    "scenario": "wrong_waybill",
+    "input": {
+      "tracking_events_a": [
+        {
+          "source_verified": true,
+          "carrier_code": "TEST_CARRIER",
+          "waybill_sha256": "91d7fa3d44915571d2bad8a318b6ad7066335022fb0a3406714622190d3e2fb1",
+          "shipment_event_sha256": "e3550fa5b10d8ff9e500abbf9d3ec1340a04a712664989146f2edc777c103e18",
+          "document_evidence": {
+            "kind": "CI",
+            "origin": "DE",
+            "verified": true,
+            "linked_waybill_sha256": "91d7fa3d44915571d2bad8a318b6ad7066335022fb0a3406714622190d3e2fb1"
+          }
+        }
+      ],
+      "tracking_events_b": [
+        {
+          "source_verified": true,
+          "carrier_code": "TEST_CARRIER",
+          "waybill_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "shipment_event_sha256": "e3550fa5b10d8ff9e500abbf9d3ec1340a04a712664989146f2edc777c103e18",
+          "document_evidence": null
+        }
+      ],
+      "has_ci": true,
+      "has_pl": true,
+      "has_co": false,
+      "dispatch_country": "US",
+      "claimed_origin": "DE",
+      "has_biz_cert": true,
+      "subject_has_waybill": true
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "same_shipment": false,
+        "origin_status": "unconfirmed_needs_ci",
+        "fta_applicable": false,
+        "fta_status": "unconfirmed_missing_eligibility_evidence",
+        "missing_docs": [],
+        "optional_missing_docs": [
+          "CO"
+        ],
+        "ready_to_send": false,
+        "advisory_only": true,
+        "independent_document_verification": false,
+        "filing_performed": false,
+        "extra_llm_calls": 0,
+        "result_sha256": "bfb4c4c82b65e0060784c775c7b9e353c9266bc7b63bb2b1feac8e63a2539945"
+      }
+    },
+    "expected_sha256": "441ea7ec5cc9fe9ed923bfe44dce4d74e7be80b231cb2fb4ba82444a771b3ca1"
+  },
+  {
+    "node": "calendar.event_check.v1",
+    "scenario": "bad_timezone",
+    "input": {
+      "candidate": {
+        "title": "Example meeting",
+        "start": "2028-02-29T10:00:00",
+        "end": "2028-02-29T11:00:00+09:00"
+      },
+      "existing": [
+        {
+          "title": "Example meeting",
+          "start": "2028-02-29T01:00:00Z",
+          "end": "2028-02-29T02:00:00Z"
+        }
+      ],
+      "prep_minutes": 30
+    },
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "patec.lead_filter.v1",
+    "scenario": "utm_duplicate",
+    "input": {
+      "candidates": [
+        {
+          "company": "Example Company Ltd.",
+          "url": "https://example.test/a",
+          "title": "Synthetic equipment",
+          "spec": "Example"
+        }
+      ],
+      "seen_urls": [
+        "https://example.test/a?utm_source=synthetic"
+      ],
+      "seen_companies": [],
+      "mute_keywords": []
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "new_leads": [],
+        "skipped_duplicates": [
+          {
+            "index": 0,
+            "reason": "duplicate",
+            "matched_on": [
+              "url"
+            ],
+            "candidate": {
+              "company": "Example Company Ltd.",
+              "url": "https://example.test/a",
+              "title": "Synthetic equipment",
+              "spec": "Example"
+            }
+          }
+        ],
+        "skipped_muted": [],
+        "advisory_only": true,
+        "result_sha256": "4b6ddaf8b2c87ed78a598192f906e90c8d8f39f4e1ffba90c07fad2c98bf993a"
+      }
+    },
+    "expected_sha256": "9281b2ce2112733fc1c6253a7b1f10a5f063dc3ac7b5cb9af29aae99ba4bbce0"
+  },
+  {
+    "node": "patec.outro_contact_check.v1",
+    "scenario": "blank_contact",
+    "input": {
+      "outro_text": "Tel: +1 202 555 0100\nEmail: sales@example.test\nWhatsApp: https://wa.me/12025550101\nWeChat: ExampleTeam\nhttps://example.test",
+      "description_text": "Tel: +1 202 555 0100\nEmail: sales@example.test\nWhatsApp: https://wa.me/12025550101\nWeChat: ExampleTeam\nhttps://example.test",
+      "required_contacts": {
+        "phone": "+1 202 555 0100",
+        "email": "",
+        "whatsapp": "+1 202 555 0101",
+        "wechat": "ExampleTeam",
+        "website": "example.test"
+      }
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "ok": false,
+        "missing_in_outro": [
+          "email"
+        ],
+        "missing_in_description": [
+          "email"
+        ],
+        "advisory_only": true,
+        "independent_contact_verification": false,
+        "extra_llm_calls": 0,
+        "result_sha256": "4f5b899d3d5120cda903d370ee91a9e88df729e9b87e625866efd90c50483062"
+      }
+    },
+    "expected_sha256": "7df3cde96bb16c6927649ec78251fe5aefd1ea77e9325124d1d7e12428ce8903"
+  },
+  {
+    "node": "notion.poll_diff.v1",
+    "scenario": "duplicate_json_key_reject",
+    "input": null,
+    "raw_input": "{\"a\":1,\"\\u0061\":2}",
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "mail.triage_filter.v1",
+    "scenario": "duplicate_json_key_reject",
+    "input": null,
+    "raw_input": "{\"a\":1,\"\\u0061\":2}",
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "slack.thread_diff.v1",
+    "scenario": "duplicate_json_key_reject",
+    "input": null,
+    "raw_input": "{\"a\":1,\"\\u0061\":2}",
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "radar.metrics_diff.v1",
+    "scenario": "duplicate_json_key_reject",
+    "input": null,
+    "raw_input": "{\"a\":1,\"\\u0061\":2}",
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "notion.chat_room.v1",
+    "scenario": "room_poll",
+    "input": {
+      "op": "poll",
+      "rows": [
+        {
+          "speaker": "example-a",
+          "type": "지시",
+          "status": "대기",
+          "timestamp": "2026-12-28T12:00:00+09:00",
+          "message": "합성 테스트",
+          "detail": "sample",
+          "link": null,
+          "assignee": "example-b",
+          "page_id": "page-b",
+          "last_edited_time": "2026-12-28T03:00:00Z"
+        },
+        {
+          "speaker": "example-a",
+          "type": "지시",
+          "status": "대기",
+          "timestamp": "2026-12-28T12:00:00+09:00",
+          "message": "합성 테스트",
+          "detail": "sample",
+          "link": null,
+          "assignee": "example-b",
+          "page_id": "page-a",
+          "last_edited_time": "2026-12-28T12:00:00+09:00"
+        }
+      ],
+      "cursor": {
+        "last_edited_time": "2026-12-28T03:00:00Z",
+        "page_id": "page-a"
+      },
+      "speakers": [
+        "example-a",
+        "example-b"
+      ]
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "op": "poll",
+        "changes": [
+          {
+            "kind": "new",
+            "row": {
+              "speaker": "example-a",
+              "type": "지시",
+              "status": "대기",
+              "timestamp": "2026-12-28T03:00:00.000Z",
+              "message": "합성 테스트",
+              "detail": "sample",
+              "link": null,
+              "assignee": "example-b",
+              "page_id": "page-b",
+              "last_edited_time": "2026-12-28T03:00:00.000Z"
+            }
+          }
+        ],
+        "count": 1,
+        "cursor": {
+          "last_edited_time": "2026-12-28T03:00:00.000Z",
+          "page_id": "page-b"
+        },
+        "seen": {
+          "page-b": "2026-12-28T03:00:00.000Z"
+        },
+        "quiet": false,
+        "should_fire": true,
+        "advisory_only": true,
+        "external_actions": 0,
+        "extra_llm_calls": 0,
+        "result_sha256": "e447b8b1776b82b49aeb924278096b6b38cc420550fd69d0012c90499c67a88e"
+      }
+    },
+    "expected_sha256": "f30df53623346deb45b29107c4f2a6f7319e4a3a49b5ff39cde6bce9ccbc872c"
+  },
+  {
+    "node": "notion.chat_room.v1",
+    "scenario": "room_quiet",
+    "input": {
+      "op": "poll",
+      "rows": [
+        {
+          "speaker": "example-a",
+          "type": "지시",
+          "status": "대기",
+          "timestamp": "2026-12-28T12:00:00+09:00",
+          "message": "합성 테스트",
+          "detail": "sample",
+          "link": null,
+          "assignee": "example-b",
+          "page_id": "page-b",
+          "last_edited_time": "2026-12-28T03:00:00Z"
+        },
+        {
+          "speaker": "example-a",
+          "type": "지시",
+          "status": "대기",
+          "timestamp": "2026-12-28T12:00:00+09:00",
+          "message": "합성 테스트",
+          "detail": "sample",
+          "link": null,
+          "assignee": "example-b",
+          "page_id": "page-a",
+          "last_edited_time": "2026-12-28T12:00:00+09:00"
+        }
+      ],
+      "cursor": {
+        "last_edited_time": "2026-12-28T03:00:00Z",
+        "page_id": "page-b"
+      },
+      "speakers": [
+        "example-a",
+        "example-b"
+      ]
+    },
+    "expected_exit": 1,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "op": "poll",
+        "changes": [],
+        "count": 0,
+        "cursor": {
+          "last_edited_time": "2026-12-28T03:00:00.000Z",
+          "page_id": "page-b"
+        },
+        "seen": {},
+        "quiet": true,
+        "should_fire": false,
+        "advisory_only": true,
+        "external_actions": 0,
+        "extra_llm_calls": 0,
+        "result_sha256": "5f60e51b03815534f7411fc7724e62af463c68752ae1816999aed2b4cadb6edb"
+      }
+    },
+    "expected_sha256": "55460dc987d5f40d6a5ee633d08350de7094a1177ebcfd77506da0a587cd7a96"
+  },
+  {
+    "node": "notion.chat_room.v1",
+    "scenario": "room_post",
+    "input": {
+      "op": "post",
+      "speakers": [
+        "example-a",
+        "example-b"
+      ],
+      "data_source_id": "synthetic-source",
+      "entry": {
+        "speaker": "example-a",
+        "type": "지시",
+        "status": "대기",
+        "timestamp": "2026-12-28T12:00:00+09:00",
+        "message": "합성 테스트",
+        "detail": "sample",
+        "link": null,
+        "assignee": "example-b"
+      },
+      "seen_hashes": []
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "op": "post",
+        "duplicate": false,
+        "dedup_sha256": "6f31d4cca796866481770b7bf636e96fdb98a4341f0eddb4522086c25c22bbf6",
+        "payload": {
+          "parent": {
+            "type": "data_source_id",
+            "data_source_id": "synthetic-source"
+          },
+          "properties": {
+            "Message": {
+              "title": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "합성 테스트"
+                  }
+                }
+              ]
+            },
+            "Speaker": {
+              "select": {
+                "name": "example-a"
+              }
+            },
+            "Type": {
+              "select": {
+                "name": "지시"
+              }
+            },
+            "Status": {
+              "select": {
+                "name": "대기"
+              }
+            },
+            "Timestamp": {
+              "date": {
+                "start": "2026-12-28T03:00:00.000Z"
+              }
+            },
+            "Detail": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "sample"
+                  }
+                }
+              ]
+            },
+            "Link": {
+              "url": null
+            },
+            "Dedup": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "6f31d4cca796866481770b7bf636e96fdb98a4341f0eddb4522086c25c22bbf6"
+                  }
+                }
+              ]
+            },
+            "Assignee": {
+              "select": {
+                "name": "example-b"
+              }
+            }
+          }
+        },
+        "schema_scope": "Expected property names/types; caller must verify against authorized live schema before posting.",
+        "advisory_only": true,
+        "external_actions": 0,
+        "extra_llm_calls": 0,
+        "result_sha256": "114844a8b512970a6c331aac224b3f54bd084704f7bc64a4c447590f8bc01f51"
+      }
+    },
+    "expected_sha256": "33695a989b4b95cde904dae935e334cf0970ec0b1002baff63996e0b387d4328"
+  },
+  {
+    "node": "notion.chat_room.v1",
+    "scenario": "room_status",
+    "input": {
+      "op": "status",
+      "rows": [
+        {
+          "speaker": "example-a",
+          "type": "지시",
+          "status": "대기",
+          "timestamp": "2026-12-28T12:00:00+09:00",
+          "message": "합성 테스트",
+          "detail": "sample",
+          "link": null,
+          "assignee": "example-b",
+          "page_id": "page-b",
+          "last_edited_time": "2026-12-28T03:00:00Z"
+        },
+        {
+          "speaker": "example-a",
+          "type": "지시",
+          "status": "대기",
+          "timestamp": "2026-12-28T12:00:00+09:00",
+          "message": "합성 테스트",
+          "detail": "sample",
+          "link": null,
+          "assignee": "example-b",
+          "page_id": "page-a",
+          "last_edited_time": "2026-12-28T12:00:00+09:00"
+        }
+      ],
+      "speakers": [
+        "example-a",
+        "example-b"
+      ]
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "op": "status",
+        "pending_instructions": [
+          {
+            "speaker": "example-a",
+            "type": "지시",
+            "status": "대기",
+            "timestamp": "2026-12-28T03:00:00.000Z",
+            "message": "합성 테스트",
+            "detail": "sample",
+            "link": null,
+            "assignee": "example-b",
+            "page_id": "page-a",
+            "last_edited_time": "2026-12-28T03:00:00.000Z"
+          },
+          {
+            "speaker": "example-a",
+            "type": "지시",
+            "status": "대기",
+            "timestamp": "2026-12-28T03:00:00.000Z",
+            "message": "합성 테스트",
+            "detail": "sample",
+            "link": null,
+            "assignee": "example-b",
+            "page_id": "page-b",
+            "last_edited_time": "2026-12-28T03:00:00.000Z"
+          }
+        ],
+        "assignee_counts": {
+          "example-b": 2
+        },
+        "recent_activity": [
+          {
+            "page_id": "page-b",
+            "speaker": "example-a",
+            "type": "지시",
+            "status": "대기",
+            "last_edited_time": "2026-12-28T03:00:00.000Z",
+            "message": "합성 테스트"
+          },
+          {
+            "page_id": "page-a",
+            "speaker": "example-a",
+            "type": "지시",
+            "status": "대기",
+            "last_edited_time": "2026-12-28T03:00:00.000Z",
+            "message": "합성 테스트"
+          }
+        ],
+        "row_count": 2,
+        "pending_count": 2,
+        "advisory_only": true,
+        "external_actions": 0,
+        "extra_llm_calls": 0,
+        "result_sha256": "af9068446b5b48f0639b9fe5cab4c112e0ab650319a9549e05516de0a608d6dc"
+      }
+    },
+    "expected_sha256": "7e262ed8800c7c89e489d76ff43d368592735c837e1e149fe59ee35f6b9fee51"
+  },
+  {
+    "node": "notion.chat_room.v1",
+    "scenario": "room_duplicate_post",
+    "input": {
+      "op": "post",
+      "speakers": [
+        "example-a",
+        "example-b"
+      ],
+      "data_source_id": "synthetic-source",
+      "entry": {
+        "speaker": "example-a",
+        "type": "지시",
+        "status": "대기",
+        "timestamp": "2026-12-28T12:00:00+09:00",
+        "message": "합성 테스트",
+        "detail": "sample",
+        "link": null,
+        "assignee": "example-b"
+      },
+      "seen_hashes": [
+        "6f31d4cca796866481770b7bf636e96fdb98a4341f0eddb4522086c25c22bbf6"
+      ]
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "op": "post",
+        "duplicate": true,
+        "dedup_sha256": "6f31d4cca796866481770b7bf636e96fdb98a4341f0eddb4522086c25c22bbf6",
+        "payload": null,
+        "advisory_only": true,
+        "external_actions": 0,
+        "extra_llm_calls": 0,
+        "result_sha256": "428e04a12c25505ed3a71d4356a9b41830ee84669191409a9a1335f6b4a02895"
+      }
+    },
+    "expected_sha256": "b72986ea94a897a0beb578df18d395f94abc4fea59310ae8de2f39d87313198c"
+  },
+  {
+    "node": "notion.chat_room.v1",
+    "scenario": "room_invalid_time",
+    "input": {
+      "op": "post",
+      "speakers": [
+        "example-a",
+        "example-b"
+      ],
+      "data_source_id": "synthetic-source",
+      "entry": {
+        "speaker": "example-a",
+        "type": "지시",
+        "status": "대기",
+        "timestamp": "2026-12-28T12:00:00",
+        "message": "합성 테스트",
+        "detail": "sample",
+        "link": null,
+        "assignee": "example-b"
+      },
+      "seen_hashes": []
+    },
+    "expected_exit": 2,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "notion.chat_room.v1",
+    "scenario": "room_invalid_time",
+    "input": {
+      "op": "post",
+      "speakers": [
+        "example-a",
+        "example-b"
+      ],
+      "data_source_id": "synthetic-source",
+      "entry": {
+        "speaker": "example-a",
+        "type": "지시",
+        "status": "대기",
+        "timestamp": "2026-02-30T12:00:00Z",
+        "message": "합성 테스트",
+        "detail": "sample",
+        "link": null,
+        "assignee": "example-b"
+      },
+      "seen_hashes": []
+    },
+    "expected_exit": 2,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "notion.chat_room.v1",
+    "scenario": "room_invalid_time",
+    "input": {
+      "op": "post",
+      "speakers": [
+        "example-a",
+        "example-b"
+      ],
+      "data_source_id": "synthetic-source",
+      "entry": {
+        "speaker": "example-a",
+        "type": "지시",
+        "status": "대기",
+        "timestamp": "2026-12-28T12:00:00+14:01",
+        "message": "합성 테스트",
+        "detail": "sample",
+        "link": null,
+        "assignee": "example-b"
+      },
+      "seen_hashes": []
+    },
+    "expected_exit": 2,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "notion.chat_room.v1",
+    "scenario": "room_invalid_speaker",
+    "input": {
+      "op": "post",
+      "speakers": [
+        "example-a",
+        "example-b"
+      ],
+      "data_source_id": "synthetic-source",
+      "entry": {
+        "speaker": "unknown",
+        "type": "지시",
+        "status": "대기",
+        "timestamp": "2026-12-28T12:00:00+09:00",
+        "message": "합성 테스트",
+        "detail": "sample",
+        "link": null,
+        "assignee": "example-b"
+      },
+      "seen_hashes": []
+    },
+    "expected_exit": 2,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "notion.chat_room.v1",
+    "scenario": "room_non_object",
+    "input": [],
+    "expected_exit": 2,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "promo.idea_capture.v1",
+    "scenario": "promo_approved",
+    "input": {
+      "approved": true,
+      "idea": {
+        "ko": "예시 문장.",
+        "en": "An example slogan."
+      },
+      "artifacts": {
+        "brand_voice_md": "# Example brand voice\n\n",
+        "readme_md": "# Example README\n",
+        "profile_draft_md": "",
+        "promo_pack": {
+          "schema": "nol-promo-pack/1",
+          "version": 0,
+          "ideas": []
+        }
+      },
+      "change_log": []
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "idea_id": "idea-303155c5ba57192ada3d51512cb2b6a3a745cd310de6aaf4eff7b25b88924f41",
+        "status": "updated",
+        "version": 1,
+        "artifacts": {
+          "brand_voice_md": "# Example brand voice\n\n## Approved promo slogan\n- KO: 예시 문장.\n- EN: An example slogan.\n",
+          "readme_md": "# Example README\n\n## Approved promo slogan\n- KO: 예시 문장.\n- EN: An example slogan.\n",
+          "profile_draft_md": "## Approved promo slogan\n- KO: 예시 문장.\n- EN: An example slogan.\n",
+          "promo_pack": {
+            "schema": "nol-promo-pack/1",
+            "version": 1,
+            "ideas": [
+              {
+                "id": "idea-303155c5ba57192ada3d51512cb2b6a3a745cd310de6aaf4eff7b25b88924f41",
+                "ko": "예시 문장.",
+                "en": "An example slogan."
+              }
+            ]
+          }
+        },
+        "change_log": [
+          {
+            "version": 1,
+            "idea_id": "idea-303155c5ba57192ada3d51512cb2b6a3a745cd310de6aaf4eff7b25b88924f41",
+            "changed": [
+              "brand_voice_md",
+              "readme_md",
+              "profile_draft_md",
+              "promo_pack"
+            ]
+          }
+        ],
+        "change_manifest": [
+          {
+            "artifact": "brand_voice_md",
+            "changed": true,
+            "before_sha256": "e43af6eb10632594c64bcbfdb464893a97d3bf9ea210e106dfd7dbbeb117be19",
+            "after_sha256": "f49aa589b934f26b41e7103d57d7e9474489d0c9f3ca2f08868939dfb7511d4c"
+          },
+          {
+            "artifact": "readme_md",
+            "changed": true,
+            "before_sha256": "f37f7254407aa9295e355932337090f63146185260fbf3fd1f72fe1c55752dc6",
+            "after_sha256": "7833bd4abda2333d97f7db6cccc102afd490d7485c3522bca75909146095e171"
+          },
+          {
+            "artifact": "profile_draft_md",
+            "changed": true,
+            "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "after_sha256": "020f53e6e614a98153ac38e82a2b490085252cfd80f52014f0d5e4c599d68535"
+          },
+          {
+            "artifact": "promo_pack",
+            "changed": true,
+            "before_sha256": "db972884e80932e5a9697b489f53b45e67e0541dcc8bfbffed350af9377b6cdf",
+            "after_sha256": "5da936a2dedd678fe91353524248a866ef9db79fe5699015240c6b764641171e"
+          },
+          {
+            "artifact": "change_log",
+            "changed": true,
+            "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_sha256": "c39fe77b5ca28a5d3b18a1815c74230d2f14ca651c1cb076680cd6549880affc"
+          }
+        ],
+        "advisory_only": true,
+        "external_actions": 0,
+        "written": false,
+        "published": false,
+        "extra_llm_calls": 0,
+        "result_sha256": "80ca2cc70d42efb1bfcee6807da1cb828d439793fc0cf064964ef270ec8bc9eb"
+      }
+    },
+    "expected_sha256": "9b3a43abef76b09b2441f37e39c8c78174cfe282218bb2869480a4cbe9ab7bf3"
+  },
+  {
+    "node": "promo.idea_capture.v1",
+    "scenario": "promo_idempotent",
+    "input": {
+      "approved": true,
+      "idea": {
+        "ko": "예시 문장.",
+        "en": "An example slogan."
+      },
+      "artifacts": {
+        "brand_voice_md": "# Example brand voice\n\n## Approved promo slogan\n- KO: 예시 문장.\n- EN: An example slogan.\n",
+        "readme_md": "# Example README\n\n## Approved promo slogan\n- KO: 예시 문장.\n- EN: An example slogan.\n",
+        "profile_draft_md": "## Approved promo slogan\n- KO: 예시 문장.\n- EN: An example slogan.\n",
+        "promo_pack": {
+          "schema": "nol-promo-pack/1",
+          "version": 1,
+          "ideas": [
+            {
+              "id": "idea-303155c5ba57192ada3d51512cb2b6a3a745cd310de6aaf4eff7b25b88924f41",
+              "ko": "예시 문장.",
+              "en": "An example slogan."
+            }
+          ]
+        }
+      },
+      "change_log": [
+        {
+          "version": 1,
+          "idea_id": "idea-303155c5ba57192ada3d51512cb2b6a3a745cd310de6aaf4eff7b25b88924f41",
+          "changed": [
+            "brand_voice_md",
+            "readme_md",
+            "profile_draft_md",
+            "promo_pack"
+          ]
+        }
+      ]
+    },
+    "expected_exit": 0,
+    "expected_result": {
+      "type": "object",
+      "value": {
+        "idea_id": "idea-303155c5ba57192ada3d51512cb2b6a3a745cd310de6aaf4eff7b25b88924f41",
+        "status": "unchanged",
+        "version": 1,
+        "artifacts": {
+          "brand_voice_md": "# Example brand voice\n\n## Approved promo slogan\n- KO: 예시 문장.\n- EN: An example slogan.\n",
+          "readme_md": "# Example README\n\n## Approved promo slogan\n- KO: 예시 문장.\n- EN: An example slogan.\n",
+          "profile_draft_md": "## Approved promo slogan\n- KO: 예시 문장.\n- EN: An example slogan.\n",
+          "promo_pack": {
+            "schema": "nol-promo-pack/1",
+            "version": 1,
+            "ideas": [
+              {
+                "id": "idea-303155c5ba57192ada3d51512cb2b6a3a745cd310de6aaf4eff7b25b88924f41",
+                "ko": "예시 문장.",
+                "en": "An example slogan."
+              }
+            ]
+          }
+        },
+        "change_log": [
+          {
+            "version": 1,
+            "idea_id": "idea-303155c5ba57192ada3d51512cb2b6a3a745cd310de6aaf4eff7b25b88924f41",
+            "changed": [
+              "brand_voice_md",
+              "readme_md",
+              "profile_draft_md",
+              "promo_pack"
+            ]
+          }
+        ],
+        "change_manifest": [
+          {
+            "artifact": "brand_voice_md",
+            "changed": false,
+            "before_sha256": "f49aa589b934f26b41e7103d57d7e9474489d0c9f3ca2f08868939dfb7511d4c",
+            "after_sha256": "f49aa589b934f26b41e7103d57d7e9474489d0c9f3ca2f08868939dfb7511d4c"
+          },
+          {
+            "artifact": "readme_md",
+            "changed": false,
+            "before_sha256": "7833bd4abda2333d97f7db6cccc102afd490d7485c3522bca75909146095e171",
+            "after_sha256": "7833bd4abda2333d97f7db6cccc102afd490d7485c3522bca75909146095e171"
+          },
+          {
+            "artifact": "profile_draft_md",
+            "changed": false,
+            "before_sha256": "020f53e6e614a98153ac38e82a2b490085252cfd80f52014f0d5e4c599d68535",
+            "after_sha256": "020f53e6e614a98153ac38e82a2b490085252cfd80f52014f0d5e4c599d68535"
+          },
+          {
+            "artifact": "promo_pack",
+            "changed": false,
+            "before_sha256": "5da936a2dedd678fe91353524248a866ef9db79fe5699015240c6b764641171e",
+            "after_sha256": "5da936a2dedd678fe91353524248a866ef9db79fe5699015240c6b764641171e"
+          },
+          {
+            "artifact": "change_log",
+            "changed": false,
+            "before_sha256": "c39fe77b5ca28a5d3b18a1815c74230d2f14ca651c1cb076680cd6549880affc",
+            "after_sha256": "c39fe77b5ca28a5d3b18a1815c74230d2f14ca651c1cb076680cd6549880affc"
+          }
+        ],
+        "advisory_only": true,
+        "external_actions": 0,
+        "written": false,
+        "published": false,
+        "extra_llm_calls": 0,
+        "result_sha256": "a5e2d1b87d2d9d5b62335334aceef436d0ee543c60ea2014a9d37ca8cb71a476"
+      }
+    },
+    "expected_sha256": "bf3a665e0f14f24c683c356c2f3c402db00ed4ce9cc36e5463aa9cd4b7d4f1cb"
+  },
+  {
+    "node": "promo.idea_capture.v1",
+    "scenario": "promo_unapproved",
+    "input": {
+      "approved": false,
+      "idea": {
+        "ko": "예시 문장.",
+        "en": "An example slogan."
+      },
+      "artifacts": {
+        "brand_voice_md": "# Example brand voice\n\n",
+        "readme_md": "# Example README\n",
+        "profile_draft_md": "",
+        "promo_pack": {
+          "schema": "nol-promo-pack/1",
+          "version": 0,
+          "ideas": []
+        }
+      },
+      "change_log": []
+    },
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "promo.idea_capture.v1",
+    "scenario": "promo_unsafe_link",
+    "input": {
+      "approved": true,
+      "idea": {
+        "ko": "예시 문장.",
+        "en": "https://example.test"
+      },
+      "artifacts": {
+        "brand_voice_md": "# Example brand voice\n\n",
+        "readme_md": "# Example README\n",
+        "profile_draft_md": "",
+        "promo_pack": {
+          "schema": "nol-promo-pack/1",
+          "version": 0,
+          "ideas": []
+        }
+      },
+      "change_log": []
+    },
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "promo.idea_capture.v1",
+    "scenario": "promo_log_inconsistent",
+    "input": {
+      "approved": true,
+      "idea": {
+        "ko": "예시 문장.",
+        "en": "An example slogan."
+      },
+      "artifacts": {
+        "brand_voice_md": "# Example brand voice\n\n",
+        "readme_md": "# Example README\n",
+        "profile_draft_md": "",
+        "promo_pack": {
+          "schema": "nol-promo-pack/1",
+          "version": 1,
+          "ideas": []
+        }
+      },
+      "change_log": []
+    },
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  },
+  {
+    "node": "promo.idea_capture.v1",
+    "scenario": "promo_non_object",
+    "input": [],
+    "expected_exit": 1,
+    "expected_result": null,
+    "expected_sha256": null
+  }
+]

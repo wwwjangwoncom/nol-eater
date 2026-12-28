@@ -21,6 +21,10 @@ WORKFLOW_FILE = ROOT / "src/cli/workflow_reuse.py"
 WORKFLOW_PIN = "cff7920c98c1dafaac137fb6376bd42c60079873ff6a058fd1346f5c94e2b492"
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
+CPP_AUTOMATION_FILE = ROOT / "src/cli/automation_native_cpp.py"
+CPP_AUTOMATION_PIN = "4d2c5bfedddf409edf6a450b52cff8aaadbcb4423754abd848c33771e57aae8c"
+RUST_AUTOMATION_FILE = ROOT / "src/cli/automation_native_rust.py"
+RUST_AUTOMATION_PIN = "3268d11b8afbe66373cdda86177e5d6a39dd3fd3200835d4229a11c51c96e889"
 AUTOMATION_PINS = {
     "dev_multilang_orchestrate.py": "05d2c0dc7fede60d0f0eafc89db55dbe780dff1f2a9f408d5b6dba373bb51b63",
     "agent_cli_probe.py": "31b9a2873804c32042e0d00558eb320a13f96a1f8a83016d70f16d802e279994",
@@ -189,14 +193,52 @@ def native_arithmetic(backend, op, value, operand):
         fail("EXECUTION", "Native backend unavailable or invalid: " + str(exc))
 
 
+def run_rust_automation(node_id,data):
+    import types
+    try:
+        if RUST_AUTOMATION_FILE.is_symlink(): fail("INTEGRITY","Native adapter path is not trusted")
+        source=RUST_AUTOMATION_FILE.read_bytes().decode("utf-8").replace("\r\n","\n")
+    except (OSError,UnicodeError):
+        fail("INTEGRITY","Cannot read pinned Rust automation adapter")
+    if sha(source)!=RUST_AUTOMATION_PIN:
+        fail("INTEGRITY","Pinned Rust automation adapter SHA-256 mismatch")
+    module=types.ModuleType("nol_rust_automation")
+    module.__file__=str(RUST_AUTOMATION_FILE)
+    exec(compile(source,str(RUST_AUTOMATION_FILE),"exec"),module.__dict__)
+    try:
+        return module.run(node_id,data)
+    except module.RustAutomationError as exc:
+        fail(exc.code,str(exc))
+
+
+
+def run_cpp_automation(node_id,data):
+    import types
+    try:
+        if CPP_AUTOMATION_FILE.is_symlink(): fail("INTEGRITY","Native adapter path is not trusted")
+        source=CPP_AUTOMATION_FILE.read_bytes().decode("utf-8").replace("\r\n","\n")
+    except (OSError,UnicodeError):
+        fail("INTEGRITY","Cannot read pinned C++ adapter")
+    if sha(source)!=CPP_AUTOMATION_PIN:
+        fail("INTEGRITY","Pinned C++ automation adapter mismatch")
+    module=types.ModuleType("nol_cpp_automation")
+    module.__file__=str(CPP_AUTOMATION_FILE)
+    exec(compile(source,str(CPP_AUTOMATION_FILE),"exec"),module.__dict__)
+    try:
+        return module.run(node_id,data)
+    except module.CppAutomationError as exc:
+        fail(exc.code,str(exc))
+
 def run(node_id, data, backend="python"):
     if backend not in ("python", "rust", "cpp"):
         fail("UNSUPPORTED", "Unknown backend")
     if not node_id.startswith("demo."):
         automation=automation_registry()
         if node_id in automation:
-            if backend!="python": fail("UNSUPPORTED","Automation nodes support only Python")
             bounded_automation_input(data)
+            if backend=="cpp": return run_cpp_automation(node_id,data)
+            if backend=="rust": return run_rust_automation(node_id,data)
+            if backend!="python": fail("UNSUPPORTED","Requested automation backend is unavailable")
             start=time.perf_counter()
             try:
                 result=automation[node_id][0].run(node_id,data)

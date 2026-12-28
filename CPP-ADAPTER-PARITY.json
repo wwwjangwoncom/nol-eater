@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "native_nodes": 13,
+  "normal_cases": 13,
+  "negative_cases": 13,
+  "quiet_case": true,
+  "unsupported_case": true,
+  "hashes": {
+    "notion.poll_diff.v1": "a08428f8e34a3b8771907b97e21a7549c4cd710e39845598aad9f783a1c08a03",
+    "radar.metrics_diff.v1": "c72ae3bdd7d8edf8d13a62cf373b8d63762333a92d68091b3030bc4aa1b001e7",
+    "mail.triage_filter.v1": "034cae8257011cacc24356ef5d6768f4520772fd91acf5859b0fead26c625472",
+    "slack.thread_diff.v1": "7470f4ee87fb101bf7d6a1333b2d58040ab67d7519e0010e9888c1d133fd2174",
+    "patec.outro_contact_check.v1": "d0ece896be853eee0549f853f5b628055db1755b4bf94dcaae8e9b29fce5fce9",
+    "deals.board_html.v1": "1afcb79b735afd9f0704201590527dccecb22e04e61962ef54a39a487b4a0c49",
+    "patec.lead_filter.v1": "2fe4d71b70cd90c7999ca130f9d4ce0412eff5aa5eaaddf602a7b4c3fc3a434c",
+    "daily.midnight_stats.v1": "b5e17f82238a4e2d884777745823151aa35ef76618d72f496089230649fd5f0c",
+    "customs.shipment_verify.v1": "ac20e81293bc097c7de6ac49781a3221b0cdfbb991de88e4a9d43461cc3e8e4e",
+    "briefing.rank_pack.v1": "5ad6c9b1589b915ff91b3026541e9cd5667f2206833caeb6d4cadeaf544cb29f",
+    "calendar.event_check.v1": "c034a55e777a43de10e99e81054ceb4d351fc2c973e96e3ff2a00cc988da7dad",
+    "notion.chat_room.v1": "f30df53623346deb45b29107c4f2a6f7319e4a3a49b5ff39cde6bce9ccbc872c",
+    "promo.idea_capture.v1": "9b3a43abef76b09b2441f37e39c8c78174cfe282218bb2869480a4cbe9ab7bf3"
+  },
+  "extra_llm_calls": 0
+}
