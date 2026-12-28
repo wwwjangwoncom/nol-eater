@@ -93,11 +93,12 @@ function setActiveButton(id) {
 }
 
 function setMode(mode) {
-  activeMode = mode;
+  activeMode = mode; if(mode!=='wire')workspaceEditor?.deactivate();
   $('graph').style.display = mode === 'universe' ? 'block' : 'none';
   $('wireView').hidden = mode !== 'wire';
   $('compareView').hidden = mode !== 'compare';
   $('lod100kView').hidden = mode !== 'lod100k';
+  const globalZoom=document.querySelector('.zoom-controls');if(globalZoom)globalZoom.hidden=mode==='lod100k';$('stageLegend').hidden=mode==='lod100k';
   if (mode === 'lod100k') lod100k.start();
   else lod100k.stop();
 
@@ -547,7 +548,7 @@ const liveRunner = createLiveRunner({
   onReceipt: (run) => {
     setInspectorPayload(
       'Live Pipeline | '+run.status,
-      `Status ${run.status}; executed ${run.nodes_executed}, reused ${run.nodes_reused??0}, dormant ${run.nodes_dormant??0}; runtime LLM ${run.runtime_llm_calls??0}.`,
+      lang==='kr'?`상태 ${run.status} · 실행 ${run.nodes_executed} · 재사용 ${run.nodes_reused??0} · 대기 ${run.nodes_dormant??0} · 런타임 LLM ${run.runtime_llm_calls??0}`:`Status ${run.status}; executed ${run.nodes_executed}, reused ${run.nodes_reused??0}, dormant ${run.nodes_dormant??0}; runtime LLM ${run.runtime_llm_calls??0}.`,
       'live_pipeline',
       run.result_sha256,
       run.elapsed_ms,
@@ -558,7 +559,7 @@ const liveRunner = createLiveRunner({
   onTraceFault: (fault, run) => {
     setInspectorPayload(
       `trace_localize · ${fault.fault_node_id}`,
-      `Fault localized deterministically at ${fault.fault_node_id} (${fault.error_code}). Downstream nodes skipped; runtime LLM 0.`,
+      lang==='kr'?`${fault.fault_node_id}에서 ${fault.error_code} 확인. 영향 경로의 실행을 차단했습니다. 런타임 LLM 0.`:`Fault localized deterministically at ${fault.fault_node_id} (${fault.error_code}); affected descendants blocked; runtime LLM 0.`,
       'trace_localize',
       run.result_sha256,
       run.elapsed_ms,
@@ -573,8 +574,8 @@ const lod100k = createLod100kViewer($('lodCanvas'), $('lodHud'), {domains,regist
 
 const intro=createWorkspaceIntro({host:document.querySelector('.inspector'),getLanguage:()=>lang,openWire:(kind)=>{
  setActiveButton('btnLiveWire');setMode('wire');
- if(kind==='broken'){liveRunner.resetPipeline();liveRunner.injectBugNode();}
- else {workspaceEditor?.newWorkspace();}
+ if(kind==='broken'){liveRunner.resetPipeline();liveRunner.injectBugNode();workspaceEditor?.fit();}
+ else {workspaceEditor?.newWorkspace();workspaceEditor?.fit();}
 }});
 workspaceEditor=createWorkspaceEditor({runner:liveRunner,catalog:NODE_CATALOG,svg:$('wireSvg'),host:$('wireView'),language:()=>lang,active:()=>activeMode==='wire',openWire:()=>{setActiveButton('btnLiveWire');setMode('wire')},onInspect:(detail)=>setInspectorPayload(detail.node.defId,lang==='kr'?'로컬 노드 입출력·실행 증거':'Local node ports and execution evidence',detail.definition?.role||'node',detail.receipt?.output_sha256||'HOLD: no execution receipt',detail.receipt?.elapsed_ms??'–',detail.incoming.length+detail.outgoing.length,detail),onStatus:(detail)=>setInspectorPayload(lang==='kr'?'연결 변경':'Connection change',lang==='kr'?'선택 노드와 관련 연결만 제거':'Only selected nodes and incident connections detached','connection_diff','—','—',detail.removed_edges,detail)});
 const paletteItems = registryGraph.nodes.map(n => ({
@@ -640,7 +641,7 @@ $('btnCompare').onclick = () => { setActiveButton('btnCompare'); setMode('compar
 $('btnLod100k').onclick = () => { setActiveButton('btnLod100k'); setMode('lod100k'); };
 $('btnRunWire').onclick = () => liveRunner.runPipeline();
 $('btnInjectBug').onclick = () => liveRunner.injectBugNode();
-$('btnResetWire').onclick = () => { liveRunner.resetPipeline(); liveRunner.runPipeline(); };
+$('btnResetWire').onclick = () => { liveRunner.resetPipeline();workspaceEditor?.fit();liveRunner.runPipeline(); };
 $('btnZoomIn').onclick = () => zoomViewBox(0.75);
 $('btnZoomOut').onclick = () => zoomViewBox(1.33);
 $('btnZoomReset').onclick = () => { if (activeMode === 'lod100k') lod100k.reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); };

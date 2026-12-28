@@ -111,65 +111,18 @@ function normalizeCatalogDef(defId, def) {
     fail("ERR_INVALID_CATALOG");
   }
 
-  let acceptsAnyInput = true;
-  let validPorts = null; // null => port spec unconstrained beyond safe port check; Set => exact ports allowed
+  // Same port convention as executeGraph: declared named ports or one legacy "in".
+  const declared=def.inPorts??def.inputs;
+  let ports;
+  if(Array.isArray(declared))ports=declared.map(x=>typeof x==="string"?{name:x,type:"any"}:x);
+  else if(isPlainObject(declared))ports=Object.keys(declared).sort().map(name=>({name,type:declared[name]}));
+  else ports=def.inType==="none"?[]:[{name:"in",type:def.inType||"any"}];
+  const portTypes=new Map();
+  for(const port of ports){const name=extractPortName(port);assertSafePort(name,"ERR_INVALID_CATALOG");if(portTypes.has(name)||typeof port.type!=="string")fail("ERR_INVALID_CATALOG");portTypes.set(name,port.type);}
+  const validPorts=new Set(portTypes.keys());
+  return {id:defId,acceptsAnyInput:validPorts.size>0,validPorts,portTypes,outType:def.outType||"any",parameterSchema:def.parameterSchema??{},
+    catalog_version:def.version??defId, definition_sha256:sha256Hex(JSON.stringify({id:defId,version:def.version??null,role:def.role??null,inPorts:ports,outType:def.outType??null,parameterSchema:def.parameterSchema??null,exec:typeof def.exec==="function"?String(def.exec):null}))};
 
-  if (Object.prototype.hasOwnProperty.call(def, "inType")) {
-    const inType = def.inType;
-    if (inType === null || inType === false || inType === "none" || inType === 0) {
-      acceptsAnyInput = false;
-      validPorts = new Set();
-    } else if (Array.isArray(inType)) {
-      if (inType.length === 0) {
-        acceptsAnyInput = false;
-        validPorts = new Set();
-      }
-    }
-  }
-
-  if (Object.prototype.hasOwnProperty.call(def, "inputs")) {
-    const inputs = def.inputs;
-    if (inputs === null || inputs === false) {
-      acceptsAnyInput = false;
-      validPorts = new Set();
-    } else if (Array.isArray(inputs)) {
-      validPorts = new Set();
-      if (inputs.length === 0) {
-        acceptsAnyInput = false;
-      } else {
-        for (let i = 0; i < inputs.length; i++) {
-          const p = extractPortName(inputs[i]);
-          if (p === null) {
-            // Unrecognized array element shape; allow indexed string ports
-            validPorts.add(String(i));
-          } else {
-            assertSafePort(p, "ERR_INVALID_CATALOG");
-            validPorts.add(p);
-          }
-        }
-      }
-    } else if (isPlainObject(inputs)) {
-      const keys = Object.keys(inputs);
-      validPorts = new Set();
-      if (keys.length === 0) {
-        acceptsAnyInput = false;
-      } else {
-        for (let i = 0; i < keys.length; i++) {
-          const k = keys[i];
-          assertSafePort(k, "ERR_INVALID_CATALOG");
-          validPorts.add(k);
-        }
-      }
-    } else {
-      fail("ERR_INVALID_CATALOG");
-    }
-  }
-
-  return {
-    id: defId,
-    acceptsAnyInput,
-    validPorts, parameterSchema:def.parameterSchema??{}, definition_sha256: sha256Hex(JSON.stringify({id:defId,role:def.role??null,inType:def.inType??null,outType:def.outType??null,inputs:def.inputs??null,parameterSchema:def.parameterSchema??null,exec:typeof def.exec==="function"?String(def.exec):null}))
-  };
 }
 
 function buildCatalogIndex(catalog) {
@@ -228,17 +181,17 @@ function buildCatalogIndex(catalog) {
 }
 
 const ROOT_KEYS = new Set(["schema", "nodes", "edges", "groups"]);
-const NODE_KEYS = new Set(["uid", "defId", "x", "y", "params"]);
+const NODE_KEYS = new Set(["uid", "defId", "x", "y", "params","catalog_version","definition_sha256"]);
 const EDGE_KEYS = new Set(["id", "from", "to", "toPort"]);
 const GROUP_KEYS = new Set(["id", "members", "collapsed", "version_sha256"]);
 // Only parameters declared by trusted local definitions; arbitrary strings are never portable.
 function cleanParams(def,params) {
   if(params===undefined)return undefined;
   const schema=def.parameterSchema?.properties??def.parameterSchema??{};
-  const allowed=new Set(Object.keys(schema).filter(k=>["number","integer","boolean"].includes(schema[k]?.type)));
+  const allowed=new Set(Object.keys(schema).filter(k=>["number","integer","boolean","enum"].includes(schema[k]?.type)));
   assertExactKeys(params,allowed,"ERR_INVALID_PARAMS");
   const out={};for(const k of Object.keys(params).sort()){
-    const v=params[k],r=schema[k];if(r.type==="boolean"){if(typeof v!=="boolean")fail("ERR_INVALID_PARAM_VALUE")}
+    const v=params[k],r=schema[k];if(r.type==="boolean"){if(typeof v!=="boolean")fail("ERR_INVALID_PARAM_VALUE")}else if(r.type==="enum"){if(!Array.isArray(r.values)||!r.values.includes(v)||(typeof v==="string"&&!/^[a-zA-Z0-9._:-]{1,64}$/.test(v)))fail("ERR_INVALID_PARAM_VALUE")}
     else if(typeof v!=="number"||!Number.isFinite(v)||Math.abs(v)>1e9||(r.type==="integer"&&!Number.isInteger(v))||(typeof r.minimum==="number"&&v<r.minimum)||(typeof r.maximum==="number"&&v>r.maximum))fail("ERR_INVALID_PARAM_VALUE");
     out[k]=v
   }
@@ -344,6 +297,8 @@ export function validateWorkspace(raw, catalog) {
     const y = normalizeCoord(n.y);
 
     const params=cleanParams(def,n.params);
+    if(n.catalog_version!==undefined&&n.catalog_version!==def.catalog_version)fail("ERR_NODE_VERSION_MISMATCH");
+    if(n.definition_sha256!==undefined&&n.definition_sha256!==def.definition_sha256)fail("ERR_NODE_VERSION_MISMATCH");
 
     nodeDefs.set(n.uid, def);
     nodeUids.push(n.uid);
@@ -353,7 +308,7 @@ export function validateWorkspace(raw, catalog) {
       uid: n.uid,
       defId: n.defId,
       x,
-      y, ...(params?{params}:{})
+      y, catalog_version:def.catalog_version,definition_sha256:def.definition_sha256,...(params?{params}:{})
     };
     cleanNodes.push(cleanNode);
   }
@@ -391,32 +346,18 @@ export function validateWorkspace(raw, catalog) {
     const hasToPort = Object.prototype.hasOwnProperty.call(e, "toPort") && e.toPort !== undefined;
     let toPortVal;
 
-    if (hasToPort) {
-      assertSafePort(e.toPort, "ERR_INVALID_PORT");
-      toPortVal = e.toPort;
-      if (targetDef.validPorts !== null && !targetDef.validPorts.has(toPortVal)) {
-        fail("ERR_INVALID_PORT");
-      }
-    } else if (targetDef.validPorts !== null) {
-      // If catalog specifies multi-port named inputs without default, allow omission only when single port or "in"/"default" exists
-      if (targetDef.validPorts.size > 1 && !targetDef.validPorts.has("default") && !targetDef.validPorts.has("in")) {
-        fail("ERR_INVALID_PORT");
-      }
-    }
-
-    const sig = `${e.from}\0${e.to}\0${hasToPort ? toPortVal : ""}`;
-    if (edgeSignatures.has(sig)) {
-      fail("ERR_DUPLICATE_EDGE");
-    }
-    edgeSignatures.add(sig);
-    const portKey=hasToPort?toPortVal:targetDef.validPorts?.size===1?[...targetDef.validPorts][0]:"in";
-    const inputKey=e.to+"\0"+portKey;if(occupiedInputs.has(inputKey))fail("ERR_DUPLICATE_INPUT");occupiedInputs.add(inputKey);
-
+    if(hasToPort){assertSafePort(e.toPort,"ERR_INVALID_PORT");toPortVal=e.toPort}
+    else if(targetDef.validPorts.size===1)toPortVal=[...targetDef.validPorts][0];
+    if(!targetDef.validPorts.has(toPortVal))fail("ERR_INVALID_PORT");
+    const sourceDef=nodeDefs.get(e.from),targetType=targetDef.portTypes.get(toPortVal);
+    const accepted=sourceDef.outType===targetType||sourceDef.outType==="any"||targetType==="any";
+    if(!accepted)fail("ERR_PORT_TYPE_MISMATCH");
+    const sig=e.from+"\0"+e.to+"\0"+toPortVal;
+    if(edgeSignatures.has(sig))fail("ERR_DUPLICATE_EDGE");edgeSignatures.add(sig);
+    const inputKey=e.to+"\0"+toPortVal;if(occupiedInputs.has(inputKey))fail("ERR_DUPLICATE_INPUT");occupiedInputs.add(inputKey);
     adjacency.get(e.from).push(e.to);
+    const cleanEdge={id:e.id,from:e.from,to:e.to,toPort:toPortVal};
 
-    const cleanEdge = hasToPort
-      ? { id: e.id, from: e.from, to: e.to, toPort: toPortVal }
-      : { id: e.id, from: e.from, to: e.to };
     cleanEdges.push(cleanEdge);
   }
 
