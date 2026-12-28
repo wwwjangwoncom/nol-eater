@@ -6,16 +6,22 @@
 
 ### ▶ [Try the 1-Click Live Demo (no install)](https://wwwjangwoncom.github.io/nol-eater/demo/)
 
-### [Latest Release v1.0](https://github.com/wwwjangwoncom/nol-eater/releases/tag/v1.0) · [Discussions](https://github.com/wwwjangwoncom/nol-eater/discussions/5)
+### [Latest Release v1.0](https://github.com/wwwjangwoncom/nol-eater/releases/tag/v1.0) · [Discussions](https://github.com/wwwjangwoncom/nol-eater/discussions/6)
 
 ![NOL-EATER Verified Benchmarks — 5,580% faster (56.8x) and 3,463% faster (35.63x)](docs/assets/nol-eater-benchmark-card.png)
 
 ![NOL-EATER 135-node Universe — 38 semantic domains, 0.348 ms zoomed-out p95](docs/assets/nol-eater-universe-135.png)
 
+![NOL-EATER UI-135 Detail v2 — 11 → 0 label collisions](docs/assets/nol-eater-ui-135-detail-v2.png)
+
 - **5,580% faster (56.8×)** on the same briefing task (`22.910s` LLM vs `0.404s` locked NOL chain, `0` runtime LLM calls, semantic SHA match).
 - **2,651%–3,463% faster (27.51× / 35.63×)** on warm 520-file incremental runs (`1` edited source → `6` executed + `514` reused, `4/4` SHA matches; synthetic fixtures).
 - **99.47% smaller incremental Drive backup** (`4.95 MB` reused, `26.4 KB` delta uploaded once; re-run uploaded `0` files — scoped to that incremental backup run).
 - **100,000-node LOD preview**: `0.348 ms` zoomed-out p95 vs `5.719 ms` detail (`16.4×` faster overview, `0` overlapping labels; `32` listed AI models = catalog, not simultaneous execution).
+- **Auto-capture across 4 languages**: `universe.auto_capture.v1` — **72/72** CLI runs, ledger and graph SHA-256 **100% byte-identical** across **Python, JS, Rust, C++** (`201+1` synthetic nodes, `0` orphan edges, re-run `0` duplicates; `feat/auto-capture-t14` `2d0857f`).
+- **201 real jobs auto-loaded in 22.9 ms** (`0` extra LLM calls; re-run: added `0` · updated `0` · reused `201`; `nol-eater-auto-capture`, pure Python 3 stdlib, `13/13 PASS`).
+- **UI-135 detail v2**: label collisions **11 → 0** (`10/10` views PASS, `14.5 ms`, runtime LLM `0`; `feat/universe-135-visual-fix` `1154cea`).
+- *Launch 5 scope*: isolated feature branches — `main`, tag `v1.0`, `03b`, and the locked grader (`16bfda02…`) are untouched; merging synthetic capture and real dogfooding is next.
 
 ⭐ If you're tired of watching AI rewrite code it already proved once, hit **Star** — it helps other builders find NOL-EATER.
 
