@@ -1,10 +1,61 @@
-# NOL-EATER v1.0-rc
-Run without installing dependencies: `python3 ./nol.py list`.
-Windows full candidate: 57/57, 10,000 fuzz cases with zero diffs, 100-node Rust 13.4x. SPEC 72/72; JS/Py/Rust/C++ SHA match (44 inputs). Claude MCP 2.053 ms; Pickle Linux 0.002 ms (reported), same result 14.
+# Let AI click once too.
 
-**Think once. Reuse deterministically. Catch silent bugs before they ship.**
+**NOL-EATER v1.0 release candidate — save the capability, not just the output.**
 
-[Public challenge](LEADERBOARD.md) · Permanent credits open for the first verified entry.
+AI should not have to rebuild the same solution every time. NOL-EATER lets an
+agent connect reusable, version-pinned nodes, execute deterministic work
+locally, and save the result as something it can call again. Think once.
+Reuse deterministically. Ask AI again only when judgment is needed.
+
+## Try it in under 30 seconds
+
+From the repository root, with Python 3 installed (no pip dependencies, Node,
+login, model API key or internet needed for this run):
+
+```sh
+python3 -c "import json,subprocess,sys; subprocess.run([sys.executable,'nol.py','run','demo.double.v1','--input',json.dumps(dict(version='1.0.0',value=7))],check=True)"
+```
+
+On Windows use `python` instead of `python3`; the same argument quoting works.
+The result is actual execution of one of two pinned arithmetic contracts, not
+a cached answer. Look for:
+
+```json
+{"node_id":"demo.double.v1","result":{"type":"number","value":14.0},"result_sha256":"8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61","backend":"python-pinned","extra_llm_calls":0}
+```
+
+The actual response also has `duration_ms`; elapsed time varies by machine.
+In this release-candidate checkout (base `8d6b04c`), five Linux runs of that
+exact command reproduced the hash (5/5), with **84.51 ms median process
+wall time**, including both Python invocations, and 0.003–0.005 ms core time.
+
+**Want the silent-bug proof?** With Node.js 24 installed, run one command:
+`node bench.mjs`. On the same Linux checkout it completed in 17.30 seconds;
+results below are from that actual run, not a speed guarantee. It updates
+`RESULTS.md` and `results.json` locally.
+
+![Replay of included measured results](demo.gif)
+
+## Proof before promises
+
+| What was checked | Observed result | Evidence / scope |
+|---|---|---|
+| 13 deterministic automation nodes across Python, JS, Rust and C++ | 13 × 4 corresponding fixture results with matching SHA-256 (52 runs); native Rust 57/57 positive/negative parity checks | [Four-runtime fixture mode](MULTILANG-ORCHESTRATOR.md), [Rust evidence](docs/RUST_AUTOMATION_STATUS.md), [C++ adapter receipt](CPP-ADAPTER-PARITY.json). Fixed synthetic contracts, not all programs or languages. |
+| Independent Linux Python validation | Pickle reported 30/30, 0.05–0.34 ms core and 45–52 ms CLI elapsed | Separate device and fixture set; not an overall IDE speed or an invoice comparison. |
+| Independent Windows verification | 38 passed, 2 platform skips | Platform skips are not passes; separate test run from the 13 × 4 parity checks. |
+| Real Notion integration | Authorized real API message posting and repeat dedup verified; monitor received 39 rows: 37 accepted as valid, 2 explicitly quarantined | [Transport, authorization and quarantine contract](docs/notion-chat-room.md). Private data, credentials and raw message content are not published. |
+| Silent-bug prevention | A shortened simulation claimed 100% buildings cleared at 300/400 ticks; pinned replay rejected it with `NOL_INCOMPLETE_TICKS` | Rerun `node bench.mjs`; no external model call. |
+| Reuse after an edit | Seven-example local replay: 296.63 ms full, 138.92 ms affected-only, 5.76 ms restore (median of 12 warm trials); matching output proofs | Measured on Linux x64 Node 24.24.0 at base `8d6b04c`: 2.14× and 51.46× respectively. This checkout lacked a native engine binary, so native isolation was skipped. |
+| Locate a silent defect | 25/25 injected single-slot faults localized, at most 5 probes; undo true. Six documented difficult cases remain inconclusive instead of pretending success | [Trace harness](NOL_TASK/trace_localize.mjs), [archived receipt](RESULTS.md). Scope is one deterministic test family. |
+
+The local deterministic runs require **zero additional LLM calls**. They do
+not prove that an AI subscription is unlimited, free to call, or that every
+workflow achieves a particular token saving. Video-rendering throughput and
+long-duration live bot reliability are separate claims and are not part of
+this public quickstart's verification.
+
+[Public challenge](LEADERBOARD.md) · [Automation contracts](docs/AUTOMATION_T10.md)
+· [Compound workflow reuse](docs/COMPOUND_WORKFLOW.md) · [CLI/MCP details](#cli--mcp-isolated-preview--not-a-release)
 
 ## CLI / MCP isolated preview — not a release
 
@@ -20,7 +71,7 @@ python3 ./nol.py list
 python3 ./nol.py run demo.double.v1 --input '{"version":"1.0.0","value":7}'
 ```
 
-Optional: `python3 ./nol.py inspect demo.double.v1`. Python reads the SHA-pinned registry and interprets its restricted ingress/arithmetic source, rather than returning stored answers. It supports only the two pinned demo contracts (finite binary64 numeric input); it rejects unknown nodes, bad versions, extra fields, corrupt registry/core and unsupported source. It is **not** the full NOL geometry engine, JavaScript interpreter, MCP server, sandbox or GUI. Backend is reported honestly as `python-pinned`. The result hash is identical to the original Node geometry result for the example (14): `8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61`. Duration and backend differ. Independent comparison: 318 matching finite outcomes, 2 matching overflow rejections, 3 list/inspect comparisons, 11 negative tests, 3 integrity tests and one isolated Python run with empty PATH and site packages disabled. The verification script uses Node only as the independent development oracle; ordinary Python CLI operation needs Python alone. No additional LLM calls. Pickle reported running the Python CLI in its Linux environment without Node: result 14, identical SHA-256, 0.002 ms, zero extra runtime LLM calls.
+Optional: `python3 ./nol.py inspect demo.double.v1`. Python reads the SHA-pinned registry and interprets its restricted ingress/arithmetic source, rather than returning stored answers. This arithmetic path supports the two pinned demo contracts (finite binary64 numeric input); it rejects unknown nodes, bad versions, extra fields, corrupt registry/core and unsupported source. It is **not** the full NOL geometry engine, JavaScript interpreter, MCP server, sandbox or GUI. Backend is reported honestly as `python-pinned`. The result hash is identical to the original Node geometry result for the example (14): `8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61`. Duration and backend differ. Independent comparison: 318 matching finite outcomes, 2 matching overflow rejections, 3 list/inspect comparisons, 11 negative tests, 3 integrity tests and one isolated Python run with empty PATH and site packages disabled. The verification script uses Node only as the independent development oracle; ordinary Python CLI operation needs Python alone. No additional LLM calls. Pickle reported running the Python CLI in its Linux environment without Node: result 14, identical SHA-256, 0.002 ms, zero extra runtime LLM calls.
 
 ### Run on Linux (Node.js 24)
 
@@ -30,7 +81,7 @@ node ./nol.mjs list
 node ./nol.mjs run demo.double.v1 --input '{"version":"1.0.0","value":7}'
 ```
 
-Expect two pinned demo nodes and JSON result value 14, `result_sha256` = `8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61`, backend geometry, extra_llm_calls 0. Duration varies. For MCP use `node ./nol-mcp.mjs` (local stdio JSON-RPC; nol_list, nol_inspect, nol_run). CLI/MCP tests: `node src/tests/test_ticket07_cli_mcp.mjs`. Both demos use the exact version 1.0.0 and finite numeric input, not arbitrary source execution. No API key or subscription is needed for these examples. The core and registry are pinned. Do not treat this as a general sandbox.
+The legacy list displays the two pinned demo nodes; the run returns JSON result value 14, `result_sha256` = `8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61`, backend geometry, extra_llm_calls 0. Duration varies. For MCP use `node ./nol-mcp.mjs` (local stdio JSON-RPC; nol_list, nol_inspect, nol_run). CLI/MCP tests: `node src/tests/test_ticket07_cli_mcp.mjs`. Both demos use the exact version 1.0.0 and finite numeric input, not arbitrary source execution. No API key or subscription is needed for these examples. The core and registry are pinned. Do not treat this as a general sandbox.
 
 ### Verification and known limitations
 
@@ -46,7 +97,7 @@ Expect two pinned demo nodes and JSON result value 14, `result_sha256` = `8527a8
 - Run 8 historical coverage has 634 raw entries and 571 unique entries. A_native (native_nol) has 7 raw. A_foreign_js (sandbox_foreign_js) has 169 raw and 154 unique. The generic Rust path still has 392 unsupported cases. These counts are separate from the seven showcase examples.
 - The runner checks the grader hash and prior evidence file. It does not rerun the grader or the full 56-test suite. The native isolation test runs only with the matching local binary.
 
-## 30-second start
+## Archived replay details
 
 This repository holds the 03b source and evidence tree (`src/`, `NOL_TASK/`, `projects/`) together with the launch kit. Run from the repository root with Node 24. No account or API key is needed.
 
@@ -136,7 +187,7 @@ sh ./check.sh
 
 `check.sh` is a **local synthetic test suite**, not a real polling job, email reader, sender, or external service connector. For real integrations, exit 0 means the bounded input was processed (which can legitimately be quiet); dispatch only if the documented `result.value.should_fire` flag is true. Exit 1 denotes malformed input or failed integrity, not quiet. The caller must verify source facts, retain authorized state, obtain permission, and perform actual connector actions. No real identities or credentials are bundled in the new fixtures.
 
-The eleven original automation gates plus Notion room and approved promo idea capture are registered in both hash-pinned Python and native JavaScript runtimes. `python3 nol.py list --all` includes legacy arithmetic/QA and additional Python advisory/runner nodes; `node nol.mjs list --automation` shows exactly the JavaScript runtime's supported nodes. JS CLI/MCP execute those native JavaScript implementations; native Rust/C++ are independently compiled from source and require their corresponding binary manifest. Unsupported runtime/node combinations fail closed, never silently fall back. The optional GUI nudge hook is source-only and end-to-end GUI behavior is unverified. No automatic workflow history collection, implicit repeat detection, persistent learning, automatic node build, paid model dispatch, or automatic subscription task dispatch is implemented. An explicitly invoked separate status adapter can request supported read-only quota metadata; unsupported or unavailable evidence stays unknown. Explicit caller-supplied workflow counts are unverified metadata, not observed behavior.
+The eleven original automation gates plus Notion room and approved promo idea capture are registered in both hash-pinned Python and native JavaScript runtimes. `python3 nol.py list --all` includes legacy arithmetic/QA and additional Python advisory/runner nodes; `node nol.mjs list --automation` shows exactly the JavaScript runtime's supported nodes. JS CLI/MCP execute those native JavaScript implementations; native Rust/C++ are independently compiled from source and require their corresponding binary manifest. Unsupported runtime/node combinations fail closed, never silently fall back. The separate local loopback workflow UI executes actual pinned compound plans with digest-only completion history and reuse suggestions; the original 3D desktop GUI remains unverified in this source preview. It does not observe opaque external work, perform persistent model training, automatically build/promote nodes, or launch paid model tasks. An optional trusted-host native Codex dispatch preview requires fresh verified subscription/quota/no-overage evidence, exact approval and independent workspace controls; absent these conditions it holds. No unattended model-call authorization is included. An explicitly invoked separate status adapter can request supported read-only quota metadata; unsupported or unavailable evidence stays unknown. Explicit caller-supplied workflow counts are unverified metadata; the separate local compound runtime measures only plans actually completed through its UI/CLI/MCP surfaces.
 
 See [T10 automation contracts and replay](docs/AUTOMATION_T10.md), [priority fixtures](AUTOMATION-PRIORITY.md), [route selector](docs/agent-cli-route.md), and [workflow reuse](docs/COMPOUND_WORKFLOW.md).
 
