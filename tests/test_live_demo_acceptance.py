@@ -1,0 +1,187 @@
+
+#!/usr/bin/env python3
+"""Independent browser acceptance for the live graph demo. No remote requests.
+Run baseline (reports FAILs honestly): python tests/test_live_demo_acceptance.py
+Strict candidate: python tests/test_live_demo_acceptance.py --strict
+Optional --repo PATH to inspect integrated source; --out PATH for receipt/screenshots.
+Requires existing Playwright + Chrome; not physical-mobile verification.
+"""
+import argparse, hashlib, json, os, pathlib, re, statistics, subprocess, sys, threading, time
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from playwright.sync_api import sync_playwright
+
+parser=argparse.ArgumentParser()
+parser.add_argument("--repo", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[1])
+parser.add_argument("--out", type=pathlib.Path)
+parser.add_argument("--strict", action="store_true")
+args=parser.parse_args()
+root=args.repo.resolve()
+cases={}
+def check(name, passed, evidence):
+    cases[name]={"pass":bool(passed),"evidence":evidence}
+def run(page,js):
+    return page.evaluate(js)
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self,*unused): pass
+server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(root/"docs")))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+base=f"http://127.0.0.1:{server.server_address[1]}/"
+errors=[]
+external=[]
+browser_version=""
+started=time.perf_counter()
+if args.out:args.out.mkdir(parents=True,exist_ok=True)
+def snapshot(page,name):
+    v=run(page,"""() => {
+      const svg=document.querySelector('#wireSvg'), body=document.documentElement,
+        stage=document.querySelector('#stage'), nodes=[...document.querySelectorAll('#wireSvg .wire-node')],
+        rects=nodes.map(n=>({uid:n.getAttribute('data-uid'),x:n.getBoundingClientRect().x,
+          y:n.getBoundingClientRect().y,w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height}));
+      const box=svg.getBoundingClientRect(),st=stage.getBoundingClientRect();
+      return {screenshot_viewport:[innerWidth,innerHeight],page_scroll:[body.scrollWidth,body.scrollHeight],
+        svg:[box.x,box.y,box.width,box.height],stage:[st.x,st.y,st.width,st.height],
+        viewBox:svg.getAttribute('viewBox'),node_count:nodes.length,rects,
+        svg_visible:box.width>0&&box.height>0,
+        horizontal_overflow:body.scrollWidth>innerWidth,
+        nodes_viewport_visible:rects.filter(r=>r.x+r.w>0&&r.x<innerWidth&&r.y+r.h>0&&r.y<innerHeight).length,
+        node_rect_overlaps:rects.flatMap((a,i)=>rects.slice(i+1).filter(b=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y).map(b=>[a.uid,b.uid]))};
+    }""")
+    if args.out:page.screenshot(path=str(args.out/(name+".png")),full_page=True)
+    return v
+def reset(page):
+    return run(page,"""() => { const r=window.demoV3.liveRunner; r.resetPipeline(); return r.runPipeline(); }""")
+def ready(page):
+    for _ in range(100):
+        if page.evaluate('() => window.demoV2Ready === true'):return
+        page.wait_for_timeout(100)
+    raise RuntimeError('Application not ready: '+str(errors))
+def receipt(page):
+    return run(page,"""() => window.demoV3.liveRunner.getState()""")
+def step(page,script):
+    return run(page,script)
+def attach_watch(page):
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("request",lambda r:external.append(r.url) if not r.url.startswith(base) and r.url!="about:blank" else None)
+try:
+    with sync_playwright() as pw:
+        chrome=os.environ.get("NOL_CHROMIUM",r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+        opts={"headless":True,"args":["--disable-background-networking","--disable-sync","--disable-extensions"]}
+        if pathlib.Path(chrome).exists():opts["executable_path"]=chrome
+        browser=pw.chromium.launch(**opts)
+        browser_version=browser.version
+        page=browser.new_page(viewport={"width":1920,"height":1080})
+        attach_watch(page)
+        page.goto(base+"demo/index.html")
+        ready(page)
+        page.locator("#btnLiveWire").click()
+        default=reset(page)
+        desktop=snapshot(page,"desktop_baseline")
+        check("desktop_layout",not desktop["horizontal_overflow"] and desktop["node_count"]==4,desktop)
+        raw=run(page,"""() => Array.from({length:100},()=>window.demoV3.liveRunner.runPipeline())""")
+        hashes=[r.get("result_sha256") for r in raw]
+        times=[r.get("elapsed_ms",0) for r in raw]
+        trace_output_hashes=[[t.get("output_sha256") for t in r.get("trace",[])] for r in raw]
+        check("100_run_determinism",len(set(hashes))==1 and all(r["status"]=="PASS" and r.get("runtime_llm_calls")==0 for r in raw),
+              {"run_count":len(raw),"unique_result_hashes":len(set(hashes)),
+               "unique_trace_output_hashes":len({tuple(x) for x in trace_output_hashes}),
+               "median_ms":statistics.median(times),"min_ms":min(times),"max_ms":max(times),
+               "hashes":hashes,"elapsed_ms":times,"first_receipt":raw[0]})
+        # Cut middle edge. Detached branch must not produce verified output.
+        severed=step(page,"""() => {
+          const r=window.demoV3.liveRunner;r.resetPipeline();r.detach('e2');return r.runPipeline();
+        }""")
+        executed=[x.get("uid") for x in severed.get("trace",[]) if x.get("status")=="OK"]
+        check("disconnected_middle_wire",severed.get("status")!="PASS" or ("n3" not in executed and "n4" not in executed),
+              {"executed_uids":executed,"receipt":severed})
+        # Multi-input single-port sink: second edge must safely reject OR deterministic explicit semantics.
+        # Same graph built in opposite edge insertion order must never produce different completed outputs.
+        multi=step(page,"""() => {
+          const r=window.demoV3.liveRunner;
+          function trial(reverse) {
+            r.resetPipeline();r.detach('e2');
+            const choices=reverse?[['n2','n3'],['n1','n3']]:[['n1','n3'],['n2','n3']];
+            const connections=choices.map(([a,b])=>r.connect(a,b));
+            const receipt=r.runPipeline();
+            return {connections,receipt,hash_output:receipt.trace.find(t=>t.uid==='n3')?.output_sha256};
+          }
+          return {forward:trial(false),reverse:trial(true)};
+        }""")
+        f,rv=multi["forward"],multi["reverse"]
+        safe_rejected=(not all(f["connections"]) and not all(rv["connections"]))
+        explicit=f["receipt"].get("status")!="PASS" and rv["receipt"].get("status")!="PASS"
+        stable=bool(f.get("hash_output")) and f["hash_output"]==rv.get("hash_output")
+        check("multiple_inputs_no_last_edge_wins",safe_rejected or explicit or stable,multi)
+        cap=step(page,"""() => {
+          const r=window.demoV3.liveRunner; r.resetPipeline(); const attempts=[];
+          for(let i=0;i<8;i++) { const n=r.addNode('hash.sha256.v1');attempts.push({accepted:!!n,count:r.getState().nodeCount}); }
+          return {attempts,state:r.getState(),toast:document.querySelector('#wireToast').textContent};
+        }""")
+        check("capacity_beyond_six",cap["state"]["nodeCount"]>=12,cap)
+        crowded=snapshot(page,"expanded_baseline")
+        check("expanded_nodes_nonoverlap",not crowded["node_rect_overlaps"],crowded)
+        # Clicking a truly empty zoom region must not strand the user at zero nodes without usable recovery.
+        reset(page)
+        zoom=step(page,"""() => {
+          const svg=document.querySelector('#wireSvg');
+          const before=svg.getAttribute('viewBox');
+          const box=svg.getBoundingClientRect();
+          let evt=new WheelEvent('wheel',{deltaY:-1100,clientX:box.right-10,clientY:box.bottom-10,bubbles:true,cancelable:true});
+          svg.dispatchEvent(evt);
+          return {before,after:svg.getAttribute('viewBox'),count:window.demoV3.liveRunner.getState().nodeCount,
+             nodeDOM:document.querySelectorAll('#wireSvg .wire-node').length,
+             stageLegend:document.querySelector('#stageLegend')?.textContent,
+             zoomResetExists:!!document.querySelector('#btnZoomReset')};
+        }""")
+        # Workbench baseline has no wheel zoom; user report also applies universe/Lod mode.
+        page.locator("#btnOverview").click()
+        initial=run(page,"""() => ({view:document.querySelector('#graph').getAttribute('viewBox'),visible:document.querySelector('#kpiCount').textContent})""")
+        box=page.locator("#graph").bounding_box()
+        if box:
+            page.mouse.move(box["x"]+box["width"]-10,box["y"]+box["height"]-10)
+            for i in range(16):page.mouse.wheel(0,-600)
+            page.wait_for_timeout(150)
+        universe=run(page,"""() => ({view:document.querySelector('#graph').getAttribute('viewBox'),visible:document.querySelector('#kpiCount').textContent,status:document.querySelector('#status').textContent,metrics:document.querySelector('#metrics').textContent,graphNodes:document.querySelector('#graph').childElementCount})""")
+        page.locator("#btnLod100k").click()
+        initial_lod=run(page,"""() => ({stats:window.demoV3.lod100k.getStats(),hud:document.querySelector('#lodHud').textContent})""")
+        box=page.locator("#lodCanvas").bounding_box()
+        if box:
+            page.mouse.move(box["x"]+box["width"]-2,box["y"]+box["height"]-2)
+            for i in range(24):page.mouse.wheel(0,-600)
+            page.wait_for_timeout(150)
+        final_lod=run(page,"""() => ({stats:window.demoV3.lod100k.getStats(),hud:document.querySelector('#lodHud').textContent})""")
+        if args.out:page.screenshot(path=str(args.out/"lod_zoom.png"),full_page=True)
+        # Zero visible nodes (if reported by app) may be valid spatially but must offer recovery status/navigation.
+        visible_val=final_lod["stats"].get("visibleNodes",final_lod["stats"].get("renderedNodes",None))
+        if visible_val is None:
+            match=re.search(r'drawn ([\d,]+) pts',final_lod['hud'])
+            if match:visible_val=int(match.group(1).replace(',',''))
+        recovery=bool(final_lod["hud"] and any(word in final_lod["hud"].lower() for word in ("empty","reset","zoom out","navigate","no nodes")))
+        check("empty_space_zoom_recovery",visible_val is not None and (visible_val>0 or recovery),
+              {"wire_zoom":zoom,"universe_before":initial,"universe_after":universe,
+               "lod_before":initial_lod,"lod_after":final_lod,"visible_value":visible_val,"recovery_text":recovery})
+        # Supernode must not silently flatten or overwrite member node identities. No API means HOLD.
+        superinfo=step(page,"""() => { const r=window.demoV3.liveRunner;r.resetPipeline();return {api:Object.keys(r).sort(),state:r.getState()}; }""")
+        check("supernode_reusable_reference",False,{"status":"HOLD: verify actual supported supernode API and graph identity/address/version/dependency on candidate","runner":superinfo})
+        mob=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=2,is_mobile=True,has_touch=True)
+        attach_watch(mob);mob.goto(base+"demo/index.html");ready(mob)
+        mob.locator("#btnLiveWire").tap()
+        mobile=snapshot(mob,"mobile_emulated")
+        check("mobile_layout_emulation",not mobile["horizontal_overflow"] and mobile["node_count"]==4 and mobile["svg_visible"],
+              dict(mobile,physical_device=False))
+        browser.close()
+finally:server.shutdown()
+check("network_console_clean",not errors and not external,{"external_requests":external,"page_errors":errors})
+commit=subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
+report={"commit":commit,"browser_version":browser_version,"elapsed_s":round(time.perf_counter()-started,3),"test_mode":"strict" if args.strict else "diagnostic",
+        "cases":cases,"passed":sum(c["pass"] for c in cases.values()),"failed":sum(not c["pass"] for c in cases.values()),"physical_mobile":False,
+        "note":"Browser instrumentation executes actual application; no LLM or external service. Timings depend on machine and browser; no universal claim."}
+result=json.dumps(report,ensure_ascii=False,indent=2)
+if args.out:(args.out/"receipt.json").write_text(result+"\n",encoding="utf8")
+print(json.dumps(report,ensure_ascii=True,indent=2))
+if args.strict and report["failed"]:sys.exit(1)
+
+
+
