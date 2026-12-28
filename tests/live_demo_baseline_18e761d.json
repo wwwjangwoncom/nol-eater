@@ -1,0 +1,734 @@
+{
+  "commit": "18e761dc1df98b331c65172722dc6981d5c80acc",
+  "browser_version": "159.0.8154.113",
+  "elapsed_s": 5.942,
+  "test_mode": "diagnostic",
+  "cases": {
+    "desktop_layout": {
+      "pass": true,
+      "evidence": {
+        "screenshot_viewport": [
+          1920,
+          1080
+        ],
+        "page_scroll": [
+          1920,
+          1080
+        ],
+        "svg": [
+          0,
+          256.65625,
+          1530,
+          792.34375
+        ],
+        "stage": [
+          0,
+          165.65625,
+          1530,
+          883.34375
+        ],
+        "viewBox": "-5 125 1050 320",
+        "node_count": 4,
+        "rects": [
+          {
+            "uid": "n1",
+            "x": 51,
+            "y": 493.99957275390625,
+            "w": 291.4285583496094,
+            "h": 99.085693359375
+          },
+          {
+            "uid": "n2",
+            "x": 429.8571472167969,
+            "y": 493.99957275390625,
+            "w": 291.4285583496094,
+            "h": 99.085693359375
+          },
+          {
+            "uid": "n3",
+            "x": 808.7142944335938,
+            "y": 493.99957275390625,
+            "w": 291.42852783203125,
+            "h": 99.085693359375
+          },
+          {
+            "uid": "n4",
+            "x": 1187.5714111328125,
+            "y": 493.99957275390625,
+            "w": 291.4285888671875,
+            "h": 99.085693359375
+          }
+        ],
+        "svg_visible": true,
+        "horizontal_overflow": false,
+        "nodes_viewport_visible": 4,
+        "node_rect_overlaps": []
+      }
+    },
+    "100_run_determinism": {
+      "pass": false,
+      "evidence": {
+        "run_count": 100,
+        "unique_result_hashes": 5,
+        "unique_trace_output_hashes": 1,
+        "median_ms": 0.1,
+        "min_ms": 0,
+        "max_ms": 0.6,
+        "hashes": [
+          "5d13f9486c41d7528d03d3e20533d23055cf4914048600bb967c25228eb80a0e",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "b07c19202360291a7d98b8a341efb8d53b2b66f91ad1a1eab752ff155048132a",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "5d13f9486c41d7528d03d3e20533d23055cf4914048600bb967c25228eb80a0e",
+          "b07c19202360291a7d98b8a341efb8d53b2b66f91ad1a1eab752ff155048132a",
+          "5d13f9486c41d7528d03d3e20533d23055cf4914048600bb967c25228eb80a0e",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "5d13f9486c41d7528d03d3e20533d23055cf4914048600bb967c25228eb80a0e",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "b07c19202360291a7d98b8a341efb8d53b2b66f91ad1a1eab752ff155048132a",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "a04b6a7b6c4d77bafe7251c0a73b47c6b666c8ac0ede2702626d2fa45aa10264",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "b07c19202360291a7d98b8a341efb8d53b2b66f91ad1a1eab752ff155048132a",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "5d13f9486c41d7528d03d3e20533d23055cf4914048600bb967c25228eb80a0e",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "b07c19202360291a7d98b8a341efb8d53b2b66f91ad1a1eab752ff155048132a",
+          "b07c19202360291a7d98b8a341efb8d53b2b66f91ad1a1eab752ff155048132a",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "b07c19202360291a7d98b8a341efb8d53b2b66f91ad1a1eab752ff155048132a",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "9e7f39d4417c58eabd66e21c6fb3bfd11b39cbfd3a4c40a68ab31c36d49086c6",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+          "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c"
+        ],
+        "elapsed_ms": [
+          0.4,
+          0.1,
+          0.1,
+          0.1,
+          0.2,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0,
+          0.1,
+          0.2,
+          0.1,
+          0.1,
+          0.2,
+          0.1,
+          0.1,
+          0,
+          0.2,
+          0.1,
+          0,
+          0.1,
+          0.2,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.2,
+          0.1,
+          0,
+          0,
+          0.2,
+          0.1,
+          0.1,
+          0.2,
+          0.6,
+          0.1,
+          0.1,
+          0,
+          0.1,
+          0.1,
+          0.2,
+          0.1,
+          0,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0,
+          0.1,
+          0.1,
+          0.2,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.5,
+          0,
+          0.1,
+          0.1,
+          0.1,
+          0.2,
+          0,
+          0.1,
+          0.1,
+          0.1,
+          0,
+          0.1,
+          0,
+          0.1,
+          0.1,
+          0,
+          0.1,
+          0,
+          0.1,
+          0.1,
+          0.1,
+          0.3,
+          0,
+          0.1,
+          0.2,
+          0.1,
+          0.2,
+          0.1,
+          0.1,
+          0,
+          0.1
+        ],
+        "first_receipt": {
+          "status": "PASS",
+          "nodes_executed": 4,
+          "edges_active": 3,
+          "elapsed_ms": 0.4,
+          "result_sha256": "5d13f9486c41d7528d03d3e20533d23055cf4914048600bb967c25228eb80a0e",
+          "runtime_llm_calls": 0,
+          "trace": [
+            {
+              "uid": "n1",
+              "node_id": "ingest.ci_log.v1",
+              "status": "OK",
+              "elapsed_ms": 0,
+              "output_sha256": "8cba76f5776de9c9f1e64625d96328cc895fb594ee6a00aaeaccf3c1130027d7"
+            },
+            {
+              "uid": "n2",
+              "node_id": "json.normalize.v1",
+              "status": "OK",
+              "elapsed_ms": 0.1,
+              "output_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb"
+            },
+            {
+              "uid": "n3",
+              "node_id": "hash.sha256.v1",
+              "status": "OK",
+              "elapsed_ms": 0,
+              "output_sha256": "686de18163f895c6ba3918cd1402be5c2280ea5650a4d56f7158c04b5618250f"
+            },
+            {
+              "uid": "n4",
+              "node_id": "report.receipt.v1",
+              "status": "OK",
+              "elapsed_ms": 0,
+              "output_sha256": "4b0766c10605218c04c7151845ee857afe1503cd5af60f20e4b9f9389a4beb0c"
+            }
+          ],
+          "fault": null
+        }
+      }
+    },
+    "disconnected_middle_wire": {
+      "pass": false,
+      "evidence": {
+        "executed_uids": [
+          "n1",
+          "n3",
+          "n2",
+          "n4"
+        ],
+        "receipt": {
+          "status": "PASS",
+          "nodes_executed": 4,
+          "edges_active": 2,
+          "elapsed_ms": 0.1,
+          "result_sha256": "fe532cb65424d7d4d03700bfe9a91b60946710db16fd8a0e643191ff17c84bc1",
+          "runtime_llm_calls": 0,
+          "trace": [
+            {
+              "uid": "n1",
+              "node_id": "ingest.ci_log.v1",
+              "status": "OK",
+              "elapsed_ms": 0,
+              "output_sha256": "8cba76f5776de9c9f1e64625d96328cc895fb594ee6a00aaeaccf3c1130027d7"
+            },
+            {
+              "uid": "n3",
+              "node_id": "hash.sha256.v1",
+              "status": "OK",
+              "elapsed_ms": 0,
+              "output_sha256": "142b5df9c19825546da9218f6a712baca63d792cbff50cca6c88ade6f35a9a45"
+            },
+            {
+              "uid": "n2",
+              "node_id": "json.normalize.v1",
+              "status": "OK",
+              "elapsed_ms": 0,
+              "output_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb"
+            },
+            {
+              "uid": "n4",
+              "node_id": "report.receipt.v1",
+              "status": "OK",
+              "elapsed_ms": 0,
+              "output_sha256": "5dbe1bf3f7d25cb2b91de6b11367fb9f9b0a0a0dab8990294a67656e724a154b"
+            }
+          ],
+          "fault": null
+        }
+      }
+    },
+    "multiple_inputs_no_last_edge_wins": {
+      "pass": false,
+      "evidence": {
+        "forward": {
+          "connections": [
+            true,
+            true
+          ],
+          "receipt": {
+            "status": "PASS",
+            "nodes_executed": 4,
+            "edges_active": 4,
+            "elapsed_ms": 0.1,
+            "result_sha256": "4d9e8b79e2325614ee90bfb2e271c54578e98b435c633a6e33a1ed1b43fb0d1c",
+            "runtime_llm_calls": 0,
+            "trace": [
+              {
+                "uid": "n1",
+                "node_id": "ingest.ci_log.v1",
+                "status": "OK",
+                "elapsed_ms": 0,
+                "output_sha256": "8cba76f5776de9c9f1e64625d96328cc895fb594ee6a00aaeaccf3c1130027d7"
+              },
+              {
+                "uid": "n2",
+                "node_id": "json.normalize.v1",
+                "status": "OK",
+                "elapsed_ms": 0,
+                "output_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb"
+              },
+              {
+                "uid": "n3",
+                "node_id": "hash.sha256.v1",
+                "status": "OK",
+                "elapsed_ms": 0,
+                "output_sha256": "686de18163f895c6ba3918cd1402be5c2280ea5650a4d56f7158c04b5618250f"
+              },
+              {
+                "uid": "n4",
+                "node_id": "report.receipt.v1",
+                "status": "OK",
+                "elapsed_ms": 0,
+                "output_sha256": "4b0766c10605218c04c7151845ee857afe1503cd5af60f20e4b9f9389a4beb0c"
+              }
+            ],
+            "fault": null
+          },
+          "hash_output": "686de18163f895c6ba3918cd1402be5c2280ea5650a4d56f7158c04b5618250f"
+        },
+        "reverse": {
+          "connections": [
+            true,
+            true
+          ],
+          "receipt": {
+            "status": "PASS",
+            "nodes_executed": 4,
+            "edges_active": 4,
+            "elapsed_ms": 0.1,
+            "result_sha256": "184c5db75eaffe7522a74ca45f62425e55916d32c16c7010b110b8fee7ee1bda",
+            "runtime_llm_calls": 0,
+            "trace": [
+              {
+                "uid": "n1",
+                "node_id": "ingest.ci_log.v1",
+                "status": "OK",
+                "elapsed_ms": 0,
+                "output_sha256": "8cba76f5776de9c9f1e64625d96328cc895fb594ee6a00aaeaccf3c1130027d7"
+              },
+              {
+                "uid": "n2",
+                "node_id": "json.normalize.v1",
+                "status": "OK",
+                "elapsed_ms": 0,
+                "output_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb"
+              },
+              {
+                "uid": "n3",
+                "node_id": "hash.sha256.v1",
+                "status": "OK",
+                "elapsed_ms": 0,
+                "output_sha256": "5da2a4ff237782c340d08d670772ebdb91524c172d7811f5e97f7612702f59dc"
+              },
+              {
+                "uid": "n4",
+                "node_id": "report.receipt.v1",
+                "status": "OK",
+                "elapsed_ms": 0.1,
+                "output_sha256": "9eab30cca984b63ef4ed480f42cf529aa640ea2328624f378f5879a1134dd6f2"
+              }
+            ],
+            "fault": null
+          },
+          "hash_output": "5da2a4ff237782c340d08d670772ebdb91524c172d7811f5e97f7612702f59dc"
+        }
+      }
+    },
+    "capacity_beyond_six": {
+      "pass": false,
+      "evidence": {
+        "attempts": [
+          {
+            "accepted": true,
+            "count": 5
+          },
+          {
+            "accepted": true,
+            "count": 6
+          },
+          {
+            "accepted": false,
+            "count": 6
+          },
+          {
+            "accepted": false,
+            "count": 6
+          },
+          {
+            "accepted": false,
+            "count": 6
+          },
+          {
+            "accepted": false,
+            "count": 6
+          },
+          {
+            "accepted": false,
+            "count": 6
+          },
+          {
+            "accepted": false,
+            "count": 6
+          }
+        ],
+        "state": {
+          "nodeCount": 6,
+          "edgeCount": 3,
+          "lastRun": null
+        },
+        "toast": "Max 6 nodes on canvas — detach or remove one first"
+      }
+    },
+    "expanded_nodes_nonoverlap": {
+      "pass": true,
+      "evidence": {
+        "screenshot_viewport": [
+          1920,
+          1080
+        ],
+        "page_scroll": [
+          1920,
+          1080
+        ],
+        "svg": [
+          0,
+          256.65625,
+          1530,
+          792.34375
+        ],
+        "stage": [
+          0,
+          165.65625,
+          1530,
+          883.34375
+        ],
+        "viewBox": "-5 125 1050 320",
+        "node_count": 6,
+        "rects": [
+          {
+            "uid": "n1",
+            "x": 51,
+            "y": 493.99957275390625,
+            "w": 291.4285583496094,
+            "h": 99.085693359375
+          },
+          {
+            "uid": "n2",
+            "x": 429.8571472167969,
+            "y": 493.99957275390625,
+            "w": 291.4285583496094,
+            "h": 99.085693359375
+          },
+          {
+            "uid": "n3",
+            "x": 808.7142944335938,
+            "y": 493.99957275390625,
+            "w": 291.42852783203125,
+            "h": 99.085693359375
+          },
+          {
+            "uid": "n4",
+            "x": 1187.5714111328125,
+            "y": 493.99957275390625,
+            "w": 291.4285888671875,
+            "h": 99.085693359375
+          },
+          {
+            "uid": "n11",
+            "x": 546.4285888671875,
+            "y": 683.4281005859375,
+            "w": 291.42852783203125,
+            "h": 99.08575439453125
+          },
+          {
+            "uid": "n12",
+            "x": 969,
+            "y": 683.4281005859375,
+            "w": 291.4285888671875,
+            "h": 99.08575439453125
+          }
+        ],
+        "svg_visible": true,
+        "horizontal_overflow": false,
+        "nodes_viewport_visible": 6,
+        "node_rect_overlaps": []
+      }
+    },
+    "empty_space_zoom_recovery": {
+      "pass": false,
+      "evidence": {
+        "wire_zoom": {
+          "before": "-5 125 1050 320",
+          "after": "-5 125 1050 320",
+          "count": 4,
+          "nodeDOM": 4,
+          "stageLegend": "Click right port → left port to install wire · Click wire to detach · Drag nodes",
+          "zoomResetExists": true
+        },
+        "universe_before": {
+          "view": "-973 -1120 3226 3100",
+          "visible": "135"
+        },
+        "universe_after": {
+          "view": "-729.5328251705093 -889.6946249171527 2738.977729448624 2631.380455817901",
+          "visible": "24",
+          "status": "Click any node in this constellation to inspect its recorded SHA-256, measured query latency, and runtime LLM 0 proof.",
+          "metrics": "24 visible members · 38 constellations · 24 leaf visits · query 0.80 ms · runtime LLM 0",
+          "graphNodes": 3
+        },
+        "lod_before": {
+          "stats": {
+            "totalNodes": 100000,
+            "clusters": 38,
+            "scale": 0.52,
+            "drawMs": 3.7,
+            "fps": 60,
+            "labelsDrawn": 34
+          },
+          "hud": "100,000 nodes · 38 clusters · LOD: CONSTELLATION · zoom 0.52x · drawn 10,000 pts · 34 labels (0 overlap) · 3.70 ms · 60 FPS"
+        },
+        "lod_after": {
+          "stats": {
+            "totalNodes": 100000,
+            "clusters": 38,
+            "scale": 8,
+            "drawMs": 1.2,
+            "fps": 60,
+            "labelsDrawn": 0
+          },
+          "hud": "100,000 nodes · 38 clusters · LOD: LEAF · zoom 8.00x · drawn 0 pts · 0 labels (0 overlap) · 1.20 ms · 60 FPS"
+        },
+        "visible_value": 0,
+        "recovery_text": false
+      }
+    },
+    "supernode_reusable_reference": {
+      "pass": false,
+      "evidence": {
+        "status": "HOLD: verify actual supported supernode API and graph identity/address/version/dependency on candidate",
+        "runner": {
+          "api": [
+            "addNode",
+            "connect",
+            "detach",
+            "getState",
+            "injectBugNode",
+            "loadPreset",
+            "resetPipeline",
+            "runPipeline"
+          ],
+          "state": {
+            "nodeCount": 4,
+            "edgeCount": 3,
+            "lastRun": null
+          }
+        }
+      }
+    },
+    "mobile_layout_emulation": {
+      "pass": true,
+      "evidence": {
+        "screenshot_viewport": [
+          390,
+          844
+        ],
+        "page_scroll": [
+          390,
+          1648
+        ],
+        "svg": [
+          0,
+          668.671875,
+          390,
+          308
+        ],
+        "stage": [
+          0,
+          516.671875,
+          390,
+          460
+        ],
+        "viewBox": "-5 125 1050 320",
+        "node_count": 4,
+        "rects": [
+          {
+            "uid": "n1",
+            "x": 13,
+            "y": 782.1861572265625,
+            "w": 74.28571319580078,
+            "h": 25.25714111328125
+          },
+          {
+            "uid": "n2",
+            "x": 109.57142639160156,
+            "y": 782.1861572265625,
+            "w": 74.28572082519531,
+            "h": 25.25714111328125
+          },
+          {
+            "uid": "n3",
+            "x": 206.14285278320312,
+            "y": 782.1861572265625,
+            "w": 74.28570556640625,
+            "h": 25.25714111328125
+          },
+          {
+            "uid": "n4",
+            "x": 302.71429443359375,
+            "y": 782.1861572265625,
+            "w": 74.28570556640625,
+            "h": 25.25714111328125
+          }
+        ],
+        "svg_visible": true,
+        "horizontal_overflow": false,
+        "nodes_viewport_visible": 4,
+        "node_rect_overlaps": [],
+        "physical_device": false
+      }
+    },
+    "network_console_clean": {
+      "pass": true,
+      "evidence": {
+        "external_requests": [],
+        "page_errors": []
+      }
+    }
+  },
+  "passed": 4,
+  "failed": 6,
+  "physical_mobile": false,
+  "note": "Browser instrumentation executes actual application; no LLM or external service. Timings depend on machine and browser; no universal claim."
+}
