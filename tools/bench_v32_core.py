@@ -16,7 +16,7 @@ from v3.engine import Graph
 from v3.bench import dataset
 from v2.host import call, raw
 
-BASE="e1ff93d379acb7f652e9660fc93a5cf6148c4c22"
+BASE="efe37be186e6010648e173c7a1cedf0db937c4aa"
 def frozen(name,path):
     obj=types.ModuleType(name)
     source=subprocess.check_output(["git","show",f"{BASE}:{path}"],cwd=ROOT)

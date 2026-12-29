@@ -5,7 +5,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import nol
 NODE="p_bench.patec_3way.v1"
-BASE="e1ff93d379acb7f652e9660fc93a5cf6148c4c22"
+BASE="efe37be186e6010648e173c7a1cedf0db937c4aa"
 def canonical(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
 def sha(x):return hashlib.sha256(x).hexdigest()
 def stats(values):
