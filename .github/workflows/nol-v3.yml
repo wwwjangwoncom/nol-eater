@@ -4,6 +4,8 @@ name: nol-v3
 on:
   workflow_dispatch:
   pull_request:
+  push:
+    branches: ["feat/v3.2-public"]
 permissions:
   contents: read
 jobs:
