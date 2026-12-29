@@ -57,9 +57,11 @@ const m=await transcript([
  {jsonrpc:'2.0',id:9,method:'tools/call',params:{name:'nol_run',arguments:{node_id:'demo.add_one.v1'}}}
 ])
 assert.equal(m.length,9);assert.equal(m[0].result.serverInfo.name,'nol-local')
-assert.equal(m[1].result.tools.length,3);assert.equal(m[4].result.structuredContent.result.value,6)
+assert.deepEqual(m[1].result.tools.map(t=>t.name).sort(),['nol_inspect','nol_list','nol_run','nol_run_batch']);assert.equal(m[4].result.structuredContent.result.value,6)
 assert.equal(m[5].error.code,-32601);assert.equal(m[6].result.isError,true)
 assert.equal(m[7].error.code,-32600);assert.equal(m[8].error.code,-32602)
+const batch=await transcript([{jsonrpc:'2.0',id:10,method:'tools/call',params:{name:'nol_run_batch',arguments:{node_id:'p_bench.patec_3way.v1',items:[{task:'lead',text:'intent=buy;machine=rolling_mill;verified=1'}],backend:'python'}}}])
+assert.equal(batch.length,1);assert.equal(batch[0].result.isError,false,JSON.stringify(batch[0]));const batchValue=batch[0].result.structuredContent;assert.equal(batchValue.count,1);assert.equal(batchValue.rows[0].result.value.label,'qualified');assert.equal(batchValue.extra_llm_calls,0);assert.match(batchValue.result_sha256,/^[0-9a-f]{64}$/)
 const malformed=spawnSync(process.execPath,[path.join(root,'nol-mcp.mjs')],{encoding:'utf8',input:'{bad}\n',timeout:15000})
 assert.equal(JSON.parse(malformed.stdout).error.code,-32700)
 const original=fs.readFileSync(registryPath)
