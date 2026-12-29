@@ -153,7 +153,7 @@ class Generate(GateCase):
         self.commit("new fixture")
         policy=self.make_policy()._replace(pins=(("synthetic.json",v.sha(f.read_bytes())),))
         self.assertEqual(self.gen(policy)["verdict"],"HOLD")
-        self.tearDownRun()
+        shutil.rmtree(self.root / "ev")
         f.write_bytes(b"tampered")
         self.commit("change fixture")
         with self.assertRaisesRegex(v.GateError,"PINNED_FILE_CHANGED"):
