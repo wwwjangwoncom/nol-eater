@@ -268,7 +268,22 @@ class RealPolicy(unittest.TestCase):
         self.assertEqual({g.ref for g in p.gates if g.ref}, {"b705c2e", "468f69d"})
         self.assertTrue(all(g.os == ("windows",) for g in p.gates if g.id in ("v3-p15", "v2-p15", "v3-p20")))
 
-    def test_workflow_static_properties(self):
+    def _assert_workflow_scope(self, doc):
+        # YAML 1.1 maps the unquoted key on to True. Push is authorized only
+        # for the designated public-candidate branch; no main, wildcards or tags.
+        self.assertEqual(doc[True], {
+            "workflow_dispatch": None,
+            "pull_request": None,
+            "push": {"branches": ["feat/v3.2-public"]},
+        })
+        self.assertEqual(doc["permissions"], {"contents": "read"})
+        for job in doc["jobs"].values():
+            self.assertEqual(job.get("permissions", doc["permissions"]), {"contents": "read"})
+            for step in job.get("steps", ()):
+                if str(step.get("uses", "")).startswith("actions/checkout@"):
+                    self.assertIs(step["with"]["persist-credentials"], False)
+
+    def _workflow(self):
         text = (ROOT / ".github/workflows/nol-v3.yml").read_text(encoding="utf-8")
         for banned in ("continue-on-error", "secrets.", "pull_request_target"):
             self.assertNotIn(banned, text)
@@ -276,11 +291,32 @@ class RealPolicy(unittest.TestCase):
             import yaml
         except ImportError:
             self.skipTest("pyyaml missing (listed in v3/requirements.txt)")
-        doc = yaml.safe_load(text)
-        self.assertEqual(doc["permissions"], {"contents": "read"})
+        return yaml.safe_load(text)
+
+    def test_workflow_static_properties(self):
+        doc = self._workflow()
+        self._assert_workflow_scope(doc)
         self.assertEqual(doc["jobs"]["verify"]["runs-on"], "windows-2022")
         self.assertTrue(doc["jobs"]["verify-linux"]["runs-on"].startswith("ubuntu-"))
-        self.assertEqual(set(doc[True]), {"workflow_dispatch", "pull_request"})  # YAML 1.1: `on` parses as True
+
+    def test_workflow_scope_rejects_unapproved_triggers_and_write(self):
+        from copy import deepcopy
+        original = self._workflow()
+        changes = {
+            "wildcard": lambda d: d[True]["push"].update(branches=["*"]),
+            "tag": lambda d: d[True]["push"].update(tags=["v*"]),
+            "main": lambda d: d[True]["push"].update(branches=["feat/v3.2-public", "main"]),
+            "extra branch": lambda d: d[True]["push"].update(branches=["feat/v3.2-public", "feat/other"]),
+            "extra trigger": lambda d: d[True].update(schedule=[{"cron": "* * * * *"}]),
+            "global write": lambda d: d.update(permissions={"contents": "write"}),
+            "job write": lambda d: d["jobs"]["verify"].update(permissions={"contents": "write"}),
+            "checkout credentials": lambda d: d["jobs"]["verify"]["steps"][0]["with"].update({"persist-credentials": True}),
+        }
+        for name, mutate in changes.items():
+            changed = deepcopy(original)
+            mutate(changed)
+            with self.subTest(name=name), self.assertRaises(AssertionError):
+                self._assert_workflow_scope(changed)
 
 
 if __name__ == "__main__":
