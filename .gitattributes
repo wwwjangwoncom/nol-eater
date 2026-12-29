@@ -1,0 +1,3 @@
+# NOL-EATER source and evidence are addressed by exact stored bytes.
+# Preserve Git blob bytes across platforms; retain normal text diffs.
+* -text
