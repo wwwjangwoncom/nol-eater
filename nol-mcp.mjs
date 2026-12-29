@@ -6,7 +6,8 @@ const workflowSchema={type:'object',properties:{signature:{type:'string'},comple
 const tools=[
  {name:'nol_list',description:'List pinned local nodes and contracts; automation=true lists native JS automation gates.',inputSchema:{type:'object',properties:{automation:{type:'boolean'}},additionalProperties:false}},
  {name:'nol_inspect',description:'Inspect a pinned local node.',inputSchema:{type:'object',properties:{node_id:{type:'string'}},required:['node_id'],additionalProperties:false}},
- {name:'nol_run',description:'Run a pinned local node, or resolve an explicit workflow with node_id=auto and optional preflight=true. No model calls.',inputSchema:{type:'object',properties:{node_id:{type:'string'},input:{type:'object'},workflow:workflowSchema,preflight:{type:'boolean'},compound:{type:'object',description:'Explicit local 2–16 step compound plan; successful structure digests are counted locally.'}},required:['node_id','input'],additionalProperties:false}}
+ {name:'nol_run',description:'Run a pinned local node, or resolve an explicit workflow with node_id=auto and optional preflight=true. No model calls.',inputSchema:{type:'object',properties:{node_id:{type:'string'},input:{type:'object'},workflow:workflowSchema,preflight:{type:'boolean'},compound:{type:'object',description:'Explicit local 2–16 step compound plan; successful structure digests are counted locally.'}},required:['node_id','input'],additionalProperties:false}},
+ {name:'nol_run_batch',description:'Run a pinned PATEC native bridge node across a batch of 1–10000 items via single subprocess execution. No workflow or model calls.',inputSchema:{type:'object',properties:{node_id:{type:'string'},items:{type:'array',minItems:1,maxItems:10000,items:{type:'object'}},backend:{type:'string',enum:['python','rust','native-auto']}},required:['node_id','items'],additionalProperties:false}}
 ]
 const send=x=>process.stdout.write(JSON.stringify(x)+'\n')
 const rpcError=(id,code,message)=>({jsonrpc:'2.0',id,error:{code,message}})
@@ -32,6 +33,10 @@ async function handle(req){
    else if(params.name==='nol_run'&&a.node_id==='compound'&&Object.keys(a).length===3&&Object.hasOwn(a,'input')&&a.input&&typeof a.input==='object'&&!Array.isArray(a.input)&&Object.keys(a.input).length===0&&Object.hasOwn(a,'compound')&&JSON.stringify(a.compound).length<=1000000)result=await runCompound(a.compound)
    else if(params.name==='nol_run'&&typeof a.node_id==='string'&&Object.hasOwn(a,'input')&&Object.keys(a).every(k=>['node_id','input','workflow','preflight'].includes(k))&&(!Object.hasOwn(a,'preflight')||typeof a.preflight==='boolean')&&(!a.preflight||Object.hasOwn(a,'workflow'))){
      result=a.preflight?await nolResolve(a.workflow,a.node_id):await nolRun(a.node_id,a.input,a.workflow)
+   }
+   else if(params.name==='nol_run_batch'&&typeof a.node_id==='string'&&Array.isArray(a.items)&&Object.keys(a).every(k=>['node_id','items','backend'].includes(k))&&(!Object.hasOwn(a,'backend')||['python','rust','native-auto'].includes(a.backend))){
+     const {nolRunBatch}=await import('./src/cli/nol_core.mjs')
+     result=await nolRunBatch(a.node_id,a.items,a.backend)
    }
    else if(!tools.some(t=>t.name===params.name))return rpcError(id,-32602,'Unknown tool')
    else return rpcError(id,-32602,'Invalid tool arguments')

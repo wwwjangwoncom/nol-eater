@@ -1,10 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import {fileURLToPath} from 'node:url'
+import {fileURLToPath,pathToFileURL} from 'node:url'
 import {performance} from 'node:perf_hooks'
 const WORKFLOW_PIN='8594d36bba40400b7b9b1af6cb1454c871e563854ad74464f6b25acb63223838'
-const AUTOMATION_JS_PINS={"patec_bridge.mjs":"377f67300fc4b7d2324af5b5e433f303d809e0bbbbbf7933c756ef1d9c609bb7","qa_node_role_gate.mjs":"173979186949781e63795cf5c0eba2c07e303311f3ec82f0ffdc298c4c743126","agent_bridge.mjs":"640b510e458e055674450fbf6d803d9549f62c5e103ef0c80c47ca5d655e1c7b","repo_dag.mjs":"597c3781759b3f77362d2b2fd3bc81169d021c04834938716897dd630df1730f","repo_checkout_integrity.mjs":"47331834f27a936e1459e905aea5988af9f496cb1e33a3923c8c7574de435e4e","notion_chat_room.mjs":"bab0671e6afac36c36da049a465ad8ca351a3e1b1782adef0c40e00e94515aa7","promo_idea_capture.mjs":"d935f363cefd5d50d6f5647dcdf6b5732a8e2ab33615bf2ebb77140027a72bf4","automation_js_canonical.mjs":"940ae94af1e8ffcceb00cddadfdd4a3b7956ee812b6b125db7ba247fd79d3f02","automation_priority.mjs":"08b1daa4dfbee9ac20926b5ff50015070574bb10de5f2975ba506fc8a50ac421","automation_calendar_lead.mjs":"93069dd6dbe50a3d3cc5d0551cd2568739ecf7dfae9f2ff4659df14cced4f36a","automation_secondary.mjs":"154ad5a04f22c921bcc7f3aa8f090798410b0a39ac2c953b40ccd79d326a07fc","agent_dispatch_status.mjs":"bc0cc44ce9ac16263e91c2d97d96a00dd15e75ef2938d3a1d9f00f61bbda6bc2","agent_catalog_refresh.mjs":"02ae617e3fa57e426eeb042cabdbb85fcc8430df4dcbcf5e0fac05eb03e4e7b8","debug_node_replay.mjs":"3c5025992a9197c9fdfeb97826a2a5443a6cd227167859d6d08537ae985c44f5","repo_snapshot_delta.mjs":"84dbd66bb893fc260632f03af792067a5a3524e1f87e204645ef4e7f588a8827","launch_phase1.mjs":"db3bf9ecf239913cb6301c7fcb8c64f14b5caf85fc8ef52a09d1d9936c4dfbb4","launch_publish.mjs":"9432131b81867552f4db44b997a7cf6ce3bee5bd9c5ae16470eee3b1453d4d1e","launch_phase2a.mjs":"4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e","launch_phase2b.mjs":"2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7","launch_eta_progress.mjs":"04617bd2de2e19c224bedbdc71740ef6f4eb8e60fd33eb8a52dd046adeaa9847","launch_meta_nudge.mjs":"e612da9e0bb37478f421d42befde2a1593cdb59fd8510d06ecc86a43cb50b055","launch_integration_gate.mjs":"2482aa13e10ced6035014e0cbc19c361b5beed996ef99fadab71bd3853935683","launch_native_pin_gate.mjs":"d55b0fa15c1e193f1e1c3d75c42b7e40bff089bad8f7da032ba81946896100d4","launch_qa_aggregate.mjs":"7abbad40d4342dd8549723aa6d2af8f1eac65332f75db90caab9aaa1e9884406","community_reply.mjs":"1b33268a2445e8e815465947fb007881b2b23ef121090d4df7ded3ef94b42248","registry_lod_adapter.mjs":"2029e5e136a5a624b96a32837309195338256e9e951d095883b7b83d570a9e90"}
+const AUTOMATION_JS_PINS={"patec_bridge.mjs":"2f9006a5c72498d286a412c2f65d88c371aebc816464590233e8afbe92bb53ee","qa_node_role_gate.mjs":"173979186949781e63795cf5c0eba2c07e303311f3ec82f0ffdc298c4c743126","agent_bridge.mjs":"640b510e458e055674450fbf6d803d9549f62c5e103ef0c80c47ca5d655e1c7b","repo_dag.mjs":"597c3781759b3f77362d2b2fd3bc81169d021c04834938716897dd630df1730f","repo_checkout_integrity.mjs":"47331834f27a936e1459e905aea5988af9f496cb1e33a3923c8c7574de435e4e","notion_chat_room.mjs":"bab0671e6afac36c36da049a465ad8ca351a3e1b1782adef0c40e00e94515aa7","promo_idea_capture.mjs":"d935f363cefd5d50d6f5647dcdf6b5732a8e2ab33615bf2ebb77140027a72bf4","automation_js_canonical.mjs":"940ae94af1e8ffcceb00cddadfdd4a3b7956ee812b6b125db7ba247fd79d3f02","automation_priority.mjs":"08b1daa4dfbee9ac20926b5ff50015070574bb10de5f2975ba506fc8a50ac421","automation_calendar_lead.mjs":"93069dd6dbe50a3d3cc5d0551cd2568739ecf7dfae9f2ff4659df14cced4f36a","automation_secondary.mjs":"154ad5a04f22c921bcc7f3aa8f090798410b0a39ac2c953b40ccd79d326a07fc","agent_dispatch_status.mjs":"bc0cc44ce9ac16263e91c2d97d96a00dd15e75ef2938d3a1d9f00f61bbda6bc2","agent_catalog_refresh.mjs":"02ae617e3fa57e426eeb042cabdbb85fcc8430df4dcbcf5e0fac05eb03e4e7b8","debug_node_replay.mjs":"3c5025992a9197c9fdfeb97826a2a5443a6cd227167859d6d08537ae985c44f5","repo_snapshot_delta.mjs":"84dbd66bb893fc260632f03af792067a5a3524e1f87e204645ef4e7f588a8827","launch_phase1.mjs":"db3bf9ecf239913cb6301c7fcb8c64f14b5caf85fc8ef52a09d1d9936c4dfbb4","launch_publish.mjs":"9432131b81867552f4db44b997a7cf6ce3bee5bd9c5ae16470eee3b1453d4d1e","launch_phase2a.mjs":"4c79685f0ef2a880c52dff0b09369619d8bff35e7fc839375f92a50b04330d4e","launch_phase2b.mjs":"2ce563688ea7ce09438cee6c67507f6c861c6bd804ccfa8df460f370e46e08a7","launch_eta_progress.mjs":"04617bd2de2e19c224bedbdc71740ef6f4eb8e60fd33eb8a52dd046adeaa9847","launch_meta_nudge.mjs":"e612da9e0bb37478f421d42befde2a1593cdb59fd8510d06ecc86a43cb50b055","launch_integration_gate.mjs":"2482aa13e10ced6035014e0cbc19c361b5beed996ef99fadab71bd3853935683","launch_native_pin_gate.mjs":"d55b0fa15c1e193f1e1c3d75c42b7e40bff089bad8f7da032ba81946896100d4","launch_qa_aggregate.mjs":"7abbad40d4342dd8549723aa6d2af8f1eac65332f75db90caab9aaa1e9884406","community_reply.mjs":"1b33268a2445e8e815465947fb007881b2b23ef121090d4df7ded3ef94b42248","registry_lod_adapter.mjs":"2029e5e136a5a624b96a32837309195338256e9e951d095883b7b83d570a9e90"}
 const CORE_PIN='7ffe6a9d13cdcea162cd869b74b16a1c599dadbb62452526bea87c054f22b679'
 
 const registryPath=path.join(path.dirname(fileURLToPath(import.meta.url)),'registry.json')
@@ -119,4 +119,29 @@ export function parseStrictJson(raw){
  function string(){const start=i++;while(i<raw.length){const c=raw[i++];if(c==='\\'){i++;continue}if(c==='"')return JSON.parse(raw.slice(start,i))}fail('JSON','Input must be valid JSON')}
  function scan(depth){if(depth>200)fail('JSON','Input too deeply nested');ws();if(raw[i]==='"'){string();return}if(raw[i]==='{'){i++;ws();const keys=new Set();if(raw[i]==='}'){i++;return}while(true){ws();const k=string();if(keys.has(k))fail('JSON','Input must be valid JSON');keys.add(k);ws();i++;scan(depth+1);ws();if(raw[i++]==='}')return}}if(raw[i]==='['){i++;ws();if(raw[i]===']'){i++;return}while(true){scan(depth+1);ws();if(raw[i++]===']')return}}while(i<raw.length&&!/[\s,}\]]/.test(raw[i]))i++}
  scan(0);return result
+}
+export async function nolRunBatch(id,items,backend=undefined){
+ if(typeof id!=='string'||!id)fail('SCHEMA','Node ID must be a non-empty string');
+ if(backend===undefined)backend=id==='p_bench.patec_3way.v1'?'native-auto':'python';
+ if(!['python','rust','native-auto'].includes(backend))fail('SCHEMA','Backend must be python, rust, or native-auto');
+ if(!Array.isArray(items)||items.length<1||items.length>10000)fail('SCHEMA','Batch input must be a non-empty array of at most 10000 items');
+ const dir=path.dirname(fileURLToPath(import.meta.url));
+ const snapshot=()=>Object.entries(AUTOMATION_JS_PINS).map(([name,pin])=>{
+  const file=path.join(dir,name);let raw;
+  try{const st=fs.lstatSync(file);if(st.isSymbolicLink()||!st.isFile())fail('INTEGRITY','Untrusted batch registry path');raw=fs.readFileSync(file)}catch(e){fail('INTEGRITY','Unreadable batch registry source')}
+  if(fileHash(raw)!==pin)fail('INTEGRITY','Pinned batch registry source SHA mismatch');
+  return {name,file,raw,rawSha:sha(raw)};
+ });
+ const before=snapshot(),bridge=before.find(n=>n.name==='patec_bridge.mjs');
+ // The verified source uses built-in node: imports only. Resolve its original
+ // address explicitly, then execute those verified bytes, not a second file read.
+ const code=bridge.raw.toString('utf8').replace(/import\.meta\.url/g,JSON.stringify(pathToFileURL(bridge.file).href));
+ const module=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+ if(!Object.hasOwn(module.IDS,id))fail('UNSUPPORTED','Batch execution is only supported for PATEC bridge nodes');
+ for(const item of items)boundedAutomation(item);
+ if(Buffer.byteLength(canonical(items),'utf8')>2000000)fail('SCHEMA','Canonical batch input exceeds 2MB');
+ const out=module.runBatchReceipt(id,items,backend);
+ const after=snapshot();
+ if(after.some((v,i)=>v.name!==before[i].name||v.rawSha!==before[i].rawSha))fail('INTEGRITY','Automation JS registry verification failed after batch execution');
+ return out;
 }

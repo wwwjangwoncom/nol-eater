@@ -32,6 +32,21 @@ if((process.argv[2]==='list' && process.argv[3]==='--t15') ||
   let workflow
   if(extra.length){try{workflow=parseStrictJson(extra[1])}catch{throw Object.assign(Error('Workflow must be valid JSON'),{code:'JSON'})}}
   out=await nolRun(id,input,workflow)
+ }else if(command==='run-batch'&&id&&flag==='--input'&&value!==undefined&&(extra.length===0||(extra.length===2&&extra[0]==='--backend'))){
+  let input
+  try{
+   let raw=value;
+   if(value==='-'){
+    const chunks=[];let size=0;
+    for await(const c of process.stdin){size+=c.length;if(size>2000000)throw Error('Input too large');chunks.push(c)}
+    raw=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));
+   }
+   if(Buffer.byteLength(raw,'utf8')>2000000)throw Error('Input too large');
+   input=parseStrictJson(raw)
+  }catch{throw Object.assign(Error('Input must be valid JSON'),{code:'JSON'})}
+  const backend=extra.length===2?extra[1]:undefined
+  const {nolRunBatch}=await import('./src/cli/nol_core.mjs')
+  out=await nolRunBatch(id,input,backend)
  }else throw Object.assign(Error('Usage: nol list | nol inspect <node-id> | nol preflight --workflow <json> | nol run <node-id|auto> --input <json> [--workflow <json>]'),{code:'USAGE'})
  process.stdout.write(JSON.stringify(out)+'\n')
  if(out?.node_id==='notion.chat_room.v1'&&out?.result?.value?.quiet===true)process.exitCode=1
