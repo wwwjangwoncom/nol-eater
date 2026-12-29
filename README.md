@@ -2,7 +2,7 @@
 
 **Let AI click once too.**
 
-Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust & C++.
+From Algebra to Geometry. One node, one role. Connect to install; disconnect to uninstall. Build once, verify once, reuse deterministic operations without additional runtime model calls.
 
 [![Release v2.0](https://img.shields.io/badge/release-v2.0--rc-0ea5e9)](#benchmarks--evidence)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
@@ -41,7 +41,7 @@ python nol.py list
 
 | Metric | Measured Result | Scope |
 |---|---|---|
-| **End-to-End Speedup** | **22.91 s → 0.40 s (5,580% faster)** | [One briefing fixture](docs/benchmarks/t12-ab/README.md), 3 runs per side, 0 runtime LLM calls |
+| **End-to-End Speedup** | **22.91 s → 0.40 s (one historical fixture)** | [One briefing fixture](docs/benchmarks/t12-ab/README.md), 3 runs per side, 0 runtime LLM calls |
 | **4-Language Parity** | **72 / 72 identical SHA-256** | Python, Node.js, Rust, C++ (+ 5,000 fuzz cases, seed `120015`) |
 | **Batch Throughput** | **201 real jobs in 22.9 ms** | 135 nodes, 38 constellations, 100K-node Canvas LOD `0.348 ms` p95 |
 
@@ -85,7 +85,7 @@ codex mcp add nol -- python C:/tools/nol.pyz mcp serve
 
 ## GitHub Metadata & Star CTA
 
-> **About**: `Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust & C++.`
+> **About**: `Build once, verify once, reuse deterministic nodes.`
 >
 > **Topics (14)**: `ai-agents`, `ai-tools`, `deterministic`, `workflow-automation`, `node-editor`, `mcp`, `mcp-server`, `cli`, `python`, `rust`, `cpp`, `javascript`, `llm`, `developer-tools`
 
