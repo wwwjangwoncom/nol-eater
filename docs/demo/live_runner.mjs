@@ -144,8 +144,10 @@ export function canonicalJSON(value) {
 const digest = v => sha256Hex(canonicalJSON(v));
 const copy = v => JSON.parse(canonicalJSON(v));
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
-const sortUid=(a,b)=>cmp(a.uid,b.uid);
-const sortEdge=(a,b)=>cmp(a.from,b.from)||cmp(a.to,b.to)||cmp(a.toPort||'',b.toPort||'')||cmp(a.id,b.id);
+const sortUid=(a,b)=>cmp(a?.uid,b?.uid);
+const sortEdge=(a,b)=>cmp(a?.from,b?.from)||cmp(a?.to,b?.to)||cmp(a?.toPort||'',b?.toPort||'')||cmp(a?.id,b?.id);
+// Lexicographic Kahn queue: deterministic tie-breaking, O(log V) insert/remove.
+class MinHeap{constructor(compare=cmp){this.a=[];this.cmp=compare;}get size(){return this.a.length;}push(v){const a=this.a,c=this.cmp;a.push(v);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(c(a[i],a[p])>=0)break;const t=a[i];a[i]=a[p];a[p]=t;i=p;}}pop(){const a=this.a,c=this.cmp;if(!a.length)return undefined;const top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;const n=a.length;while(true){const l=(i<<1)+1,r=l+1;let m=i;if(l<n&&c(a[l],a[m])<0)m=l;if(r<n&&c(a[r],a[m])<0)m=r;if(m===i)break;const t=a[i];a[i]=a[m];a[m]=t;i=m;}}return top;}}
 function portsOf(d) {
   if (Array.isArray(d.inPorts)) return d.inPorts.map(p => typeof p==='string'?{name:p,type:'any'}:p);
   if (d.inPorts && typeof d.inPorts==='object') return Object.keys(d.inPorts).sort().map(name=>({name,type:d.inPorts[name]}));
@@ -176,16 +178,20 @@ const errorInfo=e=>({error_code:e?.code||'RUNTIME_FAULT',expected_contract:e?.ex
 export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,targets=null}={}) {
   const start=performance.now(), defs=new Map(catalog.map(d=>[d.id,d])), map=new Map(), incoming=new Map(), outgoing=new Map();
   const faults=[], trace=[], node_status=Object.create(null), edge_status=Object.create(null), outputs=Object.create(null), outHashes=new Map(), invalid=new Set(), seenEdge=new Set();
+  const firstFaultByUid=new Map();
   let structural=false, executed=0, reused=0, execution_attempts=0;
   function fault(uid,code,expected=null,observed=null,extra={}){
     const def=map.get(uid);const f={tool:'trace_localize',status:'FAULT_LOCALIZED',fault_node_uid:uid,fault_node_id:def?.defId||null,error_code:code,expected_contract:expected,observed_value:safeObserved(observed),upstream_node_id:null,upstream_sha256:null,runtime_llm_calls:0,...extra};
-    faults.push(f); return f;
+    faults.push(f);if(uid!==null&&!firstFaultByUid.has(uid))firstFaultByUid.set(uid,f);return f;
   }
   const bad=(uid,code,expected,observed)=>{structural=true;if(uid!==null)invalid.add(uid);fault(uid,code,expected,observed)};
+  if(!Array.isArray(nodes)){bad(null,'INVALID_NODE_LIST','array',typeof nodes);nodes=[];}
+  if(!Array.isArray(edges)){bad(null,'INVALID_EDGE_LIST','array',typeof edges);edges=[];}
   for(const n of [...nodes].sort(sortUid)){
     if(!n||typeof n.uid!=='string'||!n.uid||map.has(n.uid)){bad(n?.uid??null,'DUPLICATE_OR_INVALID_NODE_UID',null,n?.uid??null);continue;}
     map.set(n.uid,n);incoming.set(n.uid,[]);outgoing.set(n.uid,[]);node_status[n.uid]='dormant';
     if(!defs.has(n.defId))bad(n.uid,'UNKNOWN_NODE_DEFINITION',null,n.defId);
+    try{canonicalJSON(n.version??n.defId)}catch{bad(n.uid,'INVALID_NODE_VERSION','JSON',null)}
     if(n.retry_limit!==undefined&&(!Number.isInteger(n.retry_limit)||n.retry_limit<0||n.retry_limit>2||(n.retry_limit>0&&defs.get(n.defId)?.retrySafe!==true)))bad(n.uid,'INVALID_RETRY_POLICY','0..2 on explicitly retry-safe node',null);
     try{canonicalJSON(n.params??{});if(!paramsValid(defs.get(n.defId),n.params??{}))bad(n.uid,'INVALID_PARAMS','Declared parameter schema',null);}catch{bad(n.uid,'INVALID_PARAMS','JSON',null)}
   }
@@ -221,13 +227,13 @@ export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,
     ids.sort(cmp);components.push({id:ids[0],nodes:ids});
   }
   const degree=new Map([...active].map(u=>[u,incoming.get(u).filter(e=>active.has(e.from)).length]));
-  let q=[...active].filter(u=>degree.get(u)===0).sort(cmp);const order=[];
-  while(q.length){const u=q.shift();order.push(u);for(const e of outgoing.get(u)){if(!active.has(e.to))continue;const n=degree.get(e.to)-1;degree.set(e.to,n);if(n===0){q.push(e.to);q.sort(cmp);}}}
+  const q=new MinHeap(cmp);for(const u of active)if(degree.get(u)===0)q.push(u);const order=[];
+  while(q.size){const u=q.pop();order.push(u);for(const e of outgoing.get(u)){if(!active.has(e.to))continue;const n=degree.get(e.to)-1;degree.set(e.to,n);if(n===0)q.push(e.to);}}
   for(const uid of [...active].sort(cmp))if(degree.get(uid)>0)bad(uid,'CYCLE_OR_CYCLE_DEPENDENT','DAG',null);
   const skipped=(u,ins,reason)=>{node_status[u]='skipped';for(const e of ins)if(edge_status[e.id]!=='fault')edge_status[e.id]='skipped';trace.push({uid:u,node_id:map.get(u).defId,status:'SKIPPED',reason,elapsed_ms:0});};
   for(const uid of order){
     const n=map.get(uid),d=defs.get(n.defId),ins=incoming.get(uid).filter(e=>active.has(e.from)).sort((a,b)=>cmp(a.toPort||'',b.toPort||'')||sortEdge(a,b));
-    if(invalid.has(uid)){node_status[uid]='fault';for(const e of ins)edge_status[e.id]='fault';trace.push({uid,node_id:n.defId,status:'FAULT',error:faults.find(f=>f.fault_node_uid===uid)?.error_code||'INVALID_GRAPH',elapsed_ms:0});continue;}
+    if(invalid.has(uid)){node_status[uid]='fault';for(const e of ins)edge_status[e.id]='fault';trace.push({uid,node_id:n.defId,status:'FAULT',error:firstFaultByUid.get(uid)?.error_code||'INVALID_GRAPH',elapsed_ms:0});continue;}
     const missing=ins.filter(e=>!outHashes.has(e.from));
     const recovery=d.recoverMissing===true&&missing.length===1&&ins.length===2&&missing.every(e=>e.toPort==='primary'&&node_status[e.from]==='fault'&&!invalid.has(e.from));
     if(missing.length&&!recovery){skipped(uid,ins,'UPSTREAM_UNAVAILABLE');continue;}
@@ -251,10 +257,13 @@ export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,
       trace.push({uid,node_id:n.defId,status:'FAULT',error:info.error_code,provenance,attempt_count:err?.attempt_count??1,elapsed_ms:+(performance.now()-nt).toFixed(3)});
     }
   }
-  for(const uid of [...active].sort(cmp))if(!order.includes(uid)){node_status[uid]='fault';trace.push({uid,node_id:map.get(uid).defId,status:'FAULT',error:'CYCLE_OR_CYCLE_DEPENDENT',elapsed_ms:0});}
+  const ordered=new Set(order);
+  for(const uid of [...active].sort(cmp))if(!ordered.has(uid)){node_status[uid]='fault';trace.push({uid,node_id:map.get(uid).defId,status:'FAULT',error:'CYCLE_OR_CYCLE_DEPENDENT',elapsed_ms:0});}
   for(const c of components)c.status=c.nodes.some(u=>node_status[u]==='fault')?'FAULT':c.nodes.some(u=>node_status[u]==='skipped')?'HOLD':'PASS';
   const status=structural?'INVALID_GRAPH':faults.length?'FAULT_LOCALIZED':active.size?'PASS':'NO_ACTIVE_PIPELINE';
-  const topology_sha256=digest({nodes:[...map.values()].sort(sortUid).map(n=>({uid:n.uid,defId:n.defId,version:n.version??defs.get(n.defId)?.version??n.defId,params:n.params??{},retry_limit:n.retry_limit??0})),edges:effective.map(e=>({from:e.from,to:e.to,toPort:e.toPort})).sort(sortEdge)});
+  // A malformed non-JSON field must not crash the error receipt itself.
+  const topologyValue=(v,uid)=>{if(!invalid.has(uid))return v;try{canonicalJSON(v);return v}catch{return {invalid_json_type:typeof v}}};
+  const topology_sha256=digest({nodes:[...map.values()].sort(sortUid).map(n=>({uid:n.uid,defId:topologyValue(n.defId,n.uid),version:topologyValue(n.version??defs.get(n.defId)?.version??n.defId,n.uid),params:topologyValue(n.params??{},n.uid),retry_limit:topologyValue(n.retry_limit??0,n.uid)})),edges:effective.map(e=>({from:e.from,to:e.to,toPort:e.toPort})).sort(sortEdge)});
   const semanticFaults=faults.map(({elapsed_ms,...f})=>f);
   const result_sha256=digest({status,outputs:Object.fromEntries([...outHashes].sort(([a],[b])=>cmp(a,b))),faults:semanticFaults.map(f=>({uid:f.fault_node_uid,code:f.error_code,expected:f.expected_contract,observed:f.observed_value,upstream:f.upstream||[]})),blocked:Object.keys(node_status).filter(u=>node_status[u]==='skipped').sort(cmp)});
   return {status,nodes_executed:executed,execution_attempts,nodes_reused:reused,nodes_dormant:Object.values(node_status).filter(v=>v==='dormant').length,edges_active:Object.values(edge_status).filter(v=>v==='active').length,elapsed_ms:+(performance.now()-start).toFixed(3),result_sha256,topology_sha256,runtime_llm_calls:0,trace,fault:faults[0]||null,faults,components,outputs,node_status,edge_status};
@@ -421,9 +430,11 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
       for (const [uid,status] of Object.entries(lastRun.node_status||{})) statusByNode.set(uid,status);
     }
 
+    const nodeByUid = new Map();
+    for(const n of nodes)if(!nodeByUid.has(n.uid))nodeByUid.set(n.uid,n);
     for (const e of edges) {
-      const a = nodes.find(n => n.uid === e.from);
-      const b = nodes.find(n => n.uid === e.to);
+      const a = nodeByUid.get(e.from);
+      const b = nodeByUid.get(e.to);
       if (!a || !b) continue;
       const x1 = a.x + 92, y1 = a.y;
       const targetPorts=portsOf(catalogMap.get(b.defId));const targetIndex=targetPorts.findIndex(p=>p.name===(e.toPort||targetPorts[0]?.name));

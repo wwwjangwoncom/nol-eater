@@ -8,9 +8,36 @@ const FALLBACK_CLUSTERS = [
 const TOTAL_POINTS = 100000;
 const PALETTE = ['#38bdf8','#a78bfa','#34d399','#fbbf24','#f472b6','#60a5fa','#fb7185','#2dd4bf'];
 
-function makeRng(seed = 0x1a36c98) {
+export function lcgAdvance(seed, steps) {
   let s = seed >>> 0;
-  return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+  let accMult = 1;
+  let accPlus = 0;
+  let curMult = 1664525;
+  let curPlus = 1013904223;
+  let n = steps >>> 0;
+  while (n > 0) {
+    if (n & 1) {
+      accMult = Math.imul(accMult, curMult) >>> 0;
+      accPlus = (Math.imul(accPlus, curMult) + curPlus) >>> 0;
+    }
+    curPlus = Math.imul((curMult + 1) >>> 0, curPlus) >>> 0;
+    curMult = Math.imul(curMult, curMult) >>> 0;
+    n >>>= 1;
+  }
+  return (Math.imul(accMult, s) + accPlus) >>> 0;
+}
+
+export function samplePoint(i, c, px, py, seed = 0x1a36c98) {
+  if (!Number.isNaN(px[i])) return false;
+  let s = lcgAdvance(seed, i * 2);
+  const u1 = ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const u2 = ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const spread = c.radius;
+  const ang = u1 * Math.PI * 2;
+  const rad = Math.pow(u2, 0.62) * spread;
+  px[i] = c.cx + Math.cos(ang) * rad;
+  py[i] = c.cy + Math.sin(ang) * rad * 0.82;
+  return true;
 }
 
 function normKey(v) {
@@ -22,7 +49,6 @@ function boxesOverlap(a, b) {
 }
 
 function buildDataset(options) {
-  const rand = makeRng(0x1a36c98);
   const rawDomains = Array.isArray(options?.domains) && options.domains.length ? options.domains : null;
   const rawNodes = Array.isArray(options?.registryGraph?.nodes) ? options.registryGraph.nodes : [];
   let clusters = [];
@@ -85,6 +111,8 @@ function buildDataset(options) {
 
   const px = new Float32Array(TOTAL_POINTS);
   const py = new Float32Array(TOTAL_POINTS);
+  // NaN is an unmaterialized sentinel; no additional per-point cache storage.
+  px.fill(NaN);
   const weights = clusters.map(c => 1 + Math.sqrt(Math.max(0, c.actualCount)));
   const totalW = weights.reduce((a, b) => a + b, 0) || 1;
   let offset = 0;
@@ -100,16 +128,12 @@ function buildDataset(options) {
     c.end = c.start + c.count;
     const spread = 42 + Math.min(72, Math.sqrt(c.count) * 1.15);
     c.radius = spread;
-    let bMinX = c.cx, bMaxX = c.cx, bMinY = c.cy, bMaxY = c.cy;
-    for (let i = c.start; i < c.end; i++) {
-      const ang = rand() * Math.PI * 2;
-      const rad = Math.pow(rand(), 0.62) * spread;
-      const x = c.cx + Math.cos(ang) * rad;
-      const y = c.cy + Math.sin(ang) * rad * 0.82;
-      px[i] = x; py[i] = y;
-      if (x < bMinX) bMinX = x; if (x > bMaxX) bMaxX = x;
-      if (y < bMinY) bMinY = y; if (y > bMaxY) bMaxY = y;
-    }
+    // Conservative deterministic envelope; no valid synthetic point is dropped.
+    // Include Float32-rounded outward extrema so sampled coordinates remain inside.
+    const bMinX = Math.min(c.cx - spread, Math.fround(c.cx - spread));
+    const bMaxX = Math.max(c.cx + spread, Math.fround(c.cx + spread));
+    const bMinY = Math.min(c.cy - spread * 0.82, Math.fround(c.cy - spread * 0.82));
+    const bMaxY = Math.max(c.cy + spread * 0.82, Math.fround(c.cy + spread * 0.82));
     c.minX = bMinX; c.maxX = bMaxX; c.minY = bMinY; c.maxY = bMaxY;
     if (bMinX < wMinX) wMinX = bMinX; if (bMaxX > wMaxX) wMaxX = bMaxX;
     if (bMinY < wMinY) wMinY = bMinY; if (bMaxY > wMaxY) wMaxY = bMaxY;
@@ -133,7 +157,7 @@ export function createLod100kViewer(canvasEl, hudEl, options = {}) {
   let bgCanvas = document.createElement('canvas');
   let active = false, dirty = true, rafId = 0, destroyed = false, hasStarted = false;
   let frameCount = 0, lastFrameTs = 0, fps = null, visibleRealNodes=0;
-  let drawMs = 0, labelsDrawn = 0, visibleRendered = 0, visitedPoints = 0, labelOverlap = 0;
+  let drawMs = 0, labelsDrawn = 0, visibleRendered = 0, visitedPoints = 0, labelOverlap = 0, materializedPoints = 0;
   let selectedIds = new Set(), focusedId = null, zoomAnchor = null;
   const cam = { x: 0, y: 0, scale: 0.5 };
   const target = { x: 0, y: 0, scale: 0.5 };
@@ -352,6 +376,7 @@ export function createLod100kViewer(canvasEl, hudEl, options = {}) {
       ctx.globalAlpha = selectedIds.size && !selectedIds.has(c.id) && focusedId !== c.id ? 0.38 : 0.78;
       for (let i = c.start; i < c.end; i += step) {
         visitedPoints++;
+        if(samplePoint(i, c, px, py)) materializedPoints++;
         const x = px[i], y = py[i];
         if (x < vMinX || x > vMaxX || y < vMinY || y > vMaxY) continue;
         ctx.fillRect(toScreenX(x), toScreenY(y), ptSize, ptSize);
@@ -547,7 +572,7 @@ export function createLod100kViewer(canvasEl, hudEl, options = {}) {
       return {
         drawMs, totalNodes: TOTAL_POINTS, pointCount: TOTAL_POINTS, clusters: clusters.length,
         scale: cam.scale, fps: active && frameCount >= 2 ? fps : null, labelsDrawn,
-        visibleRendered, visitedPoints, active, frameCount, sourceNodes, visibleRealNodes,
+        visibleRendered, visitedPoints, materializedPoints, active, frameCount, sourceNodes, visibleRealNodes,
         camera: { x: cam.x, y: cam.y, scale: cam.scale }, labelOverlap
       };
     },

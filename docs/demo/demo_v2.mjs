@@ -30,11 +30,13 @@ async function readSealed(path) {
   return m;
 }
 
-const fixture = await (await fetch('./data/registry_preview_fixture.json', { cache: 'no-store' })).json();
+const [fixture, modelManifest, resourceManifest] = await Promise.all([
+  fetch('./data/registry_preview_fixture.json', { cache: 'no-store' }).then(r => { if(!r.ok) throw Error('Failed to load registry fixture'); return r.json(); }),
+  readSealed('./data/model_manifest.json'),
+  readSealed('./data/resource_manifest.json'),
+]);
 const raw = registrySnapshot(fixture.registry);
 const plugin = fixture.plugin;
-const modelManifest = await readSealed('./data/model_manifest.json');
-const resourceManifest = await readSealed('./data/resource_manifest.json');
 
 const unified = composeUniverse(raw, modelManifest, plugin.snapshot, resourceManifest);
 const { snapshot: registryGraph, metadata, domains, universe, modelIds } = unified;
@@ -100,8 +102,8 @@ function setMode(mode) {
   $('compareView').hidden = mode !== 'compare';
   $('lod100kView').hidden = mode !== 'lod100k';
   const globalZoom=document.querySelector('.zoom-controls');if(globalZoom)globalZoom.hidden=mode==='lod100k';$('stageLegend').hidden=mode==='lod100k';
-  if (mode === 'lod100k') lod100k.start();
-  else lod100k.stop();
+  if (mode === 'lod100k') ensureLod100k().start();
+  else lod100kInstance?.stop();
 
   if (mode === 'wire') {
     $('stageBadge').textContent = 'LIVE WIRE LAB | LOCAL WORKSPACE';
@@ -532,7 +534,7 @@ function showOverview() {
 function zoomViewBox(factor) {
   if(activeMode==='wire'){if(factor<1)workspaceEditor?.zoomIn();else workspaceEditor?.zoomOut();return;}
   if (activeMode === 'lod100k') {
-    if (factor < 1) lod100k.zoomIn(); else lod100k.zoomOut();
+    if (factor < 1) ensureLod100k().zoomIn(); else ensureLod100k().zoomOut();
     return;
   }
   if (activeMode !== 'universe') return;
@@ -573,7 +575,13 @@ const liveRunner = createLiveRunner({
 });
 
 const compareSim = createCompareSimulator($('compareView'));
-const lod100k = createLod100kViewer($('lodCanvas'), $('lodHud'), {domains,registryGraph});
+let lod100kInstance = null;
+function ensureLod100k() {
+  if (!lod100kInstance) {
+    lod100kInstance = createLod100kViewer($('lodCanvas'), $('lodHud'), {domains,registryGraph});
+  }
+  return lod100kInstance;
+}
 
 const intro=createWorkspaceIntro({host:document.querySelector('#onboardingHost'),getLanguage:()=>lang,getState:()=>liveRunner.getState(),onRepair:()=>{if(activeMode==='wire'){workspaceEditor?.repair();return liveRunner.getState().lastRun;}},openWire:(kind)=>{
  setActiveButton('btnLiveWire');setMode('wire');
@@ -602,7 +610,7 @@ const cmdPalette = createCommandPalette({
   onAction: (actionId) => {
     if (actionId === 'cmd:run') { setActiveButton('btnLiveWire'); setMode('wire'); liveRunner.runPipeline(); }
     else if (actionId === 'cmd:bug') { setActiveButton('btnLiveWire'); setMode('wire'); liveRunner.injectBugNode(); }
-    else if (actionId === 'cmd:reset') { if (activeMode === 'lod100k') lod100k.reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); }
+    else if (actionId === 'cmd:reset') { if (activeMode === 'lod100k') ensureLod100k().reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); }
     else if (actionId === 'cmd:copy') { copyReceiptJson(); }
     else if (actionId === 'cmd:compare') { setActiveButton('btnCompare'); setMode('compare'); compareSim.play(); }
     else if (actionId === 'cmd:lod100k') { setActiveButton('btnLod100k'); setMode('lod100k'); }
@@ -647,7 +655,7 @@ $('btnInjectBug').onclick = () => liveRunner.injectBugNode();
 $('btnResetWire').onclick = () => { liveRunner.resetPipeline();workspaceEditor?.fit();liveRunner.runPipeline(); };
 $('btnZoomIn').onclick = () => zoomViewBox(0.75);
 $('btnZoomOut').onclick = () => zoomViewBox(1.33);
-$('btnZoomReset').onclick = () => { if (activeMode === 'lod100k') lod100k.reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); };
+$('btnZoomReset').onclick = () => { if (activeMode === 'lod100k') ensureLod100k().reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); };
 $('btnCmdPalette').onclick = () => cmdPalette.open();
 $('btnLang').onclick = toggleLang;
 $('btnContrast').onclick = toggleContrast;
@@ -659,7 +667,7 @@ render(false);
 setDetails();
 
 // Expose clean handles for automated Chromium verification
-window.demoV3 = { liveRunner, workspaceEditor, intro, compareSim, lod100k, cmdPalette, setMode, toggleLang, toggleContrast };
+window.demoV3 = { liveRunner, workspaceEditor, intro, compareSim, get lod100k() { return ensureLod100k(); }, cmdPalette, setMode, toggleLang, toggleContrast };
 window.demoV2Ready = true;
 
 // Support deep-link from landing page examples (?mode=wire&preset=...)
