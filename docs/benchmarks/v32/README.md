@@ -35,4 +35,4 @@ python -B tests/test_browser_startup_v32.py ../nol-v31-before
 These timings measure the stated boundaries, not all code or all workloads. Old public tag history remains immutable. Historical legacy gates with missing refs remain HOLD; this is not a production deployment claim.
 
 ## Legacy single-record public entry point
-Actual N=1 × 5, exact source `1e33bfce31a98bd68a440869ba049e5d7759d852`: Python warm API 80.0029 → 13.8201 ms; Rust warm API 81.0477 → 17.6490 ms; Python cold CLI 215.0750 → 100.1466 ms; Rust cold CLI 300.5920 → 207.5473 ms. Same verified result SHA, unchanged envelope compatibility. [Single-run measurements](single-execution.json), SHA-256 `54e67f544b82b2421c7c7d342eb34c329e7ad670798507dec625e8b340316de3`.
+Actual N=1 × 5, exact source `1e33bfce31a98bd68a440869ba049e5d7759d852`: Python warm API 80.0029 → 13.8201 ms; Rust warm API 81.0477 → 17.6490 ms; Python cold CLI 215.0750 → 100.1466 ms; Rust cold CLI 300.5920 → 207.5473 ms. Same verified result SHA, unchanged envelope compatibility. [Single-run measurements](single-execution.json), SHA-256 `c6789a133fc46cb011c9754305a78b49e31b8871dec09cfb8b8bf48732c36f2a`.
