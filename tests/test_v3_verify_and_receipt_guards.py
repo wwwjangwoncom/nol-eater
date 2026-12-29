@@ -42,8 +42,16 @@ with patch.object(verify,'run',return_value=b'{"verified":4}'):
 
 class ContractReceipt(unittest.TestCase):
     def test_cwd_independent_and_no_frozen_write(self):
-        old=ROOT/'reports/patec-3way-proof/contract_adversarial.json'
-        expected=hashlib.sha256(old.read_bytes()).hexdigest()
+        witness=ROOT/'tests/fixtures/v3_contract_guard_witness.json'
+        fixture=json.loads(witness.read_text(encoding='utf8'))
+        self.assertEqual(fixture['schema'],'nol.synthetic-contract-witness.v1')
+        self.assertEqual(fixture['cases'],[dict(task=t,text=x,gold=g) for t,x,g in adversarial.cases])
+        protected=[witness]
+        historical=ROOT/'reports/patec-3way-proof/contract_adversarial.json'
+        if historical.is_file():
+            self.assertEqual([dict(task=row['task'],text=row['text'],gold=row['gold']) for row in json.loads(historical.read_text(encoding='utf8'))['cases']],fixture['cases'])
+            protected.append(historical)
+        expected={p:hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
         for cwd,flags in ((ROOT,[]),(ROOT.parent,['-O'])):
             p=subprocess.run([sys.executable,'-B',*flags,str(ROOT/'tools/patec_contract_adversarial.py')],cwd=cwd,capture_output=True,text=True)
             self.assertEqual(p.returncode,0,p.stderr)
@@ -51,7 +59,7 @@ class ContractReceipt(unittest.TestCase):
             receipt=json.loads(p.stdout.split('\n',1)[1])
             self.assertEqual(receipt['status'],'PASS')
             self.assertEqual(receipt['pass_count'],18)
-        self.assertEqual(hashlib.sha256(old.read_bytes()).hexdigest(),expected)
+        self.assertEqual({p:hashlib.sha256(p.read_bytes()).hexdigest() for p in protected},expected)
 
     def test_reject_historical_output(self):
         p=subprocess.run([sys.executable,'-B',str(ROOT/'tools/patec_contract_adversarial.py'),'--output','reports/patec-3way-proof/contract_adversarial.json'],cwd=ROOT,capture_output=True,text=True)
