@@ -58,6 +58,32 @@ class TestPatecV32NativeBatch(unittest.TestCase):
         self.assertEqual(cp.returncode,0)
         self.assertFalse(r["result"]["isError"],r)
         self.assert_result(r["result"]["structuredContent"],self.expected)
+    def test_public_single_snapshot_legacy_shape_and_no_registry_execution(self):
+        item=self.cases[0]
+        expected_label=self.expected[0]
+        expected_sha=digest(canonical({"label":expected_label}))
+        original_fields={"node_id","result","result_sha256","duration_ms","backend","extra_llm_calls"}
+        native_fields={"requested_backend","actual_backend","native_source_sha256","binary_sha256",
+                       "reference_source_sha256","cold_start","load_mode","init_ms","execution_ms","fallback_reason"}
+        with mock.patch.object(nol,"automation_registry",side_effect=AssertionError("unrelated modules must stay dormant")):
+            py=nol.run(NODE,item,"python");native=nol.run(NODE,item,"rust")
+            self.assertEqual(set(py),original_fields)
+            self.assertEqual(set(native),original_fields|{"native_receipt"})
+            self.assertEqual(set(native["native_receipt"]),native_fields)
+            for r in (py,native):
+                self.assertEqual(r["result_sha256"],expected_sha)
+                self.assertEqual(r["result"],{"type":"object","value":{"label":expected_label}})
+                self.assertEqual(r["extra_llm_calls"],0)
+            self.assertEqual(nol.run(NODE,{"task":"lead","text":object()},"python")["result"]["value"],{"label":"HOLD"})
+            with self.assertRaises(nol.CLIError):nol.run(NODE,{"task":"lead","text":"a","extra":1},"rust")
+        original=pathlib.Path.read_bytes
+        target=ROOT/"src/cli/notion_chat_room.py"
+        def changed(p):
+            raw=original(p)
+            return raw+b"tampered" if p==target else raw
+        with mock.patch.object(pathlib.Path,"read_bytes",changed):
+            with self.assertRaises(nol.CLIError) as e:nol.run(NODE,item,"rust")
+            self.assertEqual(e.exception.code,"INTEGRITY")
     def test_single_task_default_and_invalid_types(self):
         cases=[{"text":x["text"]} for x in self.cases[:40]]+[{"text":None}]
         a=nol.run_patec_batch("p_bench.lead_extract.v1",cases)

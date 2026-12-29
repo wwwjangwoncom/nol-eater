@@ -96,10 +96,43 @@ def bench(base,rounds,out):
     out.write_text(json.dumps(doc,indent=2),encoding="utf8")
     print(json.dumps({"warm":summary,"cold":cold_summary,"result_sha256":result[0]["sha256"]},indent=2))
     nol._patec_adapter.close();old._patec_adapter.close()
+def single_bench(base,rounds,out):
+    fixture=ROOT/"fixtures/patec_1000.jsonl";gold=ROOT/"fixtures/gold.jsonl"
+    assert sha(fixture.read_bytes())=="172d82114a9623e3a09ba9e298c83ba85354ec70c28fad9aa70beecfce60d570"
+    assert sha(gold.read_bytes())=="ede1a70e7d35a30b5665225cf6bf860687f70a566ee65dd9c0e99884be536726"
+    row=json.loads(fixture.read_text(encoding="utf8").splitlines()[0]);g=json.loads(gold.read_text(encoding="utf8").splitlines()[0])
+    assert row["id"]==g["id"]
+    item={"task":row["task"],"text":row["text"]};expected=[g["label"]];old=load_old(base);base=base.resolve()
+    methods={"v31":(old,base),"v32":(nol,ROOT)}
+    records=[]
+    for _,(mod,_) in methods.items():mod.run(NODE,item,"rust") # warmup excluded
+    for rep in range(rounds):
+        for name in (list(methods) if rep%2==0 else list(reversed(methods))):
+            mod,root=methods[name]
+            for backend in ("python","rust"):
+                t=time.perf_counter_ns();r=mod.run(NODE,item,backend);v=verify([r],expected);ms=(time.perf_counter_ns()-t)/1e6
+                assert r["backend"]==("rust-ffi" if backend=="rust" else "python-automation")
+                records.append({"version":name,"backend":backend,"kind":"warm_public_api","repeat":rep,"n":1,"wall_ms":ms,"sha256":v,"result_sha256":r["result_sha256"]})
+                t=time.perf_counter_ns();p=subprocess.run([sys.executable,"-B",str(root/"nol.py"),"run",NODE,"--input","-","--backend",backend],input=canonical(item),capture_output=True,cwd=root,check=True,timeout=90)
+                r=json.loads(p.stdout);v=verify([r],expected);ms=(time.perf_counter_ns()-t)/1e6
+                assert r["backend"]==("rust-ffi" if backend=="rust" else "python-automation")
+                records.append({"version":name,"backend":backend,"kind":"cold_cli","repeat":rep,"n":1,"wall_ms":ms,"sha256":v,"result_sha256":r["result_sha256"]})
+    summary={f"{ver}_{backend}_{kind}":stats([r["wall_ms"] for r in records if (r["version"],r["backend"],r["kind"])==(ver,backend,kind)])
+             for ver,backend,kind in {(r["version"],r["backend"],r["kind"]) for r in records}}
+    assert len({r["result_sha256"] for r in records})==1
+    doc={"base":BASE,"fixture_seed":20261229,"fixture_sha256":sha(fixture.read_bytes()),"gold_sha256":sha(gold.read_bytes()),
+         "sample_id":row["id"],"n_per_round":1,"rounds":rounds,"cpu":platform.processor(),"system":platform.system(),"python":platform.python_version(),
+         "summary":summary,"raw":records,"runtime_llm_calls":0,"silent_corruption":0,
+         "limitations":"Actual legacy singular public API and CLI, N=1 independent repetitions; same input and SHA validation included in wall; cold process startup included. Not a batch or kernel speed claim."}
+    if out.exists():raise FileExistsError("refusing overwrite")
+    out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(doc,indent=2),encoding="utf8")
+    print(json.dumps({"summary":summary,"result_sha256":records[0]["result_sha256"]},indent=2))
+    nol._patec_adapter.close();old._patec_adapter.close()
+
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--base",type=pathlib.Path,required=True);p.add_argument("--rounds",type=int,default=5);p.add_argument("--output",type=pathlib.Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--base",type=pathlib.Path,required=True);p.add_argument("--rounds",type=int,default=5);p.add_argument("--output",type=pathlib.Path,required=True);p.add_argument("--single-only",action="store_true");a=p.parse_args()
     if not 3<=a.rounds<=20:raise ValueError("rounds must be 3..20")
     out=a.output.resolve();baseout=(ROOT/"reports/v32-native").resolve()
     if not out.is_relative_to(baseout) or out.suffix!=".json":raise ValueError("output must be new V3.2 native report")
-    bench(a.base,a.rounds,out)
+    (single_bench if a.single_only else bench)(a.base,a.rounds,out)
 
