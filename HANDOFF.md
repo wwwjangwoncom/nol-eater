@@ -1,5 +1,9 @@
 # HANDOFF — live NOL-EATER demo
 
+## V3.2 integration
+Use a fresh clone with exact stored bytes (`.gitattributes`). Read [serial reproducibility report](docs/benchmarks/v32/README.md) and use `tools/v32_release_gate.py` for current candidate, not the immutable old phase-gates as a claim of historical success. `build_geometry_native.py` builds the independently authored numeric Rust profile, with explicit JS fallback for unsupported graphs. Keep original 03b and grader unchanged.
+
+
 ## Start here
 - Repository: https://github.com/wwwjangwoncom/nol-eater
 - Live: https://wwwjangwoncom.github.io/nol-eater/

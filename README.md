@@ -13,6 +13,12 @@ From Algebra to Geometry. One node, one role. Connect to install; disconnect to 
 
 ---
 
+## V3.2 performance candidate
+
+Actual serial synthetic measurements: 5,000-node planning 1184.22 → 7.46 ms; 10,000-node warm leaf edit 1.0397 → 0.0065 ms; 1,000-record native verification 517.13 → 29.95 ms. Verified Python batch is faster on this fixture (26.73 ms). [Full methods, raw timing rows and trade-offs](docs/benchmarks/v32/README.md). No universal speed claim.
+
+Run the local graph repair demo without sign-in: `python -m http.server 8000 --directory docs --bind 127.0.0.1`, then open `http://127.0.0.1:8000/demo/`. Existing public Pages may show the earlier version; this branch is a release candidate.
+
 ## 30-Second Quickstart
 
 Clone and execute a deterministic node with **0 runtime LLM calls** in Python or Node.js:
