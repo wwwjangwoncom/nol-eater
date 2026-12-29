@@ -80,21 +80,45 @@ fn core(q:&V)->R{
  if op=="mcp"{let h=sha(st(&q["text"])?);if q.get("expected").is_some_and(|e|e!=&h){return Err("HASH_MISMATCH")}return Ok(json!({"sha256":h}))}
 
  if op=="plan"{
- use std::collections::{BTreeMap,BTreeSet};
- let mut deps=BTreeMap::new();
- for n in q["nodes"].as_array().ok_or("INVALID")?{
- let ds=n["deps"].as_array().ok_or("INVALID")?.iter().map(st).collect::<Result<BTreeSet<_>,_>>()?;
- if deps.insert(st(&n["id"])?,ds).is_some(){return Err("DUPLICATE")}
+ use std::collections::{HashMap,HashSet};
+ let nodes=q["nodes"].as_array().ok_or("INVALID")?;
+ let mut id_to_idx:HashMap<&str,usize>=HashMap::with_capacity(nodes.len());
+ let mut ids:Vec<&str>=Vec::with_capacity(nodes.len());
+ let mut raw_deps:Vec<HashSet<&str>>=Vec::with_capacity(nodes.len());
+ for n in nodes{
+  let ds=n["deps"].as_array().ok_or("INVALID")?.iter().map(st).collect::<Result<HashSet<_>,_>>()?;
+  let id=st(&n["id"])?;
+  if id_to_idx.insert(id,ids.len()).is_some(){return Err("DUPLICATE")}
+  ids.push(id);
+  raw_deps.push(ds);
  }
- if deps.values().flatten().any(|d|!deps.contains_key(d)){return Err("ORPHAN")}
- let mut layers=vec![];
- while !deps.is_empty(){
- let ready=deps.iter().filter(|(_,ds)|ds.is_empty()).map(|(k,_)|*k).collect::<BTreeSet<_>>();
- if ready.is_empty(){return Err("CYCLE")}
- for k in &ready{deps.remove(k);}
- for ds in deps.values_mut(){ds.retain(|k|!ready.contains(k));}
- layers.push(ready);
+ let mut adj:Vec<Vec<usize>>=vec![Vec::new();ids.len()];
+ let mut indeg:Vec<usize>=Vec::with_capacity(ids.len());
+ for (i,ds) in raw_deps.into_iter().enumerate(){
+  indeg.push(ds.len());
+  for d in ds{
+   let &di=id_to_idx.get(d).ok_or("ORPHAN")?;
+   adj[di].push(i);
+  }
  }
+ let mut ready:Vec<usize>=(0..ids.len()).filter(|&i|indeg[i]==0).collect();
+ ready.sort_unstable_by(|&a,&b|ids[a].cmp(ids[b]));
+ let mut layers:Vec<Vec<&str>>=Vec::new();
+ let mut visited=0usize;
+ while !ready.is_empty(){
+  visited+=ready.len();
+  layers.push(ready.iter().map(|&i|ids[i]).collect());
+  let mut next_ready:Vec<usize>=Vec::new();
+  for u in ready{
+   for &v in &adj[u]{
+    indeg[v]-=1;
+    if indeg[v]==0{next_ready.push(v);}
+   }
+  }
+  next_ready.sort_unstable_by(|&a,&b|ids[a].cmp(ids[b]));
+  ready=next_ready;
+ }
+ if visited!=ids.len(){return Err("CYCLE")}
  return Ok(json!(layers))
  }
  if op=="eval"{

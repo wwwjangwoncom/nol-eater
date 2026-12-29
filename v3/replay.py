@@ -9,6 +9,9 @@ def snapshot(path, out):
         nodes=[{k: v for k, v in n.items() if k != "file"} for n in g.nodes.values()],
         values=g.values,
     )
+    # The hash contract is part of graph identity. Legacy snapshots remain unchanged.
+    if g.hash_version is not None:
+        data["hash_version"] = g.hash_version
     h = call("lock", manifest=data)
     write(out / (h + ".json"), data)
     return dict(sha256=h, values=g.values)

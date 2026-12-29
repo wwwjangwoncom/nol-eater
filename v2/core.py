@@ -70,14 +70,27 @@ def core(q):
         nodes=q['nodes']
         deps={n['id']:set(n['deps']) for n in nodes}
         check(len(deps)==len(nodes),'DUPLICATE')
-        check(all(d<=deps.keys() for d in deps.values()),'ORPHAN')
+        adj={}
+        indeg={}
+        for k,ds in deps.items():
+            indeg[k]=len(ds)
+            for d in ds:
+                check(d in deps,'ORPHAN')
+                adj.setdefault(d,[]).append(k)
+        ready=sorted(k for k,deg in indeg.items() if deg==0)
         layers=[]
-        while deps:
-            ready=sorted(k for k,v in deps.items() if not v)
-            check(ready,'CYCLE')
+        visited=0
+        while ready:
             layers.append(ready)
-            for k in ready:del deps[k]
-            for d in deps.values():d.difference_update(ready)
+            visited+=len(ready)
+            nxt=[]
+            for u in ready:
+                for v in adj.get(u,()):
+                    indeg[v]-=1
+                    if indeg[v]==0:
+                        nxt.append(v)
+            ready=sorted(nxt)
+        check(visited==len(deps),'CYCLE')
         return layers
     if op=='eval':
         if 'hash_version' in q:

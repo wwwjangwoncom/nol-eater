@@ -84,13 +84,35 @@ J core(const J& q){
   for(auto& n:q.at("nodes")){
    S k=n.at("id");check(!deps.count(k),"DUPLICATE");deps[k]=n.at("deps").get<std::set<S>>();
   }
-  for(auto& [k,ds]:deps)for(auto& d:ds)check(deps.count(d),"ORPHAN");
-  while(!deps.empty()){
-   std::set<S> ready;for(auto& [k,ds]:deps)if(ds.empty())ready.insert(k);
-   check(!ready.empty(),"CYCLE");layers.push_back(ready);
-   for(auto& k:ready)deps.erase(k);
-   for(auto& [k,ds]:deps)for(auto it=ds.begin();it!=ds.end();)if(ready.count(*it))it=ds.erase(it);else ++it;
+  size_t n_nodes=deps.size();
+  std::vector<S> ids;ids.reserve(n_nodes);
+  std::map<S,size_t> id_to_idx;
+  for(auto& [k,ds]:deps){id_to_idx[k]=ids.size();ids.push_back(k);}
+  std::vector<std::vector<size_t>> adj(n_nodes);
+  std::vector<size_t> indeg(n_nodes,0);
+  size_t i=0;
+  for(auto& [k,ds]:deps){
+   indeg[i]=ds.size();
+   for(auto& d:ds){
+    auto it=id_to_idx.find(d);
+    check(it!=id_to_idx.end(),"ORPHAN");
+    adj[it->second].push_back(i);
+   }
+   ++i;
   }
+  std::vector<size_t> ready;
+  for(size_t u=0;u<n_nodes;++u)if(indeg[u]==0)ready.push_back(u);
+  size_t visited=0;
+  while(!ready.empty()){
+   J layer=J::array();
+   for(size_t u:ready)layer.push_back(ids[u]);
+   layers.push_back(std::move(layer));
+   visited+=ready.size();
+   std::set<size_t> next_ready;
+   for(size_t u:ready)for(size_t v:adj[u])if(--indeg[v]==0)next_ready.insert(v);
+   ready.assign(next_ready.begin(),next_ready.end());
+  }
+  check(visited==n_nodes,"CYCLE");
   return layers;
  }
  if(op=="eval"){

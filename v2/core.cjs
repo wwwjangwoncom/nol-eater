@@ -79,13 +79,25 @@ function core(q){
  if(op==='plan'){
   const deps=new Map(q.nodes.map(n=>[n.id,new Set(n.deps)])),layers=[]
   check(deps.size===q.nodes.length,'DUPLICATE')
-  for(const ds of deps.values())for(const d of ds)check(deps.has(d),'ORPHAN')
-  while(deps.size){
-   const ready=[...deps.keys()].filter(k=>!deps.get(k).size).sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b)))
-   check(ready.length,'CYCLE');layers.push(ready)
-   for(const k of ready)deps.delete(k)
-   for(const ds of deps.values())for(const d of ds)if(!deps.has(d))ds.delete(d)
+  const adj=new Map(),indeg=new Map()
+  for(const k of deps.keys())adj.set(k,[])
+  for(const [k,ds] of deps){
+   indeg.set(k,ds.size)
+   for(const d of ds){check(deps.has(d),'ORPHAN');adj.get(d).push(k)}
   }
+  const cmp=(a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b))
+  let ready=[...indeg.keys()].filter(k=>indeg.get(k)===0).sort(cmp),visited=0
+  while(ready.length){
+   layers.push(ready);visited+=ready.length
+   const next=[]
+   for(const u of ready)for(const v of adj.get(u)){
+    const deg=indeg.get(v)-1
+    indeg.set(v,deg)
+    if(deg===0)next.push(v)
+   }
+   ready=next.sort(cmp)
+  }
+  check(visited===deps.size,'CYCLE')
   return layers
  }
  if(op==='eval'){
