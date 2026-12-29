@@ -1,0 +1,80 @@
+{
+  "format": "nol-cli-registry/1",
+  "universe": "NOL-EATER CLI verified examples",
+  "nodes": [
+    {
+      "id": "demo.add_one.v1",
+      "name": "Add one",
+      "description": "Adds one to a finite number.",
+      "version": "1.0.0",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "version",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "1.0.0"
+          },
+          "value": {
+            "type": "number",
+            "finite": true
+          }
+        }
+      },
+      "inputSource": "// @nol-out scalar@1.0.0\nreturn input.value",
+      "source": "// @nol-in scalar@^1.0.0\n// @nol-out scalar@1.0.0\nreturn input + 1",
+      "ports": {
+        "input": "scalar@^1.0.0",
+        "output": "scalar@1.0.0"
+      },
+      "capabilities": {
+        "file": false,
+        "network": false,
+        "env": false,
+        "time": false,
+        "random": false,
+        "state": false
+      }
+    },
+    {
+      "id": "demo.double.v1",
+      "name": "Double",
+      "description": "Doubles a finite number.",
+      "version": "1.0.0",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "version",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": "1.0.0"
+          },
+          "value": {
+            "type": "number",
+            "finite": true
+          }
+        }
+      },
+      "inputSource": "// @nol-out scalar@1.0.0\nreturn input.value",
+      "source": "// @nol-in scalar@^1.0.0\n// @nol-out scalar@1.0.0\nreturn input * 2",
+      "ports": {
+        "input": "scalar@^1.0.0",
+        "output": "scalar@1.0.0"
+      },
+      "capabilities": {
+        "file": false,
+        "network": false,
+        "env": false,
+        "time": false,
+        "random": false,
+        "state": false
+      }
+    }
+  ]
+}

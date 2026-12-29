@@ -210,6 +210,9 @@ body {
 .wire-edge.wire-skipped { stroke: #4b5d70; stroke-dasharray: 3 6; opacity: 0.55; }
 @keyframes wireFlow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
 
+/* Touch hit target stays solid across animation frames and zoom scales. */
+@media (pointer: coarse) { #wireSvg .wire-edge { vector-effect: non-scaling-stroke; stroke-width: 8px; stroke-dasharray: none; animation: none; pointer-events: stroke; } }
+
 .wire-node rect { fill: #10263a; stroke: #55a8b8; stroke-width: 1.8; cursor: grab; }
 .wire-node.wire-state-ok rect { stroke: var(--ok); fill: #0e2d33; }
 .wire-node.wire-state-fault rect { stroke: var(--danger); stroke-width: 3; fill: #3b111a; filter: drop-shadow(0 0 10px rgba(255, 85, 85, 0.7)); }
@@ -410,3 +413,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; pointer-events: none; }
 
 /* A status-only notification must not swallow wire or port taps on small screens. */
 .wire-toast{pointer-events:none}
+
+#onboardingHost{padding:8px 14px 0}#onboardingHost .workspace-intro{margin:0;padding:10px 13px}#onboardingHost .workspace-intro button{max-width:270px}#onboardingHost .workspace-intro button:disabled{opacity:.45;cursor:not-allowed}#onboardingHost .workspace-intro p{margin:3px 0}#onboardingHost .workspace-intro small{margin-bottom:5px}
+
+#onboardingProof{display:block;margin:5px 0;color:#a7f3d0;font:11px/1.35 Consolas,monospace;overflow-wrap:anywhere}#onboardingProof[hidden]{display:none}body[data-guided-repair=true] .proof-strip{display:none}body[data-guided-repair=true] #wirePalette,body[data-guided-repair=true] .workspace-editor-toolbar,body[data-guided-repair=true] .workspace-editor-help,body[data-guided-repair=true] .workspace-editor-notice{display:none}body[data-guided-repair=true] #onboardingHost .workspace-intro small{display:none}body[data-guided-repair=true] #wireSvg{min-height:140px}#onboardingHost a{color:#9bdded;font-size:12px}

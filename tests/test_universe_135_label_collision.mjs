@@ -12,14 +12,15 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'nol-135-gate-'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const mime = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json; charset=utf-8' };
 
-assert(fs.existsSync(path.join(previewDir, 'model_manifest.local.json')), 'model_manifest.local.json required');
-assert(fs.existsSync(path.join(previewDir, 'resource_manifest.local.json')), 'resource_manifest.local.json required');
+const publicManifestDir = path.join(root, 'docs', 'demo', 'data');
+assert(fs.existsSync(path.join(publicManifestDir, 'model_manifest.json')), 'checked-in public model_manifest.json required');
+assert(fs.existsSync(path.join(publicManifestDir, 'resource_manifest.json')), 'checked-in public resource_manifest.json required');
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
   const file = urlPath === '/' ? 'preview.html' : urlPath.slice(1);
   if (!/^[a-zA-Z0-9_.-]+$/.test(file)) { res.writeHead(404); return res.end(); }
-  const f = path.join(previewDir, file);
+  const f = ['model_manifest.local.json','resource_manifest.local.json'].includes(file) ? path.join(publicManifestDir, file.replace('.local','')) : path.join(previewDir, file);
   if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'Content-Type': mime[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
   res.end(fs.readFileSync(f));

@@ -1,11 +1,76 @@
+function exactIntegerToken(token){
+ const [mant,exp='0']=token.toLowerCase().split('e');const [whole,frac='']=mant.replace(/^-/,'').split('.');
+ let digits=(whole+frac).replace(/^0+/,'');if(!digits)return true;
+ const shift=Number(exp)-frac.length;if(!Number.isSafeInteger(shift))return false;
+ if(shift<0){const n=-shift;if(n>digits.length||!/^0*$/.test(digits.slice(digits.length-n)))return false;digits=digits.slice(0,digits.length-n)}
+ else{if(digits.length+shift>16)return false;digits+='0'.repeat(shift)}
+ return digits.length<16||(digits.length===16&&digits<='9007199254740991');
+}
+// After JSON.parse validates grammar, scan literal object keys before information is lost.
+function uniqueJSON(raw,exact=false){
+ const stack=[];let i=0;
+ while(i<raw.length){const c=raw[i];
+  if(c==='{'){stack.push(new Set());i++;continue}
+  if(c==='}'){stack.pop();i++;continue}
+  if(exact&&/[0-9-]/.test(c)){const start=i++;while(i<raw.length&&/[0-9.eE+-]/.test(raw[i]))i++;if(!exactIntegerToken(raw.slice(start,i)))throw Error('INVALID');continue}
+  if(c!=='"'){i++;continue}
+  const start=i++;while(i<raw.length){const c=raw[i++];if(c==='\\'){i++;continue}if(c==='"')break}
+  let j=i;while(/[ \n\r\t]/.test(raw[j]||''))j++;
+  if(raw[j]===':'){const k=JSON.parse(raw.slice(start,i));const keys=stack.at(-1);if(!keys||keys.has(k))throw Error('INVALID');keys.add(k)}
+ }
+}
+function parseUnique(raw){const q=JSON.parse(raw);uniqueJSON(raw,q&&typeof q==='object'&&(q.op==='canonical.v1'||'canonical_version' in q));return q}
+
 const {createHash}=require('node:crypto')
 const enc=x=>Array.isArray(x)?'['+x.map(enc).join(',')+']':x!==null&&typeof x==='object'?'{'+Object.keys(x).sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b))).map(k=>JSON.stringify(k)+':'+enc(x[k])).join(',')+'}':JSON.stringify(x)
 const sha=s=>createHash('sha256').update(s).digest('hex')
 function check(b,e='INVALID'){if(!b)throw Error(e)}
+function checkScalar(s){
+ check(typeof s==='string')
+ for(let i=0;i<s.length;i++){
+  const c=s.charCodeAt(i)
+  if(c>=0xD800&&c<=0xDBFF){check(i+1<s.length&&s.charCodeAt(i+1)>=0xDC00&&s.charCodeAt(i+1)<=0xDFFF);i++}
+  else check(c<0xDC00||c>0xDFFF)
+ }
+}
+function canonV1(x){
+ if(x===null)return 'null'
+ if(typeof x==='boolean')return x?'true':'false'
+ if(typeof x==='number'){check(Number.isSafeInteger(x));return String(x===0?0:x)}
+ if(typeof x==='string'){checkScalar(x);return JSON.stringify(x)}
+ if(Array.isArray(x))return '['+x.map(canonV1).join(',')+']'
+ if(typeof x==='object'){
+  const keys=Object.keys(x)
+  for(const k of keys)checkScalar(k)
+  keys.sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b)))
+  return '{'+keys.map(k=>JSON.stringify(k)+':'+canonV1(x[k])).join(',')+'}'
+ }
+ throw Error('INVALID')
+}
+function evalFrameV1(val,inputs){
+ check(typeof val==='string'&&Array.isArray(inputs)&&inputs.every(x=>typeof x==='string'))
+ checkScalar(val);for(const x of inputs)checkScalar(x)
+ const h=createHash('sha256')
+ h.update('NOL-EVAL-SHA-FRAME-V1:')
+ const vb=Buffer.from(val,'utf8')
+ h.update(String(vb.length)+':')
+ h.update(vb)
+ h.update(String(inputs.length)+':')
+ for(const x of inputs){
+  const xb=Buffer.from(x,'utf8')
+  h.update(String(xb.length)+':')
+  h.update(xb)
+ }
+ return h.digest('hex')
+}
 function core(q){
  const op=q.op
  if(op==='init')return Object.keys(q.files).sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b))).map(path=>({id:'f'+sha(path).slice(0,16),path,op:'sha',value:q.files[path],deps:[]}))
- if(op==='lock')return sha(enc(q.manifest))
+ if(op==='canonical.v1'){check('value' in q);const c=canonV1(q.value);return {canonical:c,sha256:sha(c)}}
+ if(op==='lock'){
+  if('canonical_version' in q){check(q.canonical_version==='v1');return sha(canonV1(q.manifest))}
+  return sha(enc(q.manifest))
+ }
  if(op==='run'){const n=q.node;check(n.op==='sha');return {id:n.id,result:sha(n.value)}}
  if(op==='bench'){check(enc(q.before)===enc(q.after),'DIVERGED');return {same:true,count:q.after.length,digest:sha(enc(q.after))}}
 
@@ -16,7 +81,7 @@ function core(q){
   check(deps.size===q.nodes.length,'DUPLICATE')
   for(const ds of deps.values())for(const d of ds)check(deps.has(d),'ORPHAN')
   while(deps.size){
-   const ready=[...deps.keys()].filter(k=>!deps.get(k).size).sort()
+   const ready=[...deps.keys()].filter(k=>!deps.get(k).size).sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b)))
    check(ready.length,'CYCLE');layers.push(ready)
    for(const k of ready)deps.delete(k)
    for(const ds of deps.values())for(const d of ds)if(!deps.has(d))ds.delete(d)
@@ -24,6 +89,14 @@ function core(q){
   return layers
  }
  if(op==='eval'){
+  if('hash_version' in q){
+   check(q.hash_version==='framed-v1')
+   check(typeof q.value==='string'&&Array.isArray(q.inputs)&&q.inputs.every(x=>typeof x==='string'))
+   check(q.kind!=='fail','FAULT');check(['sha','join','check'].includes(q.kind))
+   if(q.kind==='check')check(enc(q.inputs)===enc([q.value]),'FAULT')
+   if(q.kind==='sha')return evalFrameV1(q.value,q.inputs)
+   return q.value+q.inputs.join('')
+  }
   check(q.kind!=='fail','FAULT');check(['sha','join','check'].includes(q.kind))
   if(q.kind==='check')check(enc(q.inputs)===enc([q.value]),'FAULT')
   const s=q.value+q.inputs.join('')
@@ -31,7 +104,10 @@ function core(q){
  }
 
  if(op==='trace_localize')return q.steps.find(r=>!r.ok||r.expected!==r.actual)?.id??null
- if(op==='cache_keys')return q.rows.map(r=>sha('v2.1:'+enc(r)))
+ if(op==='cache_keys'){
+  if('canonical_version' in q){check(q.canonical_version==='v1');return q.rows.map(r=>sha('v2.1:'+canonV1(r)))}
+  return q.rows.map(r=>sha('v2.1:'+enc(r)))
+ }
  if(op==='prompt.codex_4lang_pack.v1'){
   const text='BASE '+q.base+'\nBRANCH '+q.branch+'\nPROTECT '+q.protected.join(',')+'\n'+q.contracts.join('\n')+'\nPython JS Rust C++ 4/4 SHA-256 or HOLD\nPrivate Drive + verify download + Notion '+q.db
   return {text,sha256:sha(text)}
@@ -77,7 +153,7 @@ function core(q){
  throw Error('INVALID')
 }
 function answer(line){
- try{return enc({ok:true,value:core(JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(line)))})}
+ try{return enc({ok:true,value:core(parseUnique(new TextDecoder('utf8',{fatal:true}).decode(line)))})}
  catch(e){return enc({ok:false,error:/^[A-Z_]+$/.test(e.message)?e.message:'INVALID'})}
 }
 let remainder=Buffer.alloc(0)

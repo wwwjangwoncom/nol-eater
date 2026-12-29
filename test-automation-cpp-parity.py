@@ -2,7 +2,9 @@
 import collections,contextlib,io,json,os,runpy,subprocess,sys
 from pathlib import Path
 root=Path(__file__).resolve().parent
-binary=Path(sys.argv[1]).resolve()
+sys.path.insert(0,str(root/"src/tests"))
+from native_test_support import json_input,pinned_cpp_binary
+binary=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else pinned_cpp_binary(root)
 real=subprocess.run
 nodes={"notion.poll_diff.v1","radar.metrics_diff.v1","mail.triage_filter.v1","slack.thread_diff.v1",*(p.stem for p in (root/"fixtures/automation_secondary").glob("*.json"))}
 counts={n:collections.Counter() for n in nodes}
@@ -10,8 +12,8 @@ failures=[]
 def wrap(args,*a,**kw):
  p=real(args,*a,**kw)
  if not isinstance(args,list) or len(args)<6 or args[2]!="run" or args[3] not in nodes:return p
- node=args[3];payload=args[args.index("--input")+1]
- q=real([str(binary),node],input=payload,capture_output=True,text=True,timeout=15,env={**os.environ,"PATH":""})
+ node=args[3];payload=json_input(args,kw)
+ q=real([str(binary),node],input=payload,capture_output=True,text=True,encoding="utf-8",timeout=15,env={**os.environ,"PATH":""})
  try:
   py=json.loads(p.stdout); cpp=json.loads(q.stdout)
   ok=p.returncode==q.returncode and (p.returncode!=0 or (py["result"]==cpp["result"] and py["result_sha256"]==cpp["result_sha256"] and cpp["backend"]=="cpp-automation" and cpp["extra_llm_calls"]==0))

@@ -15,15 +15,29 @@ def dataset(n):
     )
 
 
+def cache_key(doc, g):
+    h = hashlib.sha256()
+    h.update(encode_graph(doc)[:-1])
+    for k in sorted(g.files):
+        raw_bytes = g.sources[k]
+        h.update(b"\x00")
+        h.update(k.encode("utf-8"))
+        h.update(b"\x00")
+        h.update(str(len(raw_bytes)).encode("ascii"))
+        h.update(b":")
+        h.update(raw_bytes)
+    return h.hexdigest()
+
+
 def execute(doc, path):
-    key = hashlib.sha256(encode_graph(doc)[:-1]).hexdigest()
+    g = Graph(doc, path.parent)
+    key = cache_key(doc, g)
     if path.exists():
         data = read(path)
         if key == data["key"] and data["digest"] == call(
             "lock", manifest=data["values"]
         ):
             return data["digest"]
-    g = Graph(doc, path.parent)
     g.execute()
     digest = call("lock", manifest=g.values)
     write(path, dict(key=key, digest=digest, values=g.values))

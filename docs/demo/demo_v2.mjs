@@ -93,6 +93,7 @@ function setActiveButton(id) {
 }
 
 function setMode(mode) {
+  if(mode!=='wire')delete document.body.dataset.guidedRepair;
   activeMode = mode; if(mode!=='wire')workspaceEditor?.deactivate();
   $('graph').style.display = mode === 'universe' ? 'block' : 'none';
   $('wireView').hidden = mode !== 'wire';
@@ -192,6 +193,8 @@ function setInspectorPayload(title, statusText, role, shaVal, timeMs, countVal, 
   $('feature').textContent = title;
   $('status').textContent = statusText;
   $('kpiRole').textContent = role;
+  const live=role==='live_pipeline'||role==='trace_localize';
+  document.querySelector('[data-i18n=shaLabel]').textContent=live?(lang==='kr'?'실행 SHA-256':'LIVE EXECUTION SHA-256'):(lang==='kr'?'기록된 SHA-256':'RECORDED SHA-256');
   $('kpiSha').textContent = shaVal;
   $('kpiTime').textContent = typeof timeMs === 'number' ? timeMs.toFixed(2) + ' ms' : String(timeMs);
   $('kpiLlm').textContent = '0';
@@ -572,10 +575,10 @@ const liveRunner = createLiveRunner({
 const compareSim = createCompareSimulator($('compareView'));
 const lod100k = createLod100kViewer($('lodCanvas'), $('lodHud'), {domains,registryGraph});
 
-const intro=createWorkspaceIntro({host:document.querySelector('.inspector'),getLanguage:()=>lang,openWire:(kind)=>{
+const intro=createWorkspaceIntro({host:document.querySelector('#onboardingHost'),getLanguage:()=>lang,getState:()=>liveRunner.getState(),onRepair:()=>{if(activeMode==='wire'){workspaceEditor?.repair();return liveRunner.getState().lastRun;}},openWire:(kind)=>{
  setActiveButton('btnLiveWire');setMode('wire');
- if(kind==='broken'){liveRunner.resetPipeline();liveRunner.injectBugNode();workspaceEditor?.fit();}
- else {workspaceEditor?.newWorkspace();workspaceEditor?.fit();}
+ if(kind==='broken'||kind==='broken-guided'){if(kind==='broken-guided')document.body.dataset.guidedRepair='true';else delete document.body.dataset.guidedRepair;liveRunner.resetPipeline();const run=liveRunner.injectBugNode();workspaceEditor?.fit();return run;}
+ else {delete document.body.dataset.guidedRepair;workspaceEditor?.newWorkspace();workspaceEditor?.fit();}
 }});
 workspaceEditor=createWorkspaceEditor({runner:liveRunner,catalog:NODE_CATALOG,svg:$('wireSvg'),host:$('wireView'),language:()=>lang,active:()=>activeMode==='wire',openWire:()=>{setActiveButton('btnLiveWire');setMode('wire')},onInspect:(detail)=>setInspectorPayload(detail.node.defId,lang==='kr'?'로컬 노드 입출력·실행 증거':'Local node ports and execution evidence',detail.definition?.role||'node',detail.receipt?.output_sha256||'HOLD: no execution receipt',detail.receipt?.elapsed_ms??'–',detail.incoming.length+detail.outgoing.length,detail),onStatus:(detail)=>setInspectorPayload(lang==='kr'?'연결 변경':'Connection change',lang==='kr'?'선택 노드와 관련 연결만 제거':'Only selected nodes and incident connections detached','connection_diff','—','—',detail.removed_edges,detail)});
 const paletteItems = registryGraph.nodes.map(n => ({
@@ -636,7 +639,7 @@ $('btnPlugin').onclick = () => {
 };
 $('btnAgent').onclick = () => { if (agentDomain) enterDomain(agentDomain, 'btnAgent'); };
 $('btnResources').onclick = () => { if (resourceDomain) enterDomain(resourceDomain, 'btnResources'); };
-$('btnLiveWire').onclick = () => { setActiveButton('btnLiveWire'); setMode('wire'); liveRunner.runPipeline(); };
+$('btnLiveWire').onclick = () => { delete document.body.dataset.guidedRepair;setActiveButton('btnLiveWire'); setMode('wire');workspaceEditor?.fit(); liveRunner.runPipeline(); };
 $('btnCompare').onclick = () => { setActiveButton('btnCompare'); setMode('compare'); compareSim.play(); };
 $('btnLod100k').onclick = () => { setActiveButton('btnLod100k'); setMode('lod100k'); };
 $('btnRunWire').onclick = () => liveRunner.runPipeline();
@@ -656,7 +659,7 @@ render(false);
 setDetails();
 
 // Expose clean handles for automated Chromium verification
-window.demoV3 = { liveRunner, workspaceEditor, compareSim, lod100k, cmdPalette, setMode, toggleLang, toggleContrast };
+window.demoV3 = { liveRunner, workspaceEditor, intro, compareSim, lod100k, cmdPalette, setMode, toggleLang, toggleContrast };
 window.demoV2Ready = true;
 
 // Support deep-link from landing page examples (?mode=wire&preset=...)

@@ -3,13 +3,13 @@ from pathlib import Path
 import copy,hashlib,json,os,subprocess,sys
 ROOT=Path(__file__).resolve().parents[2]
 NODE="promo.idea_capture.v1"
-fixture=json.loads((ROOT/"fixtures/promo_idea_capture/synthetic.json").read_text())
+fixture=json.loads((ROOT/"fixtures/promo_idea_capture/synthetic.json").read_text(encoding="utf-8"))
 checks=0;calls=0
 def run(v,expected=0):
  global calls,checks
  rows=[]
  for cmd in ([sys.executable,"nol.py"],["node","nol.mjs"]):
-  x=subprocess.run([*cmd,"run",NODE,"--input",json.dumps(v,ensure_ascii=False)],cwd=ROOT,capture_output=True,text=True,timeout=10);calls+=1
+  x=subprocess.run([*cmd,"run",NODE,"--input","-"],input=json.dumps(v,ensure_ascii=False),cwd=ROOT,capture_output=True,text=True,encoding="utf-8",timeout=10);calls+=1
   assert x.returncode==expected,(cmd,x.stdout,x.stderr)
   rows.append(json.loads(x.stdout))
  if expected==0:

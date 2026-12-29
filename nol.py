@@ -26,6 +26,8 @@ CPP_AUTOMATION_PIN = "bb5c3d353c123085ebab3af0d329a25a2acb2094e74761eb2614e8eb9b
 RUST_AUTOMATION_FILE = ROOT / "src/cli/automation_native_rust.py"
 RUST_AUTOMATION_PIN = "fc4be59e46f979dc1e6aa3db1596de432019ec41e23e65c362159cc98681dc43"
 AUTOMATION_PINS = {
+    "patec_3way.py": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+    "patec_v31_stage_nodes.py": "37808a30228747e56b5e6e5e62463743736e5659a4bc2aa9a20e4874d2958e10",
     "lod_media_nodes.py": "bb6568bb9f2fbd5b147a52a919be144eebfca319b3b469a20905939d67ced7fe",
     "agent_assignment_coverage.py": "e8393e21246b093594b5c4680f15f916484acea4e3a1467abd4addc7c08eeb05",
     "universe_resource_index.py": "e23bd85102f180533015f3e2beeca9d295308599bf5111348afbacb0b39c81e0",
@@ -97,7 +99,9 @@ def automation_registry():
 
 def describe_automation(node_id,entry):
     module,pin=entry
-    return {**module.describe(node_id),"id":node_id,"source_sha256":pin,"backend":"python-automation","extra_llm_calls":0}
+    info={**module.describe(node_id),"id":node_id,"source_sha256":pin,"backend":"python-automation","extra_llm_calls":0}
+    if node_id in PATEC_NATIVE_IDS:info["supported_backends"]=["python","rust","native-auto"]
+    return info
 
 def bounded_automation_input(data):
     stack=[(data,0)];count=0
@@ -269,13 +273,47 @@ def run_cpp_automation(node_id,data):
     except module.CppAutomationError as exc:
         fail(exc.code,str(exc))
 
-def run(node_id, data, backend="python"):
-    if backend not in ("python", "rust", "cpp"):
+PATEC_NATIVE_ADAPTER_PIN="30be6c3f4c1512e75e5c4580771949f7894b28a4b62c357265678ea547104ce9"
+PATEC_NATIVE_LOCK_PIN="081d795440e4505eb1b0a8551e255cd09a846d032e6be71348e5602e19988e72"
+PATEC_NATIVE_IDS={"p_bench.patec_3way.v1",*(f"p_bench.{x}_extract.v1" for x in ("lead","notice","mail","quote"))}
+def run_patec_native(node_id,data,entry,backend):
+    import types
+    file=ROOT/"src/cli/patec_native_dispatch.py"
+    try:
+        if file.is_symlink(): fail("INTEGRITY","Native adapter path is not trusted")
+        source=file.read_bytes().decode("utf8").replace("\r\n","\n")
+    except (OSError,UnicodeError): fail("INTEGRITY","Cannot read pinned PATEC adapter")
+    if sha(source)!=PATEC_NATIVE_ADAPTER_PIN:fail("INTEGRITY","Native adapter SHA mismatch")
+    global _patec_adapter
+    if "_patec_adapter" not in globals():
+        _patec_adapter=types.ModuleType("nol_patec_native")
+        _patec_adapter.__file__=str(file)
+        exec(compile(source,str(file),"exec"),_patec_adapter.__dict__)
+    adapter=_patec_adapter
+    start=time.perf_counter()
+    ref,pin=entry
+    try:
+        value,receipt=adapter.run(node_id,data,pin,PATEC_NATIVE_LOCK_PIN,backend)
+    except adapter.NativeIntegrity as exc:fail("INTEGRITY",str(exc))
+    except adapter.NativeUnavailable as exc:
+        if backend!="native-auto":fail("EXECUTION",str(exc))
+        try:value=ref.run(node_id,data)
+        except (ValueError,TypeError,OverflowError,KeyError):fail("SCHEMA","Invalid PATEC input")
+        receipt={"requested_backend":backend,"actual_backend":"python-automation","fallback_reason":str(exc),"reference_source_sha256":pin}
+    except (ValueError,TypeError,OverflowError,KeyError):fail("SCHEMA","Invalid PATEC input")
+    receipt["requested_backend"]=backend
+    canonical=json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False)
+    return dict(node_id=node_id,result={"type":"object","value":value},result_sha256=sha(canonical),duration_ms=round((time.perf_counter()-start)*1000,3),backend=receipt["actual_backend"],native_receipt=receipt,extra_llm_calls=0)
+
+def run(node_id, data, backend=None):
+    if backend is None:backend="native-auto" if node_id=="p_bench.patec_3way.v1" else "python"
+    if backend not in ("python", "rust", "cpp","native-auto"):
         fail("UNSUPPORTED", "Unknown backend")
     if not node_id.startswith("demo."):
         automation=automation_registry()
         if node_id in automation:
             bounded_automation_input(data)
+            if node_id in PATEC_NATIVE_IDS and backend in ("rust","native-auto"): return run_patec_native(node_id,data,automation[node_id],backend)
             if backend=="cpp": return run_cpp_automation(node_id,data)
             if backend=="rust": return run_rust_automation(node_id,data)
             if backend!="python": fail("UNSUPPORTED","Requested automation backend is unavailable")
@@ -299,6 +337,7 @@ def run(node_id, data, backend="python"):
         canonical=json.dumps(result,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False)
         return dict(node_id=node_id,result={"type":"object","value":result},result_sha256=sha(canonical),
                     duration_ms=round((time.perf_counter()-start)*1000,3),backend="python-qa",extra_llm_calls=0)
+    if backend=="native-auto":fail("UNSUPPORTED","native-auto only supports PATEC nodes")
     node = get(node_id)
     if not isinstance(data, dict):
         fail("SCHEMA", "Input must be an object")
@@ -427,7 +466,7 @@ def main(args):
         extras=args[4:]
         if len(set(extras[::2]))==len(extras[::2]) and set(extras[::2])<={"--workflow","--backend"}:
             opts=dict(zip(extras[::2],extras[1::2]))
-            backend=opts.get("--backend","python")
+            backend=opts.get("--backend","native-auto" if args[1]=="p_bench.patec_3way.v1" else "python")
             if args[3]=="-":
                 try:
                     raw=sys.stdin.buffer.read(2_000_001)
@@ -438,7 +477,7 @@ def main(args):
             if "--workflow" in opts:
                 return run_with_workflow(args[1],data,backend,parse_json(opts["--workflow"]))
             return run(args[1],data,backend)
-    fail("USAGE", "Usage: nol list | nol inspect <node-id> | nol preflight --workflow <json> | nol run <node-id|auto> --input <json> [--backend python|rust|cpp] [--workflow <json>]")
+    fail("USAGE", "Usage: nol list | nol inspect <node-id> | nol preflight --workflow <json> | nol run <node-id|auto> --input <json> [--backend python|rust|cpp|native-auto] [--workflow <json>]")
 
 
 def room_invocation(args):

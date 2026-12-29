@@ -44,9 +44,23 @@ def core(q):
     if op == "flaky":
         return [i for i, row in enumerate(a) if "pass" in row and "fail" in row]
     if op == "migrate":
-        src, dst = b
-        step = 1 if src < dst else -1
+        if not (
+            isinstance(b, list)
+            and len(b) == 2
+            and all(type(x) in (int,float) and x in (1,2,3) for x in b)
+        ):
+            raise ValueError("INVALID_MIGRATION")
+        src, dst = map(int,b)
         fields = ["", "text", "value", "payload"]
+        if not (
+            isinstance(a, dict)
+            and len(a) == 1
+            and fields[src] in a
+            and type(a[fields[src]]) is str
+            and not any(0xD800 <= ord(c) <= 0xDFFF for c in a[fields[src]])
+        ):
+            raise ValueError("INVALID_MIGRATION")
+        step = 1 if src < dst else -1
         out = []
         for i in range(src + step, dst + step, step):
             a = {fields[i]: a[fields[i - step]]}
@@ -55,6 +69,22 @@ def core(q):
     raise ValueError()
 
 
+def strict_pairs(pairs):
+    obj={}
+    for k,v in pairs:
+        if k in obj: raise ValueError('INVALID')
+        obj[k]=v
+    return obj
+def reject_constant(_): raise ValueError('INVALID')
+
 if __name__ == "__main__":
     for line in sys.stdin.buffer:
-        sys.stdout.buffer.write((enc(core(json.loads(line))) + "\n").encode())
+        try:
+            out = enc(core(json.loads(line.decode("utf-8"),object_pairs_hook=strict_pairs,parse_constant=reject_constant)))
+        except ValueError as e:
+            err = str(e) if str(e) == "INVALID_MIGRATION" else "INVALID"
+            out = enc({"ok": False, "error": err})
+        except Exception:
+            out = enc({"ok": False, "error": "INVALID"})
+        sys.stdout.buffer.write((out + "\n").encode("utf-8"))
+        sys.stdout.buffer.flush()

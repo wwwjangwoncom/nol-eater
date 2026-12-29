@@ -1,0 +1,23 @@
+{
+  "node_id": "p_bench.patec_3way.v1",
+  "native_source_lf_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+  "reference_node_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+  "canonical_contract": "Case0 pinned; input JSON shape exact; native receives typed UTF8 slices; audit hashes remain Python canonical JSON",
+  "version": "v3.1-runtime",
+  "verified_prebuilt": {
+    "platform": "win32",
+    "arch": "x86_64",
+    "filename": "patec_v31_native_win_x64.dll",
+    "binary_sha256": "8f4250576d688b63dd01aa544d85a25e6477a2399f266d23037fe4d0dba830e1",
+    "size_bytes": 120832,
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-pc-windows-msvc\nrelease: 1.99.1\nLLVM version: 23.1.1\n",
+    "flags": [
+      "--edition=2021",
+      "--crate-type=cdylib",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "strip=symbols"
+    ]
+  }
+}

@@ -11,18 +11,21 @@ def digest(b):
 
 def run(cmd, b=b""):
     p = subprocess.run(cmd, input=b, capture_output=True, timeout=180)
-    assert p.returncode == 0, (cmd, p.stderr[:500], p.stdout[:300])
+    if not (p.returncode == 0):
+        raise AssertionError((cmd, p.stderr[:500], p.stdout[:300]))
     return p.stdout
 
 
 def gate(outputs):
-    assert set(outputs) == {"python", "js", "rust", "cpp"}
+    if not (set(outputs) == {"python", "js", "rust", "cpp"}):
+        raise AssertionError('verification gate failed (baseline line 19)')
     langs = {k: dict(exit_code=0, output_sha256=digest(v)) for k, v in outputs.items()}
     result = run(
         [sys.executable, "nol.py", "run", "qa.require_4lang_parity.v1", "--input", "-"],
         raw(dict(languages=langs)),
     )
-    assert parse(result)["verified"] == 4 and len(set(outputs.values())) == 1
+    if not (parse(result)["verified"] == 4 and len(set(outputs.values())) == 1):
+        raise AssertionError('verification gate failed (baseline line 25)')
     return dict(languages=langs, gate=parse(result))
 
 
@@ -30,7 +33,8 @@ def kernels(qs, cmds=None):
     b = b"".join(map(raw, qs))
     outputs = {k: run(cmd, b) for k, cmd in (cmds or commands()).items()}
     rows = list(map(parse, outputs["python"].splitlines()))
-    assert len(rows) == len(qs)
+    if not (len(rows) == len(qs)):
+        raise AssertionError('verification gate failed (baseline line 33)')
     return (
         dict(
             operations=sorted(set(q["op"] for q in qs)),
@@ -71,20 +75,21 @@ def p1(d):
             ("Download", "pin=test@1.0.0", p),
         ]:
             with urlopen(f"http://127.0.0.1:{h}/{method.lower()}?{q}", timeout=5) as r:
-                assert (
-                    parse(r.read())
+                if not (parse(r.read())
                     == expected
                     == parse(
                         ch.unary_unary("/nol.Hub/" + method)(
                             raw(dict([q.split("=")])), timeout=5
                         )
-                    )
-                )
-        assert validate(p, p["public"]) == p["sha256"]
+                    )):
+                    raise AssertionError('verification gate failed (baseline line 74)')
+        if not (validate(p, p["public"]) == p["sha256"]):
+            raise AssertionError('verification gate failed (baseline line 83)')
     rec, rows = kernels(
         [dict(op="verify_pack", **x) for x in (p, dict(p, signature="00" * 64))]
     )
-    assert [r["ok"] for r in rows] == [True, False]
+    if not ([r["ok"] for r in rows] == [True, False]):
+        raise AssertionError('verification gate failed (baseline line 87)')
     return rec
 
 
@@ -96,16 +101,19 @@ def p2(d):
 
     doc = dict(version="1.2.0", data=dict(text="hello"))
     r = migrate(doc, "3.0.0")
-    assert not r["compatible"] and migrate(r, "1.2.0")["data"] == doc["data"]
-    assert migrate(doc, "1.3.0")["compatible"]
+    if not (not r["compatible"] and migrate(r, "1.2.0")["data"] == doc["data"]):
+        raise AssertionError('verification gate failed (baseline line 99)')
+    if not (migrate(doc, "1.3.0")["compatible"]):
+        raise AssertionError('verification gate failed (baseline line 100)')
     rec, rows = kernels(
         [dict(op="migrate", a=x["data"], b=b) for x, b in [(doc, [1, 3]), (r, [3, 1])]],
         native,
     )
-    assert rows == [
+    if not (rows == [
         [{"value": "hello"}, {"payload": "hello"}],
         [{"value": "hello"}, {"text": "hello"}],
-    ]
+    ]):
+        raise AssertionError('verification gate failed (baseline line 105)')
     return rec
 
 
@@ -158,7 +166,8 @@ def p3(d):
         rust=ext("cargo", "run", "--offline", "--quiet"),
         cpp=ext(d / ("main.exe" if os.name == "nt" else "main")),
     )
-    assert set(out.values()) == {b"42"}
+    if not (set(out.values()) == {b"42"}):
+        raise AssertionError('verification gate failed (baseline line 161)')
     return gate(out)
 
 
@@ -174,7 +183,8 @@ def p4(d):
         i for i, (x, y) in enumerate(zip(a.read_bytes(), b.read_bytes())) if x != y
     )
     for op in ("diff", "blame"):
-        assert cli(op, a, b) == dict(byte=off, nodes=["x"], first="x")
+        if not (cli(op, a, b) == dict(byte=off, nodes=["x"], first="x")):
+            raise AssertionError('verification gate failed (baseline line 177)')
     rec, rows = kernels(
         [
             dict(op="diff", a=a.read_bytes().hex(), b=x.hex())
@@ -182,7 +192,8 @@ def p4(d):
         ],
         native,
     )
-    assert rows == [off, -1, 0]
+    if not (rows == [off, -1, 0]):
+        raise AssertionError('verification gate failed (baseline line 185)')
     for p, v in [(a, "a"), (b, "b")]:
         write(
             p,
@@ -193,7 +204,8 @@ def p4(d):
                 ]
             ),
         )
-    assert cli("blame", a, b)["first"] == "src"
+    if not (cli("blame", a, b)["first"] == "src"):
+        raise AssertionError('verification gate failed (baseline line 196)')
     return rec
 
 
@@ -221,14 +233,18 @@ def p5(d):
     for i in range(100):
         f.write_text(str(i))
         start = time.perf_counter_ns()
-        assert g.poll() == ["a", "c", "d"]
+        if not (g.poll() == ["a", "c", "d"]):
+            raise AssertionError('verification gate failed (baseline line 224)')
         samples.append(time.perf_counter_ns() - start)
-        assert not g.poll()
-    assert max(samples) < 10000000
+        if not (not g.poll()):
+            raise AssertionError('verification gate failed (baseline line 226)')
+    if not (max(samples) < 10000000):
+        raise AssertionError('verification gate failed (baseline line 227)')
     rec, rows = kernels(
         [dict(op="plan", **doc)] + [dict(op="eval", **g.task(k)) for k in g.nodes]
     )
-    assert [r["value"] for r in rows] == [g.layers, *g.values.values()]
+    if not ([r["value"] for r in rows] == [g.layers, *g.values.values()]):
+        raise AssertionError('verification gate failed (baseline line 231)')
     write(d / "g", doc)
     outputs = {}
     latency = {}
@@ -263,9 +279,11 @@ def p5(d):
                     raise AssertionError("replace failed")
                 line = p.stdout.readline()
                 times.append(time.perf_counter_ns() - start)
-                assert set(parse(line)) == {"a", "c", "d"}, (lang, result[0], line)
+                if not (set(parse(line)) == {"a", "c", "d"}):
+                    raise AssertionError((lang, result[0], line))
                 result.append(line)
-            assert p.wait(5) == 0
+            if not (p.wait(5) == 0):
+                raise AssertionError('verification gate failed (baseline line 268)')
             timer.cancel()
             outputs[lang] = b"".join(result)
             latency[lang] = times
@@ -284,16 +302,19 @@ def p6(d):
     x = cli("snapshot", d / "g", d)
     p = d / (x["sha256"] + ".json")
     y = cli("replay", p, "c")
-    assert y["values"] == x["values"] and y["rerun"] == ["c", "d"]
+    if not (y["values"] == x["values"] and y["rerun"] == ["c", "d"]):
+        raise AssertionError('verification gate failed (baseline line 287)')
     rec, rows = kernels([dict(op="lock", manifest=read(p))])
-    assert rows[0]["value"] == x["sha256"]
+    if not (rows[0]["value"] == x["sha256"]):
+        raise AssertionError('verification gate failed (baseline line 289)')
     write(p, dict(read(p), values={}))
     from .replay import replay
 
     try:
         replay(p)
     except ValueError as e:
-        assert str(e) == "TAMPER"
+        if not (str(e) == "TAMPER"):
+            raise AssertionError('verification gate failed (baseline line 296)')
     else:
         raise AssertionError()
     return rec
@@ -306,13 +327,13 @@ def p7(d):
     g = Graph(graph(), d)
     g.execute()
     with worker() as a, worker() as b:
-        assert (
-            cli("schedule", d / "g", str(a), str(b))
+        if not (cli("schedule", d / "g", str(a), str(b))
             == cli("schedule", d / "g")
-            == g.values
-        )
+            == g.values):
+            raise AssertionError('verification gate failed (baseline line 309)')
     rec, rows = kernels([dict(op="eval", **g.task(k)) for k in g.nodes])
-    assert [x["value"] for x in rows] == list(g.values.values())
+    if not ([x["value"] for x in rows] == list(g.values.values())):
+        raise AssertionError('verification gate failed (baseline line 315)')
     return rec
 
 
@@ -343,9 +364,11 @@ def p8(d):
                 )
             )
         )
-    assert [r["ok"] for r in rows] == [True] + [False] * 5, rows
+    if not ([r["ok"] for r in rows] == [True] + [False] * 5):
+        raise AssertionError(rows)
     rec, out = kernels([dict(op="limit", a=r["usage"], b=[3, 4]) for r in rows], native)
-    assert out[:3] == [-1, 0, 1]
+    if not (out[:3] == [-1, 0, 1]):
+        raise AssertionError('verification gate failed (baseline line 348)')
     return dict(rec, runs=rows)
 
 
@@ -356,17 +379,18 @@ def p9(d):
     for name in ("claude", "codex", "gemini"):
         a = measure(name, "hello", d)
         b = measure(name, "hello", d, "replay")
-        assert a["result"] == b["result"] and b["drift"] == 0
+        if not (a["result"] == b["result"] and b["drift"] == 0):
+            raise AssertionError('verification gate failed (baseline line 359)')
         rows.extend([a, b])
     it = iter("abb")
-    assert (
-        measure("codex", "hi", d, "live", lambda *_: dict(text=next(it), tokens=1))[
+    if not (measure("codex", "hi", d, "live", lambda *_: dict(text=next(it), tokens=1))[
             "drift"
         ]
-        == 2
-    )
+        == 2):
+        raise AssertionError('verification gate failed (baseline line 362)')
     rec, out = kernels([dict(op="lock", manifest=r["result"]) for r in rows])
-    assert [r["value"] for r in out] == [r["rows"][0]["hash"] for r in rows]
+    if not ([r["value"] for r in out] == [r["rows"][0]["hash"] for r in rows]):
+        raise AssertionError('verification gate failed (baseline line 369)')
     return dict(rec, runs=rows)
 
 
@@ -392,12 +416,15 @@ def p10(d):
         f = d / (op + ".csv")
         f.write_text(s, encoding="utf8")
         q = prepare(op, f)
-        assert pack(op, f) == expected, (op, pack(op, f))
+        if not (pack(op, f) == expected):
+            raise AssertionError((op, pack(op, f)))
         rec, out = kernels([q], native)
-        assert out == [expected]
+        if not (out == [expected]):
+            raise AssertionError('verification gate failed (baseline line 397)')
         receipts[op] = rec
     write(d / "in.json", [dict(z="x", a="y")])
-    assert pack("etl", d / "in.json") == cases["etl"][1]
+    if not (pack("etl", d / "in.json") == cases["etl"][1]):
+        raise AssertionError('verification gate failed (baseline line 400)')
     return receipts
 
 
@@ -438,7 +465,8 @@ def p11(d):
         else:
             raise AssertionError()
     rec, out = kernels(qs)
-    assert [not r["ok"] for r in out] == errors
+    if not ([not r["ok"] for r in out] == errors):
+        raise AssertionError('verification gate failed (baseline line 441)')
     # Ten thousand writes contending on a common in-memory cache
     import functools
 
@@ -448,7 +476,8 @@ def p11(d):
 
     ids = [rng.randrange(125) for _ in range(10000)]
     with ThreadPoolExecutor(8) as ex:
-        assert list(ex.map(lookup, ids)) == [sha(str(i)) for i in ids]
+        if not (list(ex.map(lookup, ids)) == [sha(str(i)) for i in ids]):
+            raise AssertionError('verification gate failed (baseline line 451)')
     tracemalloc.start()
     samples = []
     for i in range(10000):
@@ -457,7 +486,8 @@ def p11(d):
             gc.collect()
             samples.append(tracemalloc.get_traced_memory()[0])
     tracemalloc.stop()
-    assert samples[-1] - samples[0] < 65536
+    if not (samples[-1] - samples[0] < 65536):
+        raise AssertionError('verification gate failed (baseline line 460)')
     return dict(
         rec,
         seed=331,
@@ -474,7 +504,8 @@ def p12(d):
     rec, out = kernels(
         [dict(op="plan", **dataset(n)) for n in (100, 1000, 10000, 50000)]
     )
-    assert [sum(map(len, x["value"])) for x in out] == [100, 1000, 10000, 50000]
+    if not ([sum(map(len, x["value"])) for x in out] == [100, 1000, 10000, 50000]):
+        raise AssertionError('verification gate failed (baseline line 477)')
     return dict(rec, summary=summary)
 
 
@@ -487,8 +518,10 @@ def p13(d):
     p = safe(d, rel)
     p.parent.mkdir(parents=True)
     p.write_bytes("서울\r\n".encode())
-    assert p.read_bytes().decode() == "서울\r\n" and len(str(p)) > 260
-    assert PureWindowsPath(rel).parts == PurePosixPath(rel).parts
+    if not (p.read_bytes().decode() == "서울\r\n" and len(str(p)) > 260):
+        raise AssertionError('verification gate failed (baseline line 490)')
+    if not (PureWindowsPath(rel).parts == PurePosixPath(rel).parts):
+        raise AssertionError('verification gate failed (baseline line 491)')
     for f in (ROOT / "v3").glob("*.py"):
         ast.parse(f.read_bytes())
     rec, out = kernels(
@@ -497,7 +530,8 @@ def p13(d):
             for x in (rel, p.read_bytes().decode(), "서울\n")
         ]
     )
-    assert out[1] != out[2]
+    if not (out[1] != out[2]):
+        raise AssertionError('verification gate failed (baseline line 500)')
     return dict(rec, os=os.name, path_length=len(str(p)), linux="simulated only")
 
 
@@ -508,7 +542,8 @@ def p14(d):
     with patch.dict(os.environ, NOL_AUDIT_ROOT=str(d)):
         results = [record("run", i) for i in range(3)]
     path = d / ".nol-v2/audit.jsonl"
-    assert verify(path, results[-1])["count"] == 3
+    if not (verify(path, results[-1])["count"] == 3):
+        raise AssertionError('verification gate failed (baseline line 511)')
     b = path.read_bytes()
     for corrupt in (b.replace(b"run", b"bun"), b.splitlines(True)[0]):
         path.write_bytes(corrupt)
@@ -520,7 +555,8 @@ def p14(d):
             raise AssertionError()
     leaf = call("lock", manifest=["leaf", "run", call("lock", manifest=0)])
     rec, out = kernels([dict(op="lock", manifest=["branch", ZERO, leaf])])
-    assert out[0]["value"] == results[0]
+    if not (out[0]["value"] == results[0]):
+        raise AssertionError('verification gate failed (baseline line 523)')
     return rec
 
 
@@ -528,13 +564,13 @@ def p15(d):
     import yaml
 
     job = yaml.safe_load((ROOT / ".github/workflows/nol-v3.yml").read_text())
-    assert (
-        job["permissions"] == {"contents": "read"}
-        and job["jobs"]["verify"]["runs-on"] == "windows-2022"
-    )
+    if not (job["permissions"] == {"contents": "read"}
+        and job["jobs"]["verify"]["runs-on"] == "windows-2022"):
+        raise AssertionError('verification gate failed (baseline line 531)')
     p = ROOT / ".devcontainer/devcontainer.json"
     docker = (p.parent / parse(p.read_bytes())["build"]["dockerfile"]).read_text()
-    assert 'ENTRYPOINT ["python","nol_v2.py"]' in docker and docker.count("FROM ") == 2
+    if not ('ENTRYPOINT ["python","nol_v2.py"]' in docker and docker.count("FROM ") == 2):
+        raise AssertionError('verification gate failed (baseline line 537)')
     rec, out = kernels([dict(op="lock", manifest=docker)])
     return dict(rec, docker="static", actions="static")
 
@@ -542,7 +578,8 @@ def p15(d):
 def p16(d):
     files = ["CONTRIBUTING", "SECURITY", "CODE_OF_CONDUCT", "CHANGELOG", "SPEC-v3.0"]
     docs = [(ROOT / (f + ".md")).read_text(encoding="utf8") for f in files]
-    assert all(s.startswith("# ") and len(s) > 200 for s in docs)
+    if not (all(s.startswith("# ") and len(s) > 200 for s in docs)):
+        raise AssertionError('verification gate failed (baseline line 545)')
     return kernels([dict(op="lock", manifest=docs)])[0]
 
 
@@ -557,7 +594,8 @@ def p17(d):
         qs.extend(v2["p" + str(i)](folder))
     qs.append(dict(op="trace_localize", steps=[]))
     base, out = kernels(qs)
-    assert len(base["operations"]) == 16, base["operations"]
+    if not (len(base["operations"]) == 16):
+        raise AssertionError(base["operations"])
     results = dict(base=base)
     for i in (2, 3, 4, 8, 10):
         folder = d / ("new" + str(i))
@@ -638,9 +676,10 @@ def p19(d):
         ]
     )
     rec, out = kernels(qs)
-    assert len(out) == 50 and all(not x["ok"] for x in out), [
+    if not (len(out) == 50 and all(not x["ok"] for x in out)):
+        raise AssertionError([
         q for q, r in zip(qs, out) if r["ok"]
-    ]
+    ])
     write(
         proof / "invalid-input.json",
         [dict(input=q, expected=r) for q, r in zip(qs, out)],
@@ -686,7 +725,7 @@ def p20(d):
 
 if __name__ == "__main__":
     if not __debug__:
-        raise RuntimeError()
+        raise RuntimeError("verification CLI requires non-optimized Python")
     for num in sys.argv[1:]:
         with tempfile.TemporaryDirectory() as t:
             os.environ["NOL_AUDIT_ROOT"] = t
