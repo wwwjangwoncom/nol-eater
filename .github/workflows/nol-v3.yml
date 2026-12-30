@@ -47,6 +47,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Public current-candidate receipt (Windows)
         run: python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci
+      - name: V3.3 local I/O repeat regression
+        run: python -B tests/test_v33_io_probe.py
+      - name: V3.3 local I/O fault receipt
+        run: python -B tools/v33_io_probe.py --json verification/v33-io/receipt.json --md verification/v33-io/receipt.md
       - name: Record receipt SHA outside the artifact
         if: always()
         shell: bash
@@ -65,7 +69,9 @@ jobs:
         if: always()
         with:
           name: v32-public-receipt-windows-2022
-          path: verification/v32-public-ci/
+          path: |
+            verification/v32-public-ci/
+            verification/v33-io/
           if-no-files-found: warn
   verify-linux:
     name: "verify (ubuntu-22.04, portable subset)"
@@ -98,6 +104,10 @@ jobs:
           docker run --rm -e NOL_BACKEND=python -e NOL_AUDIT_ROOT=/tmp/nol-v3-smoke nol-v3-verify diff v3/sdk/node/package.json v3/sdk/node/package.json
       - name: Public current-candidate receipt (portable Linux subset)
         run: python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci
+      - name: V3.3 local I/O repeat regression
+        run: python -B tests/test_v33_io_probe.py
+      - name: V3.3 local I/O fault receipt
+        run: python -B tools/v33_io_probe.py --json verification/v33-io/receipt.json --md verification/v33-io/receipt.md
       - name: Record receipt SHA outside the artifact
         if: always()
         shell: bash
@@ -116,7 +126,9 @@ jobs:
         if: always()
         with:
           name: v32-public-receipt-linux
-          path: verification/v32-public-ci/
+          path: |
+            verification/v32-public-ci/
+            verification/v33-io/
           if-no-files-found: warn
   verify-macos:
     name: "verify (macos-latest, portable subset)"
@@ -144,6 +156,10 @@ jobs:
           c++ -std=c++17 -O2 -I"$(brew --prefix nlohmann-json)/include" v3/core.cpp -o .git/bin/v3
       - name: Public current-candidate receipt (portable macOS subset)
         run: python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci
+      - name: V3.3 local I/O repeat regression
+        run: python -B tests/test_v33_io_probe.py
+      - name: V3.3 local I/O fault receipt
+        run: python -B tools/v33_io_probe.py --json verification/v33-io/receipt.json --md verification/v33-io/receipt.md
       - name: Record receipt SHA outside the artifact
         if: always()
         shell: bash
@@ -162,5 +178,7 @@ jobs:
         if: always()
         with:
           name: v32-public-receipt-macos
-          path: verification/v32-public-ci/
+          path: |
+            verification/v32-public-ci/
+            verification/v33-io/
           if-no-files-found: warn

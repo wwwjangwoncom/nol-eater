@@ -328,6 +328,9 @@ class RealPolicy(unittest.TestCase):
             gate = next(step for step in job["steps"] if step.get("name","").startswith("Public current-candidate receipt"))
             self.assertEqual(gate["run"],"python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci")
             self.assertNotIn("continue-on-error", gate)
+            by_name = {step.get("name"): step for step in job["steps"]}
+            self.assertEqual(by_name["V3.3 local I/O repeat regression"]["run"], "python -B tests/test_v33_io_probe.py")
+            self.assertEqual(by_name["V3.3 local I/O fault receipt"]["run"], "python -B tools/v33_io_probe.py --json verification/v33-io/receipt.json --md verification/v33-io/receipt.md")
         from tools import v32_public_ci as public
         for os_name, expected_count in (("windows", 7), ("linux", 5), ("darwin", 5)):
             policy = public.public_policy(os_name)

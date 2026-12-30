@@ -1,0 +1,245 @@
+diff --git a/nol.py b/nol.py
+index f8e6ac5..5700718 100755
+--- a/nol.py
++++ b/nol.py
+@@ -275,7 +275,7 @@ def run_cpp_automation(node_id,data):
+     except module.CppAutomationError as exc:
+         fail(exc.code,str(exc))
+ 
+-PATEC_NATIVE_ADAPTER_PIN="b450b8cafa988102c1b0a1781b0e1daf087892645b3de5296924eea2eeeef1c5"
++PATEC_NATIVE_ADAPTER_PIN="b5e405b9c72376180b8d4d65983655d5ab7c413ac5a271830496815900416d2b"
+ PATEC_NATIVE_LOCK_PIN="081d795440e4505eb1b0a8551e255cd09a846d032e6be71348e5602e19988e72"
+ PATEC_NATIVE_IDS={"p_bench.patec_3way.v1",*(f"p_bench.{x}_extract.v1" for x in ("lead","notice","mail","quote"))}
+ def run_patec_native(node_id,data,entry,backend):
+@@ -427,13 +427,14 @@ def run_patec_single(node_id, data, backend):
+         try:
+             # Keep the same verified native engine context through output
+             # hashing and final raw-pin checks, including its private DLL.
+-            with adapter.VerifiedNativeBatch(node_id,pin,PATEC_NATIVE_LOCK_PIN,backend) as batch:
++            with adapter.VerifiedNativeBatch(node_id,pin,PATEC_NATIVE_LOCK_PIN,backend,expected_native_snapshot=native_snap) as batch:
+                 values,receipt=batch.run_batch([norm_data])
+                 receipt["requested_backend"]=backend
+                 env=_patec_single_envelope(node_id,values[0],receipt["actual_backend"],start,receipt=receipt)
+-                batch._recheck_snapshot()
+                 _recheck_raw_pins(snap)
+-                adapter.recheck_native_pins(native_snap)
++                # The combined snapshot checks each native pin after output
++                # hashing, while holding the engine lifetime lock.
++                batch._recheck_snapshot()
+                 env["duration_ms"]=round((time.perf_counter()-start)*1000,3)
+                 return env
+         except adapter.NativeUnavailable as exc:
+@@ -512,12 +513,13 @@ def run_patec_batch(node_id, items, backend=None):
+     try:
+         native_snap=adapter.snapshot_native_pins(pin,PATEC_NATIVE_LOCK_PIN)
+         try:
+-            with adapter.VerifiedNativeBatch(node_id,pin,PATEC_NATIVE_LOCK_PIN,backend) as batch:
++            with adapter.VerifiedNativeBatch(node_id,pin,PATEC_NATIVE_LOCK_PIN,backend,expected_native_snapshot=native_snap) as batch:
+                 values,receipt=batch.run_batch(items)
+                 envelope=_patec_batch_envelope(node_id,values,receipt,start)
+-                batch._recheck_snapshot()
+                 _recheck_raw_pins(snap)
+-                adapter.recheck_native_pins(native_snap)
++                # The combined snapshot checks each native pin after output
++                # hashing, while holding the engine lifetime lock.
++                batch._recheck_snapshot()
+                 envelope["duration_ms"]=round((time.perf_counter()-start)*1000,3)
+                 return envelope
+         except adapter.NativeUnavailable as exc:
+diff --git a/src/cli/patec_native_dispatch.py b/src/cli/patec_native_dispatch.py
+index 80bdfb0..b11fa75 100644
+--- a/src/cli/patec_native_dispatch.py
++++ b/src/cli/patec_native_dispatch.py
+@@ -181,21 +181,26 @@ def _get_engine(source, source_sha, lock, lock_pin, reference_pin, backend):
+     return _engine, cold
+ 
+ 
+-def _verify_engine_identity(engine, source_sha, lock):
++def _engine_pin_spec(engine, source_sha, lock):
++    # Verify the cached identity metadata separately from the byte checks;
++    # one verified raw read per path is sufficient at each boundary.
+     if engine.src_sha != source_sha:
+         raise NativeIntegrity('cached engine source mismatch')
+-    bin_raw = _read_raw_untrusted_checked(engine.binary_path)
+-    if digest(bin_raw) != engine.binary_sha or len(bin_raw) != engine.binary_size:
+-        raise NativeIntegrity('cached engine binary mismatch')
++    specs = [(engine.binary_path, engine.binary_sha, engine.binary_size)]
+     if engine.load_mode == 'pinned-prebuilt':
+         pre = lock.get('verified_prebuilt', {})
+         if engine.binary_sha != pre.get('binary_sha256') or engine.prebuilt_sha != pre.get('binary_sha256'):
+             raise NativeIntegrity('cached prebuilt manifest mismatch')
+-        if engine.prebuilt_path is None:
+-            raise NativeIntegrity('cached prebuilt path missing')
+-        pre_raw = _read_raw_untrusted_checked(engine.prebuilt_path)
+-        if digest(pre_raw) != pre.get('binary_sha256') or len(pre_raw) != pre.get('size_bytes'):
+-            raise NativeIntegrity('pinned native binary mismatch')
++        if engine.prebuilt_path is None or engine.prebuilt_size != pre.get('size_bytes'):
++            raise NativeIntegrity('cached prebuilt path or size mismatch')
++        specs.append((engine.prebuilt_path, pre['binary_sha256'], pre['size_bytes']))
++    return tuple(specs)
++
++
++def _verify_engine_identity(engine, source_sha, lock):
++    specs = _engine_pin_spec(engine, source_sha, lock)
++    recheck_native_pins(specs)
++    return specs
+ 
+ 
+ def _load_and_verify_pins(reference_pin, lock_pin):
+@@ -248,7 +253,7 @@ def recheck_native_pins(snapshot):
+ 
+ 
+ class VerifiedNativeBatch:
+-    def __init__(self, node_id, reference_pin, lock_pin, backend, extra_pins=None):
++    def __init__(self, node_id, reference_pin, lock_pin, backend, extra_pins=None, expected_native_snapshot=None):
+         if node_id != DISPATCH and node_id not in TASKS:
+             raise ValueError('Unknown node')
+         self.node_id = node_id
+@@ -256,8 +261,10 @@ class VerifiedNativeBatch:
+         self.lock_pin = lock_pin
+         self.backend = backend
+         self.extra_pins = dict(extra_pins) if extra_pins else {}
++        self.expected_native_snapshot = tuple(expected_native_snapshot or ())
+         self._held = False
+         self._snapshot = ()
++        self._engine_snapshot = ()
+         self._cold = False
+         self._source_sha = None
+         self._lock = None
+@@ -276,10 +283,21 @@ class VerifiedNativeBatch:
+                     raise NativeIntegrity('tracked source pin mismatch')
+                 tracked.append((p, digest(raw), len(raw)))
+             _, self._cold = _get_engine(source, source_sha, lock, self.lock_pin, self.reference_pin, self.backend)
+-            _verify_engine_identity(_engine, source_sha, lock)
+-            tracked.append((_engine.binary_path, _engine.binary_sha, _engine.binary_size))
+-            if _engine.load_mode == 'pinned-prebuilt' and _engine.prebuilt_path is not None:
+-                tracked.append((_engine.prebuilt_path, _engine.prebuilt_sha, _engine.prebuilt_size))
++            self._engine_snapshot = _verify_engine_identity(_engine, source_sha, lock)
++            tracked.extend(self._engine_snapshot)
++            # Combine the outer preflight and engine-entry snapshots. If a pin
++            # changed between the two boundaries, do not accept it. Separate
++            # preflight-only pins (including absent files on source-built
++            # platforms) still receive an entry and exit byte/absence check.
++            by_path = {p: (expected, size) for p, expected, size in tracked}
++            for p, expected, size in self.expected_native_snapshot:
++                if p in by_path:
++                    if by_path[p] != (expected, size):
++                        raise NativeIntegrity('native pin changed before batch')
++                else:
++                    recheck_native_pins(((p, expected, size),))
++                    tracked.append((p, expected, size))
++                    by_path[p] = (expected, size)
+             self._snapshot = tuple(tracked)
+             self._source_sha = source_sha
+             self._lock = lock
+@@ -293,11 +311,9 @@ class VerifiedNativeBatch:
+     def _recheck_snapshot(self):
+         if _engine is None:
+             raise NativeIntegrity('native engine closed during batch')
+-        _verify_engine_identity(_engine, self._source_sha, self._lock)
+-        for p, expected_raw_sha, expected_size in self._snapshot:
+-            raw = _read_raw_untrusted_checked(p)
+-            if len(raw) != expected_size or digest(raw) != expected_raw_sha:
+-                raise NativeIntegrity('tracked file changed during batch')
++        if _engine_pin_spec(_engine, self._source_sha, self._lock) != self._engine_snapshot:
++            raise NativeIntegrity('cached engine identity changed during batch')
++        recheck_native_pins(self._snapshot)
+ 
+     def run_batch(self, items):
+         if not self._held:
+diff --git a/tests/test_v33_native.py b/tests/test_v33_native.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_v33_native.py
+@@ -0,0 +1,91 @@
++"""V3.3 requires raw native pins to survive every verification boundary."""
++import hashlib
++import pathlib
++import sys
++import unittest
++from unittest import mock
++
++ROOT = pathlib.Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++import nol
++
++NODE = "p_bench.patec_3way.v1"
++ITEM = {"task": "lead", "text": "intent=buy;machine=rolling_mill;verified=1"}
++
++
++class NativeBatchBoundaries(unittest.TestCase):
++    def setUp(self):
++        self.adapter, _ = nol._load_patec_adapter()
++        nol.run_patec_batch(NODE, [ITEM], "rust")
++
++    def tearDown(self):
++        self.adapter.close()
++
++    def test_raw_source_conversion_between_preflight_and_entry_rejected(self):
++        snap = self.adapter.snapshot_native_pins
++        changed = False
++        orig_read = pathlib.Path.read_bytes
++        source = self.adapter.SRC
++
++        def snapshot(*args, **kwargs):
++            nonlocal changed
++            result = snap(*args, **kwargs)
++            changed = True
++            return result
++
++        def read(p):
++            raw = orig_read(p)
++            if changed and p == source:
++                # Same canonical LF content and source pin, different raw bytes.
++                if b"\r\n" in raw:
++                    return raw.replace(b"\r\n", b"\n")
++                return raw.replace(b"\n", b"\r\n")
++            return raw
++
++        with mock.patch.object(self.adapter, "snapshot_native_pins", side_effect=snapshot), \
++             mock.patch.object(pathlib.Path, "read_bytes", read):
++            with self.assertRaises(nol.CLIError) as exc:
++                nol.run_patec_batch(NODE, [ITEM], "rust")
++            self.assertEqual(exc.exception.code, "INTEGRITY")
++
++    def test_private_binary_checked_after_output_hash(self):
++        original = nol._patec_batch_envelope
++        changed = False
++        orig_read = pathlib.Path.read_bytes
++        binary = self.adapter._engine.binary_path
++
++        def envelope(*args):
++            nonlocal changed
++            result = original(*args)
++            changed = True
++            return result
++
++        def read(p):
++            raw = orig_read(p)
++            return raw + b"bad" if changed and p == binary else raw
++
++        with mock.patch.object(nol, "_patec_batch_envelope", side_effect=envelope), \
++             mock.patch.object(pathlib.Path, "read_bytes", read):
++            with self.assertRaises(nol.CLIError) as exc:
++                nol.run_patec_batch(NODE, [ITEM], "rust")
++            self.assertEqual(exc.exception.code, "INTEGRITY")
++
++    def test_recheck_reads_each_native_pin_once(self):
++        # Distinguish the byte-read boundary from metadata checks.
++        counts = {}
++        original = pathlib.Path.read_bytes
++        with self.adapter.VerifiedNativeBatch(
++                NODE, nol.AUTOMATION_PINS["patec_3way.py"],
++                nol.PATEC_NATIVE_LOCK_PIN, "rust") as batch:
++            def read(p):
++                counts[p] = counts.get(p, 0) + 1
++                return original(p)
++            with mock.patch.object(pathlib.Path, "read_bytes", read):
++                batch._recheck_snapshot()
++            self.assertEqual(set(counts), {p for p, expected, size in batch._snapshot
++                                          if expected is not None})
++            self.assertTrue(all(count == 1 for count in counts.values()))
++
++
++if __name__ == "__main__":
++    unittest.main()

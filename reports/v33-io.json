@@ -1,0 +1,153 @@
+{
+  "deterministic": {
+    "discovery": {
+      "node_count": 10000,
+      "queries_per_round": 100,
+      "result_sha256": "a9649be7cd0f1a75f164874563ad575d3318ecd4143221f4c97d514bb38cb42d",
+      "rounds": 10,
+      "selected_execution_count": 1
+    },
+    "fault_cases": [
+      {
+        "fault": "timeout",
+        "isolated": true,
+        "recovery": "corrected original read verified",
+        "silent_corruption": 0
+      },
+      {
+        "fault": "http_429",
+        "isolated": true,
+        "recovery": "corrected original read verified",
+        "silent_corruption": 0
+      },
+      {
+        "fault": "http_500",
+        "isolated": true,
+        "recovery": "corrected original read verified",
+        "silent_corruption": 0
+      },
+      {
+        "fault": "malformed_json",
+        "isolated": true,
+        "recovery": "corrected original read verified",
+        "silent_corruption": 0
+      },
+      {
+        "fault": "partial_http",
+        "isolated": true,
+        "recovery": "corrected original read verified",
+        "silent_corruption": 0
+      },
+      {
+        "fault": "schema_drift",
+        "isolated": true,
+        "recovery": "corrected original read verified",
+        "silent_corruption": 0
+      },
+      {
+        "fault": "partial_file",
+        "isolated": true,
+        "recovery": "corrected original file verified",
+        "silent_corruption": 0
+      },
+      {
+        "effect_count": 1,
+        "fault": "unknown_effect",
+        "isolated": true,
+        "recovery": "HOLD, operator reconciliation required",
+        "silent_corruption": 0,
+        "transaction_exit_codes": [
+          4,
+          4
+        ]
+      }
+    ],
+    "graph_values_sha256": "b395612a61ce8e4c342107595d0f51be2b279bb8b2fad3ec7f2a9ebfbb5832c8",
+    "pinned_snapshot_sha256": "1d3009b6bef3c5132c7f145372134537e3d5e026448a563890a8e79140dcd3c9",
+    "runtime_llm_calls": 0,
+    "silent_corruption": 0
+  },
+  "limitations": [
+    "Synthetic loopback HTTP and temporary local files only.",
+    "Schema/HTTP validation is an explicit fixture adapter; not generic platform interception.",
+    "UNKNOWN transaction is intentionally not automatically repaired; other retries restore the original validated fixture, not a changed payload.",
+    "Discovery measures exact graph IDs on generated 10K graph, not semantic search.",
+    "Timings vary by CPU, filesystem, scheduler and environment."
+  ],
+  "measurements": {
+    "discovery": {
+      "first_selective_after_full_ms": 4.1157,
+      "graph_build_ms": 8.9216,
+      "median_ms": {
+        "indexed_exact_100_lookup_ms": 0.05595,
+        "linear_exact_100_lookup_ms": 21.01995
+      },
+      "raw_ms": {
+        "indexed_exact_100_lookup_ms": [
+          0.0509,
+          0.0614,
+          0.0091,
+          0.0633,
+          0.0087,
+          0.0955,
+          0.0286,
+          0.0747,
+          0.0138,
+          0.061
+        ],
+        "linear_exact_100_lookup_ms": [
+          24.7181,
+          17.7026,
+          24.0923,
+          19.4714,
+          19.6366,
+          25.1123,
+          20.7832,
+          21.2871,
+          21.2567,
+          17.3508
+        ]
+      },
+      "warm_selective_ms": 0.0174
+    },
+    "fault_timings": [
+      {
+        "detect_and_verify_ms": 133.8362,
+        "fault": "timeout"
+      },
+      {
+        "detect_and_verify_ms": 43.6635,
+        "fault": "http_429"
+      },
+      {
+        "detect_and_verify_ms": 56.6787,
+        "fault": "http_500"
+      },
+      {
+        "detect_and_verify_ms": 37.1208,
+        "fault": "malformed_json"
+      },
+      {
+        "detect_and_verify_ms": 41.3848,
+        "fault": "partial_http"
+      },
+      {
+        "detect_and_verify_ms": 34.2439,
+        "fault": "schema_drift"
+      },
+      {
+        "detect_and_verify_ms": 3.1392,
+        "fault": "partial_file"
+      },
+      {
+        "detect_and_verify_ms": 38.7895,
+        "fault": "unknown_effect"
+      }
+    ],
+    "os": "Windows",
+    "python": "3.13.13",
+    "wall_ms": 1029.8071
+  },
+  "result_sha256": "e53c1de08b09fd96eb3ab0ce8bd383698ae5edae60b0a9077c568cdfd8f35980",
+  "verdict": "PASS"
+}

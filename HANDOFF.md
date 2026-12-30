@@ -1,5 +1,9 @@
 # HANDOFF — live NOL-EATER demo
 
+## V3.3 hardening workflow
+
+Start from the exact public baseline `94d3d510599e05e7284f246d32aab0e5eca494cc` or the explicitly authorized candidate branch. Preserve the grading/03b contracts and historical audit. For the synthetic local I/O fault harness use `python -B tools/v33_io_probe.py` after declared dependencies; see [REPRODUCE.md](REPRODUCE.md). Review actual GitHub Actions checks for each of the three OS jobs. Never treat an unavailable historical ref, unverified human action, or skipped OS as a PASS. No community publication, account changes, main merge, or tag modification without separate authorization.
+
 ## V3.2 integration
 Run `python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci` in a fresh public candidate checkout with the required native dependencies. This verifies only current runner-supported public gates. For the original strict audit, use `python -B tools/v32_release_gate.py generate --evidence-dir verification/v32-ci`; exit 2 remains HOLD. Do not publish missing private history or treat public CI as historical certification.
 

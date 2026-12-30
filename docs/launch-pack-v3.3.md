@@ -8,7 +8,7 @@
 | 항목 | 상태 |
 |---|---|
 | V3.2 공개 기준 문서 (main `94d3d51`; 원 실측 소스 별도) | 실측값 있음 (아래 §1) |
-| V3.3 | **HOLD — 결과 미확정.** 수치·영수증 경로·해시는 아직 없음. 임의로 채우지 않음 |
+| V3.3 | Local synthetic I/O and native experiment measured; final three-OS CI/PR status must be checked. No release or universal speed claim. |
 | 최종 루트 통합 | V3.3 실측 결과가 나온 뒤 사람이 통합 |
 | 실제 게시 | 없음. 채널별 자격 확인 후 사람이 결정 |
 
@@ -28,11 +28,18 @@
 - **주의:** 원 실측 소스는 `4fb4a9719b139ceb0ca92d8bde72d5e700eda9f3`. `git diff 4fb4a97 94d3d51 -- nol.py tools/patec_v32_batch_bench.py` 결과 두 파일 모두 변경됨(138 삽입·16 삭제). 따라서 이 수치를 main 94d3d51에서 재실측한 것으로 표현하지 않음.
 - 이 수치는 **합성 로컬 벤치**이며 로컬 LLM 속도 측정이 아님. r/LocalLLaMA에서 LLM 속도처럼 표현 금지.
 
+## V3.3 local proof (2026-12-30, verified Windows synthetic fixture; hosted final CI pending)
+
+- I/O: 8 injected cases isolated, 7 corrected-original recoveries, 1 ambiguous transaction intentionally UNKNOWN/HOLD, one actual effect, 0 silent corruption observed, 0 runtime LLM calls. Full proof 1.030 s on the measured machine after dependencies installed. Reproduce: `python -B tools/v33_io_probe.py`.
+- Discovery: 10,000 generated graph nodes, 100 exact ID lookups x 10 rounds; median indexed 0.055950 ms vs linear 21.019950 ms. Not a semantic search, external API or universal performance benchmark.
+- Native experiment: N=1,000 x 30 per arm, median baseline Python 47.0161 ms vs Rust 51.6558 ms; experimental Python 46.9997 ms vs Rust 47.6004 ms. Rust improved but remains slower than Python (0.6007 ms), so the experimental change is NOT shipped. The older V3.2 26.73/29.95 ms are different historical runs.
+- Candidate branch: https://github.com/wwwjangwoncom/nol-eater/tree/feat/v3.3-hardening ; actual fixture receipt: [JSON](../reports/v33-io.json), result SHA-256 `e53c1de08b09fd96eb3ab0ce8bd383698ae5edae60b0a9077c568cdfd8f35980`. Native raw samples: [JSON](../reports/v33-native.json). Candidate final CI/PR exact SHA must be read from the live PR before publication; no claim of release or deployment.
+
 ## 2. 공개 링크 (사용자 제공)
 
 - 공개 저장소: https://github.com/wwwjangwoncom/nol-eater
 - 라이브 데모: https://wwwjangwoncom.github.io/nol-eater/demo/ (**게시된 버전이 V3.3 후보와 다를 수 있음**)
-- V3.3 브랜치 링크: **push 후 실제 접속해 확인하기 전까지 기재 금지** (현재 `feat/v3.3-hardening`은 로컬 브랜치)
+- Candidate branch (public but not merged): https://github.com/wwwjangwoncom/nol-eater/tree/feat/v3.3-hardening
 
 ## 3. 게시 전 공통 게이트 (모두 통과해야 함)
 

@@ -1,5 +1,9 @@
 # NOL-EATER — live interactive demo correctness upgrade (2026-12-28)
 
+## V3.3 hardening candidate
+
+Base: public main 94d3d510599e05e7284f246d32aab0e5eca494cc. Candidate branch: feat/v3.3-hardening. Changes require exact-candidate current-public Ubuntu, Windows and macOS checks; historical audit remains separate HOLD. No production deployment, main merge or new release tag is authorized by a green candidate. See [reproduction](REPRODUCE.md), [operations](docs/ops-checklist.md), [historical proof boundary](docs/v33-historical-audit.md), and the hardening report for verified measurements.
+
 ## V3.2 performance candidate
 Public CI (`nol-v3`) validates all current runner-supported gates, with Docker smoke on Ubuntu and native MSVC build on Windows. Historical full-release audit remains independent and manually triggered; unavailable private refs are HOLD, not passed. Public CI green is not a full historical release certification.
 
