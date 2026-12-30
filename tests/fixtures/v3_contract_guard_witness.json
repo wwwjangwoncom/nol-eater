@@ -1,0 +1,96 @@
+{
+  "schema": "nol.synthetic-contract-witness.v1",
+  "purpose": "Sanitized synthetic input/expected witness, not an execution receipt. No provider metadata or old private evidence.",
+  "cases": [
+    {
+      "task": "lead",
+      "text": "intent=buy;machine=rolling_mill;verified=1",
+      "gold": "qualified"
+    },
+    {
+      "task": "lead",
+      "text": " VERIFIED = 1 ; MACHINE = rolling_mill ; INTENT = buy ",
+      "gold": "qualified"
+    },
+    {
+      "task": "lead",
+      "text": "intent=buy;machine=rolling_mill",
+      "gold": "HOLD"
+    },
+    {
+      "task": "lead",
+      "text": "intent=buy;machine=rolling_mill;verified=1;intent=sell",
+      "gold": "HOLD"
+    },
+    {
+      "task": "lead",
+      "text": "intent=buy;machine=rolling_mill;verified=1;extra=1",
+      "gold": "HOLD"
+    },
+    {
+      "task": "lead",
+      "text": "intent=invalid;machine=rolling_mill;verified=1",
+      "gold": "HOLD"
+    },
+    {
+      "task": "lead",
+      "text": "intent=buy;machine=rolling_mill;verified=1;",
+      "gold": "HOLD"
+    },
+    {
+      "task": "lead",
+      "text": "intent=buy=other;machine=rolling_mill;verified=1",
+      "gold": "HOLD"
+    },
+    {
+      "task": "notice",
+      "text": "state=open;action=sell;machine=rolling_mill",
+      "gold": "sell"
+    },
+    {
+      "task": "mail",
+      "text": "purpose=followup;attachment=0;machine=rolling_mill",
+      "gold": "opportunity"
+    },
+    {
+      "task": "quote",
+      "text": "currency=USD;qty=2;unit=1000",
+      "gold": "USD:2000"
+    },
+    {
+      "task": "quote",
+      "text": "currency=USD;qty=02;unit=1000",
+      "gold": "HOLD"
+    },
+    {
+      "task": "quote",
+      "text": "currency=USD;qty=0;unit=1000",
+      "gold": "HOLD"
+    },
+    {
+      "task": "quote",
+      "text": "currency=USD;qty=1;unit=9999",
+      "gold": "HOLD"
+    },
+    {
+      "task": "quote",
+      "text": "currency=JPY;qty=1;unit=1000",
+      "gold": "HOLD"
+    },
+    {
+      "task": "bad",
+      "text": "x=y",
+      "gold": "HOLD"
+    },
+    {
+      "task": [],
+      "text": "x=y",
+      "gold": "HOLD"
+    },
+    {
+      "task": "lead",
+      "text": null,
+      "gold": "HOLD"
+    }
+  ]
+}

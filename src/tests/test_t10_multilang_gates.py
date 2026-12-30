@@ -17,11 +17,11 @@ origin=time.monotonic_ns()
 barrier=threading.Barrier(4)
 def now():return round((time.monotonic_ns()-origin)/1e6,3)
 def call(lang,id,input):
-    cmd=([sys.executable,str(ROOT/"nol.py")] if lang!="javascript" else ["node",str(ROOT/"nol.mjs")])+["run",id,"--input",input]
+    cmd=([sys.executable,str(ROOT/"nol.py")] if lang!="javascript" else ["node",str(ROOT/"nol.mjs")])+["run",id,"--input","-"]
     if lang in ("rust","cpp"):cmd+=["--backend",lang]
     t0=now()
     try:
-        p=subprocess.run(cmd,capture_output=True,text=True,encoding="utf-8",cwd=ROOT,timeout=30,shell=False)
+        p=subprocess.run(cmd,input=input,capture_output=True,text=True,encoding="utf-8",cwd=ROOT,timeout=30,shell=False)
         return {"exit":p.returncode,"data":json.loads(p.stdout),"start_ms":t0,"end_ms":now()}
     except (OSError,subprocess.TimeoutExpired,ValueError):
         return {"exit":None,"data":{"error":{"code":"PROCESS_UNAVAILABLE"}},"start_ms":t0,"end_ms":now()}

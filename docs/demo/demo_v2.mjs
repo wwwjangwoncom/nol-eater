@@ -30,11 +30,13 @@ async function readSealed(path) {
   return m;
 }
 
-const fixture = await (await fetch('./data/registry_preview_fixture.json', { cache: 'no-store' })).json();
+const [fixture, modelManifest, resourceManifest] = await Promise.all([
+  fetch('./data/registry_preview_fixture.json', { cache: 'no-store' }).then(r => { if(!r.ok) throw Error('Failed to load registry fixture'); return r.json(); }),
+  readSealed('./data/model_manifest.json'),
+  readSealed('./data/resource_manifest.json'),
+]);
 const raw = registrySnapshot(fixture.registry);
 const plugin = fixture.plugin;
-const modelManifest = await readSealed('./data/model_manifest.json');
-const resourceManifest = await readSealed('./data/resource_manifest.json');
 
 const unified = composeUniverse(raw, modelManifest, plugin.snapshot, resourceManifest);
 const { snapshot: registryGraph, metadata, domains, universe, modelIds } = unified;
@@ -93,14 +95,15 @@ function setActiveButton(id) {
 }
 
 function setMode(mode) {
+  if(mode!=='wire')delete document.body.dataset.guidedRepair;
   activeMode = mode; if(mode!=='wire')workspaceEditor?.deactivate();
   $('graph').style.display = mode === 'universe' ? 'block' : 'none';
   $('wireView').hidden = mode !== 'wire';
   $('compareView').hidden = mode !== 'compare';
   $('lod100kView').hidden = mode !== 'lod100k';
   const globalZoom=document.querySelector('.zoom-controls');if(globalZoom)globalZoom.hidden=mode==='lod100k';$('stageLegend').hidden=mode==='lod100k';
-  if (mode === 'lod100k') lod100k.start();
-  else lod100k.stop();
+  if (mode === 'lod100k') ensureLod100k().start();
+  else lod100kInstance?.stop();
 
   if (mode === 'wire') {
     $('stageBadge').textContent = 'LIVE WIRE LAB | LOCAL WORKSPACE';
@@ -192,6 +195,8 @@ function setInspectorPayload(title, statusText, role, shaVal, timeMs, countVal, 
   $('feature').textContent = title;
   $('status').textContent = statusText;
   $('kpiRole').textContent = role;
+  const live=role==='live_pipeline'||role==='trace_localize';
+  document.querySelector('[data-i18n=shaLabel]').textContent=live?(lang==='kr'?'실행 SHA-256':'LIVE EXECUTION SHA-256'):(lang==='kr'?'기록된 SHA-256':'RECORDED SHA-256');
   $('kpiSha').textContent = shaVal;
   $('kpiTime').textContent = typeof timeMs === 'number' ? timeMs.toFixed(2) + ' ms' : String(timeMs);
   $('kpiLlm').textContent = '0';
@@ -529,7 +534,7 @@ function showOverview() {
 function zoomViewBox(factor) {
   if(activeMode==='wire'){if(factor<1)workspaceEditor?.zoomIn();else workspaceEditor?.zoomOut();return;}
   if (activeMode === 'lod100k') {
-    if (factor < 1) lod100k.zoomIn(); else lod100k.zoomOut();
+    if (factor < 1) ensureLod100k().zoomIn(); else ensureLod100k().zoomOut();
     return;
   }
   if (activeMode !== 'universe') return;
@@ -570,12 +575,18 @@ const liveRunner = createLiveRunner({
 });
 
 const compareSim = createCompareSimulator($('compareView'));
-const lod100k = createLod100kViewer($('lodCanvas'), $('lodHud'), {domains,registryGraph});
+let lod100kInstance = null;
+function ensureLod100k() {
+  if (!lod100kInstance) {
+    lod100kInstance = createLod100kViewer($('lodCanvas'), $('lodHud'), {domains,registryGraph});
+  }
+  return lod100kInstance;
+}
 
-const intro=createWorkspaceIntro({host:document.querySelector('.inspector'),getLanguage:()=>lang,openWire:(kind)=>{
+const intro=createWorkspaceIntro({host:document.querySelector('#onboardingHost'),getLanguage:()=>lang,getState:()=>liveRunner.getState(),onRepair:()=>{if(activeMode==='wire'){workspaceEditor?.repair();return liveRunner.getState().lastRun;}},openWire:(kind)=>{
  setActiveButton('btnLiveWire');setMode('wire');
- if(kind==='broken'){liveRunner.resetPipeline();liveRunner.injectBugNode();workspaceEditor?.fit();}
- else {workspaceEditor?.newWorkspace();workspaceEditor?.fit();}
+ if(kind==='broken'||kind==='broken-guided'){if(kind==='broken-guided')document.body.dataset.guidedRepair='true';else delete document.body.dataset.guidedRepair;liveRunner.resetPipeline();const run=liveRunner.injectBugNode();workspaceEditor?.fit();return run;}
+ else {delete document.body.dataset.guidedRepair;workspaceEditor?.newWorkspace();workspaceEditor?.fit();}
 }});
 workspaceEditor=createWorkspaceEditor({runner:liveRunner,catalog:NODE_CATALOG,svg:$('wireSvg'),host:$('wireView'),language:()=>lang,active:()=>activeMode==='wire',openWire:()=>{setActiveButton('btnLiveWire');setMode('wire')},onInspect:(detail)=>setInspectorPayload(detail.node.defId,lang==='kr'?'로컬 노드 입출력·실행 증거':'Local node ports and execution evidence',detail.definition?.role||'node',detail.receipt?.output_sha256||'HOLD: no execution receipt',detail.receipt?.elapsed_ms??'–',detail.incoming.length+detail.outgoing.length,detail),onStatus:(detail)=>setInspectorPayload(lang==='kr'?'연결 변경':'Connection change',lang==='kr'?'선택 노드와 관련 연결만 제거':'Only selected nodes and incident connections detached','connection_diff','—','—',detail.removed_edges,detail)});
 const paletteItems = registryGraph.nodes.map(n => ({
@@ -599,7 +610,7 @@ const cmdPalette = createCommandPalette({
   onAction: (actionId) => {
     if (actionId === 'cmd:run') { setActiveButton('btnLiveWire'); setMode('wire'); liveRunner.runPipeline(); }
     else if (actionId === 'cmd:bug') { setActiveButton('btnLiveWire'); setMode('wire'); liveRunner.injectBugNode(); }
-    else if (actionId === 'cmd:reset') { if (activeMode === 'lod100k') lod100k.reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); }
+    else if (actionId === 'cmd:reset') { if (activeMode === 'lod100k') ensureLod100k().reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); }
     else if (actionId === 'cmd:copy') { copyReceiptJson(); }
     else if (actionId === 'cmd:compare') { setActiveButton('btnCompare'); setMode('compare'); compareSim.play(); }
     else if (actionId === 'cmd:lod100k') { setActiveButton('btnLod100k'); setMode('lod100k'); }
@@ -636,7 +647,7 @@ $('btnPlugin').onclick = () => {
 };
 $('btnAgent').onclick = () => { if (agentDomain) enterDomain(agentDomain, 'btnAgent'); };
 $('btnResources').onclick = () => { if (resourceDomain) enterDomain(resourceDomain, 'btnResources'); };
-$('btnLiveWire').onclick = () => { setActiveButton('btnLiveWire'); setMode('wire'); liveRunner.runPipeline(); };
+$('btnLiveWire').onclick = () => { delete document.body.dataset.guidedRepair;setActiveButton('btnLiveWire'); setMode('wire');workspaceEditor?.fit(); liveRunner.runPipeline(); };
 $('btnCompare').onclick = () => { setActiveButton('btnCompare'); setMode('compare'); compareSim.play(); };
 $('btnLod100k').onclick = () => { setActiveButton('btnLod100k'); setMode('lod100k'); };
 $('btnRunWire').onclick = () => liveRunner.runPipeline();
@@ -644,7 +655,7 @@ $('btnInjectBug').onclick = () => liveRunner.injectBugNode();
 $('btnResetWire').onclick = () => { liveRunner.resetPipeline();workspaceEditor?.fit();liveRunner.runPipeline(); };
 $('btnZoomIn').onclick = () => zoomViewBox(0.75);
 $('btnZoomOut').onclick = () => zoomViewBox(1.33);
-$('btnZoomReset').onclick = () => { if (activeMode === 'lod100k') lod100k.reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); };
+$('btnZoomReset').onclick = () => { if (activeMode === 'lod100k') ensureLod100k().reset(); else if(activeMode==='wire')workspaceEditor?.fit(); else showOverview(); };
 $('btnCmdPalette').onclick = () => cmdPalette.open();
 $('btnLang').onclick = toggleLang;
 $('btnContrast').onclick = toggleContrast;
@@ -656,7 +667,7 @@ render(false);
 setDetails();
 
 // Expose clean handles for automated Chromium verification
-window.demoV3 = { liveRunner, workspaceEditor, compareSim, lod100k, cmdPalette, setMode, toggleLang, toggleContrast };
+window.demoV3 = { liveRunner, workspaceEditor, intro, compareSim, get lod100k() { return ensureLod100k(); }, cmdPalette, setMode, toggleLang, toggleContrast };
 window.demoV2Ready = true;
 
 // Support deep-link from landing page examples (?mode=wire&preset=...)

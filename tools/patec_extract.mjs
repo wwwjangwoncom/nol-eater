@@ -1,0 +1,10 @@
+import readline from "node:readline";
+const range=(a,b,s=1)=>Array.from({length:Math.ceil((b-a)/s)},(_,i)=>String(a+i*s));
+const c={lead:{intent:["buy","sell"],machine:["rolling_mill","press","slitter"],verified:["0","1"]},notice:{action:["buy","sell","award"],state:["open","closed"],machine:["rolling_mill","press"]},mail:{purpose:["rfq","followup","spam","receipt"],machine:["rolling_mill","press"],attachment:["0","1"]},quote:{currency:["USD","EUR"],qty:range(1,10),unit:range(1000,10000,100)}};
+const pyTrim=s=>s.replace(/^[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+$/gu,'');
+export function extract(t,s){if(typeof t!=='string'||typeof s!=='string'||!Object.hasOwn(c,t)||Array.from(s).length>4096)return "HOLD";const d=Object.create(null);for(const seg of s.split(";")){let e=seg.split("=");if(e.length!==2)return "HOLD";let k=pyTrim(e[0]).toLowerCase(),v=pyTrim(e[1]);if(Object.hasOwn(d,k)||!Object.hasOwn(c[t],k)||!c[t][k].includes(v))return "HOLD";d[k]=v}if(Object.keys(d).length!==Object.keys(c[t]).length)return "HOLD";switch(t){case "lead":return d.intent==="buy"&&d.machine==="rolling_mill"&&d.verified==="1"?"qualified":"other";case "notice":return ["buy","sell"].includes(d.action)&&d.state==="open"&&d.machine==="rolling_mill"?d.action:"other";case "mail":return ["rfq","followup"].includes(d.purpose)&&d.machine==="rolling_mill"?"opportunity":"other";case "quote":return d.currency+":"+Number(d.qty)*Number(d.unit)}}
+const hexMode=process.argv[2]==='--hex-v1';
+const decode=x=>{if(!/^(?:[0-9a-f]{2})*$/.test(x)||x.length>32768)throw Error('Invalid frame');return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Buffer.from(x,'hex'))};
+for await (const line of readline.createInterface({input:process.stdin,crlfDelay:Infinity})){
+ const parts=line.split('\t');let v='HOLD';if(parts.length===2){try{v=extract(...(hexMode?parts.map(decode):parts))}catch{}}console.log(v)
+}

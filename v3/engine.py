@@ -1,6 +1,7 @@
 from v2.host import call, safe, read, raw, check
-import time, sys, os, orjson
+import hashlib, time, sys, os, orjson
 from v2.host import batch, sha
+from types import MappingProxyType
 
 
 def encode_graph(doc):
@@ -26,7 +27,9 @@ def source_bytes(path):
             None,
         )
     except pywintypes.error as err:
-        if err.winerror in (2, 5, 32):
+        if err.winerror == 2:
+            raise FileNotFoundError(str(path)) from err
+        if err.winerror in (5, 32):
             raise PermissionError(str(path)) from err
         raise
     with os.fdopen(
@@ -35,40 +38,153 @@ def source_bytes(path):
         return f.read()
 
 
+def decode_source(data):
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError as err:
+        raise ValueError("HOLD:SOURCE_INVALID_UTF8") from err
+
+
+class _Node(dict):
+    """Mutable operation/value state; topology is frozen for the graph lifetime."""
+
+    __slots__ = ()
+
+    def __setitem__(self, key, value):
+        if key in ("id", "deps", "file"):
+            raise TypeError("Graph topology is immutable; construct a new Graph")
+        super().__setitem__(key, value)
+
+    def __delitem__(self, key):
+        if key in ("id", "deps", "file"):
+            raise TypeError("Graph topology is immutable; construct a new Graph")
+        super().__delitem__(key)
+
+    def update(self, *args, **kwargs):
+        values = dict(*args, **kwargs)
+        if any(k in values for k in ("id", "deps", "file")):
+            raise TypeError("Graph topology is immutable; construct a new Graph")
+        super().update(values)
+
+    def setdefault(self, key, default=None):
+        if key in self:
+            return self[key]
+        self[key] = default
+        return default
+
+    def pop(self, key, *args):
+        if key in ("id", "deps", "file"):
+            raise TypeError("Graph topology is immutable; construct a new Graph")
+        return super().pop(key, *args)
+
+    def popitem(self):
+        if not self:
+            raise KeyError("popitem(): dictionary is empty")
+        key = next(reversed(self))
+        return key, self.pop(key)
+
+    def clear(self):
+        raise TypeError("Graph topology is immutable; construct a new Graph")
+
+    def __ior__(self, other):
+        self.update(other)
+        return self
+
+
 class Graph:
     def __init__(self, doc, root):
-        self.layers = call("plan", nodes=doc["nodes"])
-        self.nodes = {n["id"]: n.copy() for n in doc["nodes"]}
+        if "hash_version" in doc:
+            check(doc["hash_version"] == "framed-v1", "INVALID")
+            self.hash_version = "framed-v1"
+        else:
+            self.hash_version = None
+        self._layers = tuple(tuple(layer) for layer in call("plan", nodes=doc["nodes"]))
+        nodes = {}
+        for n in doc["nodes"]:
+            node = n.copy()
+            node["deps"] = tuple(n["deps"])
+            nodes[node["id"]] = _Node(node)
+        self.nodes = MappingProxyType(nodes)
+        # Full/cold runs do not pay for the reverse index; construct once on a
+        # relevant incremental request, since topology cannot change.
+        self._dependents = None
+        self._order = None
         self.files = {
             k: safe(root, n["file"]) for k, n in self.nodes.items() if "file" in n
         }
         self.values = {}
+        self.sources = {}
         for k, p in self.files.items():
-            self.nodes[k]["value"] = source_bytes(p).decode()
+            raw_bytes = source_bytes(p)
+            self.sources[k] = raw_bytes
+            self.nodes[k]["value"] = decode_source(raw_bytes)
 
-    def task(self, k):
+    @property
+    def layers(self):
+        # A caller can inspect the old list shape without mutating internal topology.
+        return [list(layer) for layer in self._layers]
+
+    def task(self, k, lookup=None):
         n = self.nodes[k]
-        return dict(
-            kind=n["op"], inputs=[self.values[j] for j in n["deps"]], value=n["value"]
+        if lookup is None:
+            lookup = self.values.__getitem__
+        t = dict(
+            kind=n["op"], inputs=[lookup(j) for j in n["deps"]], value=n["value"]
         )
+        if self.hash_version is not None:
+            t["hash_version"] = self.hash_version
+        return t
+
+    def _dirty_layers(self, dirty):
+        seen = {k for k in dirty if k in self.nodes}
+        if not seen:
+            return []
+        if len(seen) == len(self.nodes):
+            return self._layers
+        if self._dependents is None:
+            dependents = {}
+            for k, n in self.nodes.items():
+                for d in dict.fromkeys(n["deps"]):
+                    dependents.setdefault(d, []).append(k)
+            self._dependents = {k: tuple(v) for k, v in dependents.items()}
+            self._order = {
+                k: li for li, layer in enumerate(self._layers) for k in layer
+            }
+        stack = list(seen)
+        while stack:
+            u = stack.pop()
+            for v in self._dependents.get(u, ()):
+                if v not in seen:
+                    seen.add(v)
+                    stack.append(v)
+        if len(seen) == len(self.nodes):
+            return self._layers
+        by_layer = {}
+        for k in seen:
+            li = self._order[k]
+            by_layer.setdefault(li, []).append(k)
+        return [sorted(by_layer[li]) for li in sorted(by_layer)]
 
     def execute(self, dirty=None):
         full = dirty is None
-        changed = set(dirty or ())
-        if not full and not changed:
-            return []
+        if full:
+            work_layers = self._layers
+        else:
+            if not dirty:
+                return []
+            work_layers = self._dirty_layers(dirty)
+            if not work_layers:
+                return []
         python = os.getenv("NOL_BACKEND", "python") == "python"
         done = []
-        for layer in self.layers:
-            keys = (
-                layer
-                if full
-                else [
-                    k
-                    for k in layer
-                    if k in changed or not changed.isdisjoint(self.nodes[k]["deps"])
-                ]
-            )
+        # Compute into a local write set. A failed node never publishes partial results.
+        staged = {}
+        if work_layers is self._layers:
+            lookup = staged.__getitem__
+        else:
+            def lookup(k):
+                return staged[k] if k in staged else self.values[k]
+        for keys in work_layers:
             if not keys:
                 continue
             if python:
@@ -76,35 +192,65 @@ class Graph:
                     n = self.nodes[k]
                     if n["op"] == "sha":
                         deps = n["deps"]
-                        suffix = (
-                            self.values[deps[0]]
-                            if len(deps) == 1
-                            else "".join(map(self.values.__getitem__, deps))
-                        )
-                        self.values[k] = sha(n["value"] + suffix)
+                        if self.hash_version == "framed-v1":
+                            val = n["value"]
+                            inputs = [lookup(j) for j in deps]
+                            check(
+                                type(val) is str
+                                and all(type(x) is str for x in inputs),
+                                "INVALID",
+                            )
+                            vb = val.encode("utf-8")
+                            parts = [
+                                b"NOL-EVAL-SHA-FRAME-V1:",
+                                f"{len(vb)}:".encode("ascii"),
+                                vb,
+                                f"{len(inputs)}:".encode("ascii"),
+                            ]
+                            for x in inputs:
+                                xb = x.encode("utf-8")
+                                parts.append(f"{len(xb)}:".encode("ascii"))
+                                parts.append(xb)
+                            staged[k] = hashlib.sha256(b"".join(parts)).hexdigest()
+                        else:
+                            suffix = (
+                                lookup(deps[0])
+                                if len(deps) == 1
+                                else "".join(map(lookup, deps))
+                            )
+                            staged[k] = sha(n["value"] + suffix)
                     else:
-                        self.values[k] = call("eval", **self.task(k))
+                        staged[k] = call("eval", **self.task(k, lookup))
             else:
                 values = getattr(self, "submit", batch)(
-                    [dict(op="eval", **self.task(k)) for k in keys]
+                    [dict(op="eval", **self.task(k, lookup)) for k in keys]
                 )
-                self.values.update(zip(keys, values))
-            if not full:
-                changed.update(keys)
+                staged.update(zip(keys, values))
             done.extend(keys)
+        self.values.update(staged)
         return done
 
     def poll(self):
-        changed = set()
+        snapshot = {}
         for k, p in self.files.items():
-            try:
-                value = source_bytes(p).decode()
-            except (PermissionError, FileNotFoundError):
-                continue
+            raw_bytes = source_bytes(p)
+            snapshot[k] = (raw_bytes, decode_source(raw_bytes))
+        previous = {}
+        for k, (raw_bytes, value) in snapshot.items():
             if value != self.nodes[k]["value"]:
+                previous[k] = (self.sources[k], self.nodes[k]["value"])
+                self.sources[k] = raw_bytes
                 self.nodes[k]["value"] = value
-                changed.add(k)
-        return self.execute(changed) if changed else []
+        if not previous:
+            return []
+        try:
+            return self.execute(previous)
+        except Exception:
+            # A failed update stays pending and can be retried after correction.
+            for k, (raw_bytes, value) in previous.items():
+                self.sources[k] = raw_bytes
+                self.nodes[k]["value"] = value
+            raise
 
 
 def watch(path, events=None):

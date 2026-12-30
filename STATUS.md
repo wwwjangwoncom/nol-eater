@@ -1,5 +1,11 @@
 # NOL-EATER — live interactive demo correctness upgrade (2026-12-28)
 
+## V3.2 performance candidate
+Public CI (`nol-v3`) validates all current runner-supported gates, with Docker smoke on Ubuntu and native MSVC build on Windows. Historical full-release audit remains independent and manually triggered; unavailable private refs are HOLD, not passed. Public CI green is not a full historical release certification.
+
+See [serial measured comparison](docs/benchmarks/v32/README.md). Public-history candidate is separate from private restoration. Existing protected assets, original tags and grading evidence remain unchanged. Native batch, transactional incremental planner, recovery and lazy LOD are real; old legacy history gates remain explicit HOLD. No production deployment claimed.
+
+
 Public base: `18e761dc1df98b331c65172722dc6981d5c80acc` (v2.0). The upgrade is scoped to the GitHub Pages browser playground and its acceptance tests. The native runtimes, locked grader and verified 03b are outside the change set.
 
 ## Correctness and reuse

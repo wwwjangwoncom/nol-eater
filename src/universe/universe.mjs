@@ -2354,8 +2354,8 @@ export class UniverseStore{
   const pipesOut=id=>outMap.get(id)||[]
   const nameOf=id=>this.nodes.get(id)?.name||id
   const down=new Set([startId]),q=[startId]
-  while(q.length){
-   const id=q.shift()
+  for(let head=0;head<q.length;head++){
+   const id=q[head]
    for(const e of pipesOut(id)){
     if(!this.nodes.has(e.to))throw Error(`끊어진 선: 프로그램(${program})의 선이 없는 노드(${e.to})를 가리킵니다.`)
     if(e.to===startId)throw Error(`순환 미지원: 프로그램(${program})에서 [${start.name}]로 되돌아오는 선이 있습니다.`)
@@ -2363,8 +2363,8 @@ export class UniverseStore{
    }
   }
   const need=new Set(down),q2=[...down].filter(id=>id!==startId)
-  while(q2.length){
-   const id=q2.shift()
+  for(let head=0;head<q2.length;head++){
+   const id=q2[head]
    for(const e of pipesIn(id)){
     if(!this.nodes.has(e.from))throw Error(`끊어진 선: 프로그램(${program})의 선이 없는 노드(${e.from})에서 나옵니다.`)
     if(!need.has(e.from)){need.add(e.from);q2.push(e.from)}
@@ -2373,8 +2373,8 @@ export class UniverseStore{
   // A node upstream of start that is ALSO needed by another branch would run with its stored input while start
   // gets the caller's input — two different "first inputs" for one program. Refuse instead of guessing.
   const upOfStart=new Set(),q3=[startId]
-  while(q3.length){
-   const id=q3.shift()
+  for(let head=0;head<q3.length;head++){
+   const id=q3[head]
    for(const e of pipesIn(id)){if(!upOfStart.has(e.from)&&e.from!==startId){upOfStart.add(e.from);q3.push(e.from)}}
   }
   for(const id of need){
@@ -2395,7 +2395,7 @@ export class UniverseStore{
    if(ins.length===1&&unnamed.length===1){inputsOf.set(id,{mode:'single',edge:ins[0]});continue}
    if(unnamed.length)throw Error(`합치기 미지원: [${nameOf(id)}]로 들어오는 선 ${ins.length}개 중 ${unnamed.length}개에 입력 이름이 없습니다 (프로그램 ${program}). 합치기는 선마다 입력 이름이 필요합니다.`)
    const ports=ins.map(e=>this._geometryPortOf(e))
-   const dup=ports.find((p,i)=>ports.indexOf(p)!==i)
+   const seenPorts=new Set(),dup=ports.find(p=>seenPorts.has(p)||!seenPorts.add(p))
    if(dup)throw Error(`입력 이름 중복: [${nameOf(id)}]의 입력 "${dup}"에 선이 여러 개입니다 (프로그램 ${program}).`)
    inputsOf.set(id,{mode:'merge',edges:[...ins].sort((a,b)=>this._geometryPortOf(a)<this._geometryPortOf(b)?-1:1)})
   }
@@ -2403,20 +2403,36 @@ export class UniverseStore{
   const indeg=new Map()
   for(const id of need)indeg.set(id,id===startId?0:pipesIn(id).filter(e=>need.has(e.from)).length)
   const cmp=tieBreak==='desc'?(a,b)=>(a<b?1:a>b?-1:0):(a,b)=>(a<b?-1:a>b?1:0)
-  const ready=[...need].filter(id=>indeg.get(id)===0)
+  const ready=[]
+  const readyPush=id=>{
+   let i=ready.length;ready.push(id)
+   while(i>0){const p=(i-1)>>1;if(cmp(ready[p],id)<=0)break;ready[i]=ready[p];i=p}
+   ready[i]=id
+  }
+  const readyPop=()=>{
+   const first=ready[0],last=ready.pop()
+   if(ready.length){let i=0
+    while(true){let c=i*2+1;if(c>=ready.length)break
+     if(c+1<ready.length&&cmp(ready[c+1],ready[c])<0)c++
+     if(cmp(last,ready[c])<=0)break
+     ready[i]=ready[c];i=c
+    }ready[i]=last
+   }
+   return first
+  }
+  for(const id of need)if(indeg.get(id)===0)readyPush(id)
   const order=[]
   while(ready.length){
-   ready.sort(cmp)
-   const id=ready.shift()
+   const id=readyPop()
    order.push(id)
    for(const e of pipesOut(id)){
     if(!need.has(e.to)||e.to===startId)continue
     indeg.set(e.to,indeg.get(e.to)-1)
-    if(indeg.get(e.to)===0)ready.push(e.to)
+    if(indeg.get(e.to)===0)readyPush(e.to)
    }
   }
   if(order.length!==need.size){
-   const stuck=[...need].find(id=>!order.includes(id))
+   const done=new Set(order),stuck=[...need].find(id=>!done.has(id))
    throw Error(`순환 미지원: 프로그램(${program})에서 [${nameOf(stuck)}]이(가) 순환 안에 있습니다.`)
   }
   const sinks=[...down].filter(id=>!pipesOut(id).length).sort()
@@ -2653,14 +2669,20 @@ export class UniverseStore{
    const holder=[...this.nodes.values()].find(b=>b.kind==='box'&&b.box&&b.box.program!==program&&(b.box.entry===startId||this.edges.some(e=>e.kind==='pipe'&&this._geometryProgramOf(e)===b.box.program&&(e.from===startId||e.to===startId))))
    if(holder)throw Error(`[${start0.name}]은(는) 상자 [${holder.name}] 안에 있습니다 (프로그램 ${program}에는 선이 없음). 상자 [${holder.name}]을(를) 실행하세요.`)
   }
-  // Fast O(E) structural hash so direct `this.edges` mutations (even without revision bump) NEVER hit stale plan cache!
-  let eh=2166136261>>>0
-  for(let i=0;i<this.edges.length;i++){const e=this.edges[i];eh=Math.imul(eh^(e.id?e.id.charCodeAt(e.id.length-1):i),16777619);eh=Math.imul(eh^(e.from?e.from.charCodeAt(e.from.length-1):0),16777619);eh=Math.imul(eh^(e.to?e.to.charCodeAt(e.to.length-1):0),16777619)}
+  // Framed exact structural identity: a port/kind/optional edit or equal suffix IDs must invalidate.
+  const edgeIdentity=crypto.createHash('sha256').update(JSON.stringify(this.edges.map(e=>[
+   e.id,e.from,e.to,e.kind,this._geometryProgramOf(e),this._geometryPortOf(e),e.optional===true
+  ]))).digest('hex')
   if(!this._geoPlanCache)this._geoPlanCache=new Map()
-  const planKey=`${this.epoch||1}:${this.revision||0}:${this.edges.length}:${(eh>>>0).toString(36)}:${startId}:${program}:${tieBreak}`
+  const planKey=JSON.stringify([this.epoch||1,this.revision||0,edgeIdentity,startId,program,tieBreak])
   let cachedPlan=this._geoPlanCache.get(planKey)
   let g,pure,initialAnswer,hasGate,graphSig
   if(cachedPlan){
+   // Source mutation without publishing a new address is not a supported update path.
+   for(const [id,source,address] of cachedPlan.nodePins){
+    const n=this.nodes.get(id)
+    if(!n||n.source!==source||n.address!==address)throw Object.assign(Error('Geometry node changed without a published revision; use updateNode'),{code:'CONFLICT'})
+   }
    ({g,pure,initialAnswer,hasGate,graphSig}=cachedPlan)
   }else{
    g=this.resolveGeometryGraph(startId,{program,tieBreak})
@@ -2668,16 +2690,14 @@ export class UniverseStore{
    pure=this._geometryGraphPure(g)
    initialAnswer=this._geometryAnswerIds(g) // shape errors (several ends, duplicate names) before anything runs
    hasGate=g.order.some(id=>this.nodes.get(id)?.gate===true)
-   let gh=2166136261>>>0
-   for(let i=0;i<g.order.length;i++){const s=g.order[i];for(let j=0;j<s.length;j++)gh=Math.imul(gh^s.charCodeAt(j),16777619)}
-   for(let i=0;i<g.edgeIds.length;i++){const s=g.edgeIds[i];for(let j=0;j<s.length;j++)gh=Math.imul(gh^s.charCodeAt(j),16777619)}
-   graphSig=(gh>>>0).toString(36)
+   const nodePins=g.order.map(id=>[id,this.nodes.get(id)?.source,this.nodes.get(id)?.address])
+   graphSig=crypto.createHash('sha256').update(JSON.stringify([edgeIdentity,g.order,nodePins])).digest('hex')
    if(this._geoPlanCache.size>128)this._geoPlanCache.clear()
-   this._geoPlanCache.set(planKey,{g,pure,initialAnswer,hasGate,graphSig})
+   this._geoPlanCache.set(planKey,{g,pure,initialAnswer,hasGate,graphSig,nodePins})
   }
   const start=this.nodes.get(startId)
   const effectiveInput=input!==undefined?input:(start.input??null)
-  const cacheKey=(useCache&&pure)?this.buildGeometryCacheKey(startId,g,program,effectiveInput):null
+  const cacheKey=(useCache&&pure&&!host)?this.buildGeometryCacheKey(startId,g,program,effectiveInput):null
   if(cacheKey){
    const hit=this.getCachedResult(cacheKey)
    if(hit)return {...hit,cached:true,elapsedMs:0}
@@ -2702,7 +2722,7 @@ export class UniverseStore{
    // Measured-time adaptive Rust dispatch (NOT node-count heuristic!):
    // - Run 1 measures JS time; if <1.2ms, lock to JS permanently (0 IPC overhead for small/table graphs).
    // - If JS >=1.2ms, Run 2 probes Rust steady-state execMs; lock to Rust ONLY if rustMs < jsMs * 0.85!
-   const rustAllowed=useRust!==false&&process.env.NOL_SAFE_MODE!=='1'&&sharedRustGeometry.isAvailable()&&(useRust===true||!hasGate)
+   const rustAllowed=!host&&useRust!==false&&process.env.NOL_SAFE_MODE!=='1'&&sharedRustGeometry.isAvailable()&&(useRust===true||!hasGate)
    if(!this._geoBackendProfile)this._geoBackendProfile=new Map()
    const profKey=`${workloadProfile(effectiveInput)}:${this.epoch||1}:${this.revision||0}:${startId}:${program}:${tieBreak}:${graphSig}`
    const prof=useRust==='auto'&&rustAllowed?this._geoBackendProfile.get(profKey):null
@@ -2716,7 +2736,7 @@ export class UniverseStore{
       this._geoBackendProfile.set(profKey,{choice:nextChoice,jsMs:prof.jsMs,rustMs})
      }
      const answer=lock&&lock.waited?this._geometryAnswerIds(g):initialAnswer
-     const shownOutputs=answer.single?{[answer.ids[0]]:rr.result}:(rr.result&&typeof rr.result==='object'?{...rr.result}:{})
+     const shownOutputs=rr.outputs??(answer.single?{[answer.ids[0]]:rr.result}:(rr.result&&typeof rr.result==='object'?{...rr.result}:{}))
      const res={result:rr.result,outputs:shownOutputs,skipped:[],answerNodes:answer.ids,sinks:g.sinks,steps:rr.steps||[],chain:g.order,edgeIds:g.edgeIds,program,backend:'rust-geometry',logs:rr.logs||[],elapsedMs:Math.round((performance.now()-t0)*100)/100,cached:false}
      if(cacheKey)this.setCachedResult(startId,cacheKey,res)
      return res

@@ -8,3 +8,5 @@ A no-login, no-install, zero-CDN browser playground. Open the live demo, choose 
 - **Universe:** actual 135 registered identities and 38 domains; separate synthetic 100K visual stress fixture. Empty-view recovery, search/focus and cursor-centered zoom.
 - **Proof:** engine regression, browser tests and raw performance receipts documented in root STATUS.md and HANDOFF.md. No universal speed claim; physical mobile and complete native feature parity remain unverified.
 - Strict same-origin CSP, zero external CDN, zero extra runtime LLM calls in the local browser runner.
+
+- V3.1 isolated candidate: one click on Repair & run sample executes a real diagnosis and repairs only the injected fault’s one-in/one-out connection, then runs deterministic verification. Separate diagnosis remains available. The full editor is still accessible via Live Wire Lab. Top receipt shows actual SHA and runtime LLM count. The optional pinned arithmetic page independently interprets two checked-in registry operations, verifies registry SHA, and rejects stale, invalid, and tampered receipts. No login, key, deployment, or external compute.

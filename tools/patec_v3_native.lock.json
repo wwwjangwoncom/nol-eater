@@ -1,0 +1,6 @@
+{
+  "node_id": "p_bench.patec_3way.v1",
+  "native_source_lf_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+  "reference_node_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+  "canonical_contract": "Case0 pinned; input JSON shape exact; native receives typed UTF8 slices; audit hashes remain Python canonical JSON"
+}

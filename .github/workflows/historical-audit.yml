@@ -1,0 +1,63 @@
+# Full original strict audit; private references remain HOLD unless actually available.
+# No private history or credentials are fetched by this workflow.
+name: historical-audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: strict historical audit (windows-2022)
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install declared dependencies
+        shell: pwsh
+        run: |
+          python -m pip install -r v3/requirements.txt
+          & "$env:VCPKG_INSTALLATION_ROOT/vcpkg.exe" install nlohmann-json:x64-windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo fetch --locked --manifest-path v2/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo fetch --locked --manifest-path v3/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build native kernels with runner's installed MSVC
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $install = & $vswhere -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $install) { throw "MSVC toolchain missing" }
+          $vcvars = Join-Path $install "VC\Auxiliary\Build\vcvars64.bat"
+          $env:JSON_INCLUDE = Join-Path $env:VCPKG_INSTALLATION_ROOT "installed\x64-windows\include"
+          $env:CARGO_NET_OFFLINE = "true"
+          & cmd.exe /d /c ('call "' + $vcvars + '" && call v2\build.cmd && call v3\build.cmd')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exact candidate receipt (exit 2 is HOLD, not success)
+        run: python tools/v32_release_gate.py generate --evidence-dir verification/v32-ci
+      - name: Record receipt SHA outside the artifact
+        if: always()
+        shell: bash
+        run: |
+          if compgen -G "verification/v32-ci/*/receipt.json" > /dev/null; then
+            sha256sum verification/v32-ci/*/receipt.json | tee -a "$GITHUB_STEP_SUMMARY"
+            python -c 'import glob,json; p=glob.glob("verification/v32-ci/*/receipt.json"); assert len(p)==1; r=json.load(open(p[0],encoding="utf-8")); print("Exact release verdict:",r["verdict"]); print("Candidate gates:",", ".join(g["id"]+"="+g["status"] for g in r["gates"])); print("Hold reasons:",", ".join(r["hold_reasons"]) or "(none)")' | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No receipt produced" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Retain hosted CI evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v32-historical-receipt-windows-2022
+          path: verification/v32-ci/
+          if-no-files-found: warn

@@ -1,5 +1,9 @@
+#include <cstdint>
 #include <iostream>
+#include <set>
+#include <vector>
 #include <nlohmann/json.hpp>
+#include <stdexcept>
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
@@ -91,8 +95,19 @@ J core(J q) {
     return out;
   }
   if (op == "migrate") {
-    int i = b[0], dst = b[1], step = i < dst ? 1 : -1;
+    if (!b.is_array() || b.size() != 2)
+      throw std::runtime_error("INVALID_MIGRATION");
+    auto get_major=[](const J &x)->int {
+      if (!x.is_number()) throw std::runtime_error("INVALID_MIGRATION");
+      double n=x.get<double>();
+      if(n!=1&&n!=2&&n!=3) throw std::runtime_error("INVALID_MIGRATION");
+      return int(n);
+    };
+    int i = get_major(b[0]), dst = get_major(b[1]), step = i < dst ? 1 : -1;
     const S fields[] = {"", "text", "value", "payload"};
+    if (!a.is_object() || a.size() != 1 || !a.contains(fields[i]) ||
+        !a[fields[i]].is_string())
+      throw std::runtime_error("INVALID_MIGRATION");
     for (; i != dst; i += step) {
       a = J{{fields[i + step], a.at(fields[i])}};
       out.push_back(a);
@@ -101,11 +116,33 @@ J core(J q) {
   }
   throw std::invalid_argument(op);
 }
+// JSON grammar validated by nlohmann; scan literal object keys before canonical hashing.
+J parse_unique(const S& raw){
+  std::vector<std::set<S>> stack;
+  auto cb=[&](int, J::parse_event_t event, J& parsed){
+    if(event==J::parse_event_t::object_start)stack.emplace_back();
+    else if(event==J::parse_event_t::object_end)stack.pop_back();
+    else if(event==J::parse_event_t::key){if(stack.empty()||!stack.back().insert(parsed.get<S>()).second)throw std::runtime_error("INVALID");}
+    return true;
+  };
+  return J::parse(raw,cb);
+}
+
 int main() {
 #ifdef _WIN32
   _setmode(_fileno(stdout), _O_BINARY);
 #endif
   S s;
-  while (getline(std::cin, s))
-    std::cout << core(J::parse(s)).dump() << '\n';
+  while (getline(std::cin, s)) {
+    try {
+      std::cout << core(parse_unique(s)).dump() << '\n';
+    } catch (const std::runtime_error &e) {
+      S msg = e.what();
+      if (msg != "INVALID_MIGRATION")
+        msg = "INVALID";
+      std::cout << J{{"ok", false}, {"error", msg}}.dump() << '\n';
+    } catch (...) {
+      std::cout << J{{"ok", false}, {"error", "INVALID"}}.dump() << '\n';
+    }
+  }
 }

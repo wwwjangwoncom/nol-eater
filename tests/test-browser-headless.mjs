@@ -1,10 +1,10 @@
 import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import http from 'node:http';import crypto from 'node:crypto';import {spawn,execFileSync} from 'node:child_process';import assert from 'node:assert/strict';
 const root=process.cwd(),assets=path.join(root,'docs','demo'),profile=fs.mkdtempSync(path.join(os.tmpdir(),'nol-demo-chrome-'));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let tamper=false;const ext=[];
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'};
-const server=http.createServer((req,res)=>{const file=req.url==='/'?'index.html':req.url.slice(1);if(!/^[a-zA-Z0-9_.-]+$/.test(file)){res.writeHead(404);return res.end()}if(tamper&&file==='registry.json'){res.writeHead(200,{'Content-Type':'application/json'});return res.end('{}')}const f=path.join(assets,file);if(!fs.existsSync(f)){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'text/plain','Cache-Control':'no-store'});res.end(fs.readFileSync(f))});
+const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json'};
+const server=http.createServer((req,res)=>{const pathname=(req.url||'/').split('?')[0];const file=pathname==='/'?'quick-arithmetic.html':pathname.slice(1);if(!/^[a-zA-Z0-9_.-]+$/.test(file)){res.writeHead(404);return res.end()}if(tamper&&file==='registry.json'){res.writeHead(200,{'Content-Type':'application/json'});return res.end('{}')}const f=path.join(assets,file);if(!fs.existsSync(f)){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'text/plain','Cache-Control':'no-store'});res.end(fs.readFileSync(f))});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';
-const chrome='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const chrome=process.env.NOL_CHROMIUM || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const proc=spawn(chrome,['--headless=new','--disable-background-networking','--disable-sync','--no-first-run','--no-default-browser-check','--disable-extensions','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{windowsHide:true,stdio:'ignore'});
 let ws,id=0;const pending=new Map(),exceptions=[];
 function call(method,params={}){return new Promise((resolve,reject)=>{const n=++id;pending.set(n,{resolve,reject});ws.send(JSON.stringify({id:n,method,params}))})}

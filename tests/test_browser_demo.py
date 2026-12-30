@@ -16,12 +16,12 @@ def cli(node,v):
     return json.loads(p.stdout)
 try:
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path=os.environ.get('NOL_CHROMIUM',p.chromium.executable_path),headless=True,args=['--no-sandbox'])
+        browser=p.chromium.launch(executable_path=os.environ.get('NOL_CHROMIUM',r'C:\Program Files\Google\Chrome\Application\chrome.exe' if os.name=='nt' else p.chromium.executable_path),headless=True,args=[])
         page=browser.new_page(viewport={"width":1365,"height":900})
         errors=[];external=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.on("request",lambda q:external.append(q.url) if not q.url.startswith(base) else None)
-        page.goto(base);page.locator("#run").wait_for()
+        page.goto(base+'quick-arithmetic.html');page.locator("#run").wait_for()
         page.wait_for_function("!document.querySelector('#run').disabled")
         count=0
         for node,v,answer in [('demo.double.v1',21,42),('demo.double.v1',-17,-34),('demo.add_one.v1',-17,-16),('demo.add_one.v1',1000000,1000001),('demo.double.v1',21,42)]:
@@ -39,7 +39,7 @@ try:
         assert not errors and not external,(errors,external)
         bad=browser.new_page()
         bad.route("**/registry.json",lambda r:r.fulfill(status=200,body='{"format":"nol-cli-registry/1","nodes":[]}'))
-        bad.goto(base);bad.wait_for_function("document.querySelector('#status').dataset.state==='error'");assert bad.locator("#run").is_disabled()
+        bad.goto(base+'quick-arithmetic.html');bad.wait_for_function("document.querySelector('#status').dataset.state==='error'");assert bad.locator("#run").is_disabled()
         browser.close()
         print(json.dumps({"status":"PASS","actual_browser_runs":count+1,"cli_parity_runs":count,"invalid_blocked":True,"tamper_blocked":True,"mobile_overflow":False,"external_requests":len(external),"page_errors":len(errors),"runtime_llm_calls":0}))
 finally:server.shutdown()

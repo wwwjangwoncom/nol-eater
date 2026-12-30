@@ -1,0 +1,18 @@
+{
+  "model": "gemini-helium-medium",
+  "surface": "Antigravity CLI subscribed model, tool-free prompt",
+  "status": "SUCCESS",
+  "duration_seconds": 35.9463254,
+  "num_turns": 1,
+  "provider_reported_usage": {
+    "input_tokens": 13499,
+    "output_tokens": 9311,
+    "thinking_tokens": 3627,
+    "cache_read_tokens": 0,
+    "total_tokens": 22810
+  },
+  "generated_source_sha256": "6c553e7493eaad3970205ffaf838cf03f31ebf3bdc8c6a845e1befa696af862a",
+  "applied_source_sha256": "4d5ee77b7363608dfbe861b3b43e70427d6c41380b4960a0eb4f4d4e796c26b3",
+  "scope": "public baseline c0539db wire protocol only; no private geometry source provided to model; Rust source applied with independent framing/bounds/collision/return/output review",
+  "runtime_llm_calls": 0
+}

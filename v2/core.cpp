@@ -3,6 +3,8 @@
 #include <bcrypt.h>
 #include <fcntl.h>
 #include <io.h>
+#include <cmath>
+#include <cstdint>
 #include <iostream>
 #include <regex>
 #include <set>
@@ -17,10 +19,61 @@ S sha(const S& s){
  check(BCryptHash(BCRYPT_SHA256_ALG_HANDLE,nullptr,0,(PUCHAR)s.data(),ULONG(s.size()),buf,32)==0);
  S out;for(auto c:buf){const char* h="0123456789abcdef";out+=h[c>>4];out+=h[c&15];}return out;
 }
+static constexpr int64_t MAX_SAFE_INT=9007199254740991LL;
+S canon_v1(const J& x){
+ if(x.is_null())return "null";
+ if(x.is_boolean())return x.get<bool>()?"true":"false";
+ if(x.is_number_unsigned()){
+  uint64_t u=x.get<uint64_t>();
+  check(u<=uint64_t(MAX_SAFE_INT));
+  return std::to_string(u);
+ }
+ if(x.is_number_integer()){
+  int64_t i=x.get<int64_t>();
+  check(i>=-MAX_SAFE_INT&&i<=MAX_SAFE_INT);
+  return std::to_string(i);
+ }
+ if(x.is_number_float()){
+  double d=x.get<double>();
+  check(std::isfinite(d)&&std::trunc(d)==d&&d>=-double(MAX_SAFE_INT)&&d<=double(MAX_SAFE_INT));
+  return std::to_string(int64_t(d));
+ }
+ if(x.is_string())return x.dump();
+ if(x.is_array()){
+  S out="[";
+  for(size_t i=0;i<x.size();++i){if(i)out+=",";out+=canon_v1(x[i]);}
+  return out+"]";
+ }
+ if(x.is_object()){
+  S out="{";bool first=true;
+  for(auto& [k,v]:x.items()){
+   if(!first)out+=",";first=false;
+   out+=J(k).dump()+":"+canon_v1(v);
+  }
+  return out+"}";
+ }
+ throw S("INVALID");
+}
+S eval_frame_v1(const S& val,const J& inputs){
+ check(inputs.is_array());
+ S buf="NOL-EVAL-SHA-FRAME-V1:";
+ buf+=std::to_string(val.size())+":"+val;
+ buf+=std::to_string(inputs.size())+":";
+ for(auto& v:inputs){
+  check(v.is_string());
+  S s=v.get<S>();
+  buf+=std::to_string(s.size())+":"+s;
+ }
+ return sha(buf);
+}
 J core(const J& q){
  S op=q.at("op");
  if(op=="init"){J rows=J::array();for(auto& [k,v]:q.at("files").items())rows.push_back({{"id","f"+sha(k).substr(0,16)},{"path",k},{"op","sha"},{"value",v},{"deps",J::array()}});return rows;}
- if(op=="lock")return sha(q.at("manifest").dump());
+ if(op=="canonical.v1"){check(q.contains("value"));S c=canon_v1(q.at("value"));return {{"canonical",c},{"sha256",sha(c)}};}
+ if(op=="lock"){
+  if(q.contains("canonical_version")){check(q.at("canonical_version")=="v1");return sha(canon_v1(q.at("manifest")));}
+  return sha(q.at("manifest").dump());
+ }
  if(op=="run"){auto& n=q.at("node");check(n.at("op")=="sha");return {{"id",n.at("id")},{"result",sha(n.at("value"))}};}
  if(op=="bench"){auto& a=q.at("after");check(q.at("before")==a,"DIVERGED");return {{"same",true},{"count",a.size()},{"digest",sha(a.dump())}};}
 
@@ -31,16 +84,49 @@ J core(const J& q){
   for(auto& n:q.at("nodes")){
    S k=n.at("id");check(!deps.count(k),"DUPLICATE");deps[k]=n.at("deps").get<std::set<S>>();
   }
-  for(auto& [k,ds]:deps)for(auto& d:ds)check(deps.count(d),"ORPHAN");
-  while(!deps.empty()){
-   std::set<S> ready;for(auto& [k,ds]:deps)if(ds.empty())ready.insert(k);
-   check(!ready.empty(),"CYCLE");layers.push_back(ready);
-   for(auto& k:ready)deps.erase(k);
-   for(auto& [k,ds]:deps)for(auto it=ds.begin();it!=ds.end();)if(ready.count(*it))it=ds.erase(it);else ++it;
+  size_t n_nodes=deps.size();
+  std::vector<S> ids;ids.reserve(n_nodes);
+  std::map<S,size_t> id_to_idx;
+  for(auto& [k,ds]:deps){id_to_idx[k]=ids.size();ids.push_back(k);}
+  std::vector<std::vector<size_t>> adj(n_nodes);
+  std::vector<size_t> indeg(n_nodes,0);
+  size_t i=0;
+  for(auto& [k,ds]:deps){
+   indeg[i]=ds.size();
+   for(auto& d:ds){
+    auto it=id_to_idx.find(d);
+    check(it!=id_to_idx.end(),"ORPHAN");
+    adj[it->second].push_back(i);
+   }
+   ++i;
   }
+  std::vector<size_t> ready;
+  for(size_t u=0;u<n_nodes;++u)if(indeg[u]==0)ready.push_back(u);
+  size_t visited=0;
+  while(!ready.empty()){
+   J layer=J::array();
+   for(size_t u:ready)layer.push_back(ids[u]);
+   layers.push_back(std::move(layer));
+   visited+=ready.size();
+   std::set<size_t> next_ready;
+   for(size_t u:ready)for(size_t v:adj[u])if(--indeg[v]==0)next_ready.insert(v);
+   ready.assign(next_ready.begin(),next_ready.end());
+  }
+  check(visited==n_nodes,"CYCLE");
   return layers;
  }
  if(op=="eval"){
+  if(q.contains("hash_version")){
+   check(q.at("hash_version").is_string()&&q.at("hash_version")=="framed-v1");
+   check(q.contains("value")&&q.at("value").is_string()&&q.contains("inputs")&&q.at("inputs").is_array());
+   for(auto& v:q.at("inputs"))check(v.is_string());
+   S kind=q.at("kind"),val=q.at("value");
+   check(kind!="fail","FAULT");check(kind=="sha"||kind=="join"||kind=="check");
+   if(kind=="check")check(q.at("inputs")==J::array({val}),"FAULT");
+   if(kind=="sha")return eval_frame_v1(val,q.at("inputs"));
+   S s=val;for(auto& v:q.at("inputs"))s+=v.get<S>();
+   return s;
+  }
   S kind=q.at("kind"),s=q.at("value");
   check(kind!="fail","FAULT");check(kind=="sha"||kind=="join"||kind=="check");
   if(kind=="check")check(q.at("inputs")==J::array({s}),"FAULT");
@@ -49,7 +135,13 @@ J core(const J& q){
  }
 
  if(op=="trace_localize"){for(auto& r:q.at("steps"))if(r.at("ok")!=true||r.at("expected")!=r.at("actual"))return r.at("id");return nullptr;}
- if(op=="cache_keys"){J keys=J::array();for(auto&r:q.at("rows"))keys.push_back(sha("v2.1:"+r.dump()));return keys;}
+ if(op=="cache_keys"){
+  if(q.contains("canonical_version")){
+   check(q.at("canonical_version")=="v1");
+   J keys=J::array();for(auto& r:q.at("rows"))keys.push_back(sha("v2.1:"+canon_v1(r)));return keys;
+  }
+  J keys=J::array();for(auto&r:q.at("rows"))keys.push_back(sha("v2.1:"+r.dump()));return keys;
+ }
  if(op=="prompt.codex_4lang_pack.v1"){
   auto join=[](const J& a,S sep){S s;for(auto&v:a){if(!s.empty())s+=sep;s+=v.get<S>();}return s;};
   S text="BASE "+q.at("base").get<S>()+"\nBRANCH "+q.at("branch").get<S>()+"\nPROTECT "+join(q.at("protected"),",")+"\n"+join(q.at("contracts"),"\n")+"\nPython JS Rust C++ 4/4 SHA-256 or HOLD\nPrivate Drive + verify download + Notion "+q.at("db").get<S>();
@@ -107,10 +199,35 @@ J core(const J& q){
 
  throw S("INVALID");
 }
+// JSON grammar validated by nlohmann; scan literal object keys before canonical hashing.
+bool exact_integer_token(S tok){
+ size_t ep=tok.find_first_of("eE");S mant=tok.substr(0,ep), exp=ep==S::npos?"0":tok.substr(ep+1);if(mant[0]=='-')mant.erase(0,1);
+ size_t dot=mant.find('.');S frac=dot==S::npos?"":mant.substr(dot+1), d=mant.substr(0,dot)+frac;
+ size_t a=d.find_first_not_of('0');if(a==S::npos)return true;d.erase(0,a);
+ long long e;try{e=std::stoll(exp);}catch(...){return false;}if(e< -1000000000LL||e>1000000000LL)return false;long long shift=e-(long long)frac.size();
+ if(shift<0){size_t n=(size_t)(-shift);if(n>d.size()||d.find_first_not_of('0',d.size()-n)!=S::npos)return false;d.resize(d.size()-n);}
+ else{if(shift>16||d.size()+(size_t)shift>16)return false;d.append((size_t)shift,'0');}
+ return d.size()<16||(d.size()==16&&d<="9007199254740991");
+}
+void check_exact_numbers(const S& raw){
+ for(size_t i=0;i<raw.size();){char c=raw[i];if(c=='"'){++i;while(i<raw.size()){char ch=raw[i++];if(ch=='\\'){++i;continue;}if(ch=='"')break;}}
+ else if(c=='-'||(c>='0'&&c<='9')){size_t a=i++;while(i<raw.size()&&S("0123456789.eE+-").find(raw[i])!=S::npos)++i;check(exact_integer_token(raw.substr(a,i-a)));}else ++i;}
+}
+J parse_unique(const S& raw){
+  std::vector<std::set<S>> stack;
+  auto cb=[&](int, J::parse_event_t event, J& parsed){
+    if(event==J::parse_event_t::object_start)stack.emplace_back();
+    else if(event==J::parse_event_t::object_end)stack.pop_back();
+    else if(event==J::parse_event_t::key){if(stack.empty()||!stack.back().insert(parsed.get<S>()).second)throw std::runtime_error("INVALID");}
+    return true;
+  };
+  J q=J::parse(raw,cb);if(q.is_object()&&(q.value("op",S())=="canonical.v1"||q.contains("canonical_version")))check_exact_numbers(raw);return q;
+}
+
 int main(){
  _setmode(_fileno(stdin),_O_BINARY);_setmode(_fileno(stdout),_O_BINARY);
  S line;while(std::getline(std::cin,line)){
- J r;try{r={{"ok",true},{"value",core(J::parse(line))}};}
+ J r;try{r={{"ok",true},{"value",core(parse_unique(line))}};}
  catch(const S& e){r={{"ok",false},{"error",e}};}catch(...){r={{"ok",false},{"error","INVALID"}};}
  std::cout<<r.dump()<<std::endl;
  }

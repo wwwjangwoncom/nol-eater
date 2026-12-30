@@ -1,15 +1,37 @@
 # NOL-EATER
 
-**Let AI click once too.**
+**Let AI click once too.** Build once, verify once, reuse.
 
-Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust & C++.
+### V3.2 release candidate — measured, not promised
+
+| Same-boundary synthetic workload | Before p50 | After p50 |
+|---|---:|---:|
+| Deep DAG plan + init (5K nodes × 5) | 1,184.22 ms | **7.46 ms** |
+| Warm leaf-only edit (10K nodes × 25) | 1.04 ms | **0.0065 ms** |
+| Native verified batch (1K records × 5) | 517.13 ms | **29.95 ms** |
+
+Verified Python batch is still slightly faster on this fixture (**26.73 ms**). [Raw measurements, methods and trade-offs](docs/benchmarks/v32/README.md). These are fixed-denominator local serial measurements, not universal speedups.
+
+**Try one node after cloning this candidate (Python 3; no login or API key):**
+
+```bash
+python -B nol.py run demo.add_one.v1 --input '{"version":"1.0.0","value":41}'
+```
+
+Expected: `42`, `extra_llm_calls: 0`, result SHA-256 `73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049`.
+
+[15-second demo GIF](docs/social/nol-eater-v3-teaser-15s.gif) · [60-second 1080p video](docs/social/nol-eater-v3-launch-60s-1080p.mp4) · [Live browser demo](https://wwwjangwoncom.github.io/nol-eater/demo/) (published version may differ from this candidate).
+
+From Algebra to Geometry. One node, one role. Connect to install; disconnect to uninstall.
 
 [![Release v2.0](https://img.shields.io/badge/release-v2.0--rc-0ea5e9)](#benchmarks--evidence)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
 [![4 Languages 72/72](https://img.shields.io/badge/4_languages-72%2F72_identical_SHA-f59e0b)](#4-language-parity)
 [![0 Runtime LLM](https://img.shields.io/badge/runtime_LLM-0_calls-82f5e8)](#30-second-quickstart)
 
-![NOL-EATER 15-second live demo](docs/social/nol-eater-v3-teaser-15s.gif)
+![NOL-EATER 15-second demo](docs/social/nol-eater-v3-teaser-15s.gif)
+
+Run the local graph repair demo without sign-in: `python -m http.server 8000 --directory docs --bind 127.0.0.1`, then open `http://127.0.0.1:8000/demo/`. This branch is a release candidate; historical audit proof remains HOLD when required private refs are unavailable.
 
 ---
 
@@ -41,7 +63,7 @@ python nol.py list
 
 | Metric | Measured Result | Scope |
 |---|---|---|
-| **End-to-End Speedup** | **22.91 s → 0.40 s (5,580% faster)** | [One briefing fixture](docs/benchmarks/t12-ab/README.md), 3 runs per side, 0 runtime LLM calls |
+| **End-to-End Speedup** | **22.91 s → 0.40 s (one historical fixture)** | [One briefing fixture](docs/benchmarks/t12-ab/README.md), 3 runs per side, 0 runtime LLM calls |
 | **4-Language Parity** | **72 / 72 identical SHA-256** | Python, Node.js, Rust, C++ (+ 5,000 fuzz cases, seed `120015`) |
 | **Batch Throughput** | **201 real jobs in 22.9 ms** | 135 nodes, 38 constellations, 100K-node Canvas LOD `0.348 ms` p95 |
 
@@ -85,7 +107,7 @@ codex mcp add nol -- python C:/tools/nol.pyz mcp serve
 
 ## GitHub Metadata & Star CTA
 
-> **About**: `Your agent rewrites the same code every run. NOL-EATER wires it once: 0.40 s, 0 LLM calls, same SHA-256 in Python, JS, Rust & C++.`
+> **About**: `Build once, verify once, reuse deterministic nodes.`
 >
 > **Topics (14)**: `ai-agents`, `ai-tools`, `deterministic`, `workflow-automation`, `node-editor`, `mcp`, `mcp-server`, `cli`, `python`, `rust`, `cpp`, `javascript`, `llm`, `developer-tools`
 

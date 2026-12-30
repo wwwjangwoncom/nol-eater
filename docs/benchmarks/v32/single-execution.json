@@ -1,0 +1,476 @@
+{
+  "source_commit": "1e33bfce31a98bd68a440869ba049e5d7759d852",
+  "baseline_commit": "efe37be186e6010648e173c7a1cedf0db937c4aa",
+  "scope": "actual legacy singular run, 5 repetitions, fixed N=1; separate warm API/cold CLI",
+  "summary": {
+    "v31_python_cold_cli": {
+      "p50_ms": 215.075,
+      "p95_ms": 226.3633,
+      "p99_ms": 226.3633,
+      "spread_ms": 15.615300000000019,
+      "min_ms": 210.748,
+      "max_ms": 226.3633
+    },
+    "v32_python_warm_public_api": {
+      "p50_ms": 13.8201,
+      "p95_ms": 14.6987,
+      "p99_ms": 14.6987,
+      "spread_ms": 2.3428000000000004,
+      "min_ms": 12.3559,
+      "max_ms": 14.6987
+    },
+    "v32_rust_warm_public_api": {
+      "p50_ms": 17.649,
+      "p95_ms": 18.4041,
+      "p99_ms": 18.4041,
+      "spread_ms": 1.4822999999999986,
+      "min_ms": 16.9218,
+      "max_ms": 18.4041
+    },
+    "v31_rust_warm_public_api": {
+      "p50_ms": 81.0477,
+      "p95_ms": 81.1552,
+      "p99_ms": 81.1552,
+      "spread_ms": 2.145399999999995,
+      "min_ms": 79.0098,
+      "max_ms": 81.1552
+    },
+    "v31_python_warm_public_api": {
+      "p50_ms": 80.0029,
+      "p95_ms": 80.3977,
+      "p99_ms": 80.3977,
+      "spread_ms": 3.7205000000000013,
+      "min_ms": 76.6772,
+      "max_ms": 80.3977
+    },
+    "v32_python_cold_cli": {
+      "p50_ms": 100.1466,
+      "p95_ms": 107.9743,
+      "p99_ms": 107.9743,
+      "spread_ms": 8.351500000000001,
+      "min_ms": 99.6228,
+      "max_ms": 107.9743
+    },
+    "v32_rust_cold_cli": {
+      "p50_ms": 207.5473,
+      "p95_ms": 219.4005,
+      "p99_ms": 219.4005,
+      "spread_ms": 22.733900000000006,
+      "min_ms": 196.6666,
+      "max_ms": 219.4005
+    },
+    "v31_rust_cold_cli": {
+      "p50_ms": 300.592,
+      "p95_ms": 324.556,
+      "p99_ms": 324.556,
+      "spread_ms": 32.698699999999974,
+      "min_ms": 291.8573,
+      "max_ms": 324.556
+    }
+  },
+  "runtime_llm_calls": 0,
+  "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540",
+  "limitations": "Actual legacy singular public API and CLI, N=1 independent repetitions; same input and SHA validation included in wall; cold process startup included. Not a batch or kernel speed claim.",
+  "rows": [
+    {
+      "version": "v31",
+      "backend": "python",
+      "kind": "warm_public_api",
+      "repeat": 0,
+      "n": 1,
+      "wall_ms": 80.3977,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "python",
+      "kind": "cold_cli",
+      "repeat": 0,
+      "n": 1,
+      "wall_ms": 226.3633,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "rust",
+      "kind": "warm_public_api",
+      "repeat": 0,
+      "n": 1,
+      "wall_ms": 81.1552,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "rust",
+      "kind": "cold_cli",
+      "repeat": 0,
+      "n": 1,
+      "wall_ms": 291.8573,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "python",
+      "kind": "warm_public_api",
+      "repeat": 0,
+      "n": 1,
+      "wall_ms": 14.6987,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "python",
+      "kind": "cold_cli",
+      "repeat": 0,
+      "n": 1,
+      "wall_ms": 107.9743,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "rust",
+      "kind": "warm_public_api",
+      "repeat": 0,
+      "n": 1,
+      "wall_ms": 18.1555,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "rust",
+      "kind": "cold_cli",
+      "repeat": 0,
+      "n": 1,
+      "wall_ms": 219.4005,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "python",
+      "kind": "warm_public_api",
+      "repeat": 1,
+      "n": 1,
+      "wall_ms": 13.8626,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "python",
+      "kind": "cold_cli",
+      "repeat": 1,
+      "n": 1,
+      "wall_ms": 100.4683,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "rust",
+      "kind": "warm_public_api",
+      "repeat": 1,
+      "n": 1,
+      "wall_ms": 17.4576,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "rust",
+      "kind": "cold_cli",
+      "repeat": 1,
+      "n": 1,
+      "wall_ms": 215.7678,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "python",
+      "kind": "warm_public_api",
+      "repeat": 1,
+      "n": 1,
+      "wall_ms": 80.3955,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "python",
+      "kind": "cold_cli",
+      "repeat": 1,
+      "n": 1,
+      "wall_ms": 216.5986,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "rust",
+      "kind": "warm_public_api",
+      "repeat": 1,
+      "n": 1,
+      "wall_ms": 81.0477,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "rust",
+      "kind": "cold_cli",
+      "repeat": 1,
+      "n": 1,
+      "wall_ms": 300.592,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "python",
+      "kind": "warm_public_api",
+      "repeat": 2,
+      "n": 1,
+      "wall_ms": 80.0029,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "python",
+      "kind": "cold_cli",
+      "repeat": 2,
+      "n": 1,
+      "wall_ms": 210.748,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "rust",
+      "kind": "warm_public_api",
+      "repeat": 2,
+      "n": 1,
+      "wall_ms": 80.0447,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "rust",
+      "kind": "cold_cli",
+      "repeat": 2,
+      "n": 1,
+      "wall_ms": 324.556,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "python",
+      "kind": "warm_public_api",
+      "repeat": 2,
+      "n": 1,
+      "wall_ms": 13.5057,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "python",
+      "kind": "cold_cli",
+      "repeat": 2,
+      "n": 1,
+      "wall_ms": 100.1466,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "rust",
+      "kind": "warm_public_api",
+      "repeat": 2,
+      "n": 1,
+      "wall_ms": 18.4041,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "rust",
+      "kind": "cold_cli",
+      "repeat": 2,
+      "n": 1,
+      "wall_ms": 207.5473,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "python",
+      "kind": "warm_public_api",
+      "repeat": 3,
+      "n": 1,
+      "wall_ms": 12.3559,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "python",
+      "kind": "cold_cli",
+      "repeat": 3,
+      "n": 1,
+      "wall_ms": 99.6228,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "rust",
+      "kind": "warm_public_api",
+      "repeat": 3,
+      "n": 1,
+      "wall_ms": 16.9218,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "rust",
+      "kind": "cold_cli",
+      "repeat": 3,
+      "n": 1,
+      "wall_ms": 196.6666,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "python",
+      "kind": "warm_public_api",
+      "repeat": 3,
+      "n": 1,
+      "wall_ms": 78.9296,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "python",
+      "kind": "cold_cli",
+      "repeat": 3,
+      "n": 1,
+      "wall_ms": 215.075,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "rust",
+      "kind": "warm_public_api",
+      "repeat": 3,
+      "n": 1,
+      "wall_ms": 79.0098,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "rust",
+      "kind": "cold_cli",
+      "repeat": 3,
+      "n": 1,
+      "wall_ms": 323.5438,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "python",
+      "kind": "warm_public_api",
+      "repeat": 4,
+      "n": 1,
+      "wall_ms": 76.6772,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "python",
+      "kind": "cold_cli",
+      "repeat": 4,
+      "n": 1,
+      "wall_ms": 212.7849,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "rust",
+      "kind": "warm_public_api",
+      "repeat": 4,
+      "n": 1,
+      "wall_ms": 81.079,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v31",
+      "backend": "rust",
+      "kind": "cold_cli",
+      "repeat": 4,
+      "n": 1,
+      "wall_ms": 296.8922,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "python",
+      "kind": "warm_public_api",
+      "repeat": 4,
+      "n": 1,
+      "wall_ms": 13.8201,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "python",
+      "kind": "cold_cli",
+      "repeat": 4,
+      "n": 1,
+      "wall_ms": 99.6363,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "rust",
+      "kind": "warm_public_api",
+      "repeat": 4,
+      "n": 1,
+      "wall_ms": 17.649,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    },
+    {
+      "version": "v32",
+      "backend": "rust",
+      "kind": "cold_cli",
+      "repeat": 4,
+      "n": 1,
+      "wall_ms": 204.9363,
+      "sha256": "263638a803070962edc72ea116a8e7d322180ee9f7be429535f28c4d709bbe32",
+      "result_sha256": "c8f1ccb838390e9232705cc037b50caddad1d42b7ac4e8aa58d4197f58a4a540"
+    }
+  ]
+}

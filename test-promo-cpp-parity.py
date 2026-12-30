@@ -1,15 +1,17 @@
 """Run existing independent promo regression cases against actual compiled C++ as well."""
 import contextlib,io,json,os,runpy,subprocess,sys
 from pathlib import Path
-binary=Path(sys.argv[1]).resolve()
 root=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else Path(__file__).resolve().parent
+sys.path.insert(0,str(root/"src/tests"))
+from native_test_support import json_input,pinned_cpp_binary
+binary=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else pinned_cpp_binary(root)
 real=subprocess.run;count=0;pos=0;neg=0;hashes=[];mismatch=[]
 def compare(args,*a,**kw):
  global count,pos,neg
  p=real(args,*a,**kw)
  if not isinstance(args,list) or len(args)<6 or args[2]!="run" or args[3]!="promo.idea_capture.v1" or args[1]!="nol.py":return p
- d=args[args.index("--input")+1]
- q=real([str(binary),"promo.idea_capture.v1"],input=d,capture_output=True,text=True,timeout=20,env={"PATH":""})
+ d=json_input(args,kw)
+ q=real([str(binary),"promo.idea_capture.v1"],input=d,capture_output=True,text=True,encoding="utf-8",timeout=20,env={**os.environ,"PATH":""})
  oracle=json.loads(p.stdout);native=json.loads(q.stdout)
  ok=p.returncode==q.returncode
  if p.returncode==0:

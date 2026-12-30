@@ -9,11 +9,12 @@ import os
 import struct
 import subprocess
 import time
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PIN = "112e52ef5c3460e43a02f9cc2f2f3009973c15fcf4a1f00a91d5892c6b674c87"
-CORE_PIN = "7ffe6a9d13cdcea162cd869b74b16a1c599dadbb62452526bea87c054f22b679"
+CORE_PIN = "01cb84d3fa8fdbbe5f952bf4082734c38bc44f1f66660b239a1389284cd4b32d"
 UNIVERSE = "NOL-EATER CLI verified examples"
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
@@ -26,6 +27,9 @@ CPP_AUTOMATION_PIN = "bb5c3d353c123085ebab3af0d329a25a2acb2094e74761eb2614e8eb9b
 RUST_AUTOMATION_FILE = ROOT / "src/cli/automation_native_rust.py"
 RUST_AUTOMATION_PIN = "fc4be59e46f979dc1e6aa3db1596de432019ec41e23e65c362159cc98681dc43"
 AUTOMATION_PINS = {
+    "patec_3way.py": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+    "patec_v31_stage_nodes.py": "37808a30228747e56b5e6e5e62463743736e5659a4bc2aa9a20e4874d2958e10",
+    "patec_v32_stage_nodes.py": "f3e34a1bacd437f1afac8fc1eab38392d518832cb452a5cad87adaa2ed98083e",
     "lod_media_nodes.py": "bb6568bb9f2fbd5b147a52a919be144eebfca319b3b469a20905939d67ced7fe",
     "agent_assignment_coverage.py": "e8393e21246b093594b5c4680f15f916484acea4e3a1467abd4addc7c08eeb05",
     "universe_resource_index.py": "e23bd85102f180533015f3e2beeca9d295308599bf5111348afbacb0b39c81e0",
@@ -97,7 +101,9 @@ def automation_registry():
 
 def describe_automation(node_id,entry):
     module,pin=entry
-    return {**module.describe(node_id),"id":node_id,"source_sha256":pin,"backend":"python-automation","extra_llm_calls":0}
+    info={**module.describe(node_id),"id":node_id,"source_sha256":pin,"backend":"python-automation","extra_llm_calls":0}
+    if node_id in PATEC_NATIVE_IDS:info["supported_backends"]=["python","rust","native-auto"]
+    return info
 
 def bounded_automation_input(data):
     stack=[(data,0)];count=0
@@ -269,10 +275,272 @@ def run_cpp_automation(node_id,data):
     except module.CppAutomationError as exc:
         fail(exc.code,str(exc))
 
-def run(node_id, data, backend="python"):
-    if backend not in ("python", "rust", "cpp"):
+PATEC_NATIVE_ADAPTER_PIN="b450b8cafa988102c1b0a1781b0e1daf087892645b3de5296924eea2eeeef1c5"
+PATEC_NATIVE_LOCK_PIN="081d795440e4505eb1b0a8551e255cd09a846d032e6be71348e5602e19988e72"
+PATEC_NATIVE_IDS={"p_bench.patec_3way.v1",*(f"p_bench.{x}_extract.v1" for x in ("lead","notice","mail","quote"))}
+def run_patec_native(node_id,data,entry,backend):
+    adapter,_=_load_patec_adapter()
+    start=time.perf_counter()
+    ref,pin=entry
+    try:
+        value,receipt=adapter.run(node_id,data,pin,PATEC_NATIVE_LOCK_PIN,backend)
+    except adapter.NativeIntegrity as exc:fail("INTEGRITY",str(exc))
+    except adapter.NativeUnavailable as exc:
+        if backend!="native-auto":fail("EXECUTION",str(exc))
+        try:value=ref.run(node_id,data)
+        except (ValueError,TypeError,OverflowError,KeyError):fail("SCHEMA","Invalid PATEC input")
+        receipt={"requested_backend":backend,"actual_backend":"python-automation","fallback_reason":str(exc),"reference_source_sha256":pin}
+    except (ValueError,TypeError,OverflowError,KeyError):fail("SCHEMA","Invalid PATEC input")
+    receipt["requested_backend"]=backend
+    canonical=json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False)
+    return dict(node_id=node_id,result={"type":"object","value":value},result_sha256=sha(canonical),duration_ms=round((time.perf_counter()-start)*1000,3),backend=receipt["actual_backend"],native_receipt=receipt,extra_llm_calls=0)
+
+PATEC_BATCH_MAX = 10000
+_patec_adapter_gate = threading.Lock()
+
+def _snapshot_raw_pins(pin_map):
+    snap = []
+    sources = {}
+    for path_obj, expected_lf_sha in sorted(pin_map.items(), key=lambda kv: str(kv[0])):
+        if path_obj.is_symlink() or not path_obj.is_file():
+            fail("INTEGRITY", "Cannot read pinned automation source")
+        try:
+            raw = path_obj.read_bytes()
+            text = raw.decode("utf-8").replace("\r\n", "\n")
+        except (OSError, UnicodeError):
+            fail("INTEGRITY", "Cannot read pinned automation source")
+        if sha(text) != expected_lf_sha:
+            fail("INTEGRITY", "Automation source SHA-256 mismatch")
+        snap.append((path_obj, hashlib.sha256(raw).hexdigest(), len(raw)))
+        sources[path_obj] = text
+    return tuple(snap), sources
+
+def _recheck_raw_pins(snapshot):
+    for path_obj, expected_raw_sha, expected_size in snapshot:
+        if path_obj.is_symlink() or not path_obj.is_file():
+            fail("INTEGRITY", "Pinned automation source unavailable after batch")
+        try:
+            raw = path_obj.read_bytes()
+        except OSError:
+            fail("INTEGRITY", "Pinned automation source unreadable after batch")
+        if len(raw) != expected_size or hashlib.sha256(raw).hexdigest() != expected_raw_sha:
+            fail("INTEGRITY", "Pinned automation source changed during batch")
+
+def _load_patec_adapter(verified_source=None):
+    import types
+    file = ROOT / "src/cli/patec_native_dispatch.py"
+    if verified_source is None:
+        try:
+            if file.is_symlink() or not file.is_file():
+                fail("INTEGRITY", "Native adapter path is not trusted")
+            verified_source = file.read_bytes().decode("utf8").replace("\r\n", "\n")
+        except (OSError, UnicodeError):
+            fail("INTEGRITY", "Cannot read pinned PATEC adapter")
+    source = verified_source
+    source_pin = sha(source)
+    if source_pin != PATEC_NATIVE_ADAPTER_PIN:
+        fail("INTEGRITY", "Native adapter SHA mismatch")
+    global _patec_adapter, _patec_adapter_pin
+    with _patec_adapter_gate:
+        if "_patec_adapter" not in globals() or _patec_adapter_pin != source_pin:
+            old=globals().get("_patec_adapter")
+            if old is not None: old.close()
+            module=types.ModuleType("nol_patec_native")
+            module.__file__=str(file)
+            exec(compile(source,str(file),"exec"),module.__dict__)
+            _patec_adapter=module
+            _patec_adapter_pin=source_pin
+        return _patec_adapter,file
+
+
+def _validate_patec_batch_items(node_id, items):
+    if not isinstance(items, list) or not (1 <= len(items) <= PATEC_BATCH_MAX):
+        fail("SCHEMA", "PATEC batch input must be a nonempty list of at most 10000 items")
+    req_keys = {"task", "text"} if node_id == "p_bench.patec_3way.v1" else {"text"}
+    for item in items:
+        bounded_automation_input(item)
+        if not isinstance(item, dict) or set(item) != req_keys:
+            fail("SCHEMA", "Invalid PATEC batch item schema")
+
+def _load_patec_ref(sources, tracked):
+    import types
+    ref_file = ROOT / "src/cli/patec_3way.py"
+    pin = tracked[ref_file]
+    ref = types.ModuleType("nol_patec_standalone_reference")
+    ref.__file__ = str(ref_file)
+    exec(compile(sources[ref_file], str(ref_file), "exec"), ref.__dict__)
+    if set(ref.IDS) != PATEC_NATIVE_IDS or len(ref.IDS) != len(PATEC_NATIVE_IDS):
+        fail("INTEGRITY", "PATEC node snapshot identity mismatch")
+    return ref, pin
+
+def _normalize_patec_single_input(node_id, data):
+    # All non-string task/text values have the same deterministic HOLD contract.
+    # Bounded validation has already checked every original nested value.
+    req_keys = {"task", "text"} if node_id == "p_bench.patec_3way.v1" else {"text"}
+    if not isinstance(data, dict) or set(data) != req_keys:
+        fail("SCHEMA", "Invalid bounded automation input")
+    return {k: str(data[k]) if isinstance(data[k],str) else None for k in req_keys}
+
+def _patec_single_envelope(node_id, value, actual_backend, start, receipt=None):
+    canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    env = dict(
+        node_id=node_id,
+        result={"type": "object", "value": value},
+        result_sha256=sha(canonical),
+        duration_ms=round((time.perf_counter() - start) * 1000, 3),
+        backend=actual_backend,
+        extra_llm_calls=0,
+    )
+    if receipt is not None:
+        clean_receipt = {k: v for k, v in receipt.items() if k != "batch_size"}
+        env["native_receipt"] = clean_receipt
+    return env
+
+def run_patec_single(node_id, data, backend):
+    # Public five-ID PATEC single-record fast path for ('python', 'rust', 'native-auto').
+    # Leaves 'cpp' untouched on the legacy automation_registry() path.
+    start = time.perf_counter()
+    bounded_automation_input(data)
+    norm_data = _normalize_patec_single_input(node_id, data)
+    tracked = {ROOT / "src" / "cli" / name: pin for name, pin in AUTOMATION_PINS.items()}
+    if backend != "python":
+        tracked[ROOT / "src/cli/patec_native_dispatch.py"] = PATEC_NATIVE_ADAPTER_PIN
+    snap, sources = _snapshot_raw_pins(tracked)
+    ref, pin = _load_patec_ref(sources, tracked)
+
+    if backend == "python":
+        try:
+            value = ref.run(node_id, norm_data)
+            env = _patec_single_envelope(node_id, value, "python-automation", start, receipt=None)
+        except (ValueError, TypeError, OverflowError, RecursionError, KeyError):
+            fail("SCHEMA", "Invalid bounded automation input")
+        _recheck_raw_pins(snap)
+        env["duration_ms"] = round((time.perf_counter() - start) * 1000, 3)
+        return env
+
+    # backend in ('rust', 'native-auto'): load fresh verified adapter bytes (no unverified cached module)
+    # Note: execute adapter directly from verified `sources` bytes into an isolated module instance
+    # or verify _load_patec_adapter against `sources` while guaranteeing exact verified bytes.
+    adapter, _ = _load_patec_adapter(sources[ROOT / "src/cli/patec_native_dispatch.py"])
+    try:
+        native_snap = adapter.snapshot_native_pins(pin, PATEC_NATIVE_LOCK_PIN)
+        try:
+            # Keep the same verified native engine context through output
+            # hashing and final raw-pin checks, including its private DLL.
+            with adapter.VerifiedNativeBatch(node_id,pin,PATEC_NATIVE_LOCK_PIN,backend) as batch:
+                values,receipt=batch.run_batch([norm_data])
+                receipt["requested_backend"]=backend
+                env=_patec_single_envelope(node_id,values[0],receipt["actual_backend"],start,receipt=receipt)
+                batch._recheck_snapshot()
+                _recheck_raw_pins(snap)
+                adapter.recheck_native_pins(native_snap)
+                env["duration_ms"]=round((time.perf_counter()-start)*1000,3)
+                return env
+        except adapter.NativeUnavailable as exc:
+            if backend != "native-auto":
+                fail("EXECUTION", str(exc))
+            try:
+                value = ref.run(node_id, norm_data)
+            except (ValueError, TypeError, OverflowError, RecursionError, KeyError):
+                fail("SCHEMA", "Invalid PATEC input")
+            receipt = {
+                "requested_backend": backend,
+                "actual_backend": "python-automation",
+                "fallback_reason": str(exc),
+                "reference_source_sha256": pin,
+            }
+            env = _patec_single_envelope(node_id, value, receipt["actual_backend"], start, receipt=receipt)
+            _recheck_raw_pins(snap)
+            adapter.recheck_native_pins(native_snap)
+            env["duration_ms"] = round((time.perf_counter() - start) * 1000, 3)
+            return env
+    except adapter.NativeIntegrity as exc:
+        fail("INTEGRITY", str(exc))
+    except (ValueError, TypeError, OverflowError, KeyError):
+        fail("SCHEMA", "Invalid PATEC input")
+
+def _patec_batch_envelope(node_id, values, receipt, start):
+    rows = []
+    aggregate = hashlib.sha256()
+    for value in values:
+        canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        raw = canonical.encode("utf8")
+        result_sha = hashlib.sha256(raw).hexdigest()
+        aggregate.update(raw + b"\n")
+        rows.append({"result": {"type": "object", "value": value}, "result_sha256": result_sha})
+    return dict(node_id=node_id, rows=rows, count=len(rows), result_sha256=aggregate.hexdigest(),
+                duration_ms=round((time.perf_counter()-start)*1000,3), backend=receipt["actual_backend"],
+                native_receipt=receipt, extra_llm_calls=0)
+
+def run_patec_batch(node_id, items, backend=None):
+    start = time.perf_counter()
+    if backend is None:
+        backend = "native-auto" if node_id == "p_bench.patec_3way.v1" else "python"
+    if backend not in ("python", "rust", "native-auto"):
+        fail("UNSUPPORTED", "Unknown backend")
+    if node_id not in PATEC_NATIVE_IDS:
+        fail("UNSUPPORTED", "Batch mode only supports PATEC nodes")
+    _validate_patec_batch_items(node_id,items)
+    try:
+        raw = json.dumps(items, ensure_ascii=False, separators=(",",":"), allow_nan=False)
+        if len(raw.encode("utf8","backslashreplace")) > 2_000_000:
+            fail("SCHEMA","Batch input too large")
+        items = json.loads(raw)
+    except (ValueError, TypeError, OverflowError, RecursionError, RuntimeError):
+        fail("SCHEMA","Invalid PATEC batch input")
+    _validate_patec_batch_items(node_id,items)
+    tracked = {ROOT / "src" / "cli" / name: pin for name,pin in AUTOMATION_PINS.items()}
+    if backend != "python":
+        tracked[ROOT / "src/cli/patec_native_dispatch.py"] = PATEC_NATIVE_ADAPTER_PIN
+    snap,sources = _snapshot_raw_pins(tracked)
+    # Verify all pins but execute only the exact standalone PATEC source.
+    ref,pin=_load_patec_ref(sources,tracked)
+    def python_values():
+        try:
+            return [ref.run(node_id,item) for item in items]
+        except (ValueError,TypeError,OverflowError,RecursionError,KeyError):
+            fail("SCHEMA","Invalid PATEC batch input")
+    if backend == "python":
+        values=python_values()
+        receipt={"requested_backend":backend,"actual_backend":"python-automation",
+                 "fallback_reason":None,"reference_source_sha256":pin,"batch_size":len(items)}
+        envelope=_patec_batch_envelope(node_id,values,receipt,start)
+        _recheck_raw_pins(snap)
+        envelope["duration_ms"]=round((time.perf_counter()-start)*1000,3)
+        return envelope
+    adapter,_ = _load_patec_adapter(sources[ROOT/"src/cli/patec_native_dispatch.py"])
+    try:
+        native_snap=adapter.snapshot_native_pins(pin,PATEC_NATIVE_LOCK_PIN)
+        try:
+            with adapter.VerifiedNativeBatch(node_id,pin,PATEC_NATIVE_LOCK_PIN,backend) as batch:
+                values,receipt=batch.run_batch(items)
+                envelope=_patec_batch_envelope(node_id,values,receipt,start)
+                batch._recheck_snapshot()
+                _recheck_raw_pins(snap)
+                adapter.recheck_native_pins(native_snap)
+                envelope["duration_ms"]=round((time.perf_counter()-start)*1000,3)
+                return envelope
+        except adapter.NativeUnavailable as exc:
+            if backend != "native-auto": fail("EXECUTION",str(exc))
+            values=python_values()
+            receipt={"requested_backend":backend,"actual_backend":"python-automation",
+                     "fallback_reason":str(exc),"reference_source_sha256":pin,"batch_size":len(items)}
+            envelope=_patec_batch_envelope(node_id,values,receipt,start)
+            _recheck_raw_pins(snap)
+            adapter.recheck_native_pins(native_snap)
+            envelope["duration_ms"]=round((time.perf_counter()-start)*1000,3)
+            return envelope
+    except adapter.NativeIntegrity as exc: fail("INTEGRITY",str(exc))
+    except (ValueError,TypeError,OverflowError,KeyError): fail("SCHEMA","Invalid PATEC batch input")
+
+
+def run(node_id, data, backend=None):
+    if backend is None:backend="native-auto" if node_id=="p_bench.patec_3way.v1" else "python"
+    if backend not in ("python", "rust", "cpp","native-auto"):
         fail("UNSUPPORTED", "Unknown backend")
     if not node_id.startswith("demo."):
+        if node_id in PATEC_NATIVE_IDS and backend in ("python","rust","native-auto"):
+            return run_patec_single(node_id,data,backend)
         automation=automation_registry()
         if node_id in automation:
             bounded_automation_input(data)
@@ -299,6 +567,7 @@ def run(node_id, data, backend="python"):
         canonical=json.dumps(result,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False)
         return dict(node_id=node_id,result={"type":"object","value":result},result_sha256=sha(canonical),
                     duration_ms=round((time.perf_counter()-start)*1000,3),backend="python-qa",extra_llm_calls=0)
+    if backend=="native-auto":fail("UNSUPPORTED","native-auto only supports PATEC nodes")
     node = get(node_id)
     if not isinstance(data, dict):
         fail("SCHEMA", "Input must be an object")
@@ -423,11 +692,20 @@ def main(args):
         return qa.describe(args[1])
     if len(args)==3 and args[0] in ("resolve","preflight") and args[1]=="--workflow":
         return workflow_resolve(parse_json(args[2]))
+    if len(args) in (4,6) and args[0]=="run-batch" and args[2]=="--input":
+        if len(args)==6 and args[4]!="--backend": fail("USAGE","Batch accepts only --backend")
+        backend=args[5] if len(args)==6 else None
+        try:
+            raw=sys.stdin.buffer.read(2_000_001) if args[3]=="-" else args[3].encode("utf8","strict")
+            if len(raw)>2_000_000: fail("JSON","Input too large")
+            data=parse_json(raw.decode("utf8","strict"))
+        except UnicodeError: fail("JSON","Input must be valid UTF-8 JSON")
+        return run_patec_batch(args[1],data,backend)
     if len(args) in (4,6,8) and args[0]=="run" and args[2]=="--input":
         extras=args[4:]
         if len(set(extras[::2]))==len(extras[::2]) and set(extras[::2])<={"--workflow","--backend"}:
             opts=dict(zip(extras[::2],extras[1::2]))
-            backend=opts.get("--backend","python")
+            backend=opts.get("--backend","native-auto" if args[1]=="p_bench.patec_3way.v1" else "python")
             if args[3]=="-":
                 try:
                     raw=sys.stdin.buffer.read(2_000_001)
@@ -438,7 +716,7 @@ def main(args):
             if "--workflow" in opts:
                 return run_with_workflow(args[1],data,backend,parse_json(opts["--workflow"]))
             return run(args[1],data,backend)
-    fail("USAGE", "Usage: nol list | nol inspect <node-id> | nol preflight --workflow <json> | nol run <node-id|auto> --input <json> [--backend python|rust|cpp] [--workflow <json>]")
+    fail("USAGE", "Usage: nol list | nol inspect <node-id> | nol preflight --workflow <json> | nol run-batch <p_bench node-id> --input <json-array> [--backend python|rust|native-auto] | nol run <node-id|auto> --input <json> [--backend python|rust|cpp|native-auto] [--workflow <json>]")
 
 
 def room_invocation(args):
