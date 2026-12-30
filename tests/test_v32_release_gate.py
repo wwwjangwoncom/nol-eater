@@ -85,8 +85,15 @@ class Generate(GateCase):
     def test_pass_only_when_everything_established(self):
         (self.root / v.RIGHTS_FILE).unlink()
         self.commit("withhold private source", v.RIGHTS_FILE)
-        res = self.gen(self.make_policy(refs=(self.base[:7],)))
+        public_policy = self.make_policy(refs=())
+        res = self.gen(public_policy)
         self.assertEqual((res["verdict"], res["hold_reasons"]), ("PASS", []))
+        self.assertEqual(v.verify(self.root, self.receipt(res), res["receipt_sha256"], public_policy)["verdict"], "PASS")
+        # Same bytes must never certify the broader strict historical policy.
+        with self.assertRaisesRegex(v.GateError, "LEGACY_REF_SET_MISMATCH"):
+            v.verify(self.root, self.receipt(res), res["receipt_sha256"], self.make_policy(refs=(self.base[:7],)))
+        shutil.rmtree(self.root / "ev")
+        self.assertEqual(self.gen(self.make_policy(refs=(self.base[:7],)), ev="ev")["verdict"], "PASS")
 
     def test_claim_marker_cannot_grant_redistribution(self):
         (self.root / v.RIGHTS_FILE).write_text("Redistribution-Rights: CONFIRMED by owner")
@@ -269,12 +276,12 @@ class RealPolicy(unittest.TestCase):
         self.assertTrue(all(g.os == ("windows",) for g in p.gates if g.id in ("v3-p15", "v2-p15", "v3-p20")))
 
     def _assert_workflow_scope(self, doc):
-        # YAML 1.1 maps the unquoted key on to True. Push is authorized only
-        # for the designated public-candidate branch; no main, wildcards or tags.
+        # YAML 1.1 maps the unquoted key on to True. Push is restricted to
+        # the designated public-candidate branch and main; no wildcards or tags.
         self.assertEqual(doc[True], {
             "workflow_dispatch": None,
             "pull_request": None,
-            "push": {"branches": ["feat/v3.2-ci-repair"]},
+            "push": {"branches": ["feat/v3.2-ci-repair", "main"]},
         })
         self.assertEqual(doc["permissions"], {"contents": "read"})
         for job in doc["jobs"].values():
@@ -307,9 +314,40 @@ class RealPolicy(unittest.TestCase):
         smoke = next(step["run"] for step in linux if step.get("name","").startswith("Build and smoke-test"))
         self.assertIn("-e NOL_AUDIT_ROOT=/tmp/nol-v3-smoke", smoke)
         for job in doc["jobs"].values():
-            gate = next(step for step in job["steps"] if step.get("name","").startswith("Exact candidate receipt"))
-            self.assertEqual(gate["run"],"python tools/v32_release_gate.py generate --evidence-dir verification/v32-ci")
+            gate = next(step for step in job["steps"] if step.get("name","").startswith("Public current-candidate receipt"))
+            self.assertEqual(gate["run"],"python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci")
             self.assertNotIn("continue-on-error", gate)
+        from tools import v32_public_ci as public
+        for os_name, expected_count in (("windows", 7), ("linux", 5)):
+            policy = public.public_policy(os_name)
+            self.assertEqual(policy.legacy_refs, ())
+            self.assertEqual(len(policy.gates), expected_count)
+            self.assertEqual(policy.gates, tuple(g for g in v.POLICY.gates
+                if not g.ref and (not g.os or os_name in g.os)))
+            self.assertIn("v32-unit", [g.id for g in policy.gates])
+            self.assertEqual(policy.pins, v.POLICY.pins)
+            self.assertEqual(policy.protected, v.POLICY.protected)
+        with self.assertRaisesRegex(v.GateError, "UNSUPPORTED_PUBLIC_RUNNER"):
+            public.public_policy("unsupported")
+        for bad_status in ("FAIL", "ERROR", "SKIPPED_OS", "SKIPPED_LEGACY_REF"):
+            with self.assertRaisesRegex(v.GateError, "PUBLIC_GATE_NOT_PASS"):
+                public.assert_public_pass({"gates": [{"status": bad_status}]}, {"verdict": "PASS"})
+        with self.assertRaisesRegex(v.GateError, "PUBLIC_GATE_NOT_PASS"):
+            public.assert_public_pass({"gates": [{"status": "PASS"}]}, {"verdict": "HOLD"})
+        public.assert_public_pass({"gates": [{"status": "PASS"}]}, {"verdict": "PASS"})
+        import yaml
+        historical = (ROOT / ".github/workflows/historical-audit.yml").read_text(encoding="utf-8")
+        for banned in ("continue-on-error", "secrets.", "pull_request_target"):
+            self.assertNotIn(banned, historical)
+        audit = yaml.safe_load(historical)
+        self.assertEqual(audit[True], {"workflow_dispatch": None})
+        self.assertEqual(audit["permissions"], {"contents": "read"})
+        self.assertEqual(list(audit["jobs"]), ["verify"])
+        audit_steps = audit["jobs"]["verify"]["steps"]
+        self.assertEqual(audit_steps[0]["with"]["persist-credentials"], False)
+        audit_gate = next(step for step in audit_steps if step.get("name","").startswith("Exact candidate receipt"))
+        self.assertEqual(audit_gate["run"], "python tools/v32_release_gate.py generate --evidence-dir verification/v32-ci")
+        self.assertNotIn("continue-on-error", audit_gate)
 
 
     def test_workflow_scope_rejects_unapproved_triggers_and_write(self):
@@ -318,7 +356,7 @@ class RealPolicy(unittest.TestCase):
         changes = {
             "wildcard": lambda d: d[True]["push"].update(branches=["*"]),
             "tag": lambda d: d[True]["push"].update(tags=["v*"]),
-            "main": lambda d: d[True]["push"].update(branches=["feat/v3.2-ci-repair", "main"]),
+            "main only": lambda d: d[True]["push"].update(branches=["main"]),
             "extra branch": lambda d: d[True]["push"].update(branches=["feat/v3.2-ci-repair", "feat/other"]),
             "extra trigger": lambda d: d[True].update(schedule=[{"cron": "* * * * *"}]),
             "global write": lambda d: d.update(permissions={"contents": "write"}),
