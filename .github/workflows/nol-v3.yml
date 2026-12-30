@@ -1,11 +1,11 @@
-# Local candidate: hosted runs and Docker build have not yet been observed.
+# Isolated CI repair: report the hosted receipt verdict without weakening HOLD.
 # Linux runs the portable migration gate; v2 CNG and historical refs remain explicit HOLD.
 name: nol-v3
 on:
   workflow_dispatch:
   pull_request:
   push:
-    branches: ["feat/v3.2-public"]
+    branches: ["feat/v3.2-ci-repair"]
 permissions:
   contents: read
 jobs:
@@ -53,6 +53,7 @@ jobs:
         run: |
           if compgen -G "verification/v32-ci/*/receipt.json" > /dev/null; then
             sha256sum verification/v32-ci/*/receipt.json | tee -a "$GITHUB_STEP_SUMMARY"
+            python -c 'import glob,json; p=glob.glob("verification/v32-ci/*/receipt.json"); assert len(p)==1; r=json.load(open(p[0],encoding="utf-8")); print("Exact release verdict:",r["verdict"]); print("Candidate gates:",", ".join(g["id"]+"="+g["status"] for g in r["gates"])); print("Hold reasons:",", ".join(r["hold_reasons"]) or "(none)")' | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "No receipt produced" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
@@ -100,6 +101,7 @@ jobs:
         run: |
           if compgen -G "verification/v32-ci/*/receipt.json" > /dev/null; then
             sha256sum verification/v32-ci/*/receipt.json | tee -a "$GITHUB_STEP_SUMMARY"
+            python -c 'import glob,json; p=glob.glob("verification/v32-ci/*/receipt.json"); assert len(p)==1; r=json.load(open(p[0],encoding="utf-8")); print("Exact release verdict:",r["verdict"]); print("Candidate gates:",", ".join(g["id"]+"="+g["status"] for g in r["gates"])); print("Hold reasons:",", ".join(r["hold_reasons"]) or "(none)")' | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "No receipt produced" | tee -a "$GITHUB_STEP_SUMMARY"
           fi

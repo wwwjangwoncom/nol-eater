@@ -12,4 +12,5 @@ COPY v3/ v3/
 COPY nol_v2.py .
 COPY --from=build /src/v3/target/release/nol-v3 .git/build/release/nol-v3
 RUN mkdir -p .git/bin && c++ -std=c++17 -O2 v3/core.cpp -o .git/bin/v3 && python -m compileall -q v3
+RUN mkdir -p /tmp/nol-v3-smoke
 ENTRYPOINT ["python","nol_v2.py"]

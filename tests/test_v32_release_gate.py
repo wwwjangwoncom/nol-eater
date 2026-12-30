@@ -274,7 +274,7 @@ class RealPolicy(unittest.TestCase):
         self.assertEqual(doc[True], {
             "workflow_dispatch": None,
             "pull_request": None,
-            "push": {"branches": ["feat/v3.2-public"]},
+            "push": {"branches": ["feat/v3.2-ci-repair"]},
         })
         self.assertEqual(doc["permissions"], {"contents": "read"})
         for job in doc["jobs"].values():
@@ -298,6 +298,19 @@ class RealPolicy(unittest.TestCase):
         self._assert_workflow_scope(doc)
         self.assertEqual(doc["jobs"]["verify"]["runs-on"], "windows-2022")
         self.assertTrue(doc["jobs"]["verify-linux"]["runs-on"].startswith("ubuntu-"))
+        # The audited CLI requires an existing audit root. Keep its default
+        # strict validation intact and create the explicitly used root in the image.
+        docker = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("RUN mkdir -p /tmp/nol-v3-smoke", docker)
+        self.assertLess(docker.index("RUN mkdir -p /tmp/nol-v3-smoke"), docker.index('ENTRYPOINT ["python","nol_v2.py"]'))
+        linux = doc["jobs"]["verify-linux"]["steps"]
+        smoke = next(step["run"] for step in linux if step.get("name","").startswith("Build and smoke-test"))
+        self.assertIn("-e NOL_AUDIT_ROOT=/tmp/nol-v3-smoke", smoke)
+        for job in doc["jobs"].values():
+            gate = next(step for step in job["steps"] if step.get("name","").startswith("Exact candidate receipt"))
+            self.assertEqual(gate["run"],"python tools/v32_release_gate.py generate --evidence-dir verification/v32-ci")
+            self.assertNotIn("continue-on-error", gate)
+
 
     def test_workflow_scope_rejects_unapproved_triggers_and_write(self):
         from copy import deepcopy
@@ -305,8 +318,8 @@ class RealPolicy(unittest.TestCase):
         changes = {
             "wildcard": lambda d: d[True]["push"].update(branches=["*"]),
             "tag": lambda d: d[True]["push"].update(tags=["v*"]),
-            "main": lambda d: d[True]["push"].update(branches=["feat/v3.2-public", "main"]),
-            "extra branch": lambda d: d[True]["push"].update(branches=["feat/v3.2-public", "feat/other"]),
+            "main": lambda d: d[True]["push"].update(branches=["feat/v3.2-ci-repair", "main"]),
+            "extra branch": lambda d: d[True]["push"].update(branches=["feat/v3.2-ci-repair", "feat/other"]),
             "extra trigger": lambda d: d[True].update(schedule=[{"cron": "* * * * *"}]),
             "global write": lambda d: d.update(permissions={"contents": "write"}),
             "job write": lambda d: d["jobs"]["verify"].update(permissions={"contents": "write"}),
