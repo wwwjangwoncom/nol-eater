@@ -281,7 +281,7 @@ class RealPolicy(unittest.TestCase):
         self.assertEqual(doc[True], {
             "workflow_dispatch": None,
             "pull_request": None,
-            "push": {"branches": ["feat/v3.2-ci-repair", "main"]},
+            "push": {"branches": ["feat/v3.2-ci-repair", "feat/v3.3-hardening", "main"]},
         })
         self.assertEqual(doc["permissions"], {"contents": "read"})
         for job in doc["jobs"].values():
@@ -305,6 +305,17 @@ class RealPolicy(unittest.TestCase):
         self._assert_workflow_scope(doc)
         self.assertEqual(doc["jobs"]["verify"]["runs-on"], "windows-2022")
         self.assertTrue(doc["jobs"]["verify-linux"]["runs-on"].startswith("ubuntu-"))
+        self.assertEqual(set(doc["jobs"]), {"verify", "verify-linux", "verify-macos"})
+        mac = doc["jobs"]["verify-macos"]
+        self.assertEqual(mac["runs-on"], "macos-latest")
+        mac_commands = "\n".join(step.get("run", "") for step in mac["steps"])
+        self.assertNotIn("docker", mac_commands)
+        self.assertNotIn("sha256sum", mac_commands)
+        self.assertIn("shasum -a 256", mac_commands)
+        self.assertIn("brew install nlohmann-json", mac_commands)
+        self.assertIn("cargo build --locked", mac_commands)
+        self.assertIn("v3/core.cpp", mac_commands)
+
         # The audited CLI requires an existing audit root. Keep its default
         # strict validation intact and create the explicitly used root in the image.
         docker = (ROOT / "Dockerfile").read_text(encoding="utf-8")
@@ -318,7 +329,7 @@ class RealPolicy(unittest.TestCase):
             self.assertEqual(gate["run"],"python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci")
             self.assertNotIn("continue-on-error", gate)
         from tools import v32_public_ci as public
-        for os_name, expected_count in (("windows", 7), ("linux", 5)):
+        for os_name, expected_count in (("windows", 7), ("linux", 5), ("darwin", 5)):
             policy = public.public_policy(os_name)
             self.assertEqual(policy.legacy_refs, ())
             self.assertEqual(len(policy.gates), expected_count)
@@ -327,6 +338,7 @@ class RealPolicy(unittest.TestCase):
             self.assertIn("v32-unit", [g.id for g in policy.gates])
             self.assertEqual(policy.pins, v.POLICY.pins)
             self.assertEqual(policy.protected, v.POLICY.protected)
+        self.assertEqual(public.public_policy("darwin").gates, public.public_policy("linux").gates)
         with self.assertRaisesRegex(v.GateError, "UNSUPPORTED_PUBLIC_RUNNER"):
             public.public_policy("unsupported")
         for bad_status in ("FAIL", "ERROR", "SKIPPED_OS", "SKIPPED_LEGACY_REF"):
