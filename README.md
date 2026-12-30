@@ -2,6 +2,28 @@
 
 **Let AI click once too.** Build once, verify once, reuse.
 
+### Why not just Python or n8n? Try the failure-recovery proof.
+
+With Python 3 and the declared V3 dependencies installed, clone the **V3.3 candidate** and run the local fault-injection harness (no account/API key needed):
+
+```bash
+python -B tools/v33_io_probe.py
+```
+
+Verified Windows fixture: **8/8 isolation checks, 7 corrected-original recoveries, one deliberate UNKNOWN/HOLD (one effect only), 0 silent corruption observed**. The deterministic result SHA is `e53c1de08b09fd96eb3ab0ce8bd383698ae5edae60b0a9077c568cdfd8f35980`. In the 10K-node exact-ID lookup (100 queries x 10 rounds), median indexed lookup was 0.05595 ms vs linear 21.01995 ms; full proof wall time 1.030 s with dependencies installed. [Local JSON evidence](reports/v33-io.json).
+
+The probe uses synthetic local HTTP and file I/O, not production data or remote APIs. It reports explicit PASS/HOLD/FAIL evidence; timing and successful recovery depend on the environment. See [reproduction instructions](REPRODUCE.md). First-time dependency installation is not included in a 10-second experience claim.
+
+| Approach | Repeatable execution / failure evidence |
+|---|---|
+| General LLM agent | Flexible judgment; repeated inference and output need independent validation. |
+| Plain Python | Can be fast and deterministic; contracts, pins, audit and recovery must be implemented explicitly. |
+| [n8n](https://docs.n8n.io/flow-logic/error-handling/) | Visual orchestration and error workflows; reproducible contract/hash proof needs workflow-specific configuration. |
+| NOL-EATER | Versioned node identity, explicit contracts, SHA receipts and selective replay; actual behavior tested per fixture. |
+
+This is a capability comparison, **not a measured speed/cost comparison against n8n or every LLM**.
+
+
 ### V3.2 release candidate — measured, not promised
 
 | Same-boundary synthetic workload | Before p50 | After p50 |

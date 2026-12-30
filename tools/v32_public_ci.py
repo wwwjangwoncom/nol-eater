@@ -11,7 +11,7 @@ except ImportError:
 
 def public_policy(system):
     """Execute every current gate supported on this exact runner, and no legacy gate."""
-    strict.need(system in ("windows", "linux"), "UNSUPPORTED_PUBLIC_RUNNER:" + system)
+    strict.need(system in ("windows", "linux", "darwin"), "UNSUPPORTED_PUBLIC_RUNNER:" + system)
     gates = tuple(g for g in strict.POLICY.gates
                   if g.ref is None and (g.os is None or system in g.os))
     strict.need(bool(gates), "EMPTY_PUBLIC_POLICY")
