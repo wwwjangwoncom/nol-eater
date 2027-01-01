@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 import design_gate as gate
+import ide_v1_design_registry as dyn
 
 # Only generated VCS/dependency caches are omitted. dist/build are inspected:
 # a new deployed HTML artifact is not a silent exemption.
@@ -167,18 +168,27 @@ def discover(root):
             bindings[rel] = gate.digest({"plan": gate.file_bind(path,[gate.PLAN],"source"), "audit": gate.file_bind(path,[gate.AUDIT],"source"), "sources": gate.file_bind(path,inventory,"source"), "evidence": gate.file_bind(path,plan["evidenceFiles"],"evidence") if plan.get("evidenceFiles") else []})
         except (OSError, ValueError, TypeError, KeyError):
             problems.append({"code": "REGISTERED_PLAN_OR_AUDIT_HOLD", "project": rel})
-    for rel in sorted(ui - coverage):
+    try:
+        dynamic = dyn.load(root, coverage, ui, linked)
+    except dyn.DynamicRegistryError as e:
+        raise gate.Hold(str(e)) from None
+    dynamic_paths = {r["path"] for r in dynamic or ()}
+    for rel in sorted(ui - coverage - dynamic_paths):
         problems.append({"code": "UNREGISTERED_UI_SOURCE", "path": rel})
     if not projects:
         problems.append({"code": "NO_PROJECT_REGISTERED"})
-    elif not any(p != STATIC_FIXTURE for p in projects):
+    elif not any(p not in {STATIC_FIXTURE, "examples/ide-v1-sample"} for p in projects):
         problems.append({"code": "NO_PRODUCT_PROJECT_REGISTERED"})
-    return {"schema": "nol.design-workspace-discovery.v1", "status": "HOLD" if problems else "DISCOVERY_OK_UNVERIFIED",
+    out = {"schema": "nol.design-workspace-discovery.v1", "status": "HOLD" if problems else "DISCOVERY_OK_UNVERIFIED",
             "registered_projects": sorted(paths), "detected_plans": sorted(plans),
             "detected_ui_sources": sorted(ui), "excluded_generated_dirs": excluded,
             "known_nonproduct_template": exempt, "problems": problems, "registered_bindings": bindings,
             "discovery_scope": "explicit workspace, design_plan.json plus HTML/JSX/TSX/Vue/Svelte files; CSS/JS-only UI outside plans and external projects are not reliably discoverable",
             "runtime_llm_calls": 0}
+    if dynamic is not None:
+        # Separate declaration-only binding; it never satisfies static registration.
+        out["dynamic_declared"] = dyn.declared(dynamic)
+    return out
 
 
 def new_debt(result):
@@ -212,10 +222,21 @@ def main(argv=None):
                     "missing_strict_browser_proof:" + rel)
             verified.append({"project": rel, "audit_sha256": proof["audit_sha256"],
                              "browser_proof_sha256": proof["browser_proof"]["browser_proof_sha256"]})
+        e2e = None
+        if "dynamic_declared" in result:
+            try:
+                e2e = dyn.run_e2e(root, result["dynamic_declared"]["sources"],
+                                  Path(__file__).resolve().parents[1], linked)
+            except dyn.DynamicRegistryError as err:
+                raise gate.Hold(str(err)) from None
         # Check newly added files or changed registry/coverage after replay too.
         require(discover(root) == result, "workspace_discovery_changed")
+        if e2e is not None:
+            # Dynamic E2E evidence never upgrades static/product status.
+            result["dynamic_e2e"] = e2e
+            result["dynamic_declared"] = {**result["dynamic_declared"], "status": "E2E_PASS_DYNAMIC_ONLY_HOLD"}
         result["status"] = "HOLD_KNOWN_PRODUCT_DEBT_NO_NEW_OMISSIONS" if result["problems"] else "PASS_REGISTERED_WORKSPACE_STATIC_BROWSER"
-        result["product_release_status"] = "HOLD" if result["problems"] else "PASS_REGISTERED_STATIC_SCOPE"
+        result["product_release_status"] = "HOLD" if result["problems"] or e2e is not None else "PASS_REGISTERED_STATIC_SCOPE"
         result["verified"] = verified
         print(json.dumps(result, ensure_ascii=True))
         return 0

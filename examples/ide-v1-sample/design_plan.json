@@ -56,10 +56,10 @@
     }
   ],
   "ui": {
-    "focusVisible": false,
-    "keyboardReachable": false,
-    "ariaLabel": false,
-    "touchTargetPx": 0,
+    "focusVisible": true,
+    "keyboardReachable": true,
+    "ariaLabel": true,
+    "touchTargetPx": 48,
     "platform": "wcag-aa"
   },
   "evidenceScope": "declared-css-and-screens",
