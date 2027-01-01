@@ -109,19 +109,77 @@ CASES={
   'node_selection':['tests/test_dev_test_selection.py'],
   'repo_dag':['tests/test_repo_dag.py'],
 }
+def owned_test_command(args,repo,timeout=300):
+    import signal
+    sys.path.insert(0,str(ROOT))
+    job=None;proc=None;confirmed=False;t=time.monotonic()
+    env={k:v for k,v in os.environ.items() if k.upper() in {'PATH','SYSTEMROOT','SYSTEMDRIVE','PROGRAMDATA','WINDIR','COMSPEC','PATHEXT','TEMP','TMP','HOME','USERPROFILE','APPDATA','LOCALAPPDATA','PROGRAMFILES','PROGRAMFILES(X86)','LANG','LC_ALL'}}
+    env.update(PYTHONUTF8='1',PYTHONIOENCODING='utf-8',GIT_TERMINAL_PROMPT='0')
+    out=b'';err=b'';code=None
+    try:
+        if os.name=='nt':
+            from src.ide.win_job import Job
+            from src.ide.debugger import DebuggerService
+            sys.path.insert(0,str(ROOT/'src'/'ide'))
+            from server import WIN_GATE
+            job=Job()
+            proc=subprocess.Popen([getattr(sys,'_base_executable',sys.executable),'-I','-S','-B','-c',WIN_GATE],cwd=repo,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,shell=False,creationflags=subprocess.CREATE_NO_WINDOW)
+            job.assign(proc)
+            gate=canonical([args,args[0]])+b'\n'
+        else:
+            proc=subprocess.Popen(args,cwd=repo,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,shell=False,start_new_session=True)
+            gate=None
+        try:
+            out,err=proc.communicate(input=gate,timeout=timeout);code=proc.returncode
+        except subprocess.TimeoutExpired:
+            code=None
+        finally:
+            if job:
+                job.terminate();confirmed=DebuggerService._windows_job_empty(job)
+            elif proc:
+                try:os.killpg(proc.pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+                try:proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:pass
+                confirmed=not _posix_alive(proc.pid)
+            if proc.poll() is None:
+                try:proc.kill();proc.wait(timeout=3)
+                except (OSError,subprocess.TimeoutExpired):confirmed=False
+            if code is None:
+                try:out,err=proc.communicate(timeout=3)
+                except subprocess.TimeoutExpired:confirmed=False
+    except (OSError,ValueError,ImportError,subprocess.SubprocessError):
+        code=None;confirmed=False
+    finally:
+        if job:
+            try:job.close()
+            except OSError:confirmed=False
+        if proc:
+            for pipe in (proc.stdin,proc.stdout,proc.stderr):
+                if pipe:
+                    try:pipe.close()
+                    except OSError:pass
+    return code,out,err,round((time.monotonic()-t)*1000,3),confirmed
+
+def _posix_alive(pid):
+    import signal
+    try:os.killpg(pid,0);return True
+    except ProcessLookupError:return False
+    except PermissionError:return True
+
 def run_case(repo,case,source_bind,evidence,run_id):
     check(case in CASES,'unknown_test_case')
     folder=evidence/run_id/case;folder.mkdir(parents=True,exist_ok=False)
     args=[str(folder/'artifacts') if x=='{out}' else str(repo) if x=='{repo}' else x for x in CASES[case]]
     # Actual fixed trusted local tests; never use cached prior test PASS.
-    code,out,err,ms=command([sys.executable,'-B',*args],repo,300)
+    code,out,err,ms,cleanup=owned_test_command([sys.executable,'-B',*args],repo,300)
     (folder/'stdout.bin').write_bytes(out);(folder/'stderr.bin').write_bytes(err)
-    status='PASS' if code==0 else 'HOLD' if code is None else 'FAIL'
+    status='HOLD' if not cleanup or code is None else 'PASS' if code==0 else 'FAIL'
     if case=='design_static' and code!=0:
         try:
             if json.loads(err)['status']=='HOLD':status='HOLD'
         except (ValueError,KeyError,TypeError):pass
-    rec={'case_id':case,'command':['python','-B',*CASES[case]],'source_sha256':source_bind,'exit_code':code,'status':status,'stdout_sha256':sha(out),'stderr_sha256':sha(err),'elapsed_ms':ms,'actual_execution':True,'runtime_llm_calls':0}
+    rec={'case_id':case,'command':['python','-B',*CASES[case]],'source_sha256':source_bind,'exit_code':code,'status':status,'stdout_sha256':sha(out),'stderr_sha256':sha(err),'elapsed_ms':ms,'actual_execution':True,'owned_cleanup_confirmed':cleanup,'runtime_llm_calls':0}
     # Preserve actual receipt and log identity; do not embed untrusted logs in report.
     rec['receipt_sha256']=sha(rec);(folder/'receipt.json').write_bytes(canonical(rec)+b'\n')
     return rec
@@ -152,8 +210,9 @@ def restricted_demo(graph):
         return {'scope':'actual files, restricted NOL-DEPS arithmetic only','same_input_sha256':ix['result_sha256'],'delta_snapshot_sha256':delta['snapshot_sha256'],'warm_hits':warm['incremental']['cache_hits'],'changed_executed':inc['incremental']['executed'],'changed_cache_hits':inc['incremental']['cache_hits'],'cold_parity':inc['parity'],'changed_output_sha256':inc['incremental']['output_sha256']}
 
 def official_models(graph,evidence):
-    with tempfile.TemporaryDirectory(prefix='nol-official-metadata-') as scratch:
-        code,out,err,ms=command([sys.executable,'-B',str(ROOT/'src/cli/agent_catalog_host.py'),'--approved-metadata-refresh'],Path(scratch),120)
+    scratch=tempfile.TemporaryDirectory(prefix='nol-official-metadata-',ignore_cleanup_errors=True)
+    try:code,out,err,ms=command([sys.executable,'-B',str(ROOT/'src/cli/agent_catalog_host.py'),'--approved-metadata-refresh'],Path(scratch.name),120)
+    finally:scratch.cleanup()
     if code!=0:return {'status':'HOLD','reason':'official_metadata_unavailable','exit_code':code,'runtime_llm_calls':0}
     d=json.loads(out);snapshots=d['snapshots'];now=d['result']['as_of']
     # The independently locked catalog reducer is called by the actual CLI too.
@@ -175,7 +234,7 @@ def execute_selected(repo,current,after,selected,source_bind,evidence,run_id):
     # Existing repo_dag benchmark regenerates tracked evidence; never let it mutate
     # the validated checkout or another test's input. Other tests use fresh clone.
     fresh=[]
-    with tempfile.TemporaryDirectory(prefix='nol-selfhost-validation-') as t:
+    with tempfile.TemporaryDirectory(prefix='nol-selfhost-validation-',ignore_cleanup_errors=True) as t:
         temp=Path(t).resolve()
         main=[c for c in selected if c!='repo_dag']
         if main:
