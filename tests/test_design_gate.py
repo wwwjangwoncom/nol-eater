@@ -45,6 +45,29 @@ class GateTests(unittest.TestCase):
             (root/"ui.css").write_text(CSS.replace("1rem}","1rem;--nol-color-low:#f4f4f4}")+"\na{color:var(--nol-color-low);background:var(--nol-color-bg)}",encoding="utf8")
             (root/"design_plan.json").write_text(json.dumps(plan),encoding="utf8");rc,bad=call(root,"audit");self.assertNotEqual(rc,0,bad)
             plan=fixture(root);plan["screens"][0]["layout"]["columns"]=99;(root/"design_plan.json").write_text(json.dumps(plan),encoding="utf8");self.assertNotEqual(call(root,"audit")[0],0)
+    def test_verified_typography_size(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d);plan=fixture(root)
+            additions={"--nol-size-md":{"kind":"spacing","name":"size.size-md"},
+                       "--nol-typography-body":{"kind":"typography","name":"styles.bodyLong01.fontSizeRem"},
+                       "--nol-typography-line":{"kind":"typography","name":"styles.bodyLong01.lineHeightRatio"}}
+            plan["tokens"].update(additions)
+            css=CSS+"""
+:root{--nol-size-md:2.5rem;--nol-typography-body:0.875rem;--nol-typography-line:1.42857}
+            button{min-block-size:var(--nol-size-md);font-size:var(--nol-typography-body);line-height:var(--nol-typography-line)}"""
+            def write(p,c):
+                (root/"design_plan.json").write_text(json.dumps(p),encoding="utf8")
+                (root/"ui.css").write_text(c,encoding="utf8")
+            write(plan,css);rc,r=call(root,"audit");self.assertEqual(rc,0,r)
+            self.assertEqual(call(root,"check")[0],0)
+            write(plan,css.replace("0.875rem","0.75rem"));self.assertNotEqual(call(root,"audit")[0],0)
+            write(plan,css.replace("font-size:var(--nol-typography-body)","font-size:var(--nol-size-md)"));self.assertNotEqual(call(root,"audit")[0],0)
+            write(plan,css.replace("font-size:var(--nol-typography-body)","font-size:12px"));self.assertNotEqual(call(root,"audit")[0],0)
+            write(plan,css.replace("font-size:var(--nol-typography-body)","font-size:var(--nol-typography-line)"));self.assertNotEqual(call(root,"audit")[0],0)
+            plan["tokens"]["--nol-size-md"]={"kind":"spacing","name":"spacing-05"}
+            write(plan,css);self.assertNotEqual(call(root,"audit")[0],0)
+            plan["tokens"]["--nol-size-md"]={"kind":"typography","name":"styles.bodyLong01.fontSizeRem"}
+            write(plan,css);self.assertNotEqual(call(root,"audit")[0],0)
     def test_scanner(self):
         sys.path.insert(0,str(ROOT/"tools"));from design_gate_css import scan_css
         values={"--nol-color-text":"#161616","--nol-color-bg":"#ffffff","--nol-spacing-md":"1rem"}

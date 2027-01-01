@@ -133,10 +133,12 @@ def token_inventory(system,tokens):
     require(type(tokens)is dict and 1<=len(tokens)<=100,"token_mapping_required")
     result={}; values={}
     for key,spec in sorted(tokens.items()):
-        require(re.fullmatch(r"--nol-(color|spacing|radius)-[a-z0-9-]{1,80}",key) is not None,"invalid_token_alias")
+        require(re.fullmatch(r"--nol-(color|spacing|radius|size|typography)-[a-z0-9-]{1,80}",key) is not None,"invalid_token_alias")
         fields(spec,("kind","name"),("theme",))
         kind=spec["kind"]
-        require(kind in {"color","spacing","radius"} and key.startswith("--nol-"+kind+"-"),"token_kind_mismatch")
+        require(kind in {"color","spacing","radius","typography"} and (key.startswith("--nol-"+kind+"-") or (kind=="spacing" and key.startswith("--nol-size-"))),"token_kind_mismatch")
+        if key.startswith("--nol-size-"):
+            require(type(spec["name"]) is str and spec["name"].startswith("size."),"size_token_name_required")
         require(type(spec["name"])is str and re.fullmatch(r"[A-Za-z0-9_.-]{1,140}",spec["name"]),"invalid_token_name")
         receipt=node("design.token_lookup.v1",{"system":system,**spec,"limit":200})
         v=receipt["value"]; matches=v.get("tokens")
@@ -144,7 +146,13 @@ def token_inventory(system,tokens):
         eligible=[k for k in matches if k==spec["name"]] or [k for k in matches if k.endswith("."+spec["name"])]
         require(len(eligible)==1,"token_name_not_exact_or_ambiguous")
         actual=eligible[0];value=matches[actual]
+        # Numeric typography ratios/weights are canonical CSS numbers, never caller replacements.
+        if kind=="typography" and type(value) in (int,float):
+            require(math.isfinite(value) and value>0,"unsupported_token_value")
+            value=str(value)
         require(type(value)is str and bool(value),"unsupported_token_value")
+        if kind=="typography":
+            require(re.fullmatch(r"(?:[0-9]+(?:\.[0-9]+)?(?:px|rem|em|pt|%)?|[A-Za-z][A-Za-z0-9 -]{0,100})",value) is not None,"unsupported_typography_value")
         values[key]=value; result[key]={"kind":kind,"token_name":actual,"value":value,"receipt_sha256":receipt["result_sha256"],"system":system,"license":v.get("license"),"theme":v.get("theme")}
     return result,values
 

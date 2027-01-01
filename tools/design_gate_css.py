@@ -2,10 +2,21 @@ import re
 
 SAFE = {"auto", "transparent", "currentcolor", "inherit", "none", "solid", "unset", "initial", "normal"}
 SCOPED = re.compile(r"(color|background(-[\w-]+)?|border(-[\w-]+)?|fill|stroke|"
-                    r"padding(-[\w-]+)?|margin(-[\w-]+)?|gap|row-gap|column-gap|[\w-]*radius)", re.I)
+                    r"padding(-[\w-]+)?|margin(-[\w-]+)?|gap|row-gap|column-gap|[\w-]*radius|"
+                    r"font(-size|-family|-weight|-style)?|line-height|letter-spacing|word-spacing|"
+                    r"((min|max)-)?(width|height|inline-size|block-size))", re.I)
+TYPOGRAPHY = {"font","font-size","font-family","font-weight","font-style","line-height","letter-spacing","word-spacing"}
+SIZE = re.compile(r"((min|max)-)?(width|height|inline-size|block-size)")
 ZERO = re.compile(r"0+(\.0+)?(px|rem|em|%)?")
 JS = re.compile(r"<\s*/?\s*script|javascript\s*:|expression\s*\(|@-moz-binding|behavior\s*:", re.I)
 
+
+def _token_kind(ref, values):
+    # Only one-level semantic aliases are accepted by the plan gate.
+    if ref.startswith("--nol-shell-"):
+        alias=re.fullmatch(r"var\((--nol-[a-z0-9-]+)\)",str(values.get(ref,"")))
+        if alias: ref=alias.group(1)
+    return ref.split("-")[3] if ref.startswith("--nol-") else None
 
 def scan_css(text, token_values):
     """Return a sorted list of unique error codes. An empty list means the CSS passed."""
@@ -86,6 +97,21 @@ def scan_css(text, token_values):
             if SCOPED.fullmatch(prop):
                 for tok in re.findall(r"var\([^)]*\)|\S+", val):
                     if tok.lower().startswith("var("):
+                        ref=tok[4:-1].strip()
+                        kind=_token_kind(ref,token_values)
+                        if prop in TYPOGRAPHY and kind!="typography":
+                            errs.add("E_TOKEN_ROLE")
+                        if SIZE.fullmatch(prop) and kind not in {"size","spacing"}:
+                            errs.add("E_TOKEN_ROLE")
+                        if prop in {"font-size","line-height","letter-spacing","word-spacing"} and kind=="typography":
+                            actual=token_values.get(ref)
+                            if ref.startswith("--nol-shell-"):
+                                a=re.fullmatch(r"var\((--nol-[a-z0-9-]+)\)",str(actual))
+                                actual=token_values.get(a.group(1)) if a else None
+                            if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?(?:px|rem|em|pt|%)?",str(actual)):
+                                errs.add("E_TYPOGRAPHY_VALUE")
+                            elif prop=="font-size" and not re.search(r"(px|rem|em|pt|%)$",str(actual)):
+                                errs.add("E_TYPOGRAPHY_VALUE")
                         continue  # already checked above
                     if prop in {"border","border-top","border-right","border-bottom","border-left"} and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?px",tok):
                         continue
