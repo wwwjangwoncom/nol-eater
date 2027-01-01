@@ -19,7 +19,7 @@ To enforce on a real project, add its repository-relative directory to `design_g
 
 Tests: `python -B tests/test_design_gate.py`. Test PNGs are deterministic synthetic structural fixtures only, not actual screenshots.
 
-Full release: python -B tools/design_gate.py check --project <project> --require-browser exits nonzero until independent browser replay certification exists. This implementation cannot generate that certification itself; the strict CI/pre-commit gates are intentionally HOLD for registered projects, even if static PASS_SCOPED.
+Full release: python -B tools/design_gate.py check --project <project> --require-browser exits nonzero until independent browser replay certification exists. The trusted fixed-code static browser replay can independently certify its supported static registered scope. Dynamic or unmeasured product surfaces remain HOLD even if static PASS_SCOPED. See docs/design-gate-static-browser.md and docs/design-dynamic-proof.md.
 
 ## Integrated product status
 
