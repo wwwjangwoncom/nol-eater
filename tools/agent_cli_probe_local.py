@@ -126,7 +126,7 @@ def discover_model_roster():
     rows=[]
     for provider,exe in (("codex","codex"),("claude","claude"),("antigravity","agy")):
         path=shutil.which(exe)
-        row={"provider":provider,"installed":bool(path),"version":None,"authenticated":None,"models":[],"quota_by_model":{},"quota_scope":"unverified"}
+        row={"provider":provider,"observed_at":int(time.time()),"installed":bool(path),"version":None,"authenticated":None,"models":[],"quota_by_model":{},"quota_scope":"unverified"}
         if not path:rows.append(row);continue
         code,raw,_=call(path,("--version",))
         if code==0:

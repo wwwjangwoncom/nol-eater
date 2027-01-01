@@ -28,6 +28,7 @@ class Receipt:
     issued_epoch:int
     expires_epoch:int
     evidence_id:str
+    model_quota_binding_sha256:str|None=None
 
 @dataclass(frozen=True)
 class Provider:
@@ -36,6 +37,7 @@ class Provider:
     # host-controlled path to an independent, already-authorized read-only checkout
     workspaces:dict
     workspace_paths_exclusively_controlled:bool=False
+    account_binding_sha256:str|None=None
 
 def _safe_env():
     # No model keys, token or arbitrary provider/base URL overrides are inherited.
@@ -176,7 +178,8 @@ def run_jobs(jobs, *, providers=None, receipts=None, consume_receipt=None, priva
     run=run or _bounded_run
     providers=providers or {}
     receipts=receipts or {}
-    now=int(time.time()) if now is None else now
+    clock=(lambda:int(time.time())) if now is None else (lambda fixed=now:fixed)
+    now=clock()
     ready=[]; out={}; used_workspaces=[]; seen_evidence=set()
     for j in jobs:
         jid=j['id']; provider=j['provider']
@@ -187,7 +190,7 @@ def run_jobs(jobs, *, providers=None, receipts=None, consume_receipt=None, priva
             out[jid]=_result(j,'HOLD',reason='provider_safety_contract_unverified',model_calls=0)
             continue
         if 'model' in j:
-            reason=model_eligibility(model_roster,provider,j['model'],now)
+            reason=model_eligibility(model_roster,provider,j['model'],clock(),cfg=providers.get(provider))
             if reason:
                 out[jid]=_result(j,'HOLD',reason=reason,model_calls=0);continue
         cfg=providers.get(provider); receipt=receipts.get(jid)
@@ -200,6 +203,8 @@ def run_jobs(jobs, *, providers=None, receipts=None, consume_receipt=None, priva
                 receipt.expires_epoch-receipt.issued_epoch<=300 and
                 receipt.evidence_id and receipt.evidence_id not in seen_evidence):
             out[jid]=_result(j,'HOLD',reason='receipt_invalid_or_stale',model_calls=0);continue
+        if 'model' in j and receipt.model_quota_binding_sha256!=model_quota_binding(model_roster,provider,j['model']):
+            out[jid]=_result(j,'HOLD',reason='model_quota_reservation_binding_missing',model_calls=0);continue
         if cfg.workspace_paths_exclusively_controlled is not True:
             out[jid]=_result(j,'HOLD',reason='exclusive_path_control_not_verified',model_calls=0);continue
         if not _check_provider(cfg):
@@ -224,9 +229,15 @@ def run_jobs(jobs, *, providers=None, receipts=None, consume_receipt=None, priva
         if consumed is not True:
             out[jid]=_result(j,'HOLD',reason='approval_consumption_failed',model_calls=0);continue
         seen_evidence.add(receipt.evidence_id);used_workspaces.append(ancestry)
-        ready.append((j,cfg,cwd,identity))
+        ready.append((j,cfg,cwd,identity,receipt))
     def execute(item):
-        j,cfg,cwd,identity=item
+        j,cfg,cwd,identity,receipt=item
+        launch_now=clock()
+        if launch_now>=receipt.expires_epoch:
+            return _result(j,"HOLD",reason="receipt_expired_before_launch",model_calls=0)
+        if "model" in j:
+            reason=model_eligibility(model_roster,j["provider"],j["model"],launch_now,cfg=cfg)
+            if reason:return _result(j,"HOLD",reason=reason,model_calls=0)
         if identity!=_path_identity(cwd,directory=True) or not _check_provider(cfg):
             return _result(j,'HOLD',reason='workspace_or_executable_changed_before_launch',model_calls=0)
         args=[cfg.executable,'exec','--sandbox','read-only','--ephemeral','--ignore-user-config','--json','--cd',cwd]
@@ -300,7 +311,20 @@ def run_routed_jobs(cases, *, providers=None, receipts=None, consume_receipt=Non
             'parallel_jobs_dispatched':dispatch['parallel_jobs_dispatched'],'paid_api_fallback':False}
 
 
-def model_eligibility(roster, provider, model, now, max_age=300):
+def _is_sha(value):
+    return type(value) is str and re.fullmatch(r'[0-9a-f]{64}',value) is not None
+
+
+def model_quota_binding(roster, provider, model):
+    """Digest for a per-model quota reservation, bound to host-attested account and executable."""
+    row=next(r for r in roster['providers'] if r.get('provider')==provider)
+    return digest({'provider':provider,'model':model,'scope':row['quota_scope'],
+                   'account_binding_sha256':row['account_binding_sha256'],
+                   'executable_sha256':row['executable_sha256'],
+                   'windows':sorted(row['quota_by_model'][model],key=lambda w:w['window_minutes'])})
+
+
+def model_eligibility(roster, provider, model, now, max_age=300, cfg=None):
     """Trusted metadata is a launch precondition, never permission to spend or invoke."""
     if type(roster) is not dict or roster.get('schema')!='nol.live-model-roster.v1' or type(roster.get('providers')) is not list:
         return 'model_roster_missing'
@@ -310,6 +334,9 @@ def model_eligibility(roster, provider, model, now, max_age=300):
     rows=[r for r in roster['providers'] if isinstance(r,dict) and r.get('provider')==provider]
     if len(rows)!=1:return 'provider_not_uniquely_discovered'
     row=rows[0];models=row.get('models')
+    observed=row.get('observed_at')
+    if type(observed) is not int or not 0<=now-observed<=max_age or observed>checked:
+        return 'provider_observation_stale'
     if row.get('authenticated') is not True:return 'authentication_unverified'
     if type(models) is not list or not all(type(x) is str for x in models) or len(models)!=len(set(models)):
         return 'model_list_unverified'
@@ -318,7 +345,7 @@ def model_eligibility(roster, provider, model, now, max_age=300):
     # windows are uncertainty, not evidence of zero cost or spare capacity.
     groups=row.get('quota_by_model')
     windows=groups.get(model) if isinstance(groups,dict) else None
-    if type(windows) is not list or len(windows)!=2 or not all(type(w) is dict for w in windows) or {w.get('window_minutes') for w in windows}!={300,10080}:return 'quota_unverified'
+    if type(windows) is not list or len(windows)!=2 or not all(type(w) is dict and type(w.get('window_minutes')) is int for w in windows) or {w.get('window_minutes') for w in windows}!={300,10080}:return 'quota_unverified'
     for window in windows:
         if type(window) is not dict:return 'quota_unverified'
         remaining=window.get('remaining_percent');reset=window.get('resets_at')
@@ -326,6 +353,12 @@ def model_eligibility(roster, provider, model, now, max_age=300):
             return 'quota_unverified'
         if reset<=now:return 'quota_snapshot_expired'
         if remaining<=0:return 'quota_exhausted'
+    # Shared account/group percentages are advisory only. Until the host can
+    # prove a model-specific reservation on the exact authenticated executable,
+    # fail closed instead of treating the same bucket as multiple budgets.
+    if row.get('quota_scope')!='host_verified_model_specific':return 'shared_quota_advisory_only'
+    if not isinstance(cfg,Provider) or not _is_sha(cfg.account_binding_sha256) or row.get('account_binding_sha256')!=cfg.account_binding_sha256 or row.get('executable_sha256')!=cfg.executable_sha256 or not _check_provider(cfg):
+        return 'provider_account_executable_binding_unverified'
     return None
 
 
@@ -408,7 +441,7 @@ def run_checkpointed_model_job(job, candidates, *, checkpoint_path,
             try:roster=refresh_roster()
             except Exception:roster=None
             n=clock()
-            reason=model_eligibility(roster,provider,model,n)
+            reason=model_eligibility(roster,provider,model,n,cfg=(providers or {}).get(provider))
             info={'provider':provider,'model':model,'job_sha256':digest(attempt)}
             if reason:
                 record['attempts'].append({**info,'result':'PRELAUNCH_HOLD','reason':reason,'model_calls':0})
@@ -425,7 +458,7 @@ def run_checkpointed_model_job(job, candidates, *, checkpoint_path,
             try:
                 result=run_jobs([attempt],providers=providers,receipts={attempt['id']:receipt},
                                 consume_receipt=consume_receipt,private_sink=private_sink,
-                                now=clock(),run=run,probe=probe,model_roster=roster)['results'][0]
+                                now=None if now is None else clock(),run=run,probe=probe,model_roster=roster)['results'][0]
             except Exception:
                 record['state']='INDETERMINATE'
                 _save_checkpoint(path,record)
