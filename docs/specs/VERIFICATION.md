@@ -1,3 +1,16 @@
+# Current SPEC verification (2027-01-02)
+
+Scope: public main parent a355e8b915415ba6acd40da5164457359ad659d1 plus test/spec-only MCP batch contract correction. No runtime, protected grading evidence, production deployment or release tag updated by this correction.
+
+Actual Windows Node v24.23.0 / Python 3.13.13:
+- Before: SPEC-001 10/11, exit 1 (stale exact MCP tool list).
+- After: SPEC-001 13/13, all six SPEC Node suites 74/74, exit 0, zero skipped. Added exact batch-tool schema, two repeated SHA-pinned synthetic records, row and aggregate receipts, and negative size/argument/unsupported-node checks.
+- JSON schema checker: 6/6, exit 0. Original numeric CLI contract unchanged; 1,000-row and native/fallback tests are separate.
+
+The old 72/72 report below is retained verbatim as historical evidence, not current full-product or release acceptance. The original pinned manifest and historical report are available at [a355e8b](https://github.com/wwwjangwoncom/nol-eater/tree/a355e8b915415ba6acd40da5164457359ad659d1/docs/specs). Current manifest refreshes only the three revised ordinary specification files; all other 29 entries are byte-identical to the previous manifest.
+
+---
+
 # Public v1.0-rc preview verification
 
 **Not a product release.** This additive spec preview is based on public CLI/MCP preview commit `13aa5177302de0ff5804d97c161d692dd22af4ef`; it does not change public main, production core or protected 03b evidence. Public main baseline: `dd6bf5b9d12c4da98e56141442c8a07f9c54f5ae`.
