@@ -84,14 +84,28 @@ def main():
                     editor=page.locator(".cm-content[contenteditable=true]")
                     editor.wait_for(state="visible",timeout=15000)
                     expect(editor).to_contain_text((ws/name).read_text(encoding="utf-8").splitlines()[0])
-                    editor.click()
-                    editor.press("ControlOrMeta+a")
-                    page.keyboard.insert_text(content)
-                    page.locator("#save-file").click()
-                    for _ in range(50):
-                        if (ws/name).read_text(encoding="utf-8")==content:return
-                        page.wait_for_timeout(50)
-                    raise AssertionError("disk not updated")
+                    wanted=digest(content.encode("utf-8"));prior=digest((ws/name).read_bytes());replies=[];started=time.perf_counter()
+                    def file_response(response):
+                        if not response.url.endswith("/api/file") or response.request.method!="POST":return
+                        try:
+                            data=response.request.post_data_json
+                            if data.get("path")==name:
+                                text=data.get("text");replies.append({"status":response.status,"text_sha256":digest(text.encode("utf-8")) if isinstance(text,str) else None,"expected_sha256":data.get("expected_sha256")})
+                        except (TypeError,ValueError,AttributeError):replies.append({"malformed_response":True})
+                    page.on("response",file_response)
+                    try:
+                        editor.click();editor.press("ControlOrMeta+a");page.keyboard.insert_text(content)
+                        page.locator("#save-file").click()
+                        # Wait for the actual authenticated matching write response AND exact on-disk bytes.
+                        deadline=time.perf_counter()+10
+                        while time.perf_counter()<deadline:
+                            actual=digest((ws/name).read_bytes())
+                            if actual==wanted and any(r.get("status")==200 and r.get("text_sha256")==wanted for r in replies):return
+                            page.wait_for_timeout(50)
+                        raise AssertionError("actual matching save response and disk SHA not observed")
+                    finally:
+                        page.remove_listener("response",file_response)
+                        receipt.setdefault("save_observations",[]).append({"path":name,"prior_sha256":prior,"wanted_sha256":wanted,"disk_sha256":digest((ws/name).read_bytes()),"responses":replies,"elapsed_ms":round((time.perf_counter()-started)*1000,3),"active_file":page.locator("#active-file").inner_text()})
                 def file_case():
                     original=(ws/"calc.py").read_text(encoding="utf-8")
                     updated=original+"\n# saved by actual UI\n"
