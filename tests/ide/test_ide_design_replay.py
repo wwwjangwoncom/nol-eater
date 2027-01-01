@@ -103,14 +103,14 @@ def main():
                                 page.locator("#open-palette").click();page.locator("#palette-query").fill("calc.py");page.locator('#palette-results [data-path="calc.py"]').wait_for(state="visible");grab("palette")
                                 page.locator('#palette-results [data-path="calc.py"]').click();page.locator("#active-file").wait_for(state="visible");grab("file_open")
                                 if not page.locator("#terminal-panel").is_visible():page.locator("#terminal-toggle").click()
-                                page.locator("#terminal-panel").wait_for(state="visible");grab("terminal")
+                                page.locator("#terminal-panel").wait_for(state="visible");page.locator("#terminal-command").scroll_into_view_if_needed();grab("terminal")
                                 if not page.locator("#git-panel").is_visible():page.locator("#git-toggle").click()
-                                page.locator("#git-panel").wait_for(state="visible");grab("git")
+                                page.locator("#git-panel").wait_for(state="visible");page.locator("#git-paths").scroll_into_view_if_needed();grab("git")
                                 if not page.locator("#innovations-panel").is_visible():page.locator("#innovations-toggle").click()
-                                page.locator("#innovations-panel").wait_for(state="visible");grab("innovations")
+                                page.locator("#innovations-panel").wait_for(state="visible");page.locator("#innovation-impact-run").scroll_into_view_if_needed();grab("innovations")
                                 # Both innovation feature sections must be actually reachable, not just markup.
-                                for state,selector in (("design","#innovation-design-panel"),("ai","#innovation-ai-panel")):
-                                    entry=page.locator(selector);entry.scroll_into_view_if_needed();assert entry.is_visible();grab(state)
+                                for state,selector in (("design","#innovation-design-preview"),("ai","#innovation-ai-capture")):
+                                    entry=page.locator(selector);entry.scroll_into_view_if_needed();assert entry.is_visible() and entry.evaluate("(e)=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}");grab(state)
                                 page.keyboard.press("Tab")
                                 kb=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
                                 assert kb["tag"]!="BODY" and kb["visible"] and kb["outline"]!="none" and kb["width"]>0,"workspace keyboard focus"
