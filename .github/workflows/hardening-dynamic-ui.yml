@@ -1,0 +1,43 @@
+name: hardening-dynamic-ui
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: dynamic-ui-scope (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "24"}
+      - run: python -m pip install playwright==1.66.1 -r v3/requirements.txt
+      - if: runner.os == 'Linux'
+        run: python -m playwright install --with-deps chromium
+      - if: runner.os != 'Linux'
+        run: python -m playwright install chromium
+      - run: python -B tests/test_design_dynamic_profile.py
+      - run: python -B tests/test_design_gate_workspace.py
+      - run: node docs/demo/test_live_runner_engine.mjs
+      - run: node tests/test_hardening_lazy_search.mjs
+      - name: Block new omitted UI projects (old root debt remains HOLD)
+        run: python -B -X utf8 tools/design_gate_workspace.py check-new --project .
+      - name: Replay actual dynamic UI scoped behavior; not full product certification
+        run: python -B -X utf8 tools/design_dynamic_replay.py --out verification/hardening-dynamic-ui --soak-seconds 30 --measure-only
+      - name: Require exact scoped behavior and explicit product HOLD
+        run: python -c "import json,pathlib; d=json.loads(pathlib.Path('verification/hardening-dynamic-ui/dynamic_replay.json').read_text(encoding='utf8')); assert d['replay_status']=='PASS_REPLAY_SCOPE' and d['status']=='HOLD' and d['physical_mobile']=='HOLD_EXTERNAL' and d['runtime_llm_calls']==0 and d['unexpected_external_attempts']==0 and len(d['states'])==45"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hardening-dynamic-ui-${{ matrix.os }}
+          path: verification/hardening-dynamic-ui/
+          if-no-files-found: warn
