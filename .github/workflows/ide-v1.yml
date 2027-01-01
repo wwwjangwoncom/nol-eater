@@ -75,8 +75,8 @@ jobs:
       - run: python -B -X utf8 -m unittest discover -s tests -p test_ide_node_dap_bridge.py -v
       - run: python -B -X utf8 tests/test_ide_multilang_debugger_browser.py
       - run: python -B -X utf8 tests/test_ide_cpp_dap_browser.py
-      - name: Actual expanded 48-state source-bound dynamic visual gate
-        run: python -B -X utf8 -c "import pathlib,shutil,subprocess,sys; p=pathlib.Path('verification/lsp-tools').resolve(); sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/ide/test_ide_v11_design_replay.py','--out','verification/ide-v1-expanded-visual','--lsp-node',shutil.which('node'),'--lsp-pyright-tarball',str(p/'pyright-1.1.414.tgz'),'--lsp-web-tools',str(p/'web'),'--lsp-rust-analyzer',str(p/'rust-analyzer-archive')]))"
+      - name: Actual expanded 57-state source-bound dynamic visual gate
+        run: python -B -X utf8 -c "import pathlib,shutil,subprocess,sys; p=pathlib.Path('verification/lsp-tools').resolve(); sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/ide/test_ide_v11_design_replay.py','--out','verification/ide-v1-expanded-visual','--lsp-node',shutil.which('node'),'--lsp-pyright-tarball',str(p/'pyright-1.1.414.tgz'),'--lsp-web-tools',str(p/'web'),'--lsp-rust-analyzer',str(p/'rust-analyzer-archive'),'--lsp-rustfmt',subprocess.check_output(['rustup','which','rustfmt'],text=True).strip()]))"
       - name: Independently validate exact expanded receipt and NOL contrast node proof
         run: python -B -X utf8 tools/ide_expanded_receipt_verify.py --project . --receipt verification/ide-v1-expanded-visual/receipt.json
       - name: Actual sustained 1000-operation editor workload
