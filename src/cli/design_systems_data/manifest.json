@@ -1,7 +1,7 @@
 {
  "schema": "design-node-bundle/1",
  "retrieved": "2027-01-01",
- "description": "Normalized design-system data bundle for NOL-EATER design.* nodes. Derived from official public sources; per-system provenance is in each system manifest under the Design Systems archive (SHA-256 pinned in files below). Apple HIG contains only index metadata/short factual rules (proprietary prose excluded).",
+ "description": "Normalized offline design index and token/rule bundle: public source provenance and per-file SHA-256. Apple HIG entries contain reference metadata only; no source abstract or component summary. Package license labels cover upstream code/tokens, not blanket website-content redistribution.",
  "systems": {
   "apple-hig": {
    "name": "Apple Human Interface Guidelines (HIG)",
@@ -12,7 +12,8 @@
    "official_sources": [
     "https://developer.apple.com/design/human-interface-guidelines/",
     "https://developer.apple.com/tutorials/data/design/human-interface-guidelines.json"
-   ]
+   ],
+   "license_scope": "Reference metadata and independently stated factual rules only; Apple proprietary documentation is not redistributed."
   },
   "material-3": {
    "name": "Google Material Design 3",
@@ -25,7 +26,8 @@
     "https://m3.material.io/sitemap.xml",
     "https://github.com/material-components/material-web",
     "https://github.com/material-foundation/material-color-utilities"
-   ]
+   ],
+   "license_scope": "License applies to the named upstream package/code; website content rights are separate. See docs/design-systems-third-party.md."
   },
   "fluent-2": {
    "name": "Microsoft Fluent 2",
@@ -37,7 +39,8 @@
     "https://fluent2.microsoft.design/",
     "https://fluent2.microsoft.design/sitemap-index.xml",
     "https://github.com/microsoft/fluentui/tree/master/packages/tokens"
-   ]
+   ],
+   "license_scope": "License applies to the named upstream package/code; website content rights are separate. See docs/design-systems-third-party.md."
   },
   "ibm-carbon": {
    "name": "IBM Carbon Design System",
@@ -51,7 +54,8 @@
     "https://github.com/carbon-design-system/carbon",
     "https://github.com/carbon-design-system/carbon-mcp",
     "https://www.npmjs.com/package/@carbon/themes"
-   ]
+   ],
+   "license_scope": "License applies to the named upstream package/code; website content rights are separate. See docs/design-systems-third-party.md."
   },
   "atlassian": {
    "name": "Atlassian Design System (ADS)",
@@ -65,7 +69,8 @@
     "https://atlassian.design/llms-full.txt",
     "https://www.npmjs.com/package/@atlaskit/tokens",
     "https://github.com/atlassian/atlassian-mcp-server"
-   ]
+   ],
+   "license_scope": "License applies to the named upstream package/code; website content rights are separate. See docs/design-systems-third-party.md."
   },
   "ant-design": {
    "name": "Ant Design",
@@ -80,7 +85,8 @@
     "https://ant.design/llms-full.txt",
     "https://ant.design/llms-semantic.md",
     "https://github.com/ant-design/ant-design"
-   ]
+   ],
+   "license_scope": "License applies to the named upstream package/code; website content rights are separate. See docs/design-systems-third-party.md."
   }
  },
  "files": {
@@ -93,8 +99,8 @@
    "sha256": "a372ce988fe4dbb0be7755469b7442e02ca694797cbf60ecb9951bd3d4b3adeb"
   },
   "components/apple-hig.components.json": {
-   "bytes": 32496,
-   "sha256": "4b5039188d93de67aafc4efdecb9e880ea0c0db7fd1311007f9c9c0cc3ea6977"
+   "bytes": 22862,
+   "sha256": "19e105be63e3b40906fb2feb06f265040167ddff64a2500a5d236123263b9c55"
   },
   "components/atlassian.components.json": {
    "bytes": 18495,
@@ -137,8 +143,8 @@
    "sha256": "bca008d283791edf7d01a396d6c874aed9e1e6640dd50ed7829a5afecf040f76"
   },
   "topic-index.json": {
-   "bytes": 325176,
-   "sha256": "2359ca975b1daaf4d0e1613c1a3f89d2cfeeec4daff08a63e45f58ef6abbfec3"
+   "bytes": 301615,
+   "sha256": "ad8982563a8c5f5b61f4d1803dc7872f92f887adc27bf7199ee7594fdd591811"
   }
  }
 }

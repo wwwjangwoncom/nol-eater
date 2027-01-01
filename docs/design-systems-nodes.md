@@ -1,6 +1,6 @@
 # Design system nodes (offline, 1 node = 1 role, detachable)
 
-Seven `design.*` automation nodes answer design-system questions offline from a SHA-256 pinned bundle of **official public sources** (retrieved 2027-01-01): Apple HIG (index/rules only), Google Material 3, Microsoft Fluent 2, IBM Carbon, Atlassian Design System, Ant Design. No network, no caller filesystem paths, no persistent state, no external LLM calls.
+Seven `design.*` automation nodes answer design-system questions offline from a SHA-256 pinned bundle of **official public sources** (retrieved 2027-01-01): Apple HIG (title/URL/topic references and short factual rules only; no source abstracts/component summaries), Google Material 3, Microsoft Fluent 2, IBM Carbon, Atlassian Design System, Ant Design. No network, no caller filesystem paths, no persistent state, no external LLM calls.
 
 - Module: `src/cli/design_systems_nodes.py` (pinned in `nol.py` → `AUTOMATION_PINS`)
 - Bundle: `src/cli/design_systems_data/` (14 JSON files, `manifest.json` pins every file's bytes + SHA-256; the module pins the manifest SHA-256)
@@ -42,7 +42,7 @@ python3 -B nol.py run design.system_suite.v1 --input "$(cat fixtures/design_syst
 python3 -B tests/test_design_systems_nodes.py
 ```
 
-Observed fixture results (`result_sha256` of the output object, `python-automation`, `extra_llm_calls: 0`):
+Historical fixture results before the provenance corrections (`result_sha256` of the output object, `python-automation`, `extra_llm_calls: 0`); re-run fixtures for the current bundle:
 
 | Node / fixture | Key output | `result_sha256` |
 |---|---|---|
@@ -62,18 +62,18 @@ Test run output:
 
 ## Bundle contents and provenance
 
-`src/cli/design_systems_data/manifest.json` (SHA-256 `e3ff7b0dc48a6043dc291307d69b60abc274447fc4d75423b115035bce2e1c24`) pins 14 files (760,731 bytes):
+`src/cli/design_systems_data/manifest.json` (SHA-256 `4eaa96fb1b3b91deda118f77fcaeef79aaca55979697e525bcf7f6a3371369bb`) pins 14 files (760,731 bytes):
 
 - `tokens/*.tokens.json` — normalized tokens for material-3, fluent-2, ibm-carbon, atlassian, ant-design (official sources only; Apache-2.0 / MIT).
-- `rules/apple-hig.rules.json` — Apple HIG index-derived rules (44pt target, contrast table, Dynamic Type default sizes, 8 principles); Apple prose is not copied.
+- `rules/apple-hig.rules.json` — Apple HIG index-derived rules (44pt target, contrast table, Dynamic Type default sizes, 8 principles); The Apple reference index has had all source abstracts and duplicate component summaries removed; factual rule fields remain.
 - `components/*.components.json` — component indexes + anti-patterns with source URLs per system.
 - `common-rules.json` — purpose→single base system selection rules (10 purposes, mixing policy, accessibility floor).
-- `topic-index.json` — 1,508 cross-system entries classified into 17 topics for source search.
+- `topic-index.json` — 1,508 cross-system entries classified into 17 topics for source search. Apple HIG search is limited to title/URL/topic; keywords found only in removed source prose may no longer match.
 
-Full archive (official files, manifests, SHA256SUMS) is backed up in Google Drive `Design Systems` and produced from `design-systems/` at workspace root.
+Upstream license copies, pinned source URLs and license scope: [Third-party source notices](design-systems-third-party.md). Site content rights remain separate from upstream package licenses.
 
 ## Integrity and limits
 
-- `nol.py` pins this module; the module pins `manifest.json`; the manifest pins every data file. Any mismatch fails closed.
+- `nol.py` pins this module; the module pins `manifest.json`; the manifest pins every data file. Referenced data files are checked before use; full-bundle verification is required separately from per-file access.
 - No existing UI/engine/grader/historical-audit files were modified; `src/grader/grader_worker.mjs` SHA-256 stays `16bfda02…b21208`.
 - Tests are Python stdlib only and were run on this Linux cloud shell. `node` is absent here, so JS/Python parity suites were not run; PC paid CLIs (`Claude Code Pro`, `Codex`, `Antigravity`) are not available in this environment — independent re-check on a machine with Node/paid CLI is optional follow-up.
