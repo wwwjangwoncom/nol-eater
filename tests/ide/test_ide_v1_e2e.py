@@ -70,9 +70,18 @@ def main():
                 page=ctx.new_page();errors=[];external=[]
                 page.on("pageerror",lambda e:errors.append(safe_error(e)))
                 page.on("request",lambda r:external.append(r.url.split("?")[0]) if not r.url.startswith(url.rstrip("/")+"/") and r.url not in ("about:blank",url) else None)
-                ui_start=time.perf_counter();page.goto(launch);page.wait_for_function("!location.hash");with_session=page.expect_response(lambda r:r.url.endswith("/api/session") and r.ok)
-                with with_session as session_response:page.locator("#open-workspace").click()
-                assert session_response.value.ok
+                # Bootstrap may complete on navigation or on the explicit workspace click.
+                # Register before either one; never infer success from visibility alone.
+                bootstrap=[]
+                def session_response(r):
+                    if r.url.endswith("/api/session") and r.ok:bootstrap.append(r.status)
+                page.on("response",session_response)
+                ui_start=time.perf_counter();page.goto(launch);page.wait_for_function("!location.hash")
+                page.locator("#open-workspace").click()
+                deadline=time.perf_counter()+15
+                while not bootstrap and time.perf_counter()<deadline:page.wait_for_timeout(20)
+                page.remove_listener("response",session_response)
+                assert 200 in bootstrap,"authenticated session response not observed"
                 page.locator("#workspace").wait_for(state="visible");elapsed=server_ms+(time.perf_counter()-ui_start)*1000
                 test("launch_le_3s",lambda: ({"elapsed_ms":elapsed} if elapsed<=3000 else (_ for _ in ()).throw(AssertionError(f"{elapsed:.3f}ms >3000"))))
                 def open_file(name):
