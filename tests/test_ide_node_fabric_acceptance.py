@@ -73,6 +73,12 @@ def test_source_inventory():
 
 
 class Acceptance(unittest.TestCase):
+    _observed_roles=set()
+    _registered_roles=set()
+    @classmethod
+    def tearDownClass(cls):
+        print(json.dumps({"registered_roles":len(cls._registered_roles),"actual_observed_roles":len(cls._observed_roles),"unexercised_in_this_http_suite":sorted(cls._registered_roles-cls._observed_roles)}))
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory(dir=Path(tempfile.gettempdir()).resolve(strict=True))
         self.addCleanup(temp.cleanup)
@@ -149,6 +155,8 @@ class Acceptance(unittest.TestCase):
             registry["POST " + alias]=registry["POST innovation/"+alias]
         self.assertEqual(set(registry),inventory())
         edges=data["edges"]
+        type(self)._registered_roles.update(n["node_id"] for n in data["nodes"])
+        type(self)._observed_roles.update(e["node_id"] for e in edges)
         self.assertEqual(data["counts"]["registered"],len(data["nodes"]))
         self.assertEqual(data["counts"]["retained"],len(edges));self.assertEqual(data["counts"]["edges"],len(edges))
         self.assertEqual(data["counts"]["invoked"],data["counts"]["retained"]+data["counts"]["evicted"])
