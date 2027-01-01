@@ -1,0 +1,9 @@
+# Regression #95: desktop wire Run button obstruction
+
+Before c824b48: original unchanged `python -B tests/test_v31_repair_capture.py` exit 1 after Playwright retried 58 times (workspace minimap intercepts #btnRunWire). Real desktop 1280x720 diagnostic: Run button x18 y585.86, minimap x12 y589 width130 height65; wire stage 221.14px tall, graph height0. CSS-only d0ecd201ffab564a62b4275c662535edb61a2b9e makes active wire mode vertically scrollable and reserves graph pane height; non-wire LOD unchanged. No forced click, hidden minimap, or test changes.
+
+After: original unchanged command exits 0. Desktop two-click 323.857 ms, desktop one-click 110.351 ms, mobile one-click 106.225 ms; all 3 rerun SHA match; no external requests/errors. Actual screenshot and original raw JSON retained, generated GIF retained here (its raw JSON records original generation path). Independent hit test: Run button center hits BUTTON #btnRunWire, no overlap, graph 427.75px tall, real rerun PASS. At short viewport, users scroll vertically to graph rather than collapsing it.
+
+Reviewed profile 897f3bae65d614cbf90a6e965c4bb015f7ce97144c622ce64d6f24912cb2ab5a, exactly one changed CSS asset; 3/3 profile tests PASS. Dynamic replay `python -B -X utf8 tools/design_dynamic_replay.py --out reports/design-dynamic-regression95 --soak-seconds 30 --measure-only` exit0, 45 actual states, 0 document/nav horizontal overflow, sampled AA1823/1823, unresolved1422, remaining under24 in 30 states (legacy SVG controls); overall product HOLD. 30.19s mobile emulation 120 cycles, one run hash, no overflow; heap+3956032B, DOM+1537; physical HOLD_EXTERNAL. Proof SHA 35a0a0d3a927ffd8c6e7ce2ffb3d7e5358d5af25529b905acc285e7e92fcf8f4.
+
+Original generated JSON SHA-256 (Windows CRLF before LF normalization): d84a96fc2179b2e15c6877c7cc9fe51df42bd22e76b2291ba22b8b1fd9b3c4b6. Values unchanged.

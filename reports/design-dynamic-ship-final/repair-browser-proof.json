@@ -1,0 +1,521 @@
+[
+  {
+    "device": "desktop",
+    "load_ms": 418.773,
+    "diagnose_ms": 99.734,
+    "interaction_ms": 336.176,
+    "clicks": 2,
+    "fresh_browser": true,
+    "actual_fault": {
+      "tool": "trace_localize",
+      "status": "FAULT_LOCALIZED",
+      "fault_node_uid": "n11",
+      "fault_node_id": "bug.corrupt_schema.v1",
+      "error_code": "SCHEMA_VIOLATION",
+      "expected_contract": "canonical_json{jobs:int, failed:int}",
+      "observed_value": {
+        "jobs": "NaN_CORRUPTED",
+        "payload": null
+      },
+      "upstream_node_id": "json.normalize.v1",
+      "upstream_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+      "runtime_llm_calls": 0,
+      "upstream": [
+        {
+          "from": "n2",
+          "node_id": "json.normalize.v1",
+          "port": "in",
+          "input_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb"
+        }
+      ],
+      "attempt_count": 1,
+      "elapsed_ms": 1.2
+    },
+    "actual_pass": {
+      "status": "PASS",
+      "nodes_executed": 2,
+      "execution_attempts": 2,
+      "nodes_reused": 2,
+      "nodes_dormant": 0,
+      "edges_active": 3,
+      "elapsed_ms": 0.8,
+      "result_sha256": "c9839f958061b3e5c1de63081d06349c464fbdcd39b6a1a8edb241f030fcb822",
+      "topology_sha256": "6ca1bb76c0ca1786d7a35d850ef79b6da1ba5b6d1e0ced8dd44b33fdff8e493b",
+      "runtime_llm_calls": 0,
+      "trace": [
+        {
+          "uid": "n1",
+          "node_id": "ingest.ci_log.v1",
+          "status": "REUSED",
+          "output_sha256": "f6f10493266e4659a7b29dce64615407a7fcb33614fb86743af303720e38fc63",
+          "provenance": [],
+          "cache_key": "22085f008bdf7f2ef28ff716e2c5285884c80dbfb667f097b71478a8da5d4d81",
+          "attempt_count": 0,
+          "recovery": false,
+          "elapsed_ms": 0
+        },
+        {
+          "uid": "n2",
+          "node_id": "json.normalize.v1",
+          "status": "REUSED",
+          "output_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+          "provenance": [
+            {
+              "from": "n1",
+              "node_id": "ingest.ci_log.v1",
+              "port": "in",
+              "input_sha256": "f6f10493266e4659a7b29dce64615407a7fcb33614fb86743af303720e38fc63"
+            }
+          ],
+          "cache_key": "af1f8fee358a1876e58fe3c67f088d29832e795ffa40d8fb42d6c198e687f5b5",
+          "attempt_count": 0,
+          "recovery": false,
+          "elapsed_ms": 0
+        },
+        {
+          "uid": "n3",
+          "node_id": "hash.sha256.v1",
+          "status": "OK",
+          "output_sha256": "69f5cfbcc1cb576556d88e7b8e2b44b88d3aedb8bf02b1383d62ed713b0f5bc2",
+          "provenance": [
+            {
+              "from": "n2",
+              "node_id": "json.normalize.v1",
+              "port": "in",
+              "input_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb"
+            }
+          ],
+          "cache_key": "fed98bb57143e265a32e672fb06a62a4905c7bcc81480864c09e2c312bfab019",
+          "attempt_count": 1,
+          "recovery": false,
+          "elapsed_ms": 0.2
+        },
+        {
+          "uid": "n4",
+          "node_id": "report.receipt.v1",
+          "status": "OK",
+          "output_sha256": "1a35db2a7f04849b2e278492569e61c0b715b15873c9c0033d635aeeb93f76de",
+          "provenance": [
+            {
+              "from": "n3",
+              "node_id": "hash.sha256.v1",
+              "port": "in",
+              "input_sha256": "69f5cfbcc1cb576556d88e7b8e2b44b88d3aedb8bf02b1383d62ed713b0f5bc2"
+            }
+          ],
+          "cache_key": "76e17b1aa19b1c461d43253b72a66f3ba4c0110d213f3d586782ab372d06cf94",
+          "attempt_count": 1,
+          "recovery": false,
+          "elapsed_ms": 0.1
+        }
+      ],
+      "fault": null,
+      "faults": [],
+      "components": [
+        {
+          "id": "n1",
+          "nodes": [
+            "n1",
+            "n2",
+            "n3",
+            "n4"
+          ],
+          "status": "PASS"
+        }
+      ],
+      "outputs": {
+        "n1": {
+          "cache_hits": 198,
+          "failed": 3,
+          "jobs": 201,
+          "ts": "2026-12-28T00:00:00Z"
+        },
+        "n2": {
+          "canonical": "{\"cache_hits\":198,\"failed\":3,\"jobs\":201,\"ts\":\"2026-12-28T00:00:00Z\"}",
+          "keys": 4,
+          "raw": {
+            "cache_hits": 198,
+            "failed": 3,
+            "jobs": 201,
+            "ts": "2026-12-28T00:00:00Z"
+          }
+        },
+        "n3": {
+          "bytes": 178,
+          "digest": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+          "runtime_llm_calls": 0
+        },
+        "n4": {
+          "bytes": 178,
+          "runtime_llm_calls": 0,
+          "sealed_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+          "status": "VERIFIED"
+        }
+      },
+      "node_status": {
+        "n1": "ok",
+        "n2": "ok",
+        "n3": "ok",
+        "n4": "ok"
+      },
+      "edge_status": {
+        "e1": "active",
+        "e_mycyyk6p_1": "active",
+        "e3": "active"
+      }
+    },
+    "rerun_sha_match": true,
+    "external_requests": [],
+    "errors": [],
+    "media": {
+      "gif": "docs/social/nol-eater-v31-repair.gif",
+      "sha256": "4dbb4204d442de58aeade4c970892f063b43a6d0e0319f56e12fff3d9d961176",
+      "duration_ms": 12000,
+      "capture_kind": "real unmodified browser screenshots with presentation holds",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      }
+    }
+  },
+  {
+    "device": "desktop-single",
+    "load_ms": 288.909,
+    "diagnose_ms": null,
+    "interaction_ms": 131.195,
+    "clicks": 1,
+    "fresh_browser": true,
+    "actual_fault": {
+      "tool": "trace_localize",
+      "status": "FAULT_LOCALIZED",
+      "fault_node_uid": "n11",
+      "fault_node_id": "bug.corrupt_schema.v1",
+      "error_code": "SCHEMA_VIOLATION",
+      "expected_contract": "canonical_json{jobs:int, failed:int}",
+      "observed_value": {
+        "jobs": "NaN_CORRUPTED",
+        "payload": null
+      },
+      "upstream_node_id": "json.normalize.v1",
+      "upstream_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+      "runtime_llm_calls": 0,
+      "upstream": [
+        {
+          "from": "n2",
+          "node_id": "json.normalize.v1",
+          "port": "in",
+          "input_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb"
+        }
+      ],
+      "attempt_count": 1,
+      "elapsed_ms": 1.4
+    },
+    "actual_pass": {
+      "status": "PASS",
+      "nodes_executed": 2,
+      "execution_attempts": 2,
+      "nodes_reused": 2,
+      "nodes_dormant": 0,
+      "edges_active": 3,
+      "elapsed_ms": 1.1,
+      "result_sha256": "c9839f958061b3e5c1de63081d06349c464fbdcd39b6a1a8edb241f030fcb822",
+      "topology_sha256": "6ca1bb76c0ca1786d7a35d850ef79b6da1ba5b6d1e0ced8dd44b33fdff8e493b",
+      "runtime_llm_calls": 0,
+      "trace": [
+        {
+          "uid": "n1",
+          "node_id": "ingest.ci_log.v1",
+          "status": "REUSED",
+          "output_sha256": "f6f10493266e4659a7b29dce64615407a7fcb33614fb86743af303720e38fc63",
+          "provenance": [],
+          "cache_key": "22085f008bdf7f2ef28ff716e2c5285884c80dbfb667f097b71478a8da5d4d81",
+          "attempt_count": 0,
+          "recovery": false,
+          "elapsed_ms": 0.1
+        },
+        {
+          "uid": "n2",
+          "node_id": "json.normalize.v1",
+          "status": "REUSED",
+          "output_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+          "provenance": [
+            {
+              "from": "n1",
+              "node_id": "ingest.ci_log.v1",
+              "port": "in",
+              "input_sha256": "f6f10493266e4659a7b29dce64615407a7fcb33614fb86743af303720e38fc63"
+            }
+          ],
+          "cache_key": "af1f8fee358a1876e58fe3c67f088d29832e795ffa40d8fb42d6c198e687f5b5",
+          "attempt_count": 0,
+          "recovery": false,
+          "elapsed_ms": 0.1
+        },
+        {
+          "uid": "n3",
+          "node_id": "hash.sha256.v1",
+          "status": "OK",
+          "output_sha256": "69f5cfbcc1cb576556d88e7b8e2b44b88d3aedb8bf02b1383d62ed713b0f5bc2",
+          "provenance": [
+            {
+              "from": "n2",
+              "node_id": "json.normalize.v1",
+              "port": "in",
+              "input_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb"
+            }
+          ],
+          "cache_key": "fed98bb57143e265a32e672fb06a62a4905c7bcc81480864c09e2c312bfab019",
+          "attempt_count": 1,
+          "recovery": false,
+          "elapsed_ms": 0.2
+        },
+        {
+          "uid": "n4",
+          "node_id": "report.receipt.v1",
+          "status": "OK",
+          "output_sha256": "1a35db2a7f04849b2e278492569e61c0b715b15873c9c0033d635aeeb93f76de",
+          "provenance": [
+            {
+              "from": "n3",
+              "node_id": "hash.sha256.v1",
+              "port": "in",
+              "input_sha256": "69f5cfbcc1cb576556d88e7b8e2b44b88d3aedb8bf02b1383d62ed713b0f5bc2"
+            }
+          ],
+          "cache_key": "76e17b1aa19b1c461d43253b72a66f3ba4c0110d213f3d586782ab372d06cf94",
+          "attempt_count": 1,
+          "recovery": false,
+          "elapsed_ms": 0.1
+        }
+      ],
+      "fault": null,
+      "faults": [],
+      "components": [
+        {
+          "id": "n1",
+          "nodes": [
+            "n1",
+            "n2",
+            "n3",
+            "n4"
+          ],
+          "status": "PASS"
+        }
+      ],
+      "outputs": {
+        "n1": {
+          "cache_hits": 198,
+          "failed": 3,
+          "jobs": 201,
+          "ts": "2026-12-28T00:00:00Z"
+        },
+        "n2": {
+          "canonical": "{\"cache_hits\":198,\"failed\":3,\"jobs\":201,\"ts\":\"2026-12-28T00:00:00Z\"}",
+          "keys": 4,
+          "raw": {
+            "cache_hits": 198,
+            "failed": 3,
+            "jobs": 201,
+            "ts": "2026-12-28T00:00:00Z"
+          }
+        },
+        "n3": {
+          "bytes": 178,
+          "digest": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+          "runtime_llm_calls": 0
+        },
+        "n4": {
+          "bytes": 178,
+          "runtime_llm_calls": 0,
+          "sealed_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+          "status": "VERIFIED"
+        }
+      },
+      "node_status": {
+        "n1": "ok",
+        "n2": "ok",
+        "n3": "ok",
+        "n4": "ok"
+      },
+      "edge_status": {
+        "e1": "active",
+        "e_mycyyl53_1": "active",
+        "e3": "active"
+      }
+    },
+    "rerun_sha_match": true,
+    "external_requests": [],
+    "errors": [],
+    "media": null
+  },
+  {
+    "device": "mobile-single",
+    "load_ms": 262.626,
+    "diagnose_ms": null,
+    "interaction_ms": 127.627,
+    "clicks": 1,
+    "fresh_browser": true,
+    "actual_fault": {
+      "tool": "trace_localize",
+      "status": "FAULT_LOCALIZED",
+      "fault_node_uid": "n11",
+      "fault_node_id": "bug.corrupt_schema.v1",
+      "error_code": "SCHEMA_VIOLATION",
+      "expected_contract": "canonical_json{jobs:int, failed:int}",
+      "observed_value": {
+        "jobs": "NaN_CORRUPTED",
+        "payload": null
+      },
+      "upstream_node_id": "json.normalize.v1",
+      "upstream_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+      "runtime_llm_calls": 0,
+      "upstream": [
+        {
+          "from": "n2",
+          "node_id": "json.normalize.v1",
+          "port": "in",
+          "input_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb"
+        }
+      ],
+      "attempt_count": 1,
+      "elapsed_ms": 1.3
+    },
+    "actual_pass": {
+      "status": "PASS",
+      "nodes_executed": 2,
+      "execution_attempts": 2,
+      "nodes_reused": 2,
+      "nodes_dormant": 0,
+      "edges_active": 3,
+      "elapsed_ms": 0.9,
+      "result_sha256": "c9839f958061b3e5c1de63081d06349c464fbdcd39b6a1a8edb241f030fcb822",
+      "topology_sha256": "6ca1bb76c0ca1786d7a35d850ef79b6da1ba5b6d1e0ced8dd44b33fdff8e493b",
+      "runtime_llm_calls": 0,
+      "trace": [
+        {
+          "uid": "n1",
+          "node_id": "ingest.ci_log.v1",
+          "status": "REUSED",
+          "output_sha256": "f6f10493266e4659a7b29dce64615407a7fcb33614fb86743af303720e38fc63",
+          "provenance": [],
+          "cache_key": "22085f008bdf7f2ef28ff716e2c5285884c80dbfb667f097b71478a8da5d4d81",
+          "attempt_count": 0,
+          "recovery": false,
+          "elapsed_ms": 0.1
+        },
+        {
+          "uid": "n2",
+          "node_id": "json.normalize.v1",
+          "status": "REUSED",
+          "output_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+          "provenance": [
+            {
+              "from": "n1",
+              "node_id": "ingest.ci_log.v1",
+              "port": "in",
+              "input_sha256": "f6f10493266e4659a7b29dce64615407a7fcb33614fb86743af303720e38fc63"
+            }
+          ],
+          "cache_key": "af1f8fee358a1876e58fe3c67f088d29832e795ffa40d8fb42d6c198e687f5b5",
+          "attempt_count": 0,
+          "recovery": false,
+          "elapsed_ms": 0
+        },
+        {
+          "uid": "n3",
+          "node_id": "hash.sha256.v1",
+          "status": "OK",
+          "output_sha256": "69f5cfbcc1cb576556d88e7b8e2b44b88d3aedb8bf02b1383d62ed713b0f5bc2",
+          "provenance": [
+            {
+              "from": "n2",
+              "node_id": "json.normalize.v1",
+              "port": "in",
+              "input_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb"
+            }
+          ],
+          "cache_key": "fed98bb57143e265a32e672fb06a62a4905c7bcc81480864c09e2c312bfab019",
+          "attempt_count": 1,
+          "recovery": false,
+          "elapsed_ms": 0.2
+        },
+        {
+          "uid": "n4",
+          "node_id": "report.receipt.v1",
+          "status": "OK",
+          "output_sha256": "1a35db2a7f04849b2e278492569e61c0b715b15873c9c0033d635aeeb93f76de",
+          "provenance": [
+            {
+              "from": "n3",
+              "node_id": "hash.sha256.v1",
+              "port": "in",
+              "input_sha256": "69f5cfbcc1cb576556d88e7b8e2b44b88d3aedb8bf02b1383d62ed713b0f5bc2"
+            }
+          ],
+          "cache_key": "76e17b1aa19b1c461d43253b72a66f3ba4c0110d213f3d586782ab372d06cf94",
+          "attempt_count": 1,
+          "recovery": false,
+          "elapsed_ms": 0
+        }
+      ],
+      "fault": null,
+      "faults": [],
+      "components": [
+        {
+          "id": "n1",
+          "nodes": [
+            "n1",
+            "n2",
+            "n3",
+            "n4"
+          ],
+          "status": "PASS"
+        }
+      ],
+      "outputs": {
+        "n1": {
+          "cache_hits": 198,
+          "failed": 3,
+          "jobs": 201,
+          "ts": "2026-12-28T00:00:00Z"
+        },
+        "n2": {
+          "canonical": "{\"cache_hits\":198,\"failed\":3,\"jobs\":201,\"ts\":\"2026-12-28T00:00:00Z\"}",
+          "keys": 4,
+          "raw": {
+            "cache_hits": 198,
+            "failed": 3,
+            "jobs": 201,
+            "ts": "2026-12-28T00:00:00Z"
+          }
+        },
+        "n3": {
+          "bytes": 178,
+          "digest": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+          "runtime_llm_calls": 0
+        },
+        "n4": {
+          "bytes": 178,
+          "runtime_llm_calls": 0,
+          "sealed_sha256": "da7fc1890a29a44bb12369f1d02694fa83322f14f051c221f3eddd7f9ad393bb",
+          "status": "VERIFIED"
+        }
+      },
+      "node_status": {
+        "n1": "ok",
+        "n2": "ok",
+        "n3": "ok",
+        "n4": "ok"
+      },
+      "edge_status": {
+        "e1": "active",
+        "e_mycyylpp_1": "active",
+        "e3": "active"
+      }
+    },
+    "rerun_sha_match": true,
+    "external_requests": [],
+    "errors": [],
+    "media": null
+  }
+]

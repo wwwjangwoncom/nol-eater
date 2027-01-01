@@ -71,9 +71,15 @@ export function createHierarchySearchIndex() {
     lists.sort((a,b)=>a.size-b.size);let visited=0;const hits=[];
     const exact=e=>e.a===q||e.b===q;
     const compare=(a,b)=>(a.kind==='domain'?0:1)-(b.kind==='domain'?0:1)||(preferExact?(Number(exact(b))-Number(exact(a))):0)||a.order-b.order;
-    // Maintain only the requested top-k (UI: 12, focus: 1), never sort all common matches.
-    for(const k of lists[0]){
-      visited++;if(!lists.every(set=>set.has(k)))continue;const e=entries.get(k);
+    // The smallest posting is a superset; the exact substring and domain test
+    // below are definitive. Dense postings favor a contiguous Map-value scan
+    // rather than repeated set membership / key lookups. Bounded top-k still
+    // preserves original insertion priority, including after upsert.
+    const dense=lists[0].size>=entries.size/5;
+    const candidates=dense?entries.values():lists[0];
+    for(const item of candidates){
+      visited++;if(!dense&&!lists.every(set=>set.has(item)))continue;const e=dense?item:entries.get(item);
+      if(domainId!==null&&e.domainId!==String(domainId))continue;
       if(!e.a.includes(q)&&!e.b.includes(q))continue;
       if(hits.length===limit&&compare(e,hits[hits.length-1])>=0)continue;
       let lo=0,hi=hits.length;while(lo<hi){const mid=(lo+hi)>>1;if(compare(e,hits[mid])<0)hi=mid;else lo=mid+1;}

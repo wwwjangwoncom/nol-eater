@@ -241,10 +241,18 @@ def browser_replay(root,plan,actual):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("command",choices=("plan","audit","check","check-projects"));p.add_argument("--project",required=True);p.add_argument("--require-browser",action="store_true")
+    p.add_argument("command",choices=("plan","audit","check","check-projects","check-dynamic"));p.add_argument("--project",required=True);p.add_argument("--require-browser",action="store_true")
+    p.add_argument("--out");p.add_argument("--soak-seconds",type=int);p.add_argument("--measure-only",action="store_true")
     args=p.parse_args(argv)
     try:
         root=Path(args.project).resolve(); require(root.is_dir(),"project_not_found")
+        if args.command=="check-dynamic":
+            require(bool(args.out),"dynamic_output_directory_required")
+            from design_dynamic_replay import main as dynamic_main
+            command=["--project",str(root),"--out",args.out,"--soak-seconds",str(60 if args.soak_seconds is None else args.soak_seconds)]
+            if args.measure_only:command.append("--measure-only")
+            return dynamic_main(command)
+        require(args.out is None and args.soak_seconds is None and not args.measure_only,"dynamic_only_options")
         if args.command=="check-projects":
             registry=read_json(root/"design_gate_projects.json")
             fields(registry,("schema","projects"));require(registry["schema"]=="nol.design-gate-projects.v1","invalid_project_registry")
