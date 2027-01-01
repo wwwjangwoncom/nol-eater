@@ -11,7 +11,9 @@ STATES=("welcome","palette","file_open","terminal","git","innovations","design",
         "project_search","project_preview","test_discovered","test_result",
         "debugger_describe","debugger_paused","debugger_step","debugger_finished",
         "extensions_catalog","extensions_consent_hold","extensions_run_result","extensions_detached",
-        "lsp_commands","lsp_diagnostics","lsp_definition","lsp_references","lsp_completion","lsp_rename_preview")
+        "lsp_commands","lsp_diagnostics","lsp_definition","lsp_references","lsp_completion","lsp_rename_preview",
+        "ts_definition","ts_diagnostics","js_definition","js_references","css_diagnostics","html_completion","rust_definition",
+        "js_debugger_describe","js_debugger_paused","js_debugger_step","js_debugger_stopped","nol_format","nol_diagnostic")
 sys.path.insert(0,str(ROOT/"tools"))
 from design_dynamic_replay import measurement_script,contrast
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -36,10 +38,12 @@ def main():
     p=argparse.ArgumentParser();p.add_argument("--out",type=pathlib.Path,required=True);p.add_argument("--diagnostic",action="store_true")
     p.add_argument("--lsp-node",default=os.environ.get("NOL_LSP_NODE") or shutil.which("node"))
     p.add_argument("--lsp-pyright-tarball",default=os.environ.get("NOL_LSP_PYRIGHT_TARBALL") or str(pathlib.Path.home()/"nol-lsp-tools-pyright-1.1.414"/"pyright-1.1.414.tgz"))
+    p.add_argument("--lsp-web-tools",default=os.environ.get("NOL_LSP_WEB_TOOLS") or str(pathlib.Path.home()/"nol-lsp-tools-web-20270102"))
+    p.add_argument("--lsp-rust-analyzer",default=os.environ.get("NOL_LSP_RUST_ANALYZER") or str(pathlib.Path.home()/"nol-lsp-tools-rust-analyzer-20261228"/"rust-analyzer.exe"))
     args=p.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
-    if not args.lsp_node or not pathlib.Path(args.lsp_node).is_file() or not pathlib.Path(args.lsp_pyright_tarball).is_file():
-        (out/"receipt.json").write_text(json.dumps({"status":"HOLD_EXTERNAL","reason":"Verified local Node/Pyright tarball required for actual LSP states; no state skipped or fabricated","expected_states":len(STATES)*10}),encoding="utf-8");return 2
-    result={"lsp_node_sha256":sha(pathlib.Path(args.lsp_node).read_bytes()),"lsp_pyright_tarball_sha256":sha(pathlib.Path(args.lsp_pyright_tarball).read_bytes()),"scope":"fixed actual IDE next-wave shell, session/project/debugger/extensions/LSP states, two themes, five emulated viewports, observed states only","rows":[],"errors":[]}
+    if not args.lsp_node or not pathlib.Path(args.lsp_node).is_file() or not pathlib.Path(args.lsp_pyright_tarball).is_file() or not (pathlib.Path(args.lsp_web_tools)/"package-lock.json").is_file() or not pathlib.Path(args.lsp_rust_analyzer).is_file():
+        (out/"receipt.json").write_text(json.dumps({"status":"HOLD_EXTERNAL","reason":"Verified local Node/Pyright/web-language tools and Rust Analyzer required for actual LSP states; no state skipped or fabricated","expected_states":len(STATES)*10}),encoding="utf-8");return 2
+    result={"lsp_node_sha256":sha(pathlib.Path(args.lsp_node).read_bytes()),"lsp_pyright_tarball_sha256":sha(pathlib.Path(args.lsp_pyright_tarball).read_bytes()),"lsp_web_tools_lock_sha256":sha((pathlib.Path(args.lsp_web_tools)/"package-lock.json").read_bytes()),"lsp_rust_analyzer_sha256":sha(pathlib.Path(args.lsp_rust_analyzer).read_bytes()),"scope":"fixed actual IDE next-wave shell, session/project/debugger/extensions/multi-provider LSP states, two themes, five emulated viewports, observed states only","rows":[],"errors":[]}
     paths=subprocess.check_output(["git","ls-files","src/ide"],cwd=ROOT,text=True).splitlines()
     assert paths, "no registered IDE web files"
     assets={};raw_assets={}
@@ -56,10 +60,23 @@ def main():
         (ws/"debug_visual.py").write_bytes(b"def add(a):\n    interim = a + 1\n    return interim\n\nx = 3\ny = add(x)\nz = y * 2\nassert z == 8\n")
         (ws/"a.py").write_bytes(b'def greet(name: str) -> str:\n    return "Hi " + name\n')
         (ws/"b.py").write_bytes(b"from a import greet\nvalue = greet(42)\ngre\n")
-        lsp_original={x:(ws/x).read_bytes() for x in ("a.py","b.py")}
+        (ws/"a.ts").write_bytes(b'export function greet(name: string): string { return "Hi " + name; }\n')
+        (ws/"b.ts").write_bytes(b'import { greet } from "./a";\nconst value = greet(42);\ngre\n')
+        (ws/"a.js").write_bytes(b'export function greet(name) { return name; }\n')
+        (ws/"b.js").write_bytes(b'import { greet } from "./a.js";\nconst value = greet(42);\n')
+        (ws/"lsp_sample.css").write_bytes(b"a { color: #ggg; unknown-prop:1; }\n")
+        (ws/"lsp_sample.html").write_bytes(b"<div><")
+        (ws/"src").mkdir(exist_ok=True)
+        (ws/"src/lib.rs").write_bytes(b"mod util;\npub fn call()->i32 { util::greet() }\n")
+        (ws/"src/util.rs").write_bytes(b"pub fn greet()->i32 { 42 }\n")
+        lsp_original={x:(ws/x).read_bytes() for x in ("a.py","b.py","a.ts","b.ts","a.js","b.js","lsp_sample.css","lsp_sample.html","src/lib.rs","src/util.rs")}
+        (ws/"sample.js").write_bytes(b"let value = 3;\nvalue += 2;\nvalue += 4;\nsetInterval(() => {}, 1000);\n")
+        nol_original=(ROOT/"examples/nol-ref/selfhost.nol").read_bytes()
+        nol_bad=nol_original.decode("utf-8").splitlines();nol_i=next(i for i,x in enumerate(nol_bad) if x.startswith("node "));nol_bad[nol_i]=nol_bad[nol_i][:-64]+"0"*64
+        (ws/"selfhost.nol").write_bytes(nol_original);(ws/"broken.nol").write_bytes(("\n".join(nol_bad)+"\n").encode())
         calc_original=(ws/"calc.py").read_bytes()
         q=queue.Queue();stderr_path=pathlib.Path(td)/"server.stderr";err=stderr_path.open("wb");secret=""
-        host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--allow-lsp","--lsp-node",args.lsp_node,"--lsp-pyright-tarball",args.lsp_pyright_tarball,"--no-browser"],stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
+        host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--allow-lsp","--lsp-node",args.lsp_node,"--lsp-pyright-tarball",args.lsp_pyright_tarball,"--lsp-web-tools",args.lsp_web_tools,"--lsp-rust-analyzer",args.lsp_rust_analyzer,"--no-browser"],stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
         def reader():
             for line in host.stdout:
                 try:
@@ -195,6 +212,24 @@ def main():
                                 grab("debugger_step",dbg.locator(".nol-event").first)
                                 dbg.get_by_role("button",name="Continue",exact=True).click();expect(dbg.get_by_role("status")).to_contain_text("finished",timeout=10000)
                                 grab("debugger_finished",dbg.get_by_role("status"))
+                                # Actual approved Node Inspector session via real UI. No substitute Python run.
+                                dbg.get_by_label("Script path").fill("sample.js")
+                                dbg.get_by_label("Breakpoint lines (comma separated positive integers)").fill("2")
+                                with page.expect_response(lambda r:r.url.endswith("/api/debugger/describe") and r.ok) as described:dbg.get_by_role("button",name="Describe").click()
+                                d=described.value.json();assert d["backend"]=="node" and d.get("provider_ready") and d["source_sha256"]==sha((ws/"sample.js").read_bytes())
+                                expect(dbg.locator(".nol-pin")).to_contain_text("Node Inspector DAP")
+                                grab("js_debugger_describe",dbg.get_by_role("group",name="Source pin"))
+                                dbg.get_by_role("checkbox").check();dbg.get_by_role("button",name="Launch with approval").click()
+                                expect(dbg.get_by_role("status")).to_contain_text("paused",timeout=15000)
+                                expect(dbg.locator(".nol-locals").first).to_contain_text("value")
+                                expect(dbg.locator(".nol-locals").first).to_contain_text("3")
+                                grab("js_debugger_paused",dbg.locator(".nol-event").first)
+                                dbg.get_by_role("button",name="Step over",exact=True).click()
+                                expect(dbg.get_by_text("sample.js:3",exact=True).first).to_be_visible(timeout=15000)
+                                grab("js_debugger_step",dbg.locator(".nol-event").first)
+                                dbg.get_by_role("button",name="Stop",exact=True).click()
+                                expect(dbg.get_by_role("status")).to_contain_text("stopped",timeout=15000)
+                                grab("js_debugger_stopped",dbg.get_by_role("status"))
                                 # Actual bundled-only extension catalog/consent/lifecycle, no downloads or AI.
                                 page.locator("#extensions-toggle").click()
                                 ext=page.locator("#extensions-panel");expect(ext).to_be_visible()
@@ -229,15 +264,15 @@ def main():
                                     page.keyboard.press("Home")
                                     for _ in range(col-1):page.keyboard.press("ArrowRight")
                                 def lsp_command(name,action=None):
-                                    page.locator("#open-palette").click();page.locator("#palette-query").fill(">Python LSP: "+name)
-                                    cmd=page.locator("#palette-results").get_by_role("option",name="Python LSP: "+name,exact=True)
+                                    page.locator("#open-palette").click();page.locator("#palette-query").fill(">Language server: "+name)
+                                    cmd=page.locator("#palette-results").get_by_role("option",name="Language server: "+name,exact=True)
                                     if action is None:cmd.click();return
                                     with page.expect_response(lambda r:r.url.endswith("/api/lsp") and r.request.post_data_json.get("action")==action,timeout=30000) as event:cmd.click()
                                     d=event.value.json();assert event.value.ok and d["status"]=="OK",(action,d.get("status"))
                                     return d
-                                lsp_position(2,10);page.locator("#open-palette").click();page.locator("#palette-query").fill(">Python LSP:")
+                                lsp_position(2,10);page.locator("#open-palette").click();page.locator("#palette-query").fill(">Language server:")
                                 expect(page.locator("#palette-results button")).to_have_count(6)
-                                grab("lsp_commands",page.locator("#palette-results").get_by_role("option",name="Python LSP: diagnostics",exact=True))
+                                grab("lsp_commands",page.locator("#palette-results").get_by_role("option",name="Language server: diagnostics",exact=True))
                                 page.keyboard.press("Escape")
                                 d=lsp_command("diagnostics","diagnostics");assert d.get("diagnostics")
                                 expect(page.locator("#palette-results button").first).to_be_visible(timeout=20000)
@@ -257,8 +292,57 @@ def main():
                                 with page.expect_response(lambda r:r.url.endswith("/api/lsp") and r.request.post_data_json.get("action")=="rename_preview",timeout=30000) as renamed:page.locator("#palette-results").get_by_role("option",name="Preview rename to welcome",exact=True).click()
                                 d=renamed.value.json();assert renamed.value.ok and d["status"]=="OK" and d.get("edits")
                                 page.locator("#palette-results").get_by_role("option",name="a.py (preview only)",exact=True).click()
-                                expect(page.locator("#git-diff")).to_contain_text("Python LSP rename preview (no write)")
+                                expect(page.locator("#git-diff")).to_contain_text("LSP rename preview (no write)")
                                 grab("lsp_rename_preview",page.locator("#git-diff"))
+                                assert all((ws/x).read_bytes()==b for x,b in lsp_original.items())
+                                # Actual extension-selected provider queries, never route an unsupported language to a fallback PASS.
+                                provider_status=page.evaluate("async()=>window.nolIde.api('/api/lsp',{method:'POST',body:{action:'status'}})")
+                                assert provider_status["status"]=="OK" and all(provider_status["providers"].values()),provider_status
+                                def provider_file(path,line,col):
+                                    page.locator("#open-palette").click();page.locator("#palette-query").fill(path)
+                                    page.locator("#palette-results button[data-path='"+path+"']").click(timeout=15000)
+                                    expect(page.locator("#active-file")).to_contain_text(path)
+                                    lsp_position(line,col)
+                                provider_file("b.ts",2,15)
+                                d=lsp_command("cross-file definition","definition");assert any(i["path"]=="a.ts" for i in d.get("locations",[]))
+                                expect(page.locator("#active-file")).to_contain_text("a.ts",timeout=20000)
+                                grab("ts_definition",lsp_editor)
+                                provider_file("b.ts",2,15)
+                                d=lsp_command("diagnostics","diagnostics");assert d["engine"]=="typescript" and d.get("diagnostics")
+                                expect(page.locator("#palette-results button").first).to_be_visible(timeout=15000)
+                                grab("ts_diagnostics",page.locator("#palette-results button").first);page.keyboard.press("Escape")
+                                provider_file("b.js",2,15)
+                                d=lsp_command("cross-file definition","definition");assert any(i["path"]=="a.js" for i in d.get("locations",[]))
+                                expect(page.locator("#active-file")).to_contain_text("a.js",timeout=20000)
+                                grab("js_definition",lsp_editor)
+                                provider_file("b.js",2,15)
+                                d=lsp_command("find references","references");assert len(d.get("locations",[]))>=2
+                                expect(page.locator("#palette-results button").first).to_be_visible(timeout=15000)
+                                grab("js_references",page.locator("#palette-results button").first);page.keyboard.press("Escape")
+                                provider_file("lsp_sample.css",1,12)
+                                d=lsp_command("diagnostics","diagnostics");assert d["engine"]=="css" and d.get("diagnostics")
+                                expect(page.locator("#palette-results button").first).to_be_visible(timeout=15000)
+                                grab("css_diagnostics",page.locator("#palette-results button").first);page.keyboard.press("Escape")
+                                provider_file("lsp_sample.html",1,7)
+                                d=lsp_command("completion","completion");assert d.get("items")
+                                expect(page.locator("#palette-results button").first).to_be_visible(timeout=15000)
+                                grab("html_completion",page.locator("#palette-results button").first);page.keyboard.press("Escape")
+                                provider_file("src/lib.rs",2,28)
+                                d=lsp_command("cross-file definition","definition");assert any(i["path"]=="src/util.rs" for i in d.get("locations",[]))
+                                expect(page.locator("#active-file")).to_contain_text("src/util.rs",timeout=20000)
+                                grab("rust_definition",lsp_editor)
+                                provider_file("selfhost.nol",1,1)
+                                expect(page.locator("#language-status")).to_contain_text("nol:locked-reference",timeout=10000)
+                                assert page.evaluate("async()=> (await import('/vendor/editor.bundle.js')).languageNameFor('selfhost.nol')")=="NOL locked references"
+                                page.locator("#open-palette").click();page.get_by_text("Format document",exact=True).first.click()
+                                expect(page.locator("#status-message")).to_contain_text("Format applied to buffer",timeout=10000)
+                                assert (ws/"selfhost.nol").read_bytes()==nol_original
+                                grab("nol_format",lsp_editor)
+                                provider_file("broken.nol",1,1)
+                                expect(page.locator("#diagnostics-list")).to_contain_text("E_SHA",timeout=10000)
+                                page.locator("#diagnostics-list button").first.click()
+                                page.wait_for_function("(expected)=>document.querySelector('.cm-activeLine')?.textContent===expected",arg=nol_bad[nol_i],timeout=10000)
+                                grab("nol_diagnostic",page.locator("#diagnostics-list button").first)
                                 assert all((ws/x).read_bytes()==b for x,b in lsp_original.items())
                                 page.keyboard.press("Tab")
                                 kb=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
