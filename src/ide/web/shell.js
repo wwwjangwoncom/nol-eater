@@ -395,7 +395,7 @@ async function saveTab(tab, auto) {
       if (state.tabs.get(tab.path)!==tab || tabText(tab)!==text) {
         notify(`Conflict: ${tab.path} draft changed before review. New edits retained.`,"warn"); return false;
       }
-      if (window.confirm(`${tab.path} changed on disk since you opened it.\nOK = overwrite the reviewed disk revision with your draft.\nCancel = other options.`)) {
+      if (window.confirm(`${tab.path} changed on disk since you opened it.\nCurrent disk SHA-256: ${observed.sha256}\nOK = overwrite this exact revision with your draft.\nCancel = other options.`)) {
         if(state.tabs.get(tab.path)!==tab || tabText(tab)!==text) { notify("Overwrite canceled: new draft retained","warn"); return false; }
         res = await postSave(tab, text, observed.sha256);
       } else if (window.confirm("Reload the reviewed disk version and discard your draft? Cancel keeps your draft unsaved.")) {
