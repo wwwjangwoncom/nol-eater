@@ -5,7 +5,6 @@ the environment is scrubbed, and no user path/script/URL/download is ever accept
 """
 from __future__ import annotations
 import hashlib, importlib.util, json, os, re, subprocess, sys, tempfile, threading
-from types import SimpleNamespace
 from pathlib import Path
 
 CLI = Path(__file__).resolve().parents[1] / "cli"
@@ -89,23 +88,39 @@ class ExtensionService:
         self.lock = threading.Lock()
 
     # ---- host bridge ----
-    def _host(self, *args, stdin_manifest=None):
-        if hashlib.sha256(HOST.read_bytes()).hexdigest()!=HOST_PIN or hashlib.sha256((CLI/"plugin_manifest.py").read_bytes()).hexdigest()!=MANIFEST_PIN:raise Rejected("host source pin mismatch")
-        exe = Path(sys.executable).resolve(strict=True)
-        env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
-        env.update({"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"})
+    def _host(self, *args, stdin_manifest=None, input_text=None):
+        host_raw=HOST.read_bytes();manifest_raw=(CLI/"plugin_manifest.py").read_bytes()
+        if hashlib.sha256(host_raw).hexdigest()!=HOST_PIN or hashlib.sha256(manifest_raw).hexdigest()!=MANIFEST_PIN:
+            raise Rejected("host source pin mismatch")
+        exe=Path(sys.executable).resolve(strict=True)
+        env={k:os.environ[k] for k in ("SystemRoot","WINDIR") if k in os.environ}
+        env.update({"PYTHONUTF8":"1","PYTHONIOENCODING":"utf-8"})
         with tempfile.TemporaryDirectory(prefix="nol-ext-stage-") as cwd:
-            argv = [str(exe), "-I", "-B", str(HOST), "--state-dir", str(self.root), *args]
+            stage=Path(cwd).resolve(strict=True)
+            staged_host=stage/"plugin_host.py";staged_host.write_bytes(host_raw)
+            (stage/"plugin_manifest.py").write_bytes(manifest_raw)
+            fixed_args=list(args)
             if stdin_manifest is not None:
-                mp = Path(cwd) / "manifest.json"
-                mp.write_bytes(_m.canonical(stdin_manifest))
-                argv = [a if a != "@MANIFEST" else str(mp) for a in argv]
+                mp=stage/"manifest.json";mp.write_bytes(_m.canonical(stdin_manifest))
+                fixed_args=[a if a!="@MANIFEST" else str(mp) for a in fixed_args]
+            # Input is never exposed as process argv. Compile verified host bytes within the
+            # isolated child; the host itself checks its adjacent validator before executing.
+            child = """
+import hashlib,sys,json,argparse,pathlib
+p=pathlib.Path(sys.argv[1]);raw=p.read_bytes()
+if hashlib.sha256(raw).hexdigest()!=sys.argv[2]:raise SystemExit(2)
+req=json.loads(sys.stdin.buffer.read(65537).decode("utf8"))
+ns={"__file__":str(p),"__name__":"nol_extension_host"}
+exec(compile(raw,str(p),"exec"),ns)
+args=req["argv"]
+if req["input_text"] is not None:args.append("--input-text="+req["input_text"])
+raise SystemExit(ns["main"](args))
+"""
+            payload=json.dumps({"argv":["--state-dir",str(self.root),*fixed_args],"input_text":input_text},ensure_ascii=False).encode("utf8")
             try:
-                p = subprocess.run(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                   stderr=subprocess.PIPE, env=env, shell=False, close_fds=True, timeout=30,
-                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            except (OSError, subprocess.SubprocessError):
-                raise Rejected("host unavailable")
+                p=subprocess.run([str(exe),"-I","-B","-c",child,str(staged_host),HOST_PIN],cwd=stage,input=payload,stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE,env=env,shell=False,close_fds=True,timeout=30,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+            except (OSError,subprocess.SubprocessError):raise Rejected("host unavailable")
         if p.returncode or len(p.stdout) > OUT_LIMIT:
             raise Rejected("host rejected the operation")
         try:
@@ -122,8 +137,9 @@ class ExtensionService:
     # ---- views ----
     def _view(self, c, st):
         s = st.get(c["id"])
+        if s is not None and (s.get("manifest_sha256")!=c["pin"] or sorted(s.get("grants",[]))!=c["grants"]):raise Rejected("stored extension does not match bundled pin or grants")
         return {"extension_id": c["id"], "title": c["title"], "version": c["manifest"]["version"], "pin": c["pin"],
-                "source": "bundled-local (fixed descriptor; no download)", "host_source_sha256": HOST_PIN, "manifest_validator_sha256": MANIFEST_PIN, "attachment_scope": "IDE session", "permissions": c["grants"],
+                "source": "bundled-local (fixed descriptor; no download)", "host_source_sha256": HOST_PIN, "manifest_validator_sha256": MANIFEST_PIN, "attachment_scope": "IDE session", "trust": "unsigned-local-pinned", "permissions": c["grants"],
                 "impact": c["impact"], "node_ids": [n["id"] for n in c["manifest"]["nodes"]],
                 "tool_sha256": [n["tool_sha256"] for n in c["manifest"]["nodes"]],
                 "shared_tool_sha256": SHARED_TOOL_SHA,
@@ -161,9 +177,8 @@ class ExtensionService:
             t = p["input_text"]
             if type(t) is not str or len(t.encode("utf-8", "strict")) > INPUT_LIMIT:
                 raise Rejected("input_text must be text within the size limit")
-            # Input remains in this process; actual host entry runs only its fixed adapters via stdin.
-            if hashlib.sha256(HOST.read_bytes()).hexdigest()!=HOST_PIN or hashlib.sha256((CLI/"plugin_manifest.py").read_bytes()).hexdigest()!=MANIFEST_PIN:raise Rejected("host source pin mismatch")
-            r = _host_module.entry(SimpleNamespace(state_dir=str(self.root), action="run", id=c["id"], pin=c["pin"], input_text=t, grant=c["grants"]))
+            r=self._host("run",c["id"],"--pin",c["pin"],*[a for g in c["grants"] for a in ("--grant",g)],input_text=t)
+            if r.get("status")!="executed" or not r.get("receipts") or any(x.get("exit_code")!=0 for x in r["receipts"]):raise Rejected("execution receipt invalid")
             return {"status": "OK", "extension_id": c["id"], "pin": c["pin"], "output": r["output"],
                     "output_sha256": r["output_sha256"], "extra_llm_calls": 0, "external_network_calls": 0,
                     "receipts": [{k: x[k] for k in ("node_id", "tool_id", "tool_sha256", "input_sha256",

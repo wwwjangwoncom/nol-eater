@@ -2,7 +2,9 @@
 import hashlib, json, pathlib, subprocess, sys, tempfile, unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from src.ide import extensions
 from src.ide.extensions import ExtensionService, CATALOG, SHARED_TOOL_SHA
+from unittest.mock import patch
 
 A, B = "ext.json_sha", "ext.sha_only"
 
@@ -74,6 +76,36 @@ class ExtensionServiceTests(unittest.TestCase):
         self.assertEqual(self.s.dispatch("run", self.p(A, input_text="not json"))["status"], "REJECT")
         self.assertEqual(self.s.dispatch("disconnect", {"extension_id": A, "pin": CATALOG[A]["pin"], "approved": False})["status"], "REJECT")
         self.assertEqual(self.s.dispatch("verify", {"extension_id": A, "pin": "1" * 64})["status"], "REJECT")
+
+    def test_actual_child_private_input_and_pins(self):
+        self.connect(B)
+        canary="SYNTHETIC_INPUT_NOT_ON_ARGV_91"
+        with patch.object(extensions.subprocess,"run",wraps=subprocess.run) as spy:
+            r=self.s.dispatch("run",self.p(B,input_text=canary))
+        self.assertEqual(r["output"],hashlib.sha256(canary.encode()).hexdigest())
+        call=spy.call_args
+        self.assertNotIn(canary," ".join(call.args[0]))
+        self.assertIn(canary.encode(),call.kwargs["input"])
+        self.assertEqual(call.kwargs["timeout"],30)
+        self.assertFalse(call.kwargs["shell"])
+        self.assertNotIn("OPENAI_API_KEY",call.kwargs["env"])
+        bad_host=self.base/"bad-host.py";bad_host.write_bytes(b"print('do not execute')")
+        with patch.object(extensions,"HOST",bad_host):
+            with patch.object(extensions.subprocess,"run",wraps=subprocess.run) as spy:
+                self.assertEqual(self.s.dispatch("list",{})["status"],"REJECT")
+                spy.assert_not_called()
+
+    def test_resealed_mismatched_bundled_pin_denied(self):
+        self.connect(B)
+        store=self.base/"state"/"extension-host"/"node-clusters.json"
+        doc=json.loads(store.read_text(encoding="utf8"))
+        original=CATALOG[B]["manifest"]
+        manifest=json.loads(json.dumps(original));manifest["nodes"][0]["id"]="ext.sha_only.other"
+        trust={"mode":"unsigned-local-pinned","manifest_sha256":extensions._m.sha(extensions._m.payload(manifest)),"public_key":None}
+        r,_=extensions._host_module.record(manifest,trust,CATALOG[B]["grants"])
+        doc["clusters"][B]=r;store.write_bytes(extensions._m.canonical(doc))
+        self.assertEqual(self.s.dispatch("list",{})["status"],"REJECT")
+        self.assertEqual(self.s.dispatch("run",self.p(B,input_text="x"))["status"],"REJECT")
 
     def test_tamper_rejected_and_no_paths_in_receipts(self):
         r = self.connect(B)
