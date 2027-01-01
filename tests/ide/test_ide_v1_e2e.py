@@ -25,9 +25,10 @@ def stop_owned_tree(proc):
     assert not alive,"owned child process survived teardown"
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--out",type=pathlib.Path,required=True);mode=parser.add_mutually_exclusive_group();mode.add_argument("--live-ai",action="store_true");mode.add_argument("--hosted",action="store_true");args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument("--out",type=pathlib.Path,required=True);mode=parser.add_mutually_exclusive_group();mode.add_argument("--live-ai",action="store_true");mode.add_argument("--hosted",action="store_true");parser.add_argument("--owner-overage-off-confirmed",action="store_true",help="Only use after direct owner confirmation; no machine billing verification implied");args=parser.parse_args()
+    if args.live_ai != args.owner_overage_off_confirmed:parser.error("--live-ai requires explicit owner overage-off attestation; no live call is made otherwise")
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
-    cases={};receipt={"scope":"actual synthetic local workspace; emulated viewports, not physical device","cases":cases,"live_ai_opt_in":args.live_ai,"hosted_deterministic_scope":args.hosted}
+    cases={};receipt={"scope":"actual synthetic local workspace; emulated viewports, not physical device","cases":cases,"live_ai_opt_in":args.live_ai,"hosted_deterministic_scope":args.hosted,"owner_overage_off_attestation":args.owner_overage_off_confirmed}
     secret=""
     def safe_error(e):
         # Exception strings can contain partial request credentials; never persist them.
@@ -156,19 +157,40 @@ def main():
                     return {"before_status":a["status"],"after_status":b["status"]}
                 test("live_design_repair",design_case)
                 def denied_ai():
-                    r=page.request.post(url.rstrip("/")+"/api/innovation/ai-capture",data={"task_id":"mail-triage","approved":False},headers=headers)
-                    assert not r.ok or r.json().get("status")!="CAPTURED"
-                    return {"denied_http":r.status}
+                    show_innovations()
+                    consent=page.locator("#innovation-ai-consent")
+                    assert not consent.is_checked()
+                    calls=[]
+                    def seen(req):
+                        if req.url.endswith("/api/innovation/ai-capture"):calls.append(True)
+                    page.on("request",seen)
+                    try:
+                        page.locator("#innovation-ai-capture").click()
+                        expect(page.locator("#innovation-ai-panel .nol-status")).to_contain_text("HOLD")
+                        assert not calls,"unchecked UI must not dispatch"
+                    finally:page.remove_listener("request",seen)
+                    payloads=[
+                        {"task_id":"mail-triage","approved":False,"overage_disabled_confirmed":True},
+                        {"task_id":"mail-triage","approved":True},
+                        {"task_id":"mail-triage","approved":True,"overage_disabled_confirmed":False},
+                    ]
+                    results=[]
+                    for data in payloads:
+                        r=page.request.post(url.rstrip("/")+"/api/innovation/ai-capture",data=data,headers=headers)
+                        a=r.json()
+                        assert a.get("status") in ("REJECT","HOLD") and a.get("runtime_llm_calls")==0 and not a.get("capture_id")
+                        results.append({"http":r.status,"status":a["status"],"runtime_llm_calls":0})
+                    return {"ui_requests_without_consent":0,"rejected_api":results}
                 test("ai_requires_exact_approval",denied_ai)
                 if args.live_ai:
                     def ai():
-                        show_innovations();page.locator("#innovation-ai-consent").check()
-                        a=invoke_ui("ai-capture","#innovation-ai-capture","#innovation-ai-panel",{"task_id":"mail-triage","approved":True},timeout=180000)
+                        show_innovations();consent=page.locator("#innovation-ai-consent");expect(page.locator("#innovation-ai-panel")).to_contain_text("I confirm subscription overage is disabled");assert args.owner_overage_off_confirmed;consent.check()
+                        a=invoke_ui("ai-capture","#innovation-ai-capture","#innovation-ai-panel",{"task_id":"mail-triage","approved":True,"overage_disabled_confirmed":True},timeout=180000)
                         assert a["status"]=="CAPTURED" and a["capture_id"] and a["runtime_llm_calls"]==1
                         expect(page.locator("#innovation-capture-id")).to_have_value(a["capture_id"])
                         b=invoke_ui("ai-reuse","#innovation-ai-reuse","#innovation-ai-panel",{"capture_id":a["capture_id"]})
                         assert b["status"]=="VERIFIED_REUSE" and b["runtime_llm_calls"]==0 and a["result_sha256"]==b["result_sha256"] and a["verified_output"]==b["verified_output"]
-                        return {"capture_id":a["capture_id"],"model":a.get("model"),"result_sha256":b["result_sha256"],"reuse_llm_calls":0,"capture_llm_calls":1}
+                        return {"capture_id":a["capture_id"],"model":a.get("model"),"result_sha256":b["result_sha256"],"reuse_llm_calls":0,"capture_llm_calls":1,"billing_status":a.get("billing_status"),"owner_attested_overage_off":True}
                     test("actual_subscribed_ai_promote_reuse",ai)
                 else:cases["actual_subscribed_ai_promote_reuse"]={"status":"HOLD_EXTERNAL","reason":"--live-ai not enabled"}
                 def views():
