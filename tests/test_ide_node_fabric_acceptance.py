@@ -167,6 +167,23 @@ class Acceptance(unittest.TestCase):
         self.assertNotEqual(first["session"],second["session"])
         self.assertEqual(second["edges"],[])
 
+    def test_source_pin_drift_rejects_before_dispatch(self):
+        from node_fabric import NodeFabric
+        import shutil
+        with tempfile.TemporaryDirectory(prefix="nol-fabric-source-copy-") as td:
+            copy_root=Path(td).resolve(strict=True)
+            for file in IDE.glob("*.py"):
+                shutil.copyfile(file,copy_root/file.name)
+            f=NodeFabric(copy_root);row=next(n for n in f.view()["nodes"] if n["node_id"]=="ide.post.file.v1")
+            body={"path":FILE,"text":MARK,"expected_sha256":"0"*64}
+            ticket=f.begin("POST","/api/file",body,{},row["address"])
+            # No fake operation success: abandon the unused test ticket. Only
+            # actual HTTP operations elsewhere are asserted as invocation edges.
+            del ticket
+            target=copy_root/"workspace.py";target.write_bytes(target.read_bytes()+b" ")
+            with self.assertRaises(ValueError):f.begin("POST","/api/file",body,{},row["address"])
+            self.assertEqual(f.view()["edges"],[])
+
     def test_registry_and_reads(self):
         reg, before, _ = self.graph()
         roles = [READ, WRITE, "GET terminal/poll", "POST terminal/start"]
@@ -193,6 +210,9 @@ class Acceptance(unittest.TestCase):
             self.assertTrue(self.file.read_bytes() == MARK.encode())
         after_reject=self.graph()[1];self.assertEqual(len(after_reject),len(events))
         self.http("file",{**body,"text":123},codes=(400,403));self.assertEqual(self.file.read_bytes(),MARK.encode())
+        self.assertEqual(len(self.graph()[1]),len(after_reject),"typed invalid request must reject before invocation")
+        self.http("file?path="+FILE+"&path=other.txt",codes=(400,403))
+        self.assertEqual(len(self.graph()[1]),len(after_reject),"ambiguous query must reject before invocation")
         self.http("file", body, node=reg[WRITE][0])
         self.assertTrue(self.file.read_bytes() == body["text"].encode())
         self.http(route)
