@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "nodes": 100000,
+  "edges": 90000,
+  "backend": "v3.engine.Graph/python",
+  "rounds": 5,
+  "cold": {
+    "p50_ms": 856.886731,
+    "p95_ms": 1101.008214,
+    "samples_ms": [
+      1101.008214,
+      842.680984,
+      943.705137,
+      856.886731,
+      836.846635
+    ]
+  },
+  "warm_noop": {
+    "p50_ms": 0.001984,
+    "p95_ms": 0.002906,
+    "samples_ms": [
+      0.002655,
+      0.002906,
+      0.001774,
+      0.001833,
+      0.001984
+    ]
+  },
+  "warm_affected": {
+    "p50_ms": 138.728254,
+    "p95_ms": 169.644082,
+    "samples_ms": [
+      141.184893,
+      169.644082,
+      137.969771,
+      127.102716,
+      138.728254
+    ]
+  },
+  "rss_sample_after_cold_bytes": 142696448,
+  "rss_samples_bytes": [
+    139501568,
+    142680064,
+    142696448,
+    142696448,
+    142696448
+  ],
+  "memory_scope": "RSS samples after full execution; not process peak",
+  "proof": [
+    {
+      "cold_executed": 100000,
+      "noop_executed": 0,
+      "dirty_executed": 10,
+      "unaffected_reused": 99990,
+      "before_sha256": "d76a65baf0428f1e9df2399630872aa7d6af445c1858bc1e7d1fe28fc97781c2",
+      "after_sha256": "e304f0d394983c4e79518bf6fa0c9bf4923ed6d5b73457ae56407b07011c56bc"
+    },
+    {
+      "cold_executed": 100000,
+      "noop_executed": 0,
+      "dirty_executed": 10,
+      "unaffected_reused": 99990,
+      "before_sha256": "d76a65baf0428f1e9df2399630872aa7d6af445c1858bc1e7d1fe28fc97781c2",
+      "after_sha256": "e304f0d394983c4e79518bf6fa0c9bf4923ed6d5b73457ae56407b07011c56bc"
+    },
+    {
+      "cold_executed": 100000,
+      "noop_executed": 0,
+      "dirty_executed": 10,
+      "unaffected_reused": 99990,
+      "before_sha256": "d76a65baf0428f1e9df2399630872aa7d6af445c1858bc1e7d1fe28fc97781c2",
+      "after_sha256": "e304f0d394983c4e79518bf6fa0c9bf4923ed6d5b73457ae56407b07011c56bc"
+    },
+    {
+      "cold_executed": 100000,
+      "noop_executed": 0,
+      "dirty_executed": 10,
+      "unaffected_reused": 99990,
+      "before_sha256": "d76a65baf0428f1e9df2399630872aa7d6af445c1858bc1e7d1fe28fc97781c2",
+      "after_sha256": "e304f0d394983c4e79518bf6fa0c9bf4923ed6d5b73457ae56407b07011c56bc"
+    },
+    {
+      "cold_executed": 100000,
+      "noop_executed": 0,
+      "dirty_executed": 10,
+      "unaffected_reused": 99990,
+      "before_sha256": "d76a65baf0428f1e9df2399630872aa7d6af445c1858bc1e7d1fe28fc97781c2",
+      "after_sha256": "e304f0d394983c4e79518bf6fa0c9bf4923ed6d5b73457ae56407b07011c56bc"
+    }
+  ],
+  "llm_calls": 0
+}

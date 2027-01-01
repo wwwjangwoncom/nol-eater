@@ -1,0 +1,6 @@
+.
+----------------------------------------------------------------------
+Ran 1 test in 3.376s
+
+OK
+{"framed_cases": 1047, "fixture": 1000, "edge_and_invalid": 47, "sha": {"python": "9f91f3847fb411795faa1898a7db0b6ee55973167959dbcf7cc8483c55b91911", "js": "9f91f3847fb411795faa1898a7db0b6ee55973167959dbcf7cc8483c55b91911", "rust": "9f91f3847fb411795faa1898a7db0b6ee55973167959dbcf7cc8483c55b91911", "cpp": "9f91f3847fb411795faa1898a7db0b6ee55973167959dbcf7cc8483c55b91911"}}
