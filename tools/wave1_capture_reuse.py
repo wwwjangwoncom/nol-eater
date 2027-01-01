@@ -26,9 +26,22 @@ def isint(x):
     return isinstance(x, int) and not isinstance(x, bool) and abs(x) <= LIM
 
 
+def local_env():
+    env={k:os.environ[k] for k in ("SystemRoot","WINDIR") if k in os.environ}
+    env.update(PYTHONUTF8="1",PYTHONIOENCODING="utf-8")
+    return env
+
+def regular_ledger(path):
+    if path.is_symlink() or getattr(path,"is_junction",lambda:False)():raise Fail("ledger link rejected")
+    if path.exists() and (not path.is_file() or getattr(path.lstat(),"st_file_attributes",0)&1024):raise Fail("ledger reparse or nonregular rejected")
+    return path
+
 def cli(args, data=None, env=None, cwd=ROOT):
+    # Explicit fixed environment even when caller omits env; reject arbitrary keys.
+    allowed=local_env()
+    if env is not None: allowed={k:v for k,v in allowed.items() if k in env or k.startswith("PYTHON")}
     r = subprocess.run([sys.executable, "-B", str(ROOT / "nol.py"), *args], input=data,
-                       capture_output=True, text=True, encoding="utf8", timeout=60, cwd=cwd, env=env, check=False)
+                       capture_output=True, text=True, encoding="utf8", timeout=60, cwd=cwd, env=allowed, check=False)
     if r.returncode != 0:
         raise Fail("nol.py %s failed rc=%d" % (args[0], r.returncode))
     try:
@@ -146,7 +159,7 @@ def capture(sd, plan):
            "source_sha256": r["evidence_sha256"]}
     with locked(sd):
         b = load(sd)
-        t14=cli(["universe.auto_capture.v1", "record", "--stdin", "--ledger", str(sd / "capture.json")], canon(rec))
+        t14=cli(["universe.auto_capture.v1", "record", "--stdin", "--ledger", str(regular_ledger(sd / "capture.json"))], canon(rec))
         if t14.get("ok") is not True: raise Fail("capture ledger rejected")
         b["receipts"]["%s:%d" % (n, v)] = r
         save(sd, b)
@@ -161,12 +174,13 @@ def reuse(sd, plan):
         raise Fail("no receipt (missing)")
     if (r["source_sha256"], r["version"]) != (s, ver):
         raise Fail("pin mismatch: source or version changed")
-    t14=cli(["universe.auto_capture.v1","status","--ledger",str(sd/"capture.json")])
-    ledger=json.loads((sd/"capture.json").read_text("utf8"))
+    t14=cli(["universe.auto_capture.v1","status","--ledger",str(regular_ledger(sd/"capture.json"))])
+    ledger=json.loads(regular_ledger(sd/"capture.json").read_text("utf8"))
     if t14.get("ok") is not True or r["evidence_sha256"] not in {row["source_sha256"] for row in ledger.values()}:
         raise Fail("missing capture ledger evidence")
     pf=cli(["preflight","--workflow",canon({"signature":n,"completed_runs":1,"locale":"en"})])
     if pf.get("route")!="VERIFIED_REUSE" or pf.get("node_id")!=n or pf.get("extra_llm_calls")!=0:raise Fail("preflight rejected")
+    if inspect(n)!=(s,ver):raise Fail("pin changed during reuse")
     return {"status": "HIT", "cache_hit": True, "output": e, "result_sha256": r["result_sha256"],
             "extra_llm_calls": 0}
 
@@ -243,28 +257,31 @@ def remote(sd, p):
     if not all(type(p[k]) is str and NAME.fullmatch(p[k]) for k in ("project","group")): raise Fail("bad project/group")
     if p["approved"] is not True:
         raise Fail("remote not approved")
-    b = load(sd)
-    l = b["links"].get("%s/%s" % (p["project"], p["group"]))
-    if not l or not l["attached"]:
-        raise Fail("link detached or missing: remote denied")
-    if l["version_sha256"] != p["version_sha256"]:
-        raise Fail("version mismatch")
-    g = b["graphs"][l["version_sha256"]]
-    n = plan_ok(p["plan"])[0]
-    pins = {x["node_id"]: (x["source_sha256"], x["version"]) for x in g["nodes"]}
-    if n not in pins or inspect(n) != pins[n]:
-        raise Fail("node not in graph or pin changed")
-    env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
-    # Operator-owned synthetic host directory, no data copied into client state.
-    host=sd/"mock-host"
-    if not host.is_dir() or host.is_symlink() or getattr(host,"is_junction",lambda:False)():raise Fail("mock host unavailable")
-    marker=host/"fixture.txt"
-    if not marker.is_file() or marker.is_symlink():raise Fail("mock host fixture unavailable")
-    before=hashlib.sha256(marker.read_bytes()).hexdigest()
-    execute(p["plan"],env,host)
-    if hashlib.sha256(marker.read_bytes()).hexdigest()!=before:raise Fail("mock host fixture changed")
-    return {"status": "LOCAL_MOCK_REMOTE", "result_sha256": sha(str(p["plan"]["expected"])),
-            "external_remote": "HOLD_EXTERNAL", "cached": False, "refcount": refs(b, l["version_sha256"]), "host_fixture_sha256":before,"materialized_bytes":0,"extra_llm_calls":0}
+    # Serialize detach/upgrade with the local mock invocation only.
+    with locked(sd):
+        b = load(sd)
+        l = b["links"].get("%s/%s" % (p["project"], p["group"]))
+        if not l or not l["attached"]:
+            raise Fail("link detached or missing: remote denied")
+        if l["version_sha256"] != p["version_sha256"]:
+            raise Fail("version mismatch")
+        g = b["graphs"][l["version_sha256"]]
+        n = plan_ok(p["plan"])[0]
+        pins = {x["node_id"]: (x["source_sha256"], x["version"]) for x in g["nodes"]}
+        if n not in pins or inspect(n) != pins[n]:
+            raise Fail("node not in graph or pin changed")
+        env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
+        # Operator-owned synthetic host directory, no data copied into client state.
+        host=sd/"mock-host"
+        if not host.is_dir() or host.is_symlink() or getattr(host,"is_junction",lambda:False)():raise Fail("mock host unavailable")
+        marker=host/"fixture.txt"
+        if not marker.is_file() or marker.is_symlink():raise Fail("mock host fixture unavailable")
+        before=hashlib.sha256(marker.read_bytes()).hexdigest()
+        executed=execute(p["plan"],env,host)
+        if executed[:2]!=pins[n] or inspect(n)!=pins[n]:raise Fail("mock pin changed during execution")
+        if hashlib.sha256(marker.read_bytes()).hexdigest()!=before:raise Fail("mock host fixture changed")
+        return {"status": "LOCAL_MOCK_REMOTE", "result_sha256": sha(str(p["plan"]["expected"])),
+                "external_remote": "HOLD_EXTERNAL", "cached": False, "refcount": refs(b, l["version_sha256"]), "host_fixture_sha256":before,"materialized_bytes":0,"extra_llm_calls":0}
 
 
 def status(sd, _=None):

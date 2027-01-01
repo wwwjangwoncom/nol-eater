@@ -1,7 +1,7 @@
 """Three explicitly scoped synthetic task families using real existing verified nodes."""
 import argparse, hashlib, json, sys, os
 from pathlib import Path
-from wave1_capture_reuse import cli, locked, Fail, NAME
+from wave1_capture_reuse import cli, locked, Fail, NAME, regular_ledger, HEX
 ROOT=Path(__file__).resolve().parents[1]
 def canonical(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode("utf8")
 def digest(x):return hashlib.sha256(canonical(x)).hexdigest()
@@ -23,7 +23,7 @@ def oracle(plan):
     raise Fail("fixture not allowlisted")
 def inspect(n):
     d=cli(["inspect",n])
-    need(d.get("id")==n and d.get("version")=="1.0.0" and len(d.get("source_sha256",""))==64,"missing trusted pin")
+    need(d.get("id")==n and d.get("version")=="1.0.0" and isinstance(d.get("source_sha256"),str) and HEX.fullmatch(d["source_sha256"]),"missing trusted pin")
     need(d.get("extra_llm_calls")==0 and not any(d["capabilities"].values()),"unsafe node capabilities")
     return {"node_id":n,"version":d["version"],"source_sha256":d["source_sha256"],"contract_sha256":digest(d),"contract_scope":"actual CLI inspect metadata; verified exact synthetic input shape"}
 def validate(plan):
@@ -33,7 +33,7 @@ def validate(plan):
     return oracle(plan)
 def check_receipt(receipt,plan,pin):
     expected=validate(plan)
-    need(receipt=={"plan_sha256":digest(plan),"node_reference":pin,"result_sha256":digest(expected),"verified_output":expected,"runtime_llm_calls":0},"receipt mismatch")
+    need(canonical(receipt)==canonical({"plan_sha256":digest(plan),"node_reference":pin,"result_sha256":digest(expected),"verified_output":expected,"runtime_llm_calls":0}),"receipt mismatch")
     return expected
 def store_path(sd,plan):return sd/("task-"+digest(plan)+".json")
 def load_receipt(sd,plan,pin):
@@ -42,12 +42,13 @@ def load_receipt(sd,plan,pin):
     expected=check_receipt(state["receipt"],plan,pin)
     return state,expected
 def run(sd,cmd,plan):
-    expected=validate(plan);n=plan["node_id"];pin=inspect(n)
+    expected=validate(plan);n=plan["node_id"]
     with locked(sd):
+        pin=inspect(n)
         if cmd=="capture":
             got=cli(["run",n,"--input","-"],canonical(plan["input"]).decode("utf8"))
             need(got["node_id"]==n and got["extra_llm_calls"]==0 and got["result"]["type"]=="object","run receipt invalid")
-            need(got["result"]["value"]==expected and got["result_sha256"]==digest(expected),"independent oracle mismatch")
+            need(canonical(got["result"]["value"])==canonical(expected) and got["result_sha256"]==digest(expected),"independent oracle mismatch")
             need(pin==inspect(n),"source changed")
             r={"plan_sha256":digest(plan),"node_reference":pin,"result_sha256":digest(expected),"verified_output":expected,"runtime_llm_calls":0}
             state={"receipt":r,"receipt_sha256":digest(r)};p=store_path(sd,plan)
@@ -56,15 +57,16 @@ def run(sd,cmd,plan):
                 tmp=p.with_suffix(".tmp")
                 with tmp.open("xb") as f:f.write(canonical(state));f.flush();os.fsync(f.fileno())
                 os.replace(tmp,p)
-            led=cli(["universe.auto_capture.v1","record","--stdin","--ledger",str(sd/"tasks-ledger.json")],canonical({"title":"Verified synthetic task","domain":"synthetic","slug":n.replace(".","-"),"source_sha256":state["receipt_sha256"]}).decode())
+            led=cli(["universe.auto_capture.v1","record","--stdin","--ledger",str(regular_ledger(sd/"tasks-ledger.json"))],canonical({"title":"Verified synthetic task","domain":"synthetic","slug":n.replace(".","-"),"source_sha256":state["receipt_sha256"]}).decode())
             need(led.get("ok") is True,"T14 rejected")
             return {"status":"CAPTURED","receipt_sha256":state["receipt_sha256"],"result_sha256":r["result_sha256"],"reference":pin,"t14_ledger_sha256":led["ledger_sha256"],"runtime_llm_calls":0}
         state,expected=load_receipt(sd,plan,pin)
-        led=cli(["universe.auto_capture.v1","status","--ledger",str(sd/"tasks-ledger.json")])
-        rows=json.loads((sd/"tasks-ledger.json").read_bytes())
+        led=cli(["universe.auto_capture.v1","status","--ledger",str(regular_ledger(sd/"tasks-ledger.json"))])
+        rows=json.loads(regular_ledger(sd/"tasks-ledger.json").read_bytes())
         need(led.get("ok") is True and state["receipt_sha256"] in {r["source_sha256"] for r in rows.values()},"missing ledger evidence")
         pf=cli(["preflight","--workflow",canonical({"signature":n,"completed_runs":1,"locale":"en"}).decode()])
         need(pf["route"]=="VERIFIED_REUSE" and pf["node_id"]==n and pf["extra_llm_calls"]==0,"preflight rejected")
+        need(pin==inspect(n),"source changed during reuse")
         return {"status":"VERIFIED_REUSE","receipt_sha256":state["receipt_sha256"],"result_sha256":digest(expected),"reference":pin,"runtime_llm_calls":0}
 def main():
     p=argparse.ArgumentParser();p.add_argument("--state-dir",required=True);p.add_argument("cmd",choices=["capture","reuse"]);a=p.parse_args()
