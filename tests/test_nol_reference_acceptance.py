@@ -357,9 +357,15 @@ class CLI(unittest.TestCase):
         self.assertEqual(result["runtime_llm_calls"],0)
         self.assertEqual(len(result["nested_graph_receipts"]),1)
         child=next(iter(result["nested_graph_receipts"].values()))
-        self.assertEqual(set(child["executed_aliases"]),{"catalog","index","delta","build","select","qa"})
+        # Intentional v2 demand propagation: parent only emits parity, so
+        # the same immutable child now evaluates delta+build, not all six.
+        self.assertEqual(set(child["executed_aliases"]),{"delta","build"})
+        self.assertEqual(set(child["dormant_aliases"]),{"catalog","index","select","qa"})
+        self.assertEqual(child["requested_outputs"],["parity"])
         self.assertEqual(child["runtime_llm_calls"],0)
-        self.assertEqual(len(child["node_receipts"]),6)
+        self.assertEqual(set(child["node_receipts"]),{"delta","build"})
+        self.assertEqual(child["graph_sha256"],"039eed11a9d134d0aa97e5eadd674a8242d4fedf3242b0a5b7fd2f80074eee38")
+        self.assertEqual(result["output_sha256"],"f19427b4a5655c98a7cc755a56b552ea469cb0ccbdcd7d700b0c833d7bd520f7")
         print("nested_cli_output_sha256="+result["output_sha256"]+", child_graph_sha256="+child["graph_sha256"])
 
 
