@@ -8,6 +8,12 @@
 - Protected grader SHA `16bfda027a3ddbf27634c1bc19e044d8105df149a62517d4d360f9c9c5b21208`, historical audit and 03b unchanged. Actual scoped subscription Codex GPT-6.3 Astra write path verified; official automatic review route uses `--approve-for-me` without a duplicate explicit `--sandbox` argument. Host model-router remains read-only by design.
 - External evidence limitations: inaccessible historical private refs, actual human drift recovery time, real device battery/long-duration measurements, and independent paid customer outcomes remain HOLD_EXTERNAL; do not manufacture these. Native warm median remains slightly slower than the Python baseline although measured Rust p95 and its former implementation improved.
 
+## Final visual hardening candidate (not a blanket release certification)
+
+- The exact integrated UI asset bytes in candidate `e83be5f2c00f05e8c0d03d293be4022735e34668` match independently reviewed source `43b9c7d6a44950060444a9fb3e9214a73516c693`. Real browser 45 states across 390/768/800/1280/1440 CSS pixels: valid measured visible contrasts **2704/2704, zero failures, zero unknown** (previous strict candidate unknown 697). Document/navigation overflow zero. Actual compare chart and log panes remained visible, responsive and non-overflowing; chart labels 75/75. Overview readable captions 33/33 actual pixel contrast (minimum 13.759:1, 12 CSS px, no overlap). Proof SHA-256 `4c2ffb80c04e3c36df05f391b8f9cab985f5cdd9c926697eed367958d01e2e35`.
+- Raw strict gate remains exit 2/HOLD: small dense SVG targets in 30 states and physical device evidence not certified. Independent browser proof of equivalent same-page native controls on the preceding visual candidate measured **730 successful actions** across five widths, minimum native target 24 CSS px, 30 negative cases rejected. This supports the WCAG 2.5.8 equivalent-target exception only for actually exercised mappings, not an automatic waiver for arbitrary SVG targets. Rerun on the final integrated assets; keep raw strict warnings. No extra runtime LLM calls, no external requests.
+- Existing final candidate browser/native checks and engine regression passed independently; post-commit exact CI and regression must be checked before normal merge. Emulation and sampled memory are not physical-mobile/battery or unlimited-session measurements.
+
 ## Public reference snapshot
 
 | Scope | Observed status | Evidence and boundary |
