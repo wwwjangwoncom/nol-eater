@@ -34,6 +34,10 @@ jobs:
       - run: python -B -X utf8 tests/test_dev_test_selection.py
       - run: python -B -X utf8 tests/test_selfhost_manifest_coverage.py
       - run: python -B -X utf8 tests/test_nol_reference_geometry_acceptance.py -v
+      - run: python -B -X utf8 tests/test_nol_ref_sealed.py
+      - run: python -B -X utf8 tests/test_nol_reference_sealed_acceptance.py -v
+      - run: python -B -X utf8 tests/test_ide_project_search_snapshot.py
+      - run: python -B -X utf8 tests/test_ide_project_snapshot_browser.py
       - run: python -B -X utf8 tests/ide/test_ide_keyboard_focus.py
       - run: python -B -X utf8 tests/test_ide_dap_ci_fixture.py
       - run: python -B -X utf8 tests/test_ide_session_restore.py
