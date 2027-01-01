@@ -68,7 +68,8 @@ AUTOMATION_PINS = {
     "community_reply.py": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711",
     "launch_publish.py": "2d2328208e6c6a6fc4bb2e5883fd9e477e88f390d55a5e601727022643c2d881",
     "design_systems_nodes.py": "ce1405fa6e1bd8afb6c066918241f671542764c185b7bcd97fcf0044ce726efa",
-    "agent_dispatch_lifecycle.py": "bb626379d31d46474e924e95fc6b304b1182cc85d5f1415a8a434b334646817d"
+    "agent_dispatch_lifecycle.py": "bb626379d31d46474e924e95fc6b304b1182cc85d5f1415a8a434b334646817d",
+    "ci_runner_observation.py": "dffe5e23f5d76413bc15e3d1e87d4e3147d11bfcfb9545e3cd9077185812c78e"
 }
 
 def automation_registry():
@@ -817,12 +818,12 @@ def ref_compose_session():
         if sha(text)!=pin:fail("INTEGRITY","First-build composer source changed")
         module=types.ModuleType("_nol_verified_composer."+name);module.__file__=str(path)
         exec(compile(text,str(path),"exec"),module.__dict__);loaded_composer[name]=module
-    # The exact pin manifest below was fully inventoried (83 distinct IDs), so
+    # The exact pin manifest below was fully inventoried (84 distinct IDs), so
     # only reviewed eligible sources + their audited dependency need importing.
     # Every source byte is still checked before any execution. Changed manifests
     # use full registration (including duplicate-ID validation), not stale metadata.
     pin_manifest_sha=sha(json.dumps(AUTOMATION_PINS,sort_keys=True,separators=(",",":")))
-    certified_manifest="cd51da99a6134394a7de12faa72654e06a760982940f702fb64aabcfa9e4feb1"
+    certified_manifest="4091efba81776c4eb3d83f2a5044d0dbc50a9116271d8a824f3fead3e217283e"
     catalog_module=modules["nol_ref_catalog"]
     selected_files={v[0]+".py" for v in (*catalog_module.BASE_PINS.values(),*catalog_module.ADAPTERS.values())}|{"launch_phase2a.py"}
     selective=pin_manifest_sha==certified_manifest

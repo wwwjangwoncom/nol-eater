@@ -1,4 +1,6 @@
 import copy
+import json
+import subprocess
 from pathlib import Path
 import random
 import sys
@@ -24,6 +26,14 @@ def go(d):return obs.run(obs.NODE,d)
 def binding(d):return go(d)["bindings"][0]
 
 class CiRunnerObservationTests(unittest.TestCase):
+    def test_pinned_cli_receipt_is_advisory_only(self):
+        data=sample()
+        p=subprocess.run([sys.executable,"-B",str(ROOT/"nol.py"),"run",obs.NODE,"--input",json.dumps(data,separators=(",",":"))],capture_output=True,timeout=30)
+        self.assertEqual(p.returncode,0,p.stdout)
+        out=json.loads(p.stdout)
+        self.assertEqual(out["result"]["value"],go(data))
+        self.assertEqual(out["extra_llm_calls"],0)
+        self.assertFalse(out["result"]["value"]["release_pass"])
     def test_describe_and_node(self):
         self.assertEqual(obs.describe(obs.NODE)["id"],"ci.runner_observation.v1")
         with self.assertRaises(ValueError):obs.run("other",sample())
