@@ -15,7 +15,7 @@ def check(ok,msg):
     if not ok:raise ValueError(msg)
 def command(args,cwd,timeout=120,input_bytes=None):
     t=time.monotonic()
-    env={k:v for k,v in os.environ.items() if k.upper() in {'PATH','SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','TEMP','TMP','HOME','USERPROFILE','APPDATA','LOCALAPPDATA','PROGRAMFILES','PROGRAMFILES(X86)','XDG_CACHE_HOME','XDG_CONFIG_HOME','LANG','LC_ALL','CODEX_HOME'}}
+    env={k:v for k,v in os.environ.items() if k.upper() in {'PATH','SYSTEMROOT','SYSTEMDRIVE','PROGRAMDATA','WINDIR','COMSPEC','PATHEXT','TEMP','TMP','HOME','USERPROFILE','APPDATA','LOCALAPPDATA','PROGRAMFILES','PROGRAMFILES(X86)','XDG_CACHE_HOME','XDG_CONFIG_HOME','LANG','LC_ALL','CODEX_HOME'}}
     env.update(PYTHONUTF8='1',PYTHONIOENCODING='utf-8',GIT_TERMINAL_PROMPT='0')
     try:
         source={'stdin':subprocess.DEVNULL} if input_bytes is None else {'input':input_bytes}
@@ -38,15 +38,26 @@ def tree(repo,rev):
         rows[name]=(mode,kind,obj)
     return rows
 def manifest(repo,m,paths):
-    result=[]
+    entries=[]
     for p in sorted(paths):
         if p not in m:continue
         check(path(p),'unsupported_changed_path')
         mode,kind,obj=m[p];check(kind=='blob' and mode in ('100644','100755'),'unsupported_git_object')
-        raw=git(repo,'cat-file','blob',obj)
-        check(len(raw)<=20_000_000,'blob_bound')
-        result.append({'path':p,'sha256':sha(raw)})
-    return result
+        entries.append((p,obj))
+    ids=sorted({obj for _,obj in entries})
+    if not ids:return []
+    code,out,err,_=command(['git','--no-optional-locks','-C',str(repo),'cat-file','--batch'],repo,45,input_bytes=('\n'.join(ids)+'\n').encode('ascii'))
+    check(code==0 and len(out)<=64_000_000,'blob_batch_failed_or_bound')
+    pos=0;digests={}
+    for oid in ids:
+        e=out.find(b'\n',pos);check(e>=0,'blob_batch_header')
+        actual_oid,kind,size=out[pos:e].decode('ascii').split()
+        n=int(size);check(actual_oid==oid and kind=='blob' and 0<=n<=20_000_000,'blob_batch_identity')
+        body=out[e+1:e+1+n];pos=e+1+n
+        check(len(body)==n and out[pos:pos+1]==b'\n','blob_batch_length')
+        digests[oid]=sha(body);pos+=1
+    check(pos==len(out),'blob_batch_trailing')
+    return [{'path':p,'sha256':digests[oid]} for p,oid in entries]
 def actual(repo,rows):
     for row in rows:
         p=repo.joinpath(*row['path'].split('/'))
@@ -141,7 +152,8 @@ def restricted_demo(graph):
         return {'scope':'actual files, restricted NOL-DEPS arithmetic only','same_input_sha256':ix['result_sha256'],'delta_snapshot_sha256':delta['snapshot_sha256'],'warm_hits':warm['incremental']['cache_hits'],'changed_executed':inc['incremental']['executed'],'changed_cache_hits':inc['incremental']['cache_hits'],'cold_parity':inc['parity'],'changed_output_sha256':inc['incremental']['output_sha256']}
 
 def official_models(graph,evidence):
-    code,out,err,ms=command([sys.executable,'-B','src/cli/agent_catalog_host.py','--approved-metadata-refresh'],ROOT,120)
+    with tempfile.TemporaryDirectory(prefix='nol-official-metadata-') as scratch:
+        code,out,err,ms=command([sys.executable,'-B',str(ROOT/'src/cli/agent_catalog_host.py'),'--approved-metadata-refresh'],Path(scratch),120)
     if code!=0:return {'status':'HOLD','reason':'official_metadata_unavailable','exit_code':code,'runtime_llm_calls':0}
     d=json.loads(out);snapshots=d['snapshots'];now=d['result']['as_of']
     # The independently locked catalog reducer is called by the actual CLI too.
@@ -150,6 +162,43 @@ def official_models(graph,evidence):
     r={'status':'OBSERVED_METADATA_ONLY','providers':[{'provider':p['provider'],'models':len(p['models']),'authenticated':p['authenticated'],'catalog_complete':p['catalog_complete'],'overage_disabled':p['overage_disabled']} for p in snapshots],'catalog_result_sha256':sha(result),'elapsed_ms':ms,'runtime_llm_calls':0,'dispatch_authorized':False}
     (evidence/'model-roster-sanitized.json').write_bytes(canonical({'snapshots':snapshots,'result':result})+b'\n')
     return r
+
+def fresh_checkout(repo,commit,target,rows):
+    code,_,_,_=command(['git','clone','--no-hardlinks','--no-checkout',str(repo),str(target)],repo,120)
+    check(code==0,'isolated_clone_failed')
+    code,_,_,_=command(['git','-C',str(target),'switch','--detach',commit],target,60)
+    check(code==0 and head(target)==commit and clean(target),'isolated_checkout_failed')
+    actual(target,rows)
+    return target
+
+def execute_selected(repo,current,after,selected,source_bind,evidence,run_id):
+    # Existing repo_dag benchmark regenerates tracked evidence; never let it mutate
+    # the validated checkout or another test's input. Other tests use fresh clone.
+    fresh=[]
+    with tempfile.TemporaryDirectory(prefix='nol-selfhost-validation-') as t:
+        temp=Path(t).resolve()
+        main=[c for c in selected if c!='repo_dag']
+        if main:
+            checkout=fresh_checkout(repo,current,temp/'parallel',after)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+                fresh.extend(pool.map(lambda c:run_case(checkout,c,source_bind,evidence,run_id),main))
+            actual(checkout,after);check(head(checkout)==current and clean(checkout),'unexpected_test_source_mutation')
+        if 'repo_dag' in selected:
+            checkout=fresh_checkout(repo,current,temp/'dag',after)
+            rec=run_case(checkout,'repo_dag',source_bind,evidence,run_id)
+            delta=git(checkout,'status','--porcelain=v1','--untracked-files=all').decode('utf-8').splitlines()
+            check(all(x==' M docs/benchmarks/t13-dag/raw-receipts.json' for x in delta),'unexpected_dag_test_source_mutation')
+            actual(checkout,after)
+            body={k:v for k,v in rec.items() if k!='receipt_sha256'}
+            body['generated_evidence_writes']=['docs/benchmarks/t13-dag/raw-receipts.json'] if delta else []
+            if delta:
+                raw=(checkout/'docs/benchmarks/t13-dag/raw-receipts.json').read_bytes()
+                (evidence/run_id/'repo_dag'/'generated-receipt.json').write_bytes(raw)
+                body['generated_evidence_sha256']=sha(raw)
+            rec={**body,'receipt_sha256':sha(body)}
+            (evidence/run_id/'repo_dag'/'receipt.json').write_bytes(canonical(rec)+b'\n')
+            fresh.append(rec)
+    return sorted(fresh,key=lambda r:r['case_id'])
 
 def validate(repo,base,evidence,repeat=2,metadata=True):
     check(repo.is_dir() and repo.resolve()==repo,'repository_path')
@@ -173,8 +222,7 @@ def validate(repo,base,evidence,repeat=2,metadata=True):
     demo=restricted_demo(ng)
     rows=[]
     for i in range(repeat):
-        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-            fresh=list(pool.map(lambda c:run_case(repo,c,source_bind,evidence,'run-'+str(i+1)),selected))
+        fresh=execute_selected(repo,current,after,selected,source_bind,evidence,'run-'+str(i+1))
         actual(repo,after);check(head(repo)==current and clean(repo),'source_changed_during_tests')
         expected=[{'node_id':'dev.test_selection.v1','backend':'python','case_id':c} for c in selected]
         observed=[{'node_id':'dev.test_selection.v1','backend':'python','case_id':r['case_id'],'status':r['status'],'evidence_sha256':r['receipt_sha256']} for r in fresh]
