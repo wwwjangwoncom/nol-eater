@@ -276,7 +276,7 @@ def run_cpp_automation(node_id,data):
     except module.CppAutomationError as exc:
         fail(exc.code,str(exc))
 
-PATEC_NATIVE_ADAPTER_PIN="b450b8cafa988102c1b0a1781b0e1daf087892645b3de5296924eea2eeeef1c5"
+PATEC_NATIVE_ADAPTER_PIN="035b29f52f1feef8bec5b505f9386464fea7ebc48a2c9088ede04eb8c4adba4b"
 PATEC_NATIVE_LOCK_PIN="081d795440e4505eb1b0a8551e255cd09a846d032e6be71348e5602e19988e72"
 PATEC_NATIVE_IDS={"p_bench.patec_3way.v1",*(f"p_bench.{x}_extract.v1" for x in ("lead","notice","mail","quote"))}
 def run_patec_native(node_id,data,entry,backend):
