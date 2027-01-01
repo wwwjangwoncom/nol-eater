@@ -164,12 +164,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):self.run(False)
     def do_POST(self):self.run(True)
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument("workspace_pos",nargs="?");ap.add_argument("--workspace");ap.add_argument("--port",type=int,default=0);ap.add_argument("--allow-shell",action="store_true")
+    ap=argparse.ArgumentParser();ap.add_argument("workspace_pos",nargs="?");ap.add_argument("--workspace");ap.add_argument("--port",type=int,default=0);ap.add_argument("--allow-shell",action="store_true");browser=ap.add_mutually_exclusive_group();browser.add_argument("--no-browser",action="store_true");browser.add_argument("--open-browser",action="store_true")
     a=ap.parse_args();target=a.workspace or a.workspace_pos
     if not target or (a.workspace and a.workspace_pos):ap.error("Supply one workspace path")
-    root=pathlib.Path(target)
-    if not root.is_absolute() or not root.is_dir() or root.is_symlink():raise SystemExit("Workspace must be an existing absolute directory")
+    root=pathlib.Path(target).absolute()
+    if not root.is_dir() or root.is_symlink():raise SystemExit("Workspace must be an existing directory")
     s=Server(root,a.port,a.allow_shell);print(json.dumps({"url":s.origin,"launch_url":s.origin+"/#session="+s.token,"token":s.token,"workspace":str(s.root)}),flush=True)
+    if a.open_browser:
+        import webbrowser
+        webbrowser.open(s.origin+"/#session="+s.token)
     try:s.serve_forever()
     except KeyboardInterrupt:pass
     finally:s.terminal.close();s.server_close();s.state.cleanup()

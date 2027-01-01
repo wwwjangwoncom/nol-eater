@@ -6,7 +6,7 @@ class HTTPProof(unittest.TestCase):
             w=pathlib.Path(tmp);(w/"a.py").write_text("print(1)\n",encoding="utf8")
             def git(*a):return subprocess.run(["git",*a],cwd=w,check=True,capture_output=True,text=True)
             git("init");git("config","user.name","Synthetic");git("config","user.email","synthetic@example.test");git("add","a.py");git("commit","-m","initial")
-            p=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(w),"--port","0","--allow-shell"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding="utf8")
+            p=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide",str(w),"--port","0","--allow-shell","--no-browser"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding="utf8")
             try:
                 launch=json.loads(p.stdout.readline());url=launch["url"].rstrip("/")
                 def call(path,body=None,token=None,origin=True):
