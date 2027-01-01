@@ -1,6 +1,7 @@
 """Local authenticated IDE HTTP host. Loopback only; shell needs explicit launch opt-in."""
 import argparse, json, os, pathlib, re, secrets, subprocess, sys, threading, time, mimetypes, hmac, tempfile, signal
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from socketserver import TCPServer
 from urllib.parse import urlsplit, parse_qs, unquote
 from workspace import Workspace
 
@@ -108,6 +109,12 @@ class Terminal:
             return {"output":j["text"][cursor:],"cursor":len(j["text"]),"done":j["done"],"exit_code":j["exit_code"],"diagnostics":j["diagnostics"]}
 class Server(ThreadingHTTPServer):
     daemon_threads=True
+    def server_bind(self):
+        # Bind and retain the actual ephemeral port without a blocking reverse DNS lookup.
+        TCPServer.server_bind(self)
+        host,port=self.server_address[:2]
+        if host!="127.0.0.1":raise PermissionError("Loopback bind required")
+        self.server_name=host;self.server_port=port
     def __init__(self,root,port,allow_shell,lsp_options=None):
         super().__init__(("127.0.0.1",port),Handler)
         self.workspace=Workspace(root);self.root=pathlib.Path(root).resolve()
