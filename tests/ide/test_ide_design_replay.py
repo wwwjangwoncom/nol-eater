@@ -75,9 +75,8 @@ def main():
                                 if not page.locator("#innovations-panel").is_visible():page.locator("#innovations-toggle").click()
                                 page.locator("#innovations-panel").wait_for(state="visible");grab("innovations")
                                 # Both innovation feature sections must be actually reachable, not just markup.
-                                panel=page.locator("#innovations-panel"); 
-                                for state,label in (("design",re.compile("design",re.I)),("ai",re.compile("AI.*(?:capture|task)|capture.*AI",re.I))):
-                                    entry=panel.get_by_text(label).first;entry.scroll_into_view_if_needed();assert entry.is_visible();grab(state)
+                                for state,selector in (("design","#innovation-design-panel"),("ai","#innovation-ai-panel")):
+                                    entry=page.locator(selector);entry.scroll_into_view_if_needed();assert entry.is_visible();grab(state)
                                 page.keyboard.press("Tab")
                                 kb=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
                                 assert kb["tag"]!="BODY" and kb["visible"] and kb["outline"]!="none" and kb["width"]>0,"workspace keyboard focus"
