@@ -118,7 +118,7 @@ MEASURE = r"""() => {
  const inview=e=>{const r=e.getBoundingClientRect(); return visible(e)&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth};
  const rgba=x=>{const m=x.match(/^rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/);return m?[...m.slice(1,4).map(Number),m[4]===undefined?1:Number(m[4])]:null};
  const hex=x=>'#'+x.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
- const pairs=[];let unknown=0,texts=0;
+ const pairs=[]; const unknownKinds={};let unknown=0,texts=0;
  const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);
  let t; while(t=walker.nextNode()){
   if(!t.nodeValue.trim()||!inview(t.parentElement))continue;
@@ -131,15 +131,15 @@ MEASURE = r"""() => {
    if(s.backgroundImage!=='none'||s.filter!=='none'||s.opacity!=='1'||s.mixBlendMode!=='normal'||!c||c[3]!==0&&c[3]!==1){bad=true;break}
    if(c[3]===1){bg=c;break}
   }
-  if(bad||!bg||!fg||fg[3]!==1){unknown++;continue}
+  if(bad||!bg||!fg||fg[3]!==1){unknown++;const k=t.parentElement.tagName+":"+(t.parentElement.getAttribute("class")||"");unknownKinds[k]=(unknownKinds[k]||0)+1;continue}
   const size=parseFloat(a.fontSize),weight=parseFloat(a.fontWeight);
   pairs.push({foreground:hex(fg),background:hex(bg),textSize:size>=24||size>=18.667&&weight>=700?'large':'normal'});
  }
- const control=[...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[tabindex]')].filter(e=>visible(e));
+ const smallKinds={};const control=[...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[tabindex]')].filter(e=>visible(e));
  let below24=0,below44=0,unnamed=0,negativeTab=0;
  for(const e of control){
    const r=e.getBoundingClientRect();
-   if(Math.min(r.width,r.height)<24)below24++;
+   if(Math.min(r.width,r.height)<24){below24++;const k=e.tagName+":"+(e.getAttribute("class")||"");smallKinds[k]=(smallKinds[k]||0)+1;}
    if(Math.min(r.width,r.height)<44)below44++;
    const name=(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||e.textContent||e.title||'').trim();
    if(!name&&e.tagName!=='INPUT'&&e.tagName!=='SELECT'&&e.tagName!=='TEXTAREA')unnamed++;
@@ -152,7 +152,7 @@ MEASURE = r"""() => {
  });
  const active=document.activeElement,s=active?getComputedStyle(active):null;
  return {width:innerWidth,height:innerHeight,scrollWidth:Math.max(root.scrollWidth,body.scrollWidth),
-  domElementCount:document.querySelectorAll('*').length,visibleTextNodes:texts,unknownTextBackgrounds:unknown,
+  domElementCount:document.querySelectorAll('*').length,visibleTextNodes:texts,unknownTextBackgrounds:unknown,unknownKinds,smallKinds,
   contrastPairs:pairs,controls:control.length,below24,below44,unnamedControls:unnamed,negativeTabControls:negativeTab,
   nav,focus:active?{tag:active.tagName,focusVisible:active.matches(':focus-visible'),outlineWidth:s.outlineWidth}:null,
   language:document.documentElement.lang,theme:document.querySelector('.nol-theme-toggle input')?.checked?'white-shell':'g100-shell',
@@ -212,6 +212,11 @@ def workflow(browser,snapshot,width,output,rows):
         click(page,"btnLod100k"); page.wait_for_timeout(250)
         lod=page.evaluate(LOD); must(lod["totalNodes"]==100000 and lod["active"],"LOD_fixture_not_active")
         grab(page,"lod100k",width,output,rows,width==390)
+        page.locator('[data-testid="lod-search"]').fill("demo")
+        choice=page.locator(".nol-lod-result").first
+        choice.wait_for(state="visible",timeout=8000); choice.click()
+        must(page.locator('[data-testid="lod-breadcrumb"]').inner_text().strip() not in ("", "Overview"),"LOD_search_focus_missing")
+        grab(page,"lod_search",width,output,rows,width==390)
         click(page,"btnOverview")
         page.locator(".nol-theme-toggle input").check()
         grab(page,"white_shell",width,output,rows)
@@ -339,7 +344,7 @@ def run(root, output, seconds):
     result={"schema":"nol.dynamic-browser-proof.v1","status":"HOLD","replay_status":"PASS_REPLAY_SCOPE",
             "reason":"Dynamic state replay is not universal UI or physical device certification; unresolved legacy visual/keyboard conditions remain HOLD.",
             "physical_mobile":"HOLD_EXTERNAL","browser":"Chromium headless "+version,"profile_sha256":PROFILE_SHA,
-            "source_commit":profile["source_commit"],"registry":binding,"baseSystem":"ibm-carbon","rule_sha256":rule["result_sha256"],
+            "source_commit":profile["source_commit"],"probe_sha256":sha(Path(__file__).read_bytes()),"registry":binding,"baseSystem":"ibm-carbon","rule_sha256":rule["result_sha256"],
             "widths":list(WIDTHS),"states":rows,"behavior":behaviors,"visual":visual,"soak":stability,
             "bypass_tests":bypass,"unexpected_external_attempts":0,"runtime_llm_calls":0,
             "limitations":["actual document/DOM viewport and sampled opaque visible text only; no universal WCAG or graphical contrast proof",
