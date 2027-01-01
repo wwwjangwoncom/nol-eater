@@ -1,0 +1,27 @@
+"""Read-only fixed case binding and actual NOL selection regression (no external model calls)."""
+import json,hashlib,sys,unittest,subprocess
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from tools.selfhost_dev_loop import load_graph,CASES,sha
+import nol
+class Manifest(unittest.TestCase):
+ def test_all_fixed_commands_bound_and_no_live_ai(self):
+  g=load_graph();cases={r['case_id']:r['dependency_paths'] for r in g['tests']}
+  self.assertEqual(set(cases),set(CASES))
+  for case,args in CASES.items():
+   self.assertIn(args[0],cases[case]);self.assertTrue((ROOT/args[0]).is_file());self.assertNotIn('--live-ai',args)
+   for p in cases[case]:self.assertTrue((ROOT/p).is_file(),(case,p))
+  self.assertIn('--hosted',CASES['ide_e2e_hosted'])
+  for r in g['node_references']:self.assertEqual(nol.automation_registry()[r['node_id']][1],r['source_sha256'])
+ def test_real_locked_selection_ref_source_change_scope(self):
+  g=load_graph();ps=sorted({p for t in g['tests'] for p in t['dependency_paths']})
+  before=[{'path':p,'sha256':sha((ROOT/p).read_bytes())} for p in ps]
+  after=[dict(x) for x in before]
+  # Explicit synthetic edit candidate of actual file bytes, no real source mutation.
+  target=next(x for x in after if x['path']=='src/cli/nol_ref_parser.py');target['sha256']=sha((ROOT/target['path']).read_bytes()+b'\n')
+  inputs={'before':before,'after':after,'tests':g['tests']}
+  p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'run','dev.test_selection.v1','--input','-'],input=json.dumps(inputs).encode(),capture_output=True)
+  self.assertEqual(p.returncode,0,p.stderr);out=json.loads(p.stdout)['result']['value'];self.assertEqual(out['status'],'READY')
+  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'language_static','nol_ref_cli','nol_ref_browser','nol_ref_acceptance'})
+  print(json.dumps({'actual_nol_selected_cases':sorted(selected),'pure_result_sha256':out['result_sha256'],'runtime_llm_calls':0}))
+if __name__=='__main__':unittest.main(verbosity=2)

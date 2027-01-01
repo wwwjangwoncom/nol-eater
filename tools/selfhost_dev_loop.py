@@ -108,6 +108,24 @@ CASES={
   'design_dynamic':['tests/ide/test_ide_design_replay.py','--out','{out}'],
   'node_selection':['tests/test_dev_test_selection.py'],
   'repo_dag':['tests/test_repo_dag.py'],
+  'lsp_core':['tests/test_ide_lsp.py'],
+  'lsp_providers':['tests/test_ide_lsp_providers.py'],
+  'language_static':['tests/test_ide_languages.py'],
+  'extension_service':['tests/ide/test_extension_service.py'],
+  'extension_browser':['tests/ide/test_ide_extension_browser.py', '--out', '{out}'],
+  'backend_security':['tests/test_ide_backend_security.py'],
+  'terminal_containment':['tests/test_ide_terminal_containment.py'],
+  'innovation_service':['tests/ide/test_innovation_service.py'],
+  'sustained_workload':['tests/ide/test_ide_sustained_workload.py', '--out', '{out}'],
+  'design_v11':['tests/ide/test_ide_v11_design_replay.py', '--out', '{out}'],
+  'ide_e2e_hosted':['tests/ide/test_ide_v1_e2e.py', '--out', '{out}', '--hosted'],
+  'nol_ref_cli':['tests/test_nol_ref_cli.py'],
+  'nol_ref_browser':['tests/ide/test_nol_ref_browser.py'],
+  'nol_ref_acceptance':['tests/test_nol_reference_acceptance.py'],
+  'git_transport':['tests/test_git_push_transport_preflight.py'],
+  'design_registry':['tests/test_ide_v1_design_registry.py'],
+  'manifest_coverage':['tests/test_selfhost_manifest_coverage.py'],
+
 }
 def owned_test_command(args,repo,timeout=300):
     import signal
@@ -175,6 +193,16 @@ def run_case(repo,case,source_bind,evidence,run_id):
     code,out,err,ms,cleanup=owned_test_command([sys.executable,'-B',*args],repo,300)
     (folder/'stdout.bin').write_bytes(out);(folder/'stderr.bin').write_bytes(err)
     status='HOLD' if not cleanup or code is None else 'PASS' if code==0 else 'FAIL'
+    if code==0 and case=='ide_e2e_hosted':status='HOLD' # live subscription invocation intentionally not authorized
+    # Preserve explicit machine-reported HOLD instead of converting process exit0 into release PASS.
+    if code in (0,2):
+        for line in reversed(out.decode('utf-8','replace').splitlines()):
+            try:summary=json.loads(line)
+            except (ValueError,TypeError):continue
+            if type(summary) is dict and summary.get('status') in ('HOLD','HOLD_EXTERNAL','HOLD_ENV'):status='HOLD'
+            elif type(summary) is list and any(type(x) is dict and str(x.get('status','')).startswith('HOLD') for x in summary):status='HOLD'
+            break
+    if code==0 and b'OK (skipped=' in out+err:status='HOLD'
     if case=='design_static' and code!=0:
         try:
             if json.loads(err)['status']=='HOLD':status='HOLD'
