@@ -362,6 +362,38 @@ def model_eligibility(roster, provider, model, now, max_age=300, cfg=None):
     return None
 
 
+def select_verified_model_candidates(roster, provider, now, cfg, explicit_model=None):
+    if provider != "codex" or not isinstance(roster, dict) or not isinstance(cfg, Provider):
+        return []
+    rows=roster.get("providers")
+    if type(rows) is not list: return []
+    hits=[p for p in rows if type(p) is dict and p.get("provider")==provider]
+    if len(hits)!=1: return []
+    models=hits[0].get("models")
+    if type(models) is not list or not all(type(mid) is str for mid in models): return []
+    limit=MAX_JOBS
+
+    def _valid(mid):
+        if not isinstance(mid, str) or not mid or not re.search(r"\d", mid):
+            return False
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}",mid) or not any(c.isdigit() for c in mid): return False
+        if re.search(r"(?:^|[.-])latest(?:$|[.-])",mid,re.I): return False
+        return model_eligibility(roster, provider, mid, now, cfg=cfg) is None
+
+    def _ver_key(mid):
+        parts = re.split(r"(\d+)", mid)
+        return tuple((0, int(p)) if p.isdigit() else (1, p) for p in parts if p)
+
+    if explicit_model is not None:
+        if not isinstance(explicit_model, str) or explicit_model not in models:
+            return []
+        return [{"provider": provider, "model": explicit_model}] if _valid(explicit_model) else []
+
+    eligible = [mid for mid in models if _valid(mid)]
+    eligible.sort(key=_ver_key, reverse=True)
+    return [{"provider": provider, "model": mid} for mid in eligible[:limit]]
+
+
 def _save_checkpoint(path, value):
     """Atomic same-directory replacement; no prompt, stderr, stdout or tokens."""
     fd,tmp=tempfile.mkstemp(prefix='.nol-checkpoint-',dir=path.parent)
@@ -379,7 +411,7 @@ def _save_checkpoint(path, value):
         if os.path.exists(tmp):os.unlink(tmp)
 
 
-def run_checkpointed_model_job(job, candidates, *, checkpoint_path,
+def run_checkpointed_model_job(job, candidates=None, *, checkpoint_path,
                                refresh_roster, issue_receipt, providers=None,
                                consume_receipt=None, private_sink=None, now=None,
                                run=None, probe=probe_codex):
@@ -391,10 +423,11 @@ def run_checkpointed_model_job(job, candidates, *, checkpoint_path,
     always HOLD, even following a crash; recovery requires trusted operator review.
     """
     job=_validate_job(job)
-    if type(candidates) is not list or not 1<=len(candidates)<=MAX_JOBS:
+    automatic=candidates is None
+    if not automatic and (type(candidates) is not list or not 1<=len(candidates)<=MAX_JOBS):
         raise ValueError('invalid model candidate count')
     choices=[]
-    for candidate in candidates:
+    for candidate in (candidates or []):
         if type(candidate) is not dict or set(candidate)!={'provider','model'}:
             raise ValueError('invalid model candidate')
         candidate_job={**job,**candidate}
@@ -431,6 +464,12 @@ def run_checkpointed_model_job(job, candidates, *, checkpoint_path,
                 return {'status':'HOLD','reason':'checkpoint_existing_no_automatic_retry','model_calls':'unknown_no_retry'}
             except (OSError,ValueError,TypeError,AttributeError):
                 return {'status':'HOLD','reason':'checkpoint_invalid','model_calls':'unknown_no_retry'}
+        if automatic:
+            try: snapshot=refresh_roster()
+            except Exception: snapshot=None
+            selected=select_verified_model_candidates(snapshot,job['provider'],int(time.time()) if now is None else now,(providers or {}).get(job['provider']),job.get('model'))
+            if not selected:return {'status':'HOLD','reason':'no_verified_explicit_model_candidate','model_calls':0}
+            choices=[(x['provider'],x['model']) for x in selected]
         record={'schema':'nol.model-checkpoint.v1','request_sha256':request_sha,'state':'PLANNED','attempts':[]}
         _save_checkpoint(path,record)
         clock=(lambda:int(time.time())) if now is None else (lambda:now)

@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"/"cli"))
 from agent_cli_probe import NODE, run, SOURCES, parse_agy_usage, parse_claude_auth
 from model_cli_router import _bounded_run, _safe_env
+from model_catalog_discovery import discover_claude_catalog, merge_claude_candidates, validate_claude_auth
 COMMANDS={"codex":("codex",("login","status")),"claude":("claude",("auth","status")),
           "antigravity":("agy",("login","--status")),"gemini":("gemini",None)}
 METADATA_ARGS={("--version",),("login","status"),("auth","status"),("login","--status"),("usage","--json"),("usage",),("models",),("app-server","--stdio")}
@@ -121,7 +122,8 @@ def parse_agy_usage_text(raw):
     except (ValueError,OverflowError,UnicodeDecodeError):return {}
     return groups
 
-def discover_model_roster():
+def discover_model_roster(*, trusted_claude_proofs=None, catalog_fetch=None, catalog_cache=None,
+                          claude_account_binding=None,claude_executable_binding=None,claude_proof_verifier=None):
     """Explicit read-only host discovery. No model call, billing approval, or dispatch."""
     rows=[]
     for provider,exe in (("codex","codex"),("claude","claude"),("antigravity","agy")):
@@ -137,9 +139,16 @@ def discover_model_roster():
             code,raw,_=call(path,("auth","status"))
             try:
                 x=json.loads(raw)
-                row["authenticated"]=True if code==0 and x.get("loggedIn") is True and x.get("authMethod")=="claude.ai" else False if x.get("loggedIn") is False else None
-            except (ValueError,AttributeError,UnicodeDecodeError):pass
-            # Model aliases are not a live account model list. No inference to probe.
+                row["authenticated"] = validate_claude_auth(x) if code==0 else False
+            except (ValueError,AttributeError,UnicodeDecodeError):row["authenticated"]=False
+            # Official public announcements are candidates only, never inferred entitlement.
+            catalog = discover_claude_catalog(row["version"],fetch=catalog_fetch,cache=catalog_cache)
+            merged = merge_claude_candidates(catalog,row["authenticated"],trusted_claude_proofs,
+                account_binding_sha256=claude_account_binding,executable_sha256=claude_executable_binding,verify_proof=claude_proof_verifier)
+            row["catalog"] = {k:v for k,v in catalog.items() if k!="candidates"}
+            row["model_candidates"] = merged["candidates"]
+            row["models"] = merged["models"]
+            row["model_list_source"] = "official_announcements_plus_explicit_host_proofs"
         elif provider=="codex":
             code,raw,_=call(path,("login","status"))
             row["authenticated"]=True if code==0 and b"Logged in using ChatGPT" in raw else None
@@ -159,6 +168,10 @@ def discover_model_roster():
                     windows=groups.get(group,[])
                     if {x["window_minutes"] for x in windows}=={300,10080}:row["quota_by_model"][model]=windows
                 row["quota_scope"]="provider_shared_group_not_model_specific"
+        if provider!="claude":
+            row["model_list_source"] = "provider_cli_metadata"
+            row["model_candidates"] = [{"model":m,"status":"PROVIDER_LISTED_NOT_RESERVED"} for m in row["models"]]
+        row["observed_at"] = int(time.time())
         rows.append(row)
     return {"schema":"nol.live-model-roster.v1","checked_at":int(time.time()),"providers":rows,"metadata_only":True,"probe_model_calls":0,"paid_api_fallback":False}
 
