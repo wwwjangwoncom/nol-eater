@@ -3,7 +3,7 @@
 Synthetic and local only: no network, credentials, dispatch, or protected files touched.
 Mutation checks run temp copies of source snippets in subprocesses; the repo is never modified.
 """
-import json, os, pathlib, shutil, subprocess, sys, tempfile, unittest
+import json, os, pathlib, shutil, subprocess, sys, tempfile, unittest, time
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -90,6 +90,22 @@ class RuntimeCacheBoundary(Base):
         write(path,forged)
         self.assertEqual(bench.execute(doc,path),true);self.assertEqual(read(path),original)
 
+class ReplayEnvironment(Base):
+    def test_partial_replay_marks_restored_unverified_values(self):
+        from v2.host import write
+        from v3.replay import snapshot,replay
+        doc={"nodes":[dict(id="a",op="sha",value="a",deps=[]),dict(id="b",op="sha",value="b",deps=[])]}
+        src=self.root/'graph.json';write(src,doc);out=snapshot(src,self.root)
+        again=replay(self.root/(out['sha256']+'.json'),'a')
+        self.assertEqual(again['rerun'],['a']);self.assertEqual(again['values'],out['values'])
+        self.assertEqual(again['execution_environment']['reused_unknown_environment'],1)
+        self.assertEqual(again['execution_environment']['reused_current_environment'],0)
+    def test_windows_path_canary_not_emitted_even_json_escaped(self):
+        marker=r'C:\SYNTHETIC\PRIVATE\token'
+        with patch.dict(os.environ,{"NOL_AUDIT_ROOT":marker,"NOL_BACKEND":"123secret"}):
+            output=json.dumps(envfp.fingerprint())
+            self.assertNotIn(marker,output);self.assertNotIn(json.dumps(marker)[1:-1],output);self.assertNotIn('123secret',output)
+
 class AtomicHeadGuard(Base):  # 18
     def test_stale_expected_head_refused_after_winner(self):
         pre = audit.current()["head"]
@@ -101,10 +117,17 @@ class AtomicHeadGuard(Base):  # 18
 
     def test_two_real_processes_same_head_exactly_one_commits(self):
         pre = audit.current()["head"]
-        code = ("import sys\nfrom v3 import audit\n"
+        code = ("import sys,time,pathlib,os\nfrom v3 import audit\n"
+                "d=pathlib.Path(os.environ['NOL_AUDIT_ROOT']); (d/('ready-'+sys.argv[1])).touch()\n"
+                "end=time.monotonic()+15\nwhile not (d/'go').exists():\n if time.monotonic()>end: sys.exit(8)\n time.sleep(.01)\n"
                 "try:\n audit.record('p',{'n':int(sys.argv[1])},expected=sys.argv[2])\nexcept ValueError:\n sys.exit(7)\n")
         ps = [subprocess.Popen([sys.executable, "-B", "-c", code, str(i), pre], cwd=ROOT, env=os.environ,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE) for i in (1, 2)]
+        end=time.monotonic()+15
+        while not all((self.root/f'ready-{i}').exists() for i in (1,2)):
+            if time.monotonic()>end: self.fail('both writers failed to reach barrier')
+            time.sleep(.01)
+        (self.root/'go').touch()
         rcs = sorted(p.wait(timeout=60) for p in ps)
         for p in ps:
             p.stdout.close(); p.stderr.close()
@@ -244,7 +267,8 @@ class MutationKills(unittest.TestCase):  # 24
             env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR", "PATH", "TEMP", "TMP", "HOME", "USERPROFILE") if k in os.environ}
             env.update(NOL_AUDIT_ROOT=str(d / "audit"), PYTHONPATH=str(ROOT))
             (d / "audit").mkdir()
-            return subprocess.run([sys.executable, "-B", "-c", START + snippet], cwd=d, env=env,
+            wrapper = "import sys,traceback\ntry: exec(compile("+repr(START+snippet)+",'<mutation-case>','exec'))\nexcept (AssertionError,SystemExit) as e:\n t=traceback.extract_tb(e.__traceback__)\n if t and t[-1].filename=='<mutation-case>' and (isinstance(e,AssertionError) or e.code==1):\n  print('SEMANTIC_MUTATION_FAILURE');sys.exit(1)\n raise\n"
+            return subprocess.run([sys.executable, "-B", "-c", wrapper], cwd=d, env=env,
                                   capture_output=True, text=True, timeout=120)
 
     def test_each_mutant_is_killed_and_baseline_passes(self):
@@ -253,7 +277,8 @@ class MutationKills(unittest.TestCase):  # 24
                 base = self.run_snippet(mutant, False)
                 self.assertEqual(base.returncode, 0, base.stderr[-800:])
                 killed = self.run_snippet(mutant, True)
-                self.assertNotEqual(killed.returncode, 0, "mutant survived: " + mutant[0])
+                self.assertEqual(killed.returncode,1,"mutant did not fail semantically: "+mutant[0]+killed.stderr[-500:])
+                self.assertIn("SEMANTIC_MUTATION_FAILURE",killed.stdout)
                 print("MUTANT_KILLED",mutant[0],"baseline_rc",base.returncode,"mutant_rc",killed.returncode)
 
 

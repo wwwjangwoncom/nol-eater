@@ -115,6 +115,7 @@ class Graph:
         }
         self.values = {}
         self._execution_env = None
+        self._verified_environment_nodes = set()
         self.last_execution_receipt = None
         self.sources = {}
         for k, p in self.files.items():
@@ -235,7 +236,12 @@ class Graph:
         check(fingerprint()["sha256"] == environment_sha256, "ENVIRONMENT_CHANGED")
         self.values.update(staged)
         self._execution_env = environment_sha256
-        self.last_execution_receipt = dict(environment_sha256=environment_sha256, executed=len(done), reused=len(self.nodes)-len(done), environment_changed=env_changed)
+        if env_changed: self._verified_environment_nodes.clear()
+        reused_verified=len(self._verified_environment_nodes.difference(done))
+        self._verified_environment_nodes.difference_update(done)
+        for k in done:
+            if all(d in self._verified_environment_nodes for d in self.nodes[k]["deps"]): self._verified_environment_nodes.add(k)
+        self.last_execution_receipt = dict(environment_sha256=environment_sha256, executed=len(done), reused=len(self.nodes)-len(done), environment_changed=env_changed, reused_current_environment=reused_verified, reused_unknown_environment=len(self.nodes)-len(done)-reused_verified, executed_with_unknown_dependencies=sum(k not in self._verified_environment_nodes for k in done), environment_scope="CURRENT_RUNTIME_NOT_RESTORED_PROVENANCE")
         return done
 
     def poll(self):

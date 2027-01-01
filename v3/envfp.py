@@ -17,10 +17,16 @@ def fields():
         backend = "INVALID"
     arch = platform.machine().lower()
     if arch not in {"amd64", "x86_64", "x86", "i386", "i686", "arm64", "aarch64", "armv7l", "riscv64"}: arch = "UNKNOWN"
+    system=platform.system()
+    implementation=platform.python_implementation()
+    if system not in {"Windows","Linux","Darwin","FreeBSD","OpenBSD","NetBSD","SunOS","AIX"}: system="UNKNOWN"
+    if implementation not in {"CPython","PyPy","Jython","IronPython","GraalVM"}: implementation="UNKNOWN"
     return {
         "schema": "nol-env-fp/1",
         "python": list(sys.version_info[:3]),
         "os": os.name,
+        "system":system,
+        "implementation":implementation,
         "machine": arch,
         "NOL_BACKEND": backend,
         "present": {k: k in os.environ for k in PRESENCE_KEYS},
