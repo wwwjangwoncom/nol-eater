@@ -15,7 +15,8 @@ STATES = ("welcome","palette","file_open","terminal","git","innovations","design
           "js_debugger_describe","js_debugger_paused","js_debugger_step","js_debugger_stopped","nol_format","nol_diagnostic",
           "rust_debugger_describe","rust_debugger_paused","rust_debugger_step","rust_debugger_finished","editor_keyboard_exit",
           "snapshot_built","snapshot_candidates","snapshot_stale_hold","snapshot_refreshed","snapshot_navigate","snapshot_cleared",
-          "lsp_format_preview","lsp_format_applied","lsp_completion_preview")
+          "lsp_format_preview","lsp_format_applied","lsp_completion_preview",
+          "fabric_inspector","fabric_connections","fabric_registry")
 
 def sha(data): return hashlib.sha256(data).hexdigest()
 
@@ -36,7 +37,7 @@ def verify(root, receipt):
     need(receipt.is_file() and not receipt.is_symlink() and receipt.stat().st_size<=64_000_000,"invalid_receipt_file")
     report=json.loads(receipt.read_bytes().decode("utf8"),object_pairs_hook=_unique,parse_constant=_const)
     assets,head=binding(root)
-    need(len(STATES)==57 and report.get("state_keys")==list(STATES),"expanded_coverage_contract")
+    need(len(STATES)==60 and type(report.get("state_keys")) is list and len(report["state_keys"])==60 and set(report["state_keys"])==set(STATES),"expanded_coverage_contract")
     for key,name in (("probe_sha256","tests/ide/test_ide_v11_design_replay.py"),("measurement_helper_sha256","tools/design_dynamic_replay.py")):
         raw=subprocess.check_output(["git","show","HEAD:"+name],cwd=root)
         need((root/name).read_bytes()==raw and report.get(key)==sha(raw),"expanded_probe_mismatch")
