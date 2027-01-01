@@ -1,44 +1,32 @@
-# HANDOFF — live NOL-EATER demo
+# NOL-EATER handoff
 
-## V3.3 hardening workflow
+Read [STATUS.md](STATUS.md) first. It is the authoritative verification status register, including HOLD/FAIL and historical boundaries; do not duplicate or silently upgrade it.
 
-Start from the exact public baseline `94d3d510599e05e7284f246d32aab0e5eca494cc` or the explicitly authorized candidate branch. Preserve the grading/03b contracts and historical audit. For the synthetic local I/O fault harness use `python -B tools/v33_io_probe.py` after declared dependencies; see [REPRODUCE.md](REPRODUCE.md). Review actual GitHub Actions checks for each of the three OS jobs. Never treat an unavailable historical ref, unverified human action, or skipped OS as a PASS. No community publication, account changes, main merge, or tag modification without separate authorization.
+## Work sequence
 
-## V3.2 integration
-Run `python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci` in a fresh public candidate checkout with the required native dependencies. This verifies only current runner-supported public gates. For the original strict audit, use `python -B tools/v32_release_gate.py generate --evidence-dir verification/v32-ci`; exit 2 remains HOLD. Do not publish missing private history or treat public CI as historical certification.
+1. Identify exact repository commit and current user-authorized target; read the affected project rules and preserve original files. Use an isolated branch/worktree or fresh clone. Never force-push, rewrite frozen tags, modify protected 03b or the locked grader.
+2. One node, one role. Supernodes are immutable versioned graph references; preserve identities, inputs, addresses, dependencies and exact contracts. Keep deterministic runtime receipts separate from model work and external side effects.
+3. Run the relevant real entrypoint(s), then explicit regression and gate tests in clean verification checkouts. Record exit code, exact commit, artifact/source SHA-256 and limits. Keep native builds and temporary evidence outside tracked source. Measure performance serially, not concurrently with CPU-heavy tests.
+4. For a registered/scaffolded UI project, maintain design_plan.json and use official offline design nodes to choose a single base system. Follow AGENTS.md and CLAUDE.md. Regenerate audit and check; unsupported dynamic assets and unverified criteria remain HOLD. Do not bypass the gate or substitute a static sample for full product certification.
+5. Update the single [STATUS register](STATUS.md) with fresh evidence; preserve superseded documentation in the historical archive. Verify source, tests and protected hashes before ordinary reviewed PR; no merge/deployment/tag without authorization. If blocked by missing private history, preserve HOLD_EXTERNAL and report exactly what was checked.
 
-Use a fresh clone with exact stored bytes (`.gitattributes`). Read [serial reproducibility report](docs/benchmarks/v32/README.md) and use `tools/v32_release_gate.py` for current candidate, not the immutable old phase-gates as a claim of historical success. `build_geometry_native.py` builds the independently authored numeric Rust profile, with explicit JS fallback for unsupported graphs. Keep original 03b and grader unchanged.
+## Local tests (repository root)
 
+- Numeric quickstart and actual stdio MCP: see [README.md](README.md), [SPEC-001](docs/specs/SPEC-001-ai-invocation.md).
+- Current six spec suites: [SPEC verification](docs/specs/VERIFICATION.md). Node test files and JSON schema checker are separate; verify ordinary manifest hashes.
+- Public current gate: python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci (fresh isolated checkout with declared native dependencies). Strict historical audit: python -B tools/v32_release_gate.py generate --evidence-dir verification/v32-ci; exit 2 means HOLD, not success.
+- Run declared local V3.3 I/O probe and independent reproductions as in [REPRODUCE.md](REPRODUCE.md).
+- Design tests: python -B tests/test_design_systems_nodes.py; python -B tests/test_design_gate.py; supported static browser proof in [docs/design-gate-static-browser.md](docs/design-gate-static-browser.md). For the registered scope run python -B tools/design_gate.py check-projects --project . --require-browser.
+- Browser: tests/test_browser_demo.py, tests/test_live_demo_acceptance.py --strict, tests/test_workspace_editor_browser.py, tests/test_workspace_parameters_browser.py, tests/test_lod_100k_browser.py; use existing local Chromium/Playwright. Emulator evidence is not physical-mobile evidence.
+- Legacy full matrix: use pinned entrypoint manifest and independent exact commit, log all exit codes and internal skips, and record native prerequisite availability separately. Windows native C++ automation builder is explicitly unsupported by its documented Linux builder; do not mask it as PASS.
 
-## Start here
-- Repository: https://github.com/wwwjangwoncom/nol-eater
-- Live: https://wwwjangwoncom.github.io/nol-eater/
-- Demo: https://wwwjangwoncom.github.io/nol-eater/demo/
-- Baseline: 18e761dc1df98b331c65172722dc6981d5c80acc. Work on a fresh branch from the actual current main; never overwrite unrelated work or old tags.
-- Read the top of STATUS.md and docs/demo/README.md. One node = one role. Supernode = immutable versioned graph reference, never flatten or duplicate internal nodes. Connections are actual graph relationships; incomplete chain must never be PASS.
+## Main file map
 
-## Main files
-- docs/demo/live_runner.mjs — deterministic graph evaluator, explicit ports, stable result SHA, trace/receipt, cache, node catalog, DOM wire editor.
-- docs/demo/workspace_schema.mjs — portable workspace/graph reference validation, graph schema and safe sharing.
-- docs/demo/workspace_editor.mjs — workspace UI, local persistence, undo/redo, graph refs, params, camera.
-- docs/demo/lod_100k_canvas.mjs + lod-ux.css — 100K synthetic scale fixture and actual 135-node data layer; empty view recovery, navigation.
-- docs/demo/demo_v2.mjs/index.html/demo.css — browser integration, localization, onboarding.
-- tests/test_live_demo_acceptance.py — independent real Chromium acceptance; tests/live_demo_baseline_18e761d.json — preserved baseline evidence.
-- docs/benchmarks/lod-p2 — raw before/after measurement, limitations.
+- docs/demo/live_runner.mjs, workspace_schema.mjs, workspace_editor.mjs: graph rules, persistent editor and safe sharing.
+- docs/demo/lod_100k_canvas.mjs: tested synthetic visualization and actual registered graph are separate.
+- nol.py / nol.mjs / nol-mcp.mjs: local invocation; src/cli/design_systems_nodes.py and data bundle: pinned design system runtime.
+- tools/design_gate.py and related scanner/browser proof: scoped deterministic UI gate.
+- docs/v33-historical-audit.md, .github/workflows/historical-audit.yml: unavailable historical proof boundary, never replace strict checks with public CI.
+- [Operations and account/security](docs/ops-checklist.md), [reproduction](REPRODUCE.md), [historical archive](docs/archive/2027-01-02-a355e8b/INDEX.md).
 
-## Validation (from repository root)
-```bash
-node docs/demo/test_live_runner_engine.mjs
-node tests/test_workspace_schema.mjs
-python tests/test_workspace_editor_browser.py
-python tests/test_workspace_parameters_browser.py
-python tests/test_lod_100k_browser.py
-python tests/test_live_demo_acceptance.py --repo . --strict --out ./demo-acceptance-evidence
-node tests/test_demo_v2_gate.mjs
-node tests/test_demo_v3_phases_2_7.mjs
-node tests/test_mega_frontend_all_viewports.mjs
-```
-Browser test launchers require a local Chromium/Chrome and in some cases Python Playwright. Use the installed browser, do not casually download a new dependency. Test fresh profile desktop and emulated mobile; inspect exact result hashes and failure cases, not generic PASS banners. The historical toy harnesses are obsolete, explicitly not counted.
-- Protected grader Git blob SHA-256: 16bfda027a3ddbf27634c1bc19e044d8105df149a62517d4d360f9c9c5b21208. No change to the grader, NOL_TASK or tag v1.0/v2.0; original dirty selfhost not touched.
-- Publish existing Pages source main:/docs only after non-force fast-forward and live confirmation; if integration/regression fails do not falsely report a deployment. Roll back with ordinary reviewed revert, never force-push/rewrite history.
-- No user credentials, private project data, or cloud API credentials in demo/share, Git or backup. Store source/test evidence in existing private Drive backups and verify raw bytes/hash/readback.
+No unauthorized public posts, new paid API spending, private data or credentials in source, evidence, logs or share links. Preserve intentional authorization boundaries and exact source history. If input or provenance is missing, do not guess.

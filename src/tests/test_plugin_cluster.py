@@ -33,7 +33,9 @@ GRANTS=sorted(m.TOOLS)
 class PluginTest(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(prefix="nol-plugin-test-")
-        self.root=Path(self.tmp.name)
+        # tempfile may return the OS-owned /var alias on macOS; resolve only
+        # this trusted, newly created fixture root, never a caller-supplied path.
+        self.root=Path(self.tmp.name).resolve(strict=True)
         self.s=sample()
         self.pin=m.sha(m.payload(self.s))
         self.file=self.root/"manifest.json"
@@ -54,6 +56,17 @@ class PluginTest(unittest.TestCase):
         return ["run","sample","--pin",self.pin,"--input-text",text,"--grant",GRANTS[0],"--grant",GRANTS[1]]
     def attach(self):
         return self.cli(*self.add_args())
+    def test_canonical_fixture_root_and_alias_rejected(self):
+        self.assertEqual(host.safe_path(self.root,directory=True),self.root)
+        real=self.root/"real-dir";real.mkdir()
+        alias=self.root/"alias-dir"
+        try:alias.symlink_to(real,target_is_directory=True)
+        except OSError:self.skipTest("directory symlink privilege unavailable")
+        with self.assertRaisesRegex(ValueError,"symlink or reparse"):
+            host.safe_path(alias,directory=True)
+        p=subprocess.run([sys.executable,"-I","-B","-X","utf8",str(ROOT/"src/cli/plugin_host.py"),"--state-dir",str(alias),"list"],capture_output=True,encoding="utf8")
+        self.assertNotEqual(p.returncode,0)
+        self.assertFalse((real/host.STATE_FILE).exists())
     def test_cli_lifecycle_actual_tools(self):
         a=self.attach()
         self.assertTrue(self.cli("list")["clusters"][0]["attached"])
@@ -108,6 +121,31 @@ class PluginTest(unittest.TestCase):
         self.cli(*[("0"*64 if x==self.pin else x) for x in self.add_args()],success=False)
         self.assertFalse((self.root/host.STATE_FILE).exists())
         self.assertRaises(ValueError,m.validate,self.s,trust(self.s),[GRANTS[0]])
+    def test_privilege_deny_fixture_and_minimal_env(self):
+        for caps in (["network"],["file"],["process"],[""],None,"",{}):
+            s=copy.deepcopy(self.s);s["nodes"][1]["capabilities"]=caps
+            with self.subTest(caps=caps),self.assertRaises(ValueError):m.validate(s,trust(s),GRANTS)
+        s=copy.deepcopy(self.s);s["nodes"][0]["permissions"]=["file"]
+        with self.assertRaises(ValueError):m.validate(s,trust(s),GRANTS)
+        for grants in (GRANTS+["local.extra.v1"],GRANTS+[GRANTS[0]],GRANTS[:1],[],"all"):
+            with self.subTest(grants=grants),self.assertRaises(ValueError):m.validate(self.s,trust(self.s),grants)
+        self.assertEqual(m.describe(m.NODE)["capabilities"],{"file":False,"network":False,"process":False})
+        result=m.validate(self.s,trust(self.s),GRANTS)
+        with patch.object(host.subprocess,"run") as denied:
+            for grants in (GRANTS[:1],[],GRANTS+[GRANTS[0]]):
+                with self.assertRaises(ValueError): host.execute(result,'{"a":1}',grants)
+            denied.assert_not_called()
+        seen=[]
+        real=subprocess.run
+        def spy(argv,**kw):
+            seen.append(kw);return real(argv,**kw)
+        with patch.dict(os.environ,{"NOL_TEST_SECRET":"canary","PYTHONPATH":"x","PATH":"y"}),patch.object(host.subprocess,"run",spy):
+            host.execute(result,'{"a":1}',GRANTS)
+        self.assertEqual(len(seen),2)
+        for kw in seen:
+            self.assertFalse(kw["shell"])
+            self.assertLessEqual(set(kw["env"]),{"SystemRoot","WINDIR","PYTHONUTF8","PYTHONIOENCODING"})
+            self.assertNotIn("canary",json.dumps(kw["env"]))
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import Encoding,PublicFormat

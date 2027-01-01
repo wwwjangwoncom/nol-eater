@@ -1,0 +1,220 @@
+{
+  "candidate": "b8c94641b74586301d72b16a938f1e241b4825c2",
+  "rows": [
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_hardening_batch_envelope.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "1a52ff93b2b7c8bc576900f70c9062f5baedb573cf55507ec33070c999cd9b12",
+      "ms": 180
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_patec_v32_native_batch.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "9042b02ca824e3d9a583ba3e84769889e78198cc9feb60d2b604d5f8d5182498",
+      "ms": 4969
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_wave_proof.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "d8eff3c1c3d6ce59bf5b3c53564109a88f19cc72af544fd679d21acd8e027ffc",
+      "ms": 8370
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_wave1_capture_reuse.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "f12c32fe6f7b2049310dd7f31e3416b68210bdeaf99098ba3ff00ff89bf6beae",
+      "stderr_sha256": "8bdb11612506ce4ef1c4ab4db1d1b6eb7e6af25e2196090e87467a3bbc9a475d",
+      "ms": 13288
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_wave1_task_capture.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "a136f2b3067774f45384d1850ec5fab3ee08db613b34fd1435b3e5fe8d6c38a1",
+      "stderr_sha256": "d298472e900f9c51cac6065b220651c01a374798c1437fe45ee725b95a5f3407",
+      "ms": 12586
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_wave1_review_gates.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "0ed3c8578ed6cd06165519c747c0ba2051634ef1acb41e9caf44ea7b998463dd",
+      "ms": 2716
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_v33_hardening_structural.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "eedab1ddc3aafea11e3acb11c1db69e05b9b82b57fff6f30595685e23b8afa26",
+      "stderr_sha256": "b582f0f1851d519c40db7919ad036eea970caff3203af92e3ebf9e8ec83256ac",
+      "ms": 5421
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_v32_graph_index.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e7586c5e21ea77ce88270ebe39c7fa38fc42e0a5d10684c1e3a157fbb24540e2",
+      "ms": 583
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_v33_io_probe.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "8eb8def1ccc127d93a2da8e26ccfe5d0caa31f67f2b6cd9b09c253bca172ed63",
+      "ms": 2348
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_design_dynamic_profile.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "db39fcc0b1b69ab573cee38a13522ef8bf99c40c4660b2330201db6a34caa816",
+      "ms": 1037
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "tests/test_design_gate_workspace.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "9a1a0a8a2cedbe722a0a2a5c7e74c0d453d3726a50662373a9b268a10cbb336c",
+      "ms": 756
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "src/tests/test_model_cli_checkpoint.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "0ca6efca4069f629a8743c7c4e503b375183e298ceecb03a8bb9484dc5b04a5f",
+      "ms": 588
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "src/tests/test_model_cli_router.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "f30a5f503d606dd67287c99a06eca543d6a2ece739cb45e7e3dded790f80b44c",
+      "ms": 491
+    },
+    {
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "src/tests/test_agent_cli_probe.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 218
+    },
+    {
+      "command": [
+        "src/tests/test_workflow_semantic_dedup.mjs"
+      ],
+      "exit": 0,
+      "stdout_sha256": "1bbef20b958b0c66b796dc5ba5e80575ab47eafffee8e330f556cd3730680438",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 5546
+    },
+    {
+      "command": [
+        "src/tests/test_workflow_reuse.mjs"
+      ],
+      "exit": 0,
+      "stdout_sha256": "2ee58890ea231714634a3918fa40646b660e4acd76be2d82ba0631e208b364ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 11146
+    },
+    {
+      "command": [
+        "docs/demo/test_live_runner_engine.mjs"
+      ],
+      "exit": 0,
+      "stdout_sha256": "1d8790c727b876cd58bc7af17c91e79abd1af31a625cb6204624d1df45be1649",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 327
+    },
+    {
+      "command": [
+        "tests/test_hardening_lazy_search.mjs"
+      ],
+      "exit": 0,
+      "stdout_sha256": "2c3b02825fe117bc2a5094d7fc3871e16af898c8dc25b69d99f8cb54d5dc3984",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 340
+    },
+    {
+      "command": [
+        "--test",
+        "tests/test_hardening_units.mjs"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8227e993224523dc7ce41896437d4ed06f20a727328cecda8b2a47875a651fb0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 283
+    }
+  ],
+  "ok": 19
+}

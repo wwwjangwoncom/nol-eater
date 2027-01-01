@@ -1,0 +1,23 @@
+{
+  "model_requested": "gpt-6.3-astra",
+  "exit": 0,
+  "wall_ms": 17034,
+  "event_types": [
+    "item.completed",
+    "thread.started",
+    "turn.completed",
+    "turn.started"
+  ],
+  "usage": [
+    {
+      "input_tokens": 22146,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 589,
+      "reasoning_output_tokens": 0
+    }
+  ],
+  "review": [
+    "**Verdict — WARN.** No unconditional blocker established from the supplied diff. Two scheduling risks warrant resolution before merge.\n\n| Severity | Location | Finding |\n|---|---|---|\n| WARN | `live_runner.mjs: roots` | Adding any active selector switches the entire graph to demand-driven execution. Acyclic ancestors feeding only a cycle have no eligible sink and silently remain dormant, whereas previously they executed. Observable side effects change. |\n| WARN | `live_runner.mjs: phase===0` | DFS input-port ordering replaces global topological execution order, including unrelated branches. Independent side-effecting nodes can execute in a different order. |\n| WARN | `nol.py: _patec_batch_envelope` | The cache checks exact dictionary and value types, but not the actual key type. A custom key equal to `\"label\"` can bypass canonical serialization on a cache hit. Require an exact `str` key if arbitrary Python objects are accepted. |\n| WARN | `lod_100k_canvas.mjs: search()` | Common queries still collect and sort every matching entry before applying `limit`. Worst-case time is O(N log N), with O(N) temporary storage. |\n| WARN | `lod_100k_canvas.mjs: searchIndex` | Viewer initialization populates the index once. No incremental synchronization with subsequent viewer data changes is demonstrated. |\n| WARN | `bench_hardening_dag_100k.py: main()` | `python -O` removes correctness assertions while retaining the emitted `PASS` status. Use explicit validation failures. |\n| PASS | `nol.py: aggregate.update` | Ordinary JSON label dictionaries retain canonical bytes, per-row SHA, original value identity, duplicate occurrences and aggregate ordering. Pin logic is untouched in the supplied diff. |\n| PASS | `live_runner.mjs: ordered / done` | Static cycle detection remains intact. Cyclic nodes cannot enter the demand stack, and completed shared dependencies execute at most once. |\n| PASS | `live_runner.mjs: phase===1` | Boolean selection demands only the chosen arm. Explicitly targeted inactive producers remain independently executable. |\n| PASS | `lod_100k_canvas.mjs: upsert / remove / search` | Posting removal, domain migration, stable replacement ordering and final substring verification are logically sound for unique string IDs. |\n\n**Missing regression coverage**\n\n- Cycles involving selectors and acyclic side-effecting ancestors.\n- Faulting conditions, nested selectors and shared producers. The declared `test.shared` is unused.\n- Cache reuse across condition flips.\n- Duplicate-label batch hashes against the uncached implementation, including pin rejection.\n- Search domain migration and common-query performance.\n\n**BLOCK** if preserving existing side-effect execution or ordering is a contractual requirement. The new scheduler demonstrably changes both in some graphs.\n\nStatic review only, as requested. No tools or tests executed."
+  ]
+}

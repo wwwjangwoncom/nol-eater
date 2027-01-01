@@ -41,6 +41,16 @@ const plugin = fixture.plugin;
 const unified = composeUniverse(raw, modelManifest, plugin.snapshot, resourceManifest);
 const { snapshot: registryGraph, metadata, domains, universe, modelIds } = unified;
 const registryIndex = new RegistryLodIndex(registryGraph);
+// Optional native domain navigation mirrors actual registry domains, without
+// enlarging overlapping zoomed-out SVG targets or changing camera geometry.
+const domainAccess=document.createElement('details');domainAccess.className='domain-access-actions';
+const domainSummary=document.createElement('summary');domainSummary.textContent='Choose constellation / 별자리 선택';domainAccess.append(domainSummary);
+const domainLabel=document.createElement('label');domainLabel.textContent='Domain / 별자리';
+const domainSelect=document.createElement('select');domainSelect.setAttribute('aria-label','Domain / 별자리');
+for(const domain of domains){const option=document.createElement('option');option.value=domain.id;option.textContent=domain.group;domainSelect.append(option)}
+domainLabel.append(domainSelect);domainAccess.append(domainLabel);
+const domainGo=document.createElement('button');domainGo.type='button';domainGo.textContent='Open domain / 열기';domainGo.addEventListener('click',()=>{const d=domains.find(x=>x.id===domainSelect.value);if(d)enterDomain(d)});domainAccess.append(domainGo);
+document.querySelector('.inspector-head')?.after(domainAccess);
 
 const near = (n, r = 180) => ({
   minX: Math.floor(n.x - r), maxX: Math.ceil(n.x + r),
@@ -97,6 +107,7 @@ function setActiveButton(id) {
 function setMode(mode) {
   if(mode!=='wire')delete document.body.dataset.guidedRepair;
   activeMode = mode; if(mode!=='wire')workspaceEditor?.deactivate();
+  domainAccess.hidden=mode!=='universe';
   $('graph').style.display = mode === 'universe' ? 'block' : 'none';
   $('wireView').hidden = mode !== 'wire';
   $('compareView').hidden = mode !== 'compare';
@@ -174,6 +185,7 @@ function overviewScene() {
     const d = el('g', {
       class: 'domain',
       'data-domain-id': g.id,
+      'aria-label': g.group,
       transform: `translate(${g.x} ${g.y})`,
       role: 'button',
       tabindex: 0
@@ -186,7 +198,7 @@ function overviewScene() {
       el('text', { class: 'number', x: 0, y: 16 }, g.count + ' node' + (g.count === 1 ? '' : 's'))
     );
     d.addEventListener('click', () => enterDomain(g));
-    d.addEventListener('keydown', e => { if (e.key === 'Enter') enterDomain(g); });
+    d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterDomain(g); } });
     nodes.append(d);
   }
 }
@@ -462,6 +474,7 @@ function render(animate = false) {
     if (covered !== registryGraph.nodes.length) throw Error('Overview count mismatch');
     if (scene !== 'overview') overviewScene();
     scene = 'overview';
+    delete svg.dataset.activeDomainId;
     current = next;
     $('stageBadge').textContent = `UNIVERSE | ${domains.length} DOMAINS`;
     $('stageLegend').textContent = 'Click any constellation to zoom in · Dashed spokes: visual containment';
@@ -491,6 +504,7 @@ function render(animate = false) {
       if (!['catalog_contains', 'CONTAINS_REFERENCE'].includes(e.kind)) execCount++;
     }
     const framedBox = layoutLeafLabels(next.items);
+    svg.dataset.activeDomainId=activeDomain?.id??'';
     current = next;
     $('stageBadge').textContent = execCount > 0 ? 'CONNECT & RUN · VERIFIED FIXTURE' : (activeDomain ? `DOMAIN · ${activeDomain.group.toUpperCase()}` : 'DOMAIN · REAL NODES');
     $('stageLegend').textContent = 'Click any node to inspect its SHA-256 · Scroll or use +/− to zoom';

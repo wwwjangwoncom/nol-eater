@@ -2,6 +2,10 @@ import math, time, psutil, csv
 from v2.host import raw, read, write, call, sha, check
 from .engine import Graph, encode_graph
 import hashlib
+from collections import OrderedDict
+# Trusted in-process anchor; persistent JSON is not self-authenticating.
+_CACHE_ANCHORS = OrderedDict()
+_MAX_ANCHORS = 128
 
 
 def dataset(n):
@@ -16,7 +20,10 @@ def dataset(n):
 
 
 def cache_key(doc, g):
+    from .envfp import fingerprint
     h = hashlib.sha256()
+    h.update(b"nol-bench-cache-v2\0")
+    h.update(bytes.fromhex(fingerprint()["sha256"]))
     h.update(encode_graph(doc)[:-1])
     for k in sorted(g.files):
         raw_bytes = g.sources[k]
@@ -32,15 +39,26 @@ def cache_key(doc, g):
 def execute(doc, path):
     g = Graph(doc, path.parent)
     key = cache_key(doc, g)
-    if path.exists():
-        data = read(path)
-        if key == data["key"] and data["digest"] == call(
-            "lock", manifest=data["values"]
-        ):
-            return data["digest"]
+    anchor_key = str(path.resolve())
+    anchor = _CACHE_ANCHORS.get(anchor_key)
+    if path.exists() and anchor is not None:
+        try:
+            data = read(path)
+            if (key == data["key"] and hashlib.sha256(raw(data)).hexdigest() == anchor
+                    and data["digest"] == call("lock", manifest=data["values"])):
+                _CACHE_ANCHORS.move_to_end(anchor_key)
+                return data["digest"]
+        except (ValueError, KeyError, TypeError, OSError):
+            pass
+    # Unanchored or changed disk record is never accepted as a cache hit.
     g.execute()
     digest = call("lock", manifest=g.values)
-    write(path, dict(key=key, digest=digest, values=g.values))
+    record = dict(key=key, digest=digest, values=g.values, environment_sha256=g.last_execution_receipt["environment_sha256"])
+    write(path, record)
+    _CACHE_ANCHORS[anchor_key] = hashlib.sha256(raw(record)).hexdigest()
+    _CACHE_ANCHORS.move_to_end(anchor_key)
+    while len(_CACHE_ANCHORS) > _MAX_ANCHORS:
+        _CACHE_ANCHORS.popitem(last=False)
     return digest
 
 

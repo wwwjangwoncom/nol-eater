@@ -1,3 +1,9 @@
+# Historical ref availability update (2027-01-02)
+
+**HOLD_EXTERNAL remains.** Metadata-only recheck at public reference a355e8b: all 130 known local NOL repositories checked for the two commit objects, all 56 local Git bundle headers read, 0 matches for b705c2e or 468f69d in either scope. Header-tip enumeration does not inspect complete bundle ancestry or offline backups. No private content printed, copied, fetched or published; missing originals cannot be certified. Sanitized metadata-only evidence SHA-256 a348db173581118c2ffcd44f45bcfb3b3ec98305e6dde724a417185efbc5b84e. The historical-audit workflow remains unchanged. Earlier evidence below is retained.
+
+---
+
 # Historical audit boundary (V3.3)
 
 Status: **HOLD, not PASS**. The previously required historical commits `b705c2e` and `468f69d` are not available in the clean public baseline `94d3d510599e05e7284f246d32aab0e5eca494cc`.

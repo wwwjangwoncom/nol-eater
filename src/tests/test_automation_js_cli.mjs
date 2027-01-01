@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';import path from 'node:path';
 import {fileURLToPath} from 'node:url';import {spawnSync} from 'node:child_process';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),env={...process.env,PATH:'',NOL_SAFE_MODE:'1'},python=process.env.PYTHON||'/usr/bin/python3';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+const probe=spawnSync(process.env.PYTHON||(process.platform==='win32'?'python':'python3'),
+  ['-I','-S','-c','import sys; sys.stdout.buffer.write(sys.executable.encode("utf-8"))'],{encoding:'utf8',timeout:15000});
+assert.equal(probe.status,0,probe.error?.message||probe.stderr);
+const python=probe.stdout;
+assert(path.isAbsolute(python));
+const env={...process.env,NOL_SAFE_MODE:'1'};
+for(const key of Object.keys(env))if(key.toUpperCase()==='PATH')delete env[key];
+env.PATH='';
 const priority={notion:'notion.poll_diff.v1',radar:'radar.metrics_diff.v1',mail:'mail.triage_filter.v1',slack:'slack.thread_diff.v1'},fixture={};
 for(const [k,id] of Object.entries(priority))fixture[id]=JSON.parse(fs.readFileSync(path.join(root,'fixtures/automation_priority',k+'.json'),'utf8'));
 for(const n of fs.readdirSync(path.join(root,'fixtures/automation_secondary')).filter(x=>x.endsWith('.json')))fixture[n.slice(0,-5)]=JSON.parse(fs.readFileSync(path.join(root,'fixtures/automation_secondary',n),'utf8'));

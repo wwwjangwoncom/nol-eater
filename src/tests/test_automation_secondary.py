@@ -7,7 +7,7 @@ class T(unittest.TestCase):
  def r(self,id,v):
   global CALLS
   CALLS+=1
-  p=subprocess.run([sys.executable,str(ROOT/"nol.py"),"run",id,"--input",json.dumps(v)],cwd=ROOT,env={**os.environ,"PATH":""},capture_output=True,text=True,timeout=10)
+  p=subprocess.run([sys.executable,str(ROOT/"nol.py"),"run",id,"--input",json.dumps(v)],cwd=ROOT,env={**os.environ,"PATH":""},capture_output=True,text=True,encoding="utf-8",timeout=10)
   x=json.loads(p.stdout)
   if p.returncode:
    self.assertEqual(x["error"]["code"],"SCHEMA");raise ValueError("Rejected bounded input")

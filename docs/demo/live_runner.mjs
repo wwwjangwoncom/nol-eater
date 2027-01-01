@@ -231,12 +231,12 @@ export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,
   while(q.size){const u=q.pop();order.push(u);for(const e of outgoing.get(u)){if(!active.has(e.to))continue;const n=degree.get(e.to)-1;degree.set(e.to,n);if(n===0)q.push(e.to);}}
   for(const uid of [...active].sort(cmp))if(degree.get(uid)>0)bad(uid,'CYCLE_OR_CYCLE_DEPENDENT','DAG',null);
   const skipped=(u,ins,reason)=>{node_status[u]='skipped';for(const e of ins)if(edge_status[e.id]!=='fault')edge_status[e.id]='skipped';trace.push({uid:u,node_id:map.get(u).defId,status:'SKIPPED',reason,elapsed_ms:0});};
-  for(const uid of order){
-    const n=map.get(uid),d=defs.get(n.defId),ins=incoming.get(uid).filter(e=>active.has(e.from)).sort((a,b)=>cmp(a.toPort||'',b.toPort||'')||sortEdge(a,b));
-    if(invalid.has(uid)){node_status[uid]='fault';for(const e of ins)edge_status[e.id]='fault';trace.push({uid,node_id:n.defId,status:'FAULT',error:firstFaultByUid.get(uid)?.error_code||'INVALID_GRAPH',elapsed_ms:0});continue;}
+  function runOne(uid,ins){
+    const n=map.get(uid),d=defs.get(n.defId);
+    if(invalid.has(uid)){node_status[uid]='fault';for(const e of ins)edge_status[e.id]='fault';trace.push({uid,node_id:n.defId,status:'FAULT',error:firstFaultByUid.get(uid)?.error_code||'INVALID_GRAPH',elapsed_ms:0});return;}
     const missing=ins.filter(e=>!outHashes.has(e.from));
     const recovery=d.recoverMissing===true&&missing.length===1&&ins.length===2&&missing.every(e=>e.toPort==='primary'&&node_status[e.from]==='fault'&&!invalid.has(e.from));
-    if(missing.length&&!recovery){skipped(uid,ins,'UPSTREAM_UNAVAILABLE');continue;}
+    if(missing.length&&!recovery){skipped(uid,ins,'UPSTREAM_UNAVAILABLE');return;}
     const p=portsOf(d);const provenance=ins.map(e=>({from:e.from,node_id:map.get(e.from).defId,port:e.toPort,input_sha256:outHashes.get(e.from)??null}));
     const values=Object.create(null);for(const e of ins)if(outHashes.has(e.from))values[e.toPort]=copy(outputs[e.from]);
     const input=p.length===0?undefined:p.length===1?values[p[0].name]:Object.fromEntries(Object.entries(values));
@@ -257,7 +257,53 @@ export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,
       trace.push({uid,node_id:n.defId,status:'FAULT',error:info.error_code,provenance,attempt_count:err?.attempt_count??1,elapsed_ms:+(performance.now()-nt).toFixed(3)});
     }
   }
+
   const ordered=new Set(order);
+  const sortInputs=uid=>incoming.get(uid).filter(e=>active.has(e.from)).sort((a,b)=>cmp(a.toPort||'',b.toPort||'')||sortEdge(a,b));
+  const lazy=uid=>map.get(uid)?.defId==='condition.select.v1';
+  if(!order.some(lazy)){
+    for(const uid of order)runOne(uid,sortInputs(uid));
+  }else{
+    // Static validation above still sees every edge. Pull only demanded values:
+    // a condition is resolved before selecting its one data port.
+    const done=new Set(),lazyComponents=new Set();
+    for(const component of components)if(component.nodes.some(lazy))for(const u of component.nodes)lazyComponents.add(u);
+    const targetSet=targets!==null?new Set(targets):null;
+    // Keep independent eager components in the original Kahn order.
+    // In a lazy component, a valid ancestor leading only to a cycle is also a
+    // root, preserving execution of unaffected acyclic work and fault evidence.
+    const roots=new Set(order.filter(u=>targetSet?targetSet.has(u):
+      !outgoing.get(u).some(e=>active.has(e.to)&&ordered.has(e.to))));
+    for(const root of order){
+      if(!lazyComponents.has(root)){runOne(root,sortInputs(root));done.add(root);continue;}
+      if(!roots.has(root))continue;
+      const stack=[{uid:root,phase:0}];
+      while(stack.length){
+        const f=stack.pop(),u=f.uid;
+        if(done.has(u)||!ordered.has(u))continue;
+        const all=sortInputs(u);
+        if(invalid.has(u)){runOne(u,all);done.add(u);continue;}
+        if(f.phase===0){
+          const ins=lazy(u)?all.filter(e=>e.toPort==='condition'):all;
+          stack.push({uid:u,phase:lazy(u)?1:2,ins});
+          for(let i=ins.length-1;i>=0;i--)stack.push({uid:ins[i].from,phase:0});
+        }else if(f.phase===1){
+          const condition=all.find(e=>e.toPort==='condition');
+          const val=condition&&outputs[condition.from];
+          // Faulting condition blocks both data arms (neither is evaluated).
+          const selected=typeof val==='boolean'?(val?'whenTrue':'whenFalse'):null;
+          const arm=all.filter(e=>e.toPort===selected);
+          const ins=all.filter(e=>e.toPort==='condition'||e.toPort===selected);
+          stack.push({uid:u,phase:2,ins});
+          for(let i=arm.length-1;i>=0;i--)stack.push({uid:arm[i].from,phase:0});
+        }else{
+          runOne(u,f.ins);done.add(u);
+        }
+      }
+    }
+    // Invalid dormant subgraphs must remain fault evidence, without execution.
+    for(const u of order)if(invalid.has(u)&&!done.has(u))runOne(u,sortInputs(u));
+  }
   for(const uid of [...active].sort(cmp))if(!ordered.has(uid)){node_status[uid]='fault';trace.push({uid,node_id:map.get(uid).defId,status:'FAULT',error:'CYCLE_OR_CYCLE_DEPENDENT',elapsed_ms:0});}
   for(const c of components)c.status=c.nodes.some(u=>node_status[u]==='fault')?'FAULT':c.nodes.some(u=>node_status[u]==='skipped')?'HOLD':'PASS';
   const status=structural?'INVALID_GRAPH':faults.length?'FAULT_LOCALIZED':active.size?'PASS':'NO_ACTIVE_PIPELINE';
@@ -292,6 +338,35 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
   const tempLayer = el('g', { id: 'wireTemp' });
   const nodeLayer = el('g', { id: 'wireNodes' });
   svgEl.replaceChildren(edgeLayer, tempLayer, nodeLayer);
+
+  // Compact native controls are an opt-in equivalent for dense SVG actions.
+  // The geometry and original direct pointer/keyboard paths remain intact.
+  const accessHost=typeof paletteEl?.closest==='function' ? paletteEl.closest('.wire-toolbar') : null;
+  const makeHtml=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e};
+  let access=null;
+  if(accessHost){
+    const details=makeHtml('details'),summary=makeHtml('summary','Graph actions / 그래프 작업');
+    details.className='wire-access-actions';details.append(summary);
+    const panel=makeHtml('div');panel.className='wire-access-panel';details.append(panel);
+    function field(label){const box=makeHtml('label',label),select=makeHtml('select');select.setAttribute('aria-label',label);box.append(select);panel.append(box);return select}
+    function action(label,fn){const button=makeHtml('button',label);button.type='button';button.addEventListener('click',fn);panel.append(button);return button}
+    const from=field('Output node / 출력 노드'),to=field('Input port / 입력 포트');
+    const attach=action('Connect / 연결',()=>{if(!from.value||!to.value)return;const [uid,port]=JSON.parse(to.value);connect(from.value,uid,port)});
+    const edge=field('Wire / 연결선');const disconnect=action('Detach / 연결 해제',()=>{if(edge.value)detach(edge.value)});
+    const node=field('Node / 노드');const remove=action('Remove / 제거',()=>{if(node.value)removeNode(node.value)});
+    access={details,from,to,attach,edge,disconnect,node,remove};
+    details.addEventListener('toggle',()=>refreshAccess());accessHost.append(details);
+  }
+  function refreshAccess(){
+    if(!access?.details.open)return;
+    function fill(select,entries){const prior=select.value;select.replaceChildren();for(const [value,label] of entries){const opt=makeHtml('option',label);opt.value=value;select.append(opt)}if(entries.some(x=>x[0]===prior))select.value=prior}
+    const listed=nodes.map(n=>[n.uid,`${n.uid}: ${n.defId}`]);
+    fill(access.from,listed);fill(access.node,listed);
+    fill(access.to,nodes.flatMap(n=>portsOf(catalogMap.get(n.defId)).map(p=>[JSON.stringify([n.uid,p.name]),`${n.uid}: ${n.defId} / ${p.name}`])));
+    fill(access.edge,edges.map(e=>[e.id,`${e.from} → ${e.to}${e.toPort?' / '+e.toPort:''}`]));
+    access.attach.disabled=!access.from.options.length||!access.to.options.length;access.remove.disabled=!listed.length;access.disconnect.disabled=!access.edge.options.length;
+  }
+
 
   function showToast(msg, kind = 'info') {
     if (!toastEl) return;
@@ -421,6 +496,7 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
   }
 
   function draw() {
+    refreshAccess();
     edgeLayer.replaceChildren();
     nodeLayer.replaceChildren();
     tempLayer.replaceChildren();
@@ -451,8 +527,11 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
         'aria-label': `Detach wire ${a.defId} to ${b.defId}`
       });
       path.append(el('title', {}, `Click wire to detach (${a.defId} → ${b.defId})`));
-      path.addEventListener('click', () => detach(e.id));
-      edgeLayer.append(path);
+      const detachByAction=ev=>{ev.stopPropagation();detach(e.id);if(ev.type==='keydown')svgEl.querySelector('.wire-edge, .wire-port')?.focus()};
+      path.addEventListener('click', detachByAction);
+      path.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();detachByAction(ev)}});
+      const visual=el('path',{d,class:`wire-edge-visible wire-${st}`,'aria-hidden':'true'});
+      edgeLayer.append(path,visual);
     }
 
     for (const n of nodes) {
@@ -484,7 +563,9 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
       // Detach/remove mini button
       const delBtn = el('g', { class: 'wn-del', transform: 'translate(78 -24)', role: 'button', tabindex: 0, 'aria-label': `Remove ${def.id}` });
       delBtn.append(el('circle', { r: 9 }), el('text', { x: 0, y: 3.5 }, '×'));
-      delBtn.addEventListener('click', ev => { ev.stopPropagation(); removeNode(n.uid); });
+      const removeByAction=ev=>{ev.stopPropagation();removeNode(n.uid);if(ev.type==='keydown')svgEl.querySelector('.wn-del, .wire-port')?.focus()};
+      delBtn.addEventListener('click',removeByAction);
+      delBtn.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();removeByAction(ev)}});
 
       function onOut(ev){ev.stopPropagation();if(pendingTarget){const target=pendingTarget;pendingTarget=null;pendingFrom=null;connect(n.uid,target.uid,target.port);}else{pendingFrom=pendingFrom===n.uid?null:n.uid;showToast(pendingFrom?`Output ${def.id} armed · choose input`:'Wiring cancelled','info');}draw();}
       outPort.addEventListener('click',onOut);

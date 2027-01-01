@@ -13,7 +13,7 @@ os.chdir(ROOT)
 PYTHON = [sys.executable, "-I", "-S", str(ROOT / "nol.py")]
 
 def cli(cmd, args):
-    p = subprocess.run(cmd + args, text=True, capture_output=True, check=False)
+    p = subprocess.run(cmd + args, encoding="utf-8", capture_output=True, check=False)
     return p.returncode, json.loads(p.stdout)
 
 assert cli(PYTHON, ["list"]) == cli(["node", "nol.mjs"], ["list"])
@@ -34,7 +34,7 @@ let input='';for await(const x of process.stdin)input+=x;
 let result=[];for(const [id,req] of JSON.parse(input)){try{const x=await nolRun(id,req);result.push(x)}catch(e){result.push(errorObject(e))}}
 console.log(JSON.stringify(result));
 """
-node = subprocess.run(["node", "--input-type=module", "-e", oracle], input=json.dumps(requests), text=True, capture_output=True, check=True, env={**os.environ, "NOL_SAFE_MODE":"1"})
+node = subprocess.run(["node", "--input-type=module", "-e", oracle], input=json.dumps(requests), encoding="utf-8", capture_output=True, check=True, env={**os.environ, "NOL_SAFE_MODE":"1"})
 expected = json.loads(node.stdout)
 success = rejected = 0
 for (node_id, data), wanted in zip(requests, expected):
@@ -80,7 +80,7 @@ finally:
     tamper.unlink()
 # Run with an empty PATH, Python isolated from all third-party site packages.
 p = subprocess.run(PYTHON + ["run","demo.double.v1","--input",'{"version":"1.0.0","value":7}'],
-    text=True, capture_output=True, check=True, env={"PATH":""})
+    encoding="utf-8", capture_output=True, check=True, env={"PATH":""})
 out = json.loads(p.stdout)
 assert out["result_sha256"] == "8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61"
 print(json.dumps(dict(list_inspect=3, oracle_success=success, oracle_rejection=rejected,

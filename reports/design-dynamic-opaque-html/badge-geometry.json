@@ -1,0 +1,610 @@
+[
+  {
+    "badge": {
+      "bottom": 253.828125,
+      "left": 16,
+      "right": 156,
+      "top": 204.484375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnOverview",
+    "width": 320,
+    "zoom": {
+      "bottom": 230.484375,
+      "left": 179.875,
+      "right": 304,
+      "top": 204.484375
+    }
+  },
+  {
+    "badge": {
+      "bottom": 95.5,
+      "left": 16,
+      "right": 156,
+      "top": 29.484375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnLiveWire",
+    "width": 320,
+    "zoom": {
+      "bottom": 55.484375,
+      "left": 179.875,
+      "right": 304,
+      "top": 29.484375
+    }
+  },
+  {
+    "badge": {
+      "bottom": 253.828125,
+      "left": 16,
+      "right": 156,
+      "top": 204.484375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnCompare",
+    "width": 320,
+    "zoom": {
+      "bottom": 230.484375,
+      "left": 179.875,
+      "right": 304,
+      "top": 204.484375
+    }
+  },
+  {
+    "badge": {
+      "bottom": 253.828125,
+      "left": 16,
+      "right": 156,
+      "top": 204.484375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": 259.984375,
+    "overlap": false,
+    "scene": "btnLod100k",
+    "width": 320,
+    "zoom": {
+      "bottom": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0
+    }
+  },
+  {
+    "badge": {
+      "bottom": 236.40625,
+      "left": 16,
+      "right": 200.203125,
+      "top": 203.734375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnOverview",
+    "width": 375,
+    "zoom": {
+      "bottom": 229.734375,
+      "left": 234.875,
+      "right": 359,
+      "top": 203.734375
+    }
+  },
+  {
+    "badge": {
+      "bottom": 78.078125,
+      "left": 16,
+      "right": 211,
+      "top": 28.734375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnLiveWire",
+    "width": 375,
+    "zoom": {
+      "bottom": 54.734375,
+      "left": 234.875,
+      "right": 359,
+      "top": 28.734375
+    }
+  },
+  {
+    "badge": {
+      "bottom": 253.078125,
+      "left": 16,
+      "right": 211,
+      "top": 203.734375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnCompare",
+    "width": 375,
+    "zoom": {
+      "bottom": 229.734375,
+      "left": 234.875,
+      "right": 359,
+      "top": 203.734375
+    }
+  },
+  {
+    "badge": {
+      "bottom": 253.078125,
+      "left": 16,
+      "right": 211,
+      "top": 203.734375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": 259.234375,
+    "overlap": false,
+    "scene": "btnLod100k",
+    "width": 375,
+    "zoom": {
+      "bottom": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0
+    }
+  },
+  {
+    "badge": {
+      "bottom": 236.40625,
+      "left": 16,
+      "right": 200.203125,
+      "top": 203.734375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnOverview",
+    "width": 390,
+    "zoom": {
+      "bottom": 229.734375,
+      "left": 249.875,
+      "right": 374,
+      "top": 203.734375
+    }
+  },
+  {
+    "badge": {
+      "bottom": 78.078125,
+      "left": 16,
+      "right": 226,
+      "top": 28.734375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnLiveWire",
+    "width": 390,
+    "zoom": {
+      "bottom": 54.734375,
+      "left": 249.875,
+      "right": 374,
+      "top": 28.734375
+    }
+  },
+  {
+    "badge": {
+      "bottom": 253.078125,
+      "left": 16,
+      "right": 226,
+      "top": 203.734375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnCompare",
+    "width": 390,
+    "zoom": {
+      "bottom": 229.734375,
+      "left": 249.875,
+      "right": 374,
+      "top": 203.734375
+    }
+  },
+  {
+    "badge": {
+      "bottom": 236.40625,
+      "left": 16,
+      "right": 220.125,
+      "top": 203.734375
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": 259.234375,
+    "overlap": false,
+    "scene": "btnLod100k",
+    "width": 390,
+    "zoom": {
+      "bottom": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0
+    }
+  },
+  {
+    "badge": {
+      "bottom": 428.8125,
+      "left": 16,
+      "right": 200.203125,
+      "top": 396.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnOverview",
+    "width": 640,
+    "zoom": {
+      "bottom": 422.140625,
+      "left": 499.875,
+      "right": 624,
+      "top": 396.140625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 78.8125,
+      "left": 16,
+      "right": 270.609375,
+      "top": 46.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnLiveWire",
+    "width": 640,
+    "zoom": {
+      "bottom": 72.140625,
+      "left": 499.875,
+      "right": 624,
+      "top": 46.140625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 428.8125,
+      "left": 16,
+      "right": 240.421875,
+      "top": 396.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnCompare",
+    "width": 640,
+    "zoom": {
+      "bottom": 422.140625,
+      "left": 499.875,
+      "right": 624,
+      "top": 396.140625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 428.8125,
+      "left": 16,
+      "right": 220.125,
+      "top": 396.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": 451.640625,
+    "overlap": false,
+    "scene": "btnLod100k",
+    "width": 640,
+    "zoom": {
+      "bottom": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0
+    }
+  },
+  {
+    "badge": {
+      "bottom": 484.8125,
+      "left": 16,
+      "right": 200.203125,
+      "top": 452.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnOverview",
+    "width": 768,
+    "zoom": {
+      "bottom": 478.140625,
+      "left": 627.875,
+      "right": 752,
+      "top": 452.140625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 134.8125,
+      "left": 16,
+      "right": 270.609375,
+      "top": 102.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnLiveWire",
+    "width": 768,
+    "zoom": {
+      "bottom": 128.140625,
+      "left": 627.875,
+      "right": 752,
+      "top": 102.140625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 484.8125,
+      "left": 16,
+      "right": 240.421875,
+      "top": 452.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnCompare",
+    "width": 768,
+    "zoom": {
+      "bottom": 478.140625,
+      "left": 627.875,
+      "right": 752,
+      "top": 452.140625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 484.8125,
+      "left": 16,
+      "right": 220.125,
+      "top": 452.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": 484.140625,
+    "overlap": false,
+    "scene": "btnLod100k",
+    "width": 768,
+    "zoom": {
+      "bottom": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0
+    }
+  },
+  {
+    "badge": {
+      "bottom": 484.8125,
+      "left": 16,
+      "right": 200.203125,
+      "top": 452.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnOverview",
+    "width": 800,
+    "zoom": {
+      "bottom": 478.140625,
+      "left": 659.875,
+      "right": 784,
+      "top": 452.140625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 134.8125,
+      "left": 16,
+      "right": 270.609375,
+      "top": 102.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnLiveWire",
+    "width": 800,
+    "zoom": {
+      "bottom": 128.140625,
+      "left": 659.875,
+      "right": 784,
+      "top": 102.140625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 484.8125,
+      "left": 16,
+      "right": 240.421875,
+      "top": 452.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnCompare",
+    "width": 800,
+    "zoom": {
+      "bottom": 478.140625,
+      "left": 659.875,
+      "right": 784,
+      "top": 452.140625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 484.8125,
+      "left": 16,
+      "right": 220.125,
+      "top": 452.140625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": 484.140625,
+    "overlap": false,
+    "scene": "btnLod100k",
+    "width": 800,
+    "zoom": {
+      "bottom": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0
+    }
+  },
+  {
+    "badge": {
+      "bottom": 487.6875,
+      "left": 16,
+      "right": 200.203125,
+      "top": 455.015625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnOverview",
+    "width": 1280,
+    "zoom": {
+      "bottom": 481.015625,
+      "left": 749.875,
+      "right": 874,
+      "top": 455.015625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 224.6875,
+      "left": 16,
+      "right": 270.609375,
+      "top": 192.015625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnLiveWire",
+    "width": 1280,
+    "zoom": {
+      "bottom": 218.015625,
+      "left": 749.875,
+      "right": 874,
+      "top": 192.015625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 487.6875,
+      "left": 16,
+      "right": 240.421875,
+      "top": 455.015625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnCompare",
+    "width": 1280,
+    "zoom": {
+      "bottom": 481.015625,
+      "left": 749.875,
+      "right": 874,
+      "top": 455.015625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 487.6875,
+      "left": 16,
+      "right": 220.125,
+      "top": 455.015625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": 487.015625,
+    "overlap": false,
+    "scene": "btnLod100k",
+    "width": 1280,
+    "zoom": {
+      "bottom": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0
+    }
+  },
+  {
+    "badge": {
+      "bottom": 442.6875,
+      "left": 16,
+      "right": 200.203125,
+      "top": 410.015625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnOverview",
+    "width": 1440,
+    "zoom": {
+      "bottom": 436.015625,
+      "left": 909.875,
+      "right": 1034,
+      "top": 410.015625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 224.6875,
+      "left": 16,
+      "right": 270.609375,
+      "top": 192.015625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnLiveWire",
+    "width": 1440,
+    "zoom": {
+      "bottom": 218.015625,
+      "left": 909.875,
+      "right": 1034,
+      "top": 192.015625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 442.6875,
+      "left": 16,
+      "right": 240.421875,
+      "top": 410.015625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": null,
+    "overlap": false,
+    "scene": "btnCompare",
+    "width": 1440,
+    "zoom": {
+      "bottom": 436.015625,
+      "left": 909.875,
+      "right": 1034,
+      "top": 410.015625
+    }
+  },
+  {
+    "badge": {
+      "bottom": 442.6875,
+      "left": 16,
+      "right": 220.125,
+      "top": 410.015625
+    },
+    "documentOverflow": false,
+    "lodToolbarTop": 442.015625,
+    "overlap": false,
+    "scene": "btnLod100k",
+    "width": 1440,
+    "zoom": {
+      "bottom": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0
+    }
+  }
+]

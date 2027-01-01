@@ -21,17 +21,19 @@ def execute(data,project,workers=1):
     values={}
     state=project.path('graph.json')
     previous={}
+    environment=cache_environment()
     if state.exists():
         old=read(state)
-        check(old['digest']==sha(enc([old['keys'],old['values']])),'CORRUPT')
-        previous=old['keys']
+        if old.get('cache_schema')==CACHE_SCHEMA and old.get('environment_sha256')==environment:
+            check(old['digest']==sha(enc([CACHE_SCHEMA,environment,old['keys'],old['values']])),'CORRUPT')
+            previous=old['keys']
     keys={}
     executed=[]
     expected=data.get('expected',{})
     check(set(expected)<=set(by_id))
     with ThreadPoolExecutor(workers) as pool:
         for layer in layers:
-            signatures=[[by_id[k],[keys[d] for d in by_id[k]['deps']]] for k in layer]
+            signatures=[[CACHE_SCHEMA,environment,by_id[k],[keys[d] for d in by_id[k]['deps']]] for k in layer]
             keys.update(zip(layer,call('cache_keys',rows=signatures)))
             active=[]
             for k in layer:
@@ -57,9 +59,10 @@ def execute(data,project,workers=1):
                 fault=call('trace_localize',steps=steps)
                 return dict(ok=False,error='ROLLBACK',first_fault=fault,committed=False)
             for k,r in zip(layer,results):values[k]=r['value']
+    check(cache_environment()==environment,'ENVIRONMENT_CHANGED')
     if executed or previous.keys()!=keys.keys():
-        write(state,dict(keys=keys,values=values,digest=sha(enc([keys,values]))))
-    return dict(ok=True,layers=layers,values=values,executed=executed,reused=len(nodes)-len(executed))
+        write(state,dict(keys=keys,values=values,cache_schema=CACHE_SCHEMA,environment_sha256=environment,digest=sha(enc([CACHE_SCHEMA,environment,keys,values]))))
+    return dict(ok=True,layers=layers,values=values,executed=executed,reused=len(nodes)-len(executed),**cache_receipt(environment))
 
 def run(args):
     check(len(args)<=1)
