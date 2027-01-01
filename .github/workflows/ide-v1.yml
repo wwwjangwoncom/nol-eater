@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
       - uses: actions/setup-node@v4
-        with: {node-version: "24"}
+        with: {node-version: "24.23.0"}
       - run: python -m pip install playwright==1.66.1 -r v3/requirements.txt
       - if: runner.os == 'Linux'
         run: python -m playwright install --with-deps chromium
@@ -32,6 +32,10 @@ jobs:
       - run: python -B -X utf8 tests/test_ide_v1_design_registry.py
       - run: python -B -X utf8 tests/test_git_push_transport_preflight.py
       - run: python -B -X utf8 tests/test_dev_test_selection.py
+      - run: python -B -X utf8 tests/test_selfhost_manifest_coverage.py
+      - run: python -B -X utf8 tests/test_nol_reference_geometry_acceptance.py -v
+      - run: python -B -X utf8 tests/ide/test_ide_keyboard_focus.py
+      - run: python -B -X utf8 tests/test_ide_dap_ci_fixture.py
       - run: python -B -X utf8 tests/test_ide_session_restore.py
       - run: python -B -X utf8 tests/test_ide_project_search.py
       - run: python -B -X utf8 tests/test_ide_project_tests.py
@@ -58,8 +62,14 @@ jobs:
         run: python -B -c "import hashlib,pathlib,urllib.request; from src.ide.lsp_rust_provider import platform_asset,MAX_BYTES; pair=platform_asset(); assert pair,'unsupported CI host architecture'; name,sha=pair; data=urllib.request.urlopen('https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-28/'+name,timeout=60).read(MAX_BYTES+1); assert len(data)<=MAX_BYTES and hashlib.sha256(data).hexdigest()==sha,'pinned Rust Analyzer archive mismatch'; pathlib.Path('verification/lsp-tools/rust-analyzer-archive').write_bytes(data)"
       - name: Actual JS TS Rust HTML CSS provider tests; pinned tools only
         run: python -B -X utf8 -c "import shutil,subprocess,sys; sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/test_ide_lsp_providers.py','--live',shutil.which('node'),'verification/lsp-tools/web','verification/lsp-tools/rust-analyzer-archive']))"
-      - name: Actual expanded 30-state source-bound dynamic visual gate
-        run: python -B -X utf8 tests/ide/test_ide_v11_design_replay.py --out verification/ide-v1-expanded-visual --lsp-pyright-tarball verification/lsp-tools/pyright-1.1.414.tgz
+      - name: Verify official pinned CodeLLDB and Node toolchain
+        run: python -B tools/ide_dap_ci_fixture.py --dest verification/lsp-tools/codelldb --github-env
+      - run: rustc --version
+      - run: python -B -X utf8 tests/test_ide_multi_dap.py -v
+      - run: python -B -X utf8 -m unittest discover -s tests -p test_ide_node_dap_bridge.py -v
+      - run: python -B -X utf8 tests/test_ide_multilang_debugger_browser.py
+      - name: Actual expanded 48-state source-bound dynamic visual gate
+        run: python -B -X utf8 -c "import pathlib,shutil,subprocess,sys; p=pathlib.Path('verification/lsp-tools').resolve(); sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/ide/test_ide_v11_design_replay.py','--out','verification/ide-v1-expanded-visual','--lsp-node',shutil.which('node'),'--lsp-pyright-tarball',str(p/'pyright-1.1.414.tgz'),'--lsp-web-tools',str(p/'web'),'--lsp-rust-analyzer',str(p/'rust-analyzer-archive')]))"
       - name: Actual sustained 1000-operation editor workload
         run: python -B -X utf8 tests/ide/test_ide_sustained_workload.py --out verification/ide-v1-sustained --cycles 100
       - name: Actual local IDE replay; hosted CI excludes subscribed live AI
