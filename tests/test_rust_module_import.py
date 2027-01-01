@@ -34,6 +34,22 @@ def _write_proj(root: Path, files: dict[str, str]) -> dict[Path, bytes]:
 
 
 class TestRustModuleImport(unittest.TestCase):
+    def test_preimport_module_graph_pin_rejects_tamper(self):
+        from unittest.mock import patch
+        original = Path.read_bytes
+        target = ROOT / "src/cli/rust_module_graph.py"
+        def changed(path):
+            raw = original(path)
+            return raw + b"\n# changed before import\n" if path == target else raw
+        with patch.object(Path, "read_bytes", changed), patch(
+            "src.cli.rust_import_host.RustImportSession",
+            side_effect=AssertionError("host constructor must not run after source mismatch")
+        ) as host:
+            with self.assertRaises(nol.CLIError) as err:
+                nol.rust_import_command(["--project", "not-used", "--tool", "not-used"])
+            self.assertEqual(err.exception.code, "INTEGRITY")
+            host.assert_not_called()
+
     def test_pure_graph_and_registered_runner(self):
         # Supplied facts fixture, not an actual-parser claim.
         obs=[{"path":"src/main.rs","source_sha256":"a"*64,"modules":[{"context":[],"name":"a","external":True,"path_override":None,"line":1}],"paths":[],"issues":[]},
