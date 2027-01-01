@@ -84,7 +84,7 @@ def scan_css(text, token_values):
                     if val != str(token_values[prop]).strip():
                         errs.add("E_DEF_VALUE")
                 continue
-            if prop in {"opacity","filter","backdrop-filter","mix-blend-mode","background-blend-mode","background-image","text-shadow","animation","animation-name","mask","mask-image","box-shadow","outline","outline-color","text-decoration","text-decoration-color","caret-color","accent-color"} and val.lower() not in {"none","normal","1","1.0"}:
+            if prop in {"opacity","filter","backdrop-filter","mix-blend-mode","background-blend-mode","background-image","text-shadow","animation","animation-name","mask","mask-image","box-shadow","outline","outline-color","text-decoration","text-decoration-color","caret-color","accent-color"} and val.lower() not in {"none","normal","1","1.0"} and not (prop=="outline-color" and re.fullmatch(r"var\(--nol-color-[a-z0-9-]+\)",val) and val[4:-1] in approved):
                 errs.add("E_UNMEASURED_VISUAL_EFFECT")
             # Every var() reference: approved name, no fallback.
             for ref in re.findall(r"var\(([^)]*)\)", val, re.I):

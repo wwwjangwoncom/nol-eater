@@ -228,8 +228,16 @@ def evaluate(root,plan):
          "coverage":"Only listed source bytes, static CSS and deterministic checks on declared observations; not live browser or universal UI certification.",
          "plan_sha256":digest(plan),"source_scope":{"roots":roots,"inventory":actual_files,"excluded_generated_dirs":excluded},"browser_certification":"HOLD_UNVERIFIED: screenshots and UI observations are not independently replayed","gate_sha256":sha(Path(__file__).read_bytes().replace(b"\r\n",b"\n")),"scanner_sha256":sha(Path(__file__).with_name("design_gate_css.py").read_bytes().replace(b"\r\n",b"\n")),"registry":binding,"sources":sources,"evidence":evidence,
          "tokens":inventory,"token_inventory_sha256":digest(inventory),"source_contrast_pairs":derived,"a11y":a11y,"screens":screen_receipts,"runtime_llm_calls":0}
+    out["browser_probe_sha256"]=sha(Path(__file__).with_name("design_gate_browser.py").read_bytes().replace(b"\r\n",b"\n"))
     out["audit_sha256"]=digest(out)
     return out
+
+def browser_replay(root,plan,actual):
+    from design_gate_browser import prove, BrowserHold
+    try:
+        return prove(root,plan,actual,node,safe_path,digest)
+    except BrowserHold as e:
+        raise Hold("browser_certification_"+str(e)) from None
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -246,15 +254,20 @@ def main(argv=None):
                 require(re.fullmatch(r"[A-Za-z0-9_. /-]{1,300}",rel) and not rel.startswith("/") and all(x not in (".","..") and not x.startswith(".") for x in Path(rel).parts),"unsafe_project_path")
                 project=root/rel
                 require(project.is_dir() and project.resolve().is_relative_to(root) and all(not x.is_symlink() for x in [project,*project.parents] if x!=root),"unsafe_project")
-                result=evaluate(project.resolve(),read_json(project/PLAN));require(canonical(read_json(project/AUDIT))==canonical(result),"registered_audit_missing_stale_or_tampered")
-                require(not args.require_browser or result["browser_certification"]=="PASS","browser_certification_HOLD_UNVERIFIED")
-                receipts.append({"project":rel,"audit_sha256":result["audit_sha256"]})
-            print(json.dumps({"status":"PASS_SCOPED" if receipts else "NO_PROJECT_REGISTERED","projects":receipts}));return 0 if receipts else 1
+                project_plan=read_json(project/PLAN)
+                result=evaluate(project.resolve(),project_plan);require(canonical(read_json(project/AUDIT))==canonical(result),"registered_audit_missing_stale_or_tampered")
+                receipt={"project":rel,"audit_sha256":result["audit_sha256"]}
+                if args.require_browser:receipt["browser_proof"]=browser_replay(project.resolve(),project_plan,result)
+                receipts.append(receipt)
+            print(json.dumps({"status":("PASS_STATIC_BROWSER" if args.require_browser else "PASS_SCOPED") if receipts else "NO_PROJECT_REGISTERED","projects":receipts}));return 0 if receipts else 1
         plan=read_json(root/PLAN)
         if args.command=="plan":
+            require(not args.require_browser,"browser_requires_audit_or_check")
             print(json.dumps({"status":"PLAN_PRESENT","plan_sha256":digest(plan),"scope":plan.get("evidenceScope")},ensure_ascii=False));return 0
         actual=evaluate(root,plan)
+        proof=None
         if args.command=="audit":
+            if args.require_browser:proof=browser_replay(root,plan,actual)
             dst=root/AUDIT;require(not dst.is_symlink(),"audit_symlink")
             tmp=root/(AUDIT+".tmp");require(not tmp.exists(),"audit_tmp_exists")
             with tmp.open("xb") as f:f.write(canonical(actual)+b"\n");f.flush();os.fsync(f.fileno())
@@ -262,8 +275,10 @@ def main(argv=None):
         else:
             recorded=read_json(root/AUDIT)
             require(canonical(recorded)==canonical(actual),"audit_missing_stale_or_tampered")
-            require(not args.require_browser or actual["browser_certification"]=="PASS","browser_certification_HOLD_UNVERIFIED")
-        print(json.dumps({"status":actual["status"],"audit_sha256":actual["audit_sha256"],"scope":actual["scope"],"browser_certification":actual["browser_certification"],"source_count":len(actual["sources"]),"screen_count":len(actual["screens"]),"runtime_llm_calls":0},ensure_ascii=False));return 0
+            if args.require_browser:proof=browser_replay(root,plan,actual)
+        output={"status":"PASS_STATIC_BROWSER" if proof else actual["status"],"audit_sha256":actual["audit_sha256"],"scope":actual["scope"],"browser_certification":"PASS_STATIC_BROWSER" if proof else actual["browser_certification"],"source_count":len(actual["sources"]),"screen_count":len(actual["screens"]),"runtime_llm_calls":0}
+        if proof:output["browser_proof"]=proof
+        print(json.dumps(output,ensure_ascii=False));return 0
     except (Hold, OSError, ValueError, TypeError, KeyError, zlib.error, subprocess.SubprocessError) as e:
         # Do not echo arbitrary input or subprocess output.
         reason=str(e) if isinstance(e,Hold) else type(e).__name__
