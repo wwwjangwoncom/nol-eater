@@ -26,6 +26,7 @@ jobs:
       - run: python -B tests/test_wave1_review_gates.py
       - run: python -B tests/test_wave1_child_lifecycle.py
       - run: python -B tests/test_v33_hardening_structural.py
+      - run: python -B tests/test_v2_cache_environment.py
       - run: node --test tests/test_hardening_units.mjs
       - run: python -B src/tests/test_plugin_cluster.py
       - run: python -B tests/test_v31_durable_transaction.py
