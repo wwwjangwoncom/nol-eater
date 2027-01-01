@@ -149,6 +149,49 @@ class TestRustModuleImport(unittest.TestCase):
             self.assertEqual(call("--cache-out",str(cache))[0],2);self.assertEqual(cache.read_bytes(),raw)
             print(json.dumps({"test":"cache_cross_process","cold_ms":cold["volatile"]["elapsed_ms"],"warm_changed_ms":after["volatile"]["elapsed_ms"],"parse_count":after["parse_count"],"reused_paths":len(after["reused_paths"]),"graph_sha256":after["graph_sha256"],"cache_bytes":len(raw),"cache_sha256":digest}))
 
+    @unittest.skipUnless(os.name=="nt" and LIVE_TOOL is not None,"Windows actual file-sharing handle test requires pinned tool")
+    def test_windows_private_parser_release_and_persistent_lock(self):
+        import ctypes
+        from ctypes import wintypes as w
+        kernel=ctypes.WinDLL("kernel32",use_last_error=True)
+        kernel.CreateFileW.argtypes=[w.LPCWSTR,w.DWORD,w.DWORD,w.LPVOID,w.DWORD,w.DWORD,w.HANDLE]
+        kernel.CreateFileW.restype=w.HANDLE
+        kernel.CloseHandle.argtypes=[w.HANDLE];kernel.CloseHandle.restype=w.BOOL
+        for release_on_first_failure,share_mode in ((True,1),(True,0),(False,1)):
+            with tempfile.TemporaryDirectory() as td:
+                root=Path(td).resolve()
+                _write_proj(root,{"src/main.rs":"fn main() {}\n"})
+                sess=RustImportSession(LIVE_TOOL,root)
+                self.assertEqual(sess.index_project(root)["parse_count"],1)
+                private=sess._private_dir;exe=sess._exe_path
+                # Read-share only: genuine OS lock preventing deletion, not a fake exception.
+                h=kernel.CreateFileW(str(exe),0x80000000,share_mode,None,3,0x80,None)
+                self.assertNotIn(h,(None,ctypes.c_void_p(-1).value))
+                errors=[];real_cleanup=sess._temp_dir_obj.cleanup
+                def observed_cleanup():
+                    nonlocal h
+                    try:real_cleanup()
+                    except PermissionError as error:
+                        errors.append(error.winerror)
+                        if release_on_first_failure and h is not None:
+                            self.assertTrue(kernel.CloseHandle(h));h=None
+                        raise
+                sess._temp_dir_obj.cleanup=observed_cleanup
+                try:
+                    if release_on_first_failure:
+                        sess.close()
+                        self.assertEqual(errors,[32]);self.assertFalse(private.exists())
+                    else:
+                        with self.assertRaises(PermissionError) as observed:sess.close()
+                        self.assertEqual(observed.exception.winerror,32)
+                        self.assertTrue(private.exists());self.assertGreater(len(errors),1)
+                        with self.assertRaises(RuntimeError):sess.index_project(root)
+                finally:
+                    if h is not None:self.assertTrue(kernel.CloseHandle(h))
+                    sess.close()
+                self.assertFalse(private.exists());self.assertFalse(exe.exists())
+        print(json.dumps({"test":"windows_private_parser_real_share_lock","released_after_observation":True,"persistent_lock_refused":True,"directory_removed_after_release":True}))
+
     def test_root_address_change_and_depth_bound(self):
         obs=[{"path":"src/main.rs","source_sha256":"a"*64,"modules":[{"context":[],"name":"a","external":True,"path_override":None,"line":1}],"paths":[],"issues":[]},
              {"path":"src/a.rs","source_sha256":"b"*64,"modules":[],"paths":[],"issues":[]}]

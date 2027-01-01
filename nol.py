@@ -936,7 +936,7 @@ def ref_geometry_command(args):
     except (ValueError,TypeError,KeyError,UnicodeError,OSError,RecursionError):
         return {"status":"HOLD","reason":"graph geometry contract or transaction rejected","runtime_llm_calls":0,"external_actions":0}
 
-RUST_IMPORT_PINS = {'src/cli/rust_ast_facts.py':'b96d55b324104ec40a01a88c1095c774e38c51b0ff77e866341b437986e5c5c4','src/cli/rust_import_host.py':'3429b0576c77ad8cbfb3c438f5594b5fb1a19066fffd3022ea6b3e72d8278268','src/cli/rust_project_snapshot.py':'89dde704b72852c0b6f0c907426db1ae33b6b7bd2f7edd8ae0cd4c4f941a0fb5','src/ide/lsp_rust_provider.py':'da56c13c7b58b3049e1f8f8f0b5bcdbe794e1464c984d8eb01f10a88798d1d4a','src/ide/workspace.py':'e6965bc4127c7a1bea064ab7d43f3f394674a8ebf7c2fc318807b2a99600cf1a'}
+RUST_IMPORT_PINS = {'src/cli/rust_ast_facts.py':'b96d55b324104ec40a01a88c1095c774e38c51b0ff77e866341b437986e5c5c4','src/cli/rust_import_host.py':'9286a8bd0a638164c9fc58c8226c42191e268da26096f6a070b2c50e6c838f30','src/cli/rust_project_snapshot.py':'89dde704b72852c0b6f0c907426db1ae33b6b7bd2f7edd8ae0cd4c4f941a0fb5','src/ide/lsp_rust_provider.py':'da56c13c7b58b3049e1f8f8f0b5bcdbe794e1464c984d8eb01f10a88798d1d4a','src/ide/workspace.py':'e6965bc4127c7a1bea064ab7d43f3f394674a8ebf7c2fc318807b2a99600cf1a'}
 def rust_import_command(args):
     usage="nol ref rust-import --project absolute-path --tool pinned-absolute-path [--cache-in file --cache-sha256 trusted-sha] [--cache-out new-file]"
     if len(args)%2:fail("USAGE",usage)

@@ -20,6 +20,12 @@ MAX_FILE_BYTES = 256 * 1024
 MAX_STDOUT_BYTES = 32 * 1024 * 1024
 PARSE_TIMEOUT_SECONDS = 15.0
 GRAPH_NODE_ID = "rust.module_file_graph.v1"
+_WINDOWS_SHARING_WINERRORS = (32, 33)
+_CLEANUP_MAX_ATTEMPTS = 8
+_CLEANUP_DEADLINE_SECONDS = 1.0
+_CLEANUP_INITIAL_BACKOFF_SECONDS = 0.01
+
+
 
 
 class RustImportHostError(RuntimeError):
@@ -173,10 +179,54 @@ class RustImportSession:
         self.close()
 
     def close(self) -> None:
-        if not self._closed:
-            self._closed = True
-            self._cache.clear(); self._graph_history.clear()
-            self._temp_dir_obj.cleanup()
+        """Close session, clear state, and remove private directory."""
+        self._closed = True
+        cache = getattr(self, "_cache", None)
+        if cache is not None:
+            cache.clear()
+        graph_history = getattr(self, "_graph_history", None)
+        if graph_history is not None:
+            graph_history.clear()
+
+        temp_dir_obj = getattr(self, "_temp_dir_obj", None)
+        if temp_dir_obj is None:
+            return
+
+        private_dir = getattr(self, "_private_dir", None)
+        exe_path = getattr(self, "_exe_path", None)
+        # The already-pinned resolved exe and the original TemporaryDirectory
+        # spelling may differ on Windows (e.g. RUNNER~1 versus long username).
+        # Compare both known lexical paths; never open the locked file to resolve.
+        def path_key(path):return os.path.normcase(os.path.abspath(os.fsdecode(path)))
+        expected_exes=({path_key(exe_path),path_key(Path(temp_dir_obj.name)/Path(exe_path).name)}
+                       if exe_path is not None else set())
+        target_dir=Path(private_dir) if private_dir is not None else Path(temp_dir_obj.name)
+
+        deadline = time.monotonic() + _CLEANUP_DEADLINE_SECONDS
+        delay = _CLEANUP_INITIAL_BACKOFF_SECONDS
+
+        for attempt in range(_CLEANUP_MAX_ATTEMPTS):
+            try:
+                temp_dir_obj.cleanup()
+            except OSError as exc:
+                is_retryable_win_sharing = (
+                    os.name == "nt"
+                    and getattr(exc, "winerror", None) in _WINDOWS_SHARING_WINERRORS
+                    and exc.filename is not None
+                    and path_key(exc.filename) in expected_exes
+                )
+                if not is_retryable_win_sharing:
+                    raise
+                remaining = deadline - time.monotonic()
+                if attempt + 1 >= _CLEANUP_MAX_ATTEMPTS or remaining <= 0:
+                    raise
+                time.sleep(min(delay, remaining))
+                delay *= 2
+            else:
+                if target_dir.exists():
+                    raise OSError("Private parser directory still exists after cleanup")
+                self._temp_dir_obj = None
+                return
 
     def _run_parser(self, source_bytes: bytes) -> dict[str, Any]:
         if self._closed:
