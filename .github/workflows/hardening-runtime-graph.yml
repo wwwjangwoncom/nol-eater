@@ -1,0 +1,33 @@
+name: hardening-runtime-graph
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: runtime-graph (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "24"}
+      - run: python -m pip install -r v3/requirements.txt
+      - run: python -B tests/test_wave1_capture_reuse.py
+      - run: python -B tests/test_wave1_task_capture.py
+      - run: python -B tests/test_v33_hardening_structural.py
+      - run: node --test tests/test_hardening_units.mjs
+      - run: python -B src/tests/test_plugin_cluster.py
+      - run: python -B tests/test_v31_durable_transaction.py
+      - run: python -B tests/test_v31_provenance_audit_transaction.py
+      - run: python -B tests/test_v32_graph_index.py
+      - run: python -B tests/test_v3_audit_fixes.py
+      - run: python -B tests/test_v33_io_probe.py
