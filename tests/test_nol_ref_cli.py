@@ -11,7 +11,7 @@ class ActualRefCLI(unittest.TestCase):
         code,c=call(['ref','compile','--source',str(SAMPLE)]);self.assertEqual(code,0)
         code,f=call(['ref','format','--source',str(SAMPLE)]);self.assertEqual(code,0);self.assertEqual(c['graph_sha256'],f['graph_sha256'])
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'formatted.nol';p.write_text(f['formatted_source'],encoding='utf-8',newline='\n')
+            p=Path(d).resolve(strict=True)/'formatted.nol';p.write_text(f['formatted_source'],encoding='utf-8',newline='\n')
             code,r=call(['ref','run','--source',str(p),'--input','-'],INPUT.read_bytes());self.assertEqual(code,0);self.assertEqual(r['graph_sha256'],c['graph_sha256']);self.assertEqual(len(r['executed_aliases']),6);self.assertEqual(r['runtime_llm_calls'],0);self.assertEqual(r['outputs']['qa']['status'],'HOLD')
         code,n=call(['ref','run','--source',str(ROOT/'examples/nol-ref/parent.nol'),'--attach',str(SAMPLE),'--input','-'],INPUT.read_bytes())
         self.assertEqual(code,0,n);self.assertEqual(n['executed_aliases'],['selfhost']);self.assertEqual(n['nested_graph_receipts']['selfhost']['executed_aliases'],['build','delta']);self.assertEqual(n['nested_graph_receipts']['selfhost']['dormant_aliases'],['catalog','index','qa','select']);self.assertEqual(n['outputs'],{'parity':True})
@@ -21,8 +21,18 @@ class ActualRefCLI(unittest.TestCase):
         code,e=call(['ref','run','--source',str(SAMPLE),'--input','-'],json.dumps(d).encode());self.assertEqual(code,2);self.assertIn('epoch_ms',e['error']['message'])
         text=SAMPLE.read_text();lines=text.splitlines();i=next(i for i,x in enumerate(lines) if x.startswith('node '));lines[i]=lines[i][:-64]+'0'*64
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'bad.nol';p.write_text('\n'.join(lines),encoding='utf-8')
+            p=Path(d).resolve(strict=True)/'bad.nol';p.write_text('\n'.join(lines),encoding='utf-8')
             code,e=call(['ref','compile','--source',str(p)]);self.assertEqual(code,2);self.assertEqual(e['error']['line'],i+1);self.assertEqual(e['error']['code'],'E_SHA')
+    def test_strict_source_rejects_lexical_alias(self):
+        # Resolve only our test-owned temp root; user-supplied lexical aliases must remain rejected.
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve(strict=True);folder=root/'folder';folder.mkdir();source=root/'fixture.nol'
+            source.write_bytes(SAMPLE.read_bytes());alias=folder/'..'/source.name
+            self.assertEqual(alias.resolve(strict=True),source);self.assertNotEqual(alias.absolute(),source)
+            code,rejected=call(['ref','compile','--source',str(alias)])
+            self.assertEqual(code,1);self.assertEqual(rejected['error']['code'],'SCHEMA')
+            code,accepted=call(['ref','compile','--source',str(source)])
+            self.assertEqual(code,0);self.assertEqual(accepted['status'],'COMPILED')
     def test_actual_concurrent_ide_compiler_requests(self):
         import concurrent.futures
         sys.path.insert(0,str(ROOT))

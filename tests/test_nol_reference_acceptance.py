@@ -311,7 +311,7 @@ class Reference(unittest.TestCase):
 class CLI(unittest.TestCase):
     def test_real_commands(self):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "fixture.nol"
+            path = Path(temp).resolve(strict=True) / "fixture.nol"
             path.write_bytes(SOURCE.encode())
             for command in ("compile", "format", "run"):
                 with self.subTest(command=command):
