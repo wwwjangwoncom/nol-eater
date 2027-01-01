@@ -1,0 +1,1522 @@
+{
+  "baseline": "a355e8b915415ba6acd40da5164457359ad659d1",
+  "candidate": "89f0e5239cccac672669cd4e9c19520ae225af47",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "n": 1000,
+  "cold_rounds": 5,
+  "warm_rounds": 30,
+  "cold_summary": {
+    "before_python": {
+      "p50_ms": 19.650367,
+      "p95_ms": 37.453139,
+      "maxrss_KiB": 25004
+    },
+    "before_rust": {
+      "p50_ms": 599.212378,
+      "p95_ms": 794.298533,
+      "maxrss_KiB": 36756
+    },
+    "after_python": {
+      "p50_ms": 15.99308,
+      "p95_ms": 30.350816,
+      "maxrss_KiB": 24876
+    },
+    "after_rust": {
+      "p50_ms": 419.815032,
+      "p95_ms": 460.366347,
+      "maxrss_KiB": 26080
+    }
+  },
+  "warm_summary": {
+    "before_python": {
+      "p50_ms": 19.466701,
+      "p95_ms": 28.803827,
+      "maxrss_KiB": 37452
+    },
+    "before_rust": {
+      "p50_ms": 65.71401,
+      "p95_ms": 74.196003,
+      "maxrss_KiB": 37452
+    },
+    "after_python": {
+      "p50_ms": 17.0383305,
+      "p95_ms": 24.126763,
+      "maxrss_KiB": 37452
+    },
+    "after_rust": {
+      "p50_ms": 17.544066,
+      "p95_ms": 19.389135,
+      "maxrss_KiB": 37452
+    }
+  },
+  "cold": [
+    {
+      "wall_ms": 19.693548,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "python",
+        "actual_backend": "python-automation",
+        "fallback_reason": null,
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 24996,
+      "version": "before",
+      "backend": "python",
+      "round": 0,
+      "process_wall_ms": 241.560399
+    },
+    {
+      "wall_ms": 794.298533,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "rust",
+        "actual_backend": "rust-ffi",
+        "native_source_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+        "binary_sha256": "80c83b1240efcab5b8ed19b0971f771bed0a5046d5221b6719efe87adb921c6f",
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "cold_start": true,
+        "load_mode": "verified-source-build",
+        "init_ms": 702.319588,
+        "execution_ms": 3.045416,
+        "fallback_reason": null,
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 36748,
+      "version": "before",
+      "backend": "rust",
+      "round": 0,
+      "process_wall_ms": 952.977519
+    },
+    {
+      "wall_ms": 15.906828,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "python",
+        "actual_backend": "python-automation",
+        "fallback_reason": null,
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 24868,
+      "version": "after",
+      "backend": "python",
+      "round": 0,
+      "process_wall_ms": 152.920661
+    },
+    {
+      "wall_ms": 452.441988,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "rust",
+        "actual_backend": "rust-ffi",
+        "native_source_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+        "binary_sha256": "42b8c6805dc4f3b2607b7073285d33e3e29282efffb0ce8beffb8280cb24dfc8",
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "cold_start": true,
+        "load_mode": "verified-source-build",
+        "init_ms": 422.570333,
+        "execution_ms": 2.002646,
+        "fallback_reason": null,
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 26032,
+      "version": "after",
+      "backend": "rust",
+      "round": 0,
+      "process_wall_ms": 627.107201
+    },
+    {
+      "wall_ms": 700.031621,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "rust",
+        "actual_backend": "rust-ffi",
+        "native_source_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+        "binary_sha256": "f914868a8317d7b2d961a72d5e864ff334c72cef12f14138039a0a5b08495c7a",
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "cold_start": true,
+        "load_mode": "verified-source-build",
+        "init_ms": 608.282818,
+        "execution_ms": 1.947452,
+        "fallback_reason": null,
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 36744,
+      "version": "before",
+      "backend": "rust",
+      "round": 1,
+      "process_wall_ms": 867.344471
+    },
+    {
+      "wall_ms": 17.393092,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "python",
+        "actual_backend": "python-automation",
+        "fallback_reason": null,
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 24868,
+      "version": "after",
+      "backend": "python",
+      "round": 1,
+      "process_wall_ms": 183.358699
+    },
+    {
+      "wall_ms": 411.593095,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "rust",
+        "actual_backend": "rust-ffi",
+        "native_source_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+        "binary_sha256": "c82072bede4e7de5f0690601cdda37c27ff3637f19476d023943744986fb624b",
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "cold_start": true,
+        "load_mode": "verified-source-build",
+        "init_ms": 383.002256,
+        "execution_ms": 2.198003,
+        "fallback_reason": null,
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 26040,
+      "version": "after",
+      "backend": "rust",
+      "round": 1,
+      "process_wall_ms": 564.008831
+    },
+    {
+      "wall_ms": 37.453139,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "python",
+        "actual_backend": "python-automation",
+        "fallback_reason": null,
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 25000,
+      "version": "before",
+      "backend": "python",
+      "round": 1,
+      "process_wall_ms": 173.522971
+    },
+    {
+      "wall_ms": 15.7698,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "python",
+        "actual_backend": "python-automation",
+        "fallback_reason": null,
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 24876,
+      "version": "after",
+      "backend": "python",
+      "round": 2,
+      "process_wall_ms": 150.162368
+    },
+    {
+      "wall_ms": 460.366347,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "rust",
+        "actual_backend": "rust-ffi",
+        "native_source_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+        "binary_sha256": "c181fbce617506415762c69001817df2dbb3b8bb7ceadead02b3dd24b7aec5b0",
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "cold_start": true,
+        "load_mode": "verified-source-build",
+        "init_ms": 430.928468,
+        "execution_ms": 4.346192,
+        "fallback_reason": null,
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 26032,
+      "version": "after",
+      "backend": "rust",
+      "round": 2,
+      "process_wall_ms": 597.541399
+    },
+    {
+      "wall_ms": 17.685742,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "python",
+        "actual_backend": "python-automation",
+        "fallback_reason": null,
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 24996,
+      "version": "before",
+      "backend": "python",
+      "round": 2,
+      "process_wall_ms": 153.408377
+    },
+    {
+      "wall_ms": 590.761696,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "rust",
+        "actual_backend": "rust-ffi",
+        "native_source_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+        "binary_sha256": "53a1bd9fa89bc560f6c66187414c164962b41c6a6e2bb81ef6d1c2dbc737d9ce",
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "cold_start": true,
+        "load_mode": "verified-source-build",
+        "init_ms": 515.616679,
+        "execution_ms": 1.945548,
+        "fallback_reason": null,
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 36736,
+      "version": "before",
+      "backend": "rust",
+      "round": 2,
+      "process_wall_ms": 729.930249
+    },
+    {
+      "wall_ms": 419.815032,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "rust",
+        "actual_backend": "rust-ffi",
+        "native_source_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+        "binary_sha256": "a497e5d65086095a33d4edd5fd81aa32e58de4a76edfa6b5ba6156a908e45210",
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "cold_start": true,
+        "load_mode": "verified-source-build",
+        "init_ms": 393.880862,
+        "execution_ms": 2.027672,
+        "fallback_reason": null,
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 26080,
+      "version": "after",
+      "backend": "rust",
+      "round": 3,
+      "process_wall_ms": 555.75289
+    },
+    {
+      "wall_ms": 19.650367,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "python",
+        "actual_backend": "python-automation",
+        "fallback_reason": null,
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 25004,
+      "version": "before",
+      "backend": "python",
+      "round": 3,
+      "process_wall_ms": 175.670814
+    },
+    {
+      "wall_ms": 599.212378,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "rust",
+        "actual_backend": "rust-ffi",
+        "native_source_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+        "binary_sha256": "01a04cfcdc494b71a134acb2f16f01a872e82c6e05625633fa4749a34e8dd9fd",
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "cold_start": true,
+        "load_mode": "verified-source-build",
+        "init_ms": 520.028717,
+        "execution_ms": 1.957159,
+        "fallback_reason": null,
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 36744,
+      "version": "before",
+      "backend": "rust",
+      "round": 3,
+      "process_wall_ms": 746.406939
+    },
+    {
+      "wall_ms": 15.99308,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "python",
+        "actual_backend": "python-automation",
+        "fallback_reason": null,
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 24868,
+      "version": "after",
+      "backend": "python",
+      "round": 3,
+      "process_wall_ms": 158.402627
+    },
+    {
+      "wall_ms": 18.434901,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "python",
+        "actual_backend": "python-automation",
+        "fallback_reason": null,
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 24988,
+      "version": "before",
+      "backend": "python",
+      "round": 4,
+      "process_wall_ms": 172.545349
+    },
+    {
+      "wall_ms": 591.115812,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "rust",
+        "actual_backend": "rust-ffi",
+        "native_source_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+        "binary_sha256": "49c3acee022ff836ff3a3be20d02677bb471447b699147eff23ea60a549cc597",
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "cold_start": true,
+        "load_mode": "verified-source-build",
+        "init_ms": 516.260619,
+        "execution_ms": 1.964984,
+        "fallback_reason": null,
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 36756,
+      "version": "before",
+      "backend": "rust",
+      "round": 4,
+      "process_wall_ms": 766.77998
+    },
+    {
+      "wall_ms": 30.350816,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "python",
+        "actual_backend": "python-automation",
+        "fallback_reason": null,
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 24868,
+      "version": "after",
+      "backend": "python",
+      "round": 4,
+      "process_wall_ms": 182.944691
+    },
+    {
+      "wall_ms": 362.910657,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "native_receipt": {
+        "requested_backend": "rust",
+        "actual_backend": "rust-ffi",
+        "native_source_sha256": "656936890ab69decc6171d770f83409f2e94bb68b646ef95b6370e40054f4ed9",
+        "binary_sha256": "494ec9817dc5333732299676c8d9a3fbc43e1690539416b98281d6c5ced271e7",
+        "reference_source_sha256": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
+        "cold_start": true,
+        "load_mode": "verified-source-build",
+        "init_ms": 332.996317,
+        "execution_ms": 2.795957,
+        "fallback_reason": null,
+        "batch_size": 1000
+      },
+      "maxrss_KiB": 26028,
+      "version": "after",
+      "backend": "rust",
+      "round": 4,
+      "process_wall_ms": 527.324193
+    }
+  ],
+  "warm": [
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 0,
+      "wall_ms": 20.469988,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 0,
+      "wall_ms": 63.920102,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.018014,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 0,
+      "wall_ms": 17.66838,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 0,
+      "wall_ms": 18.280611,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.987667,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 1,
+      "wall_ms": 19.826758,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 1,
+      "wall_ms": 37.111678,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 5.725134,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 1,
+      "wall_ms": 17.630088,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 1,
+      "wall_ms": 65.867383,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.081043,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 2,
+      "wall_ms": 16.553484,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 2,
+      "wall_ms": 18.006055,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.695018,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 2,
+      "wall_ms": 21.35965,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 2,
+      "wall_ms": 66.366832,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.031981,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 3,
+      "wall_ms": 24.126763,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 3,
+      "wall_ms": 70.901298,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.959614,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 3,
+      "wall_ms": 23.116584,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 3,
+      "wall_ms": 18.307362,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.098846,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 4,
+      "wall_ms": 22.956533,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 4,
+      "wall_ms": 64.624617,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.06368,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 4,
+      "wall_ms": 16.49813,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 4,
+      "wall_ms": 17.558353,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.049463,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 5,
+      "wall_ms": 18.610732,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 5,
+      "wall_ms": 17.441423,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.982978,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 5,
+      "wall_ms": 17.890728,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 5,
+      "wall_ms": 63.858477,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.152166,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 6,
+      "wall_ms": 17.077409,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 6,
+      "wall_ms": 17.864669,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.081995,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 6,
+      "wall_ms": 19.169542,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 6,
+      "wall_ms": 66.182396,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.201198,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 7,
+      "wall_ms": 17.638503,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 7,
+      "wall_ms": 65.628073,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.989531,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 7,
+      "wall_ms": 19.383264,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 7,
+      "wall_ms": 16.839301,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.924839,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 8,
+      "wall_ms": 18.394956,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 8,
+      "wall_ms": 61.780359,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.932353,
+      "maxrss_KiB": 37324
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 8,
+      "wall_ms": 16.7967,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 8,
+      "wall_ms": 16.589341,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.922324,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 9,
+      "wall_ms": 17.832228,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 9,
+      "wall_ms": 17.753681,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.063751,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 9,
+      "wall_ms": 21.603889,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 9,
+      "wall_ms": 63.209946,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.077867,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 10,
+      "wall_ms": 16.999252,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 10,
+      "wall_ms": 17.529779,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.077596,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 10,
+      "wall_ms": 18.228894,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 10,
+      "wall_ms": 66.591615,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.959295,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 11,
+      "wall_ms": 16.356543,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 11,
+      "wall_ms": 69.798915,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.415672,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 11,
+      "wall_ms": 17.763118,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 11,
+      "wall_ms": 16.731689,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.918537,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 12,
+      "wall_ms": 18.896438,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 12,
+      "wall_ms": 65.334151,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.115217,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 12,
+      "wall_ms": 16.664904,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 12,
+      "wall_ms": 17.26417,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.92561,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 13,
+      "wall_ms": 17.805227,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 13,
+      "wall_ms": 17.674953,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.096832,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 13,
+      "wall_ms": 16.757588,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 13,
+      "wall_ms": 63.617373,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.039225,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 14,
+      "wall_ms": 16.949419,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 14,
+      "wall_ms": 17.103348,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.967048,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 14,
+      "wall_ms": 18.012196,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 14,
+      "wall_ms": 63.68003,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.986524,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 15,
+      "wall_ms": 17.410545,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 15,
+      "wall_ms": 65.808373,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.979642,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 15,
+      "wall_ms": 26.359491,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 15,
+      "wall_ms": 19.389135,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.991334,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 16,
+      "wall_ms": 28.803827,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 16,
+      "wall_ms": 71.22708,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.016492,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 16,
+      "wall_ms": 15.552181,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 16,
+      "wall_ms": 16.842988,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.995031,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 17,
+      "wall_ms": 18.622945,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 17,
+      "wall_ms": 16.864749,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.90965,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 17,
+      "wall_ms": 16.384245,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 17,
+      "wall_ms": 95.079886,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.969333,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 18,
+      "wall_ms": 25.925946,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 18,
+      "wall_ms": 17.43946,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.987437,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 18,
+      "wall_ms": 18.49807,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 18,
+      "wall_ms": 62.027514,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.002725,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 19,
+      "wall_ms": 16.467512,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 19,
+      "wall_ms": 65.686683,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.013836,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 19,
+      "wall_ms": 19.01413,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 19,
+      "wall_ms": 18.788916,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.017022,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 20,
+      "wall_ms": 28.873748,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 20,
+      "wall_ms": 68.832401,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.246875,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 20,
+      "wall_ms": 17.368296,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 20,
+      "wall_ms": 17.210068,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.928476,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 21,
+      "wall_ms": 19.320025,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 21,
+      "wall_ms": 18.993833,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.959715,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 21,
+      "wall_ms": 16.879436,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 21,
+      "wall_ms": 64.210648,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.073318,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 22,
+      "wall_ms": 17.991257,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 22,
+      "wall_ms": 17.942406,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.303351,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 22,
+      "wall_ms": 19.575525,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 22,
+      "wall_ms": 71.121623,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.098836,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 23,
+      "wall_ms": 18.003741,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 23,
+      "wall_ms": 65.741337,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.918197,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 23,
+      "wall_ms": 20.477462,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 23,
+      "wall_ms": 17.94006,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.326003,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 24,
+      "wall_ms": 20.441143,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 24,
+      "wall_ms": 69.951919,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.970715,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 24,
+      "wall_ms": 17.247759,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 24,
+      "wall_ms": 17.576717,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.144121,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 25,
+      "wall_ms": 19.84899,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 25,
+      "wall_ms": 17.246527,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.263436,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 25,
+      "wall_ms": 16.825094,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 25,
+      "wall_ms": 63.668289,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.019247,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 26,
+      "wall_ms": 16.25336,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 26,
+      "wall_ms": 17.510333,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.425691,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 26,
+      "wall_ms": 19.550138,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 26,
+      "wall_ms": 63.339079,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.951649,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 27,
+      "wall_ms": 21.096305,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 27,
+      "wall_ms": 71.37036,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.252155,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 27,
+      "wall_ms": 20.923911,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 27,
+      "wall_ms": 19.224336,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.066315,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 28,
+      "wall_ms": 22.545981,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 28,
+      "wall_ms": 74.196003,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.01589,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 28,
+      "wall_ms": 16.855822,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 28,
+      "wall_ms": 16.966029,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 1.913828,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "python",
+      "round": 29,
+      "wall_ms": 18.277015,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "rust",
+      "round": 29,
+      "wall_ms": 16.705459,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.04763,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "after",
+      "backend": "python",
+      "round": 29,
+      "wall_ms": 22.168801,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": null,
+      "maxrss_KiB": 37452
+    },
+    {
+      "version": "before",
+      "backend": "rust",
+      "round": 29,
+      "wall_ms": 64.916616,
+      "sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+      "execution_ms": 2.091302,
+      "maxrss_KiB": 37452
+    }
+  ],
+  "verified_rows": 140000,
+  "result_sha256": "6e9c1a5a1a0c77d3cd5889119d2038dc0a07220461d1040a1ce991fa6e068650",
+  "memory_scope": "Linux ru_maxrss process peak; cold isolated, warm shared process cumulative; not native-only",
+  "scope": "actual full verified batch and independent per-row oracle, cold first explicit Rust source build vs warm reused, Linux shared machine",
+  "extra_llm_calls": 0
+}
