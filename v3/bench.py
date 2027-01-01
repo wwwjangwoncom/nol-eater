@@ -16,7 +16,10 @@ def dataset(n):
 
 
 def cache_key(doc, g):
+    from .envfp import fingerprint
     h = hashlib.sha256()
+    h.update(b"nol-bench-cache-v2\0")
+    h.update(bytes.fromhex(fingerprint()["sha256"]))
     h.update(encode_graph(doc)[:-1])
     for k in sorted(g.files):
         raw_bytes = g.sources[k]
