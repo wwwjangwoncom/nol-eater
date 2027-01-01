@@ -428,3 +428,13 @@ html body .nol-theme-toggle input { inline-size: var(--nol-spacing-07); block-si
   #stage:has(#wireView:not([hidden])) { height: calc(var(--nol-size-lg) * 18); }
   #wireView #wireSvg { min-block-size: calc(var(--nol-size-lg) * 5); }
 }
+
+/* A short desktop viewport must scroll the wire workspace instead of
+   collapsing its graph to zero and letting the minimap cover the Run button.
+   Other modes retain their viewport-filling LOD behavior. */
+@media (min-width: 801px) {
+  body:has(#wireView:not([hidden])) { height: auto; overflow-y: auto; }
+  .workspace:has(#wireView:not([hidden])) { flex: none; min-block-size: calc(var(--nol-size-lg) * 16); }
+  #stage:has(#wireView:not([hidden])) { min-block-size: calc(var(--nol-size-lg) * 16); }
+  #wireView #wireSvg { min-block-size: calc(var(--nol-size-lg) * 5); }
+}
