@@ -90,12 +90,18 @@ class Acceptance(unittest.TestCase):
         if self._testMethodName=="test_actual_rustfmt_preview_or_explicit_hold" and shutil.which("rustup"):
             probe=subprocess.run(["rustup","which","rustfmt"],capture_output=True,text=True,timeout=10)
             if probe.returncode==0 and Path(probe.stdout.strip()).is_file():self.rustfmt=probe.stdout.strip()
-        options=(None,None,None,None,self.rustfmt) if self.rustfmt else None
+        self.pyright=None
+        if self._testMethodName=="test_actual_lsp_provider_roles":
+            tar=Path(os.getenv("NOL_LSP_PYRIGHT_TARBALL",str(Path.home()/"nol-lsp-tools-pyright-1.1.414"/"pyright-1.1.414.tgz")))
+            node=shutil.which("node")
+            if node and tar.is_file():self.pyright=(node,str(tar.resolve(strict=True)))
+        options=(None,None,None,None,self.rustfmt) if self.rustfmt else ((self.pyright[0],self.pyright[1],None,None,None) if self.pyright else None)
         s = self.server = Server(self.root, 0, allow_shell=shell,lsp_options=options)
         s.terminal.timeout_s = 12
         self.addCleanup(s.state.cleanup)
         self.addCleanup(s.server_close)
         self.addCleanup(s.terminal.close)
+        self.addCleanup(lambda: s.lsp.close() if s.lsp else None)
         thread = threading.Thread(target=s.serve_forever, args=(0.05,), daemon=True)
         thread.start()
         self.addCleanup(thread.join)
@@ -279,7 +285,9 @@ class Acceptance(unittest.TestCase):
         for operation, content in (("apply", "replacement76321"), ("undo", MARK)):
             self.assertEqual(self.http("project/" + operation, plan)["status"], "OK")
             self.assertTrue(self.file.read_bytes() == content.encode())
-        self.witnessed(*("POST " + p for p in ("project-snapshot/build", "project-snapshot/search",
+        refreshed=self.http("project-snapshot/refresh",dict(snapshot_id=snap["snapshot_id"],changed_paths=[FILE]))
+        self.assertEqual(refreshed["status"],"OK")
+        self.witnessed("POST project-snapshot/refresh",*("POST " + p for p in ("project-snapshot/build", "project-snapshot/search",
                        "project-snapshot/verify", "project/search", "project/preview", "project/apply", "project/undo")))
 
     def test_connected_snapshot_actual_edges_and_revocation(self):
@@ -341,8 +349,16 @@ class Acceptance(unittest.TestCase):
         run = self.http("project-tests/run", dict(path=TEST, approved=True))
         done = self.wait(lambda: finished("project-tests/poll", dict(id=run["id"], cursor=0)))
         self.assertEqual(done["status"], "PASS")
+        # Actual cancellation of only this test-owned harmless subprocess/run.
+        (self.root/SCRIPT).write_bytes(b"import time\ntime.sleep(10)\n")
+        job=self.http("terminal/start",dict(command=command));self.http("terminal/cancel",dict(id=job["id"]))
+        stopped=self.wait(lambda:finished("terminal/poll?id="+job["id"]));self.assertNotEqual(stopped["exit_code"],0)
+        (self.root/TEST).write_bytes(b"import unittest,time\nclass Probe(unittest.TestCase):\n def test_wait(self): time.sleep(10)\n")
+        run=self.http("project-tests/run",dict(path=TEST,approved=True));self.http("project-tests/cancel",dict(id=run["id"]))
+        cancelled=self.wait(lambda:finished("project-tests/poll",dict(id=run["id"],cursor=0)))
+        self.assertEqual(cancelled["status"],"CANCELLED")
         self.witnessed("POST terminal/start", "GET terminal/poll", "POST project-tests/discover",
-                       "POST project-tests/run", "POST project-tests/poll")
+                       "POST project-tests/run", "POST project-tests/poll","POST terminal/cancel","POST project-tests/cancel")
 
     def test_git(self):
         env = {k:v for k,v in os.environ.items() if not k.upper().startswith("GIT_")}
@@ -362,11 +378,15 @@ class Acceptance(unittest.TestCase):
         self.assertFalse(git("status", paths=[FILE]))
         self.file.write_bytes(b"replacement76321")
         self.assertTrue(MARK in git("diff", paths=[FILE]))
+        git("stage",paths=[FILE]);git("unstage",paths=[FILE]);self.assertTrue(FILE in git("status",paths=[FILE]))
+        self.file.write_bytes(MARK.encode())
         git("branch", branch="probe76321")
+        self.assertTrue("probe76321" in git("branch"));git("switch",branch="probe76321")
         self.assertTrue("probe76321" in git("branch"))
-        self.witnessed(*("POST git " + a for a in "status stage staged_diff commit diff branch-create branch".split()))
+        self.witnessed(*("POST git " + a for a in "status stage staged_diff commit diff branch-create branch switch unstage".split()))
 
     def test_extension(self):
+        listed=self.http("extensions/list",{});self.assertEqual(listed["status"],"OK");self.assertGreaterEqual(len(listed["extensions"]),2)
         base = dict(extension_id="ext.sha_only", pin="471b705f391b92be249525c5d1121db2b28f64c5dfe68465fbbdba862d4d24f3")
         consent = dict(base, approved=True, grants=["local.text_sha256.v1"])
         for action, body in (("connect", consent), ("verify", base), ("run", dict(consent, input_text=MARK)),
@@ -376,7 +396,7 @@ class Acceptance(unittest.TestCase):
             if action == "run":
                 self.assertTrue(hashlib.sha256(MARK.encode()).hexdigest() in r["output"])
                 self.assertEqual((r["external_network_calls"], r["extra_llm_calls"]), (0, 0))
-        self.witnessed(*("POST extensions/" + a for a in ("connect", "verify", "run", "disconnect")))
+        self.witnessed(*("POST extensions/" + a for a in ("list", "connect", "verify", "run", "disconnect")))
 
     def test_debugger(self):
         (self.root / SCRIPT).write_bytes(SOURCE.encode())
@@ -388,7 +408,14 @@ class Acceptance(unittest.TestCase):
         self.wait(lambda: self.http("debugger/poll", dict(session_id=sid))["status"] == "paused")
         self.http("debugger/command",dict(session_id=sid,command="continue"))
         self.wait(lambda: self.http("debugger/poll", dict(session_id=sid))["status"] == "finished")
-        self.witnessed("POST debugger/describe", "POST debugger/launch", "POST debugger/poll", "POST debugger/command continue")
+        sample="def add(a):\n    intermediate = a + 1\n    return intermediate\n\nx = 3\ny = add(x)\nz = y * 2\nassert z == 8\n"
+        (self.root/SCRIPT).write_bytes(sample.encode())
+        desc=self.http("debugger/describe",dict(path=SCRIPT));start=self.http("debugger/launch",dict(path=SCRIPT,source_sha256=desc["source_sha256"],approved=True,breakpoints=[6]));sid=start["session_id"]
+        def paused():return self.wait(lambda:self.http("debugger/poll",dict(session_id=sid))["status"]=="paused")
+        paused();self.http("debugger/command",dict(session_id=sid,command="step_in"));paused()
+        self.http("debugger/command",dict(session_id=sid,command="step_over"));paused()
+        self.http("debugger/command",dict(session_id=sid,command="stop"));self.wait(lambda:self.http("debugger/poll",dict(session_id=sid))["status"]=="stopped")
+        self.witnessed("POST debugger/describe", "POST debugger/launch", "POST debugger/poll", "POST debugger/command continue","POST debugger/command step_in","POST debugger/command step_over","POST debugger/command stop")
 
     def test_language_and_denials(self):
         (self.root / "broken76321.nol").write_bytes(MARK.encode())
@@ -397,13 +424,52 @@ class Acceptance(unittest.TestCase):
             denied = self.http(route, dict(task_id="mail-triage", approved=False, overage_disabled_confirmed=False))
             self.assertIn(denied["status"], ("HOLD", "REJECT"))
             self.assertEqual(denied["runtime_llm_calls"], 0)
+        reuse=self.http("innovation/ai-reuse",dict(capture_id="0"*64));self.assertIn(reuse["status"],("HOLD","REJECT"));self.assertEqual(reuse["runtime_llm_calls"],0)
         self.assertEqual(self.http("lsp")["status"], "HOLD")
         self.assertEqual(self.http("lsp", dict(action="definition",path="broken76321.nol",line=1,column=1))["status"], "HOLD")
         self.http("language?path=broken76321.nol")
         diag = self.http("diagnostics?path=broken76321.nol")
         self.assertTrue(diag["status"] == "ERROR" and diag["diagnostics"])
-        _, events=self.witnessed("GET language", "GET diagnostics", "GET lsp", "POST lsp definition", "POST ai-capture")
+        _, events=self.witnessed("GET language", "GET diagnostics", "GET lsp", "POST lsp definition", "POST ai-capture","POST innovation/ai-reuse")
         self.assertEqual(len({e["address"] for e in events if e["node_id"]=="ide.post.innovation.ai-capture.v1"}),1)
+
+    def test_tree_search_session_and_local_language(self):
+        tree=self.http("tree");self.assertTrue(any(x["name"]==FILE for x in tree["entries"]))
+        r=self.http("search?q=private76321");self.assertTrue(any(x["path"]==FILE for x in r["results"]))
+        session=self.http("session-state");self.assertEqual(session["status"],"missing")
+        state={"schema":"nol.ide-session.v1","tabs":[{"path":FILE,"original_sha256":hashlib.sha256(MARK.encode()).hexdigest(),"selection":[{"anchor":0,"head":0}],"scrollTop":0,"scrollLeft":0}],"active":FILE,"layout":{"sidebar":"medium","terminal":"small","explorer":True,"git":False,"terminalOpen":False,"innovations":False,"theme":"dark","autosave":False}}
+        saved=self.http("session-state",dict(action="save",expected_revision=session["revision"],state=state));self.assertEqual(saved["status"],"saved")
+        loaded=self.http("session-state");self.assertEqual(loaded["revision"],saved["revision"])
+        cleared=self.http("session-state",dict(action="clear",expected_revision=saved["revision"]));self.assertEqual(cleared["status"],"cleared")
+        source=(IDE.parents[1]/"examples/nol-ref/selfhost.nol").read_text(encoding="utf8")
+        name="format76321.nol";self.private.append(name);(self.root/name).write_bytes(source.encode())
+        formatted=self.http("language",dict(action="format",path=name,text=source));self.assertEqual(formatted["status"],"OK")
+        py="def add(v):\n    return v + 1\nresult = add(2)\n";name="def76321.py";self.private.append(name);(self.root/name).write_bytes(py.encode())
+        definition=self.http("language",dict(action="definition",path=name,text=py,line=3,column=11));self.assertEqual(definition["status"],"OK");self.assertTrue(definition["definitions"])
+        self.witnessed("GET tree","GET search","GET session-state","POST session-state save","POST session-state clear","POST language format","POST language definition")
+
+    def test_actual_lsp_provider_roles(self):
+        a='def greet(name: str) -> str:\n    return "Hi " + name\n';b='from a import greet\nvalue = greet(42)\n'
+        (self.root/"a.py").write_bytes(a.encode());(self.root/"b.py").write_bytes(b.encode())
+        self.http("lsp",dict(action="status"))
+        payload=dict(path="b.py",text=b,line=2,column=10)
+        calls={}
+        for action,extra in (("definition",{}),("references",{}),("diagnostics",{}),("rename_preview",{"new_name":"welcome"}),("completion",{"line":3,"column":4,"text":b+"gre"})):
+            args={**payload,**extra};calls[action]=self.http("lsp",dict(action=action,**args))
+        if self.pyright:
+            self.assertTrue(all(r["status"]=="OK" for r in calls.values()))
+            self.assertTrue(any(x["path"]=="a.py" for x in calls["definition"]["locations"]))
+            self.assertGreaterEqual(len(calls["references"]["locations"]),3)
+            self.assertTrue(calls["diagnostics"]["diagnostics"])
+            self.assertTrue(calls["rename_preview"]["preview_only"])
+            self.assertTrue(any(x.get("label")=="greet" for x in calls["completion"]["items"]))
+            print(json.dumps({"actual_pyright_roles":"PASS","definition":True,"references":True,"diagnostics":True,"rename_preview":True,"completion":True}))
+        else:
+            self.assertTrue(all(r["status"]=="HOLD" for r in calls.values()))
+            print(json.dumps({"actual_pyright_roles":"HOLD_EXTERNAL","reason":"pinned preinstalled provider unavailable"}))
+        refreshed=self.http("lsp",dict(action="refresh"));self.assertEqual(refreshed["status"],"OK" if self.pyright else "HOLD")
+        self.assertEqual((self.root/"a.py").read_bytes(),a.encode());self.assertEqual((self.root/"b.py").read_bytes(),b.encode())
+        self.witnessed(*("POST lsp "+action for action in ("status","definition","references","diagnostics","rename_preview","completion","refresh")))
 
     def test_design_and_impact(self):
         samples=IDE.parents[1]/"examples"/"ide-v1-sample"
