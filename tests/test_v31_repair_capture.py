@@ -1,6 +1,7 @@
 """Fresh local browser proof: actual screenshots, explicit user-facing diagnosis/repair clicks."""
 import hashlib,io,json,os,pathlib,sys,threading,time
 from functools import partial
+from urllib.parse import urlsplit, unquote
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -26,14 +27,40 @@ def validate(page,broken):
     return run
 def attempt(browser,label,viewport,record=False,one_click=False):
     context=browser.new_context(viewport=viewport,is_mobile=label.startswith('mobile'),has_touch=label.startswith('mobile'),device_scale_factor=1)
-    page=context.new_page();errors=[];external=[]
+    page=context.new_page();errors=[];external=[];console_errors=[];failed=[];responses=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('console',lambda m:console_errors.append(m.text.replace(base,'loopback/')[:300]) if m.type=='error' else None)
     page.on('request',lambda x:external.append(x.url) if not x.url.startswith(base) else None)
+    page.on('requestfailed',lambda x:failed.append({'path':urlsplit(x.url).path,'reason':str(x.failure)[:200]}))
+    page.on('response',responses.append)
     t0=time.perf_counter();response=page.goto(base+'demo/')
+    def assets():
+        rows=[]
+        for res in responses:
+            if not res.url.startswith(base):continue
+            path=unquote(urlsplit(res.url).path)
+            relative=path.lstrip('/')+('index.html' if path.endswith('/') else '')
+            expected=(R/'docs'/relative).resolve()
+            if not expected.is_relative_to(R/'docs') or expected.suffix not in {'.html','.mjs','.js','.css','.json'}:continue
+            row={'path':path,'status':res.status,'mime':res.headers.get('content-type','')}
+            try:
+                body=res.body();row['response_sha256']=hashlib.sha256(body).hexdigest()
+                row['expected_sha256']=hashlib.sha256(expected.read_bytes()).hexdigest()
+                row['match']=row['response_sha256']==row['expected_sha256']
+            except Exception as exc:
+                row.update(match=False,body_error=type(exc).__name__)
+            rows.append(row)
+        return rows
+    def diagnostic():
+        return {'legacy_fixture':label,'response_status':response.status if response else None,'expected_url':page.url==base+'demo/','document_ready':page.evaluate('document.readyState'),'button_count':page.locator('#btnOpenBroken').count(),'js_errors':[e.replace(base,'loopback/')[:300] for e in errors],'console_errors':console_errors,'external_request_count':len(external),'failed_requests':failed,'assets':assets(),'boot_state':page.evaluate("() => ({title:document.title,host:!!document.querySelector('#onboardingHost'),moduleScript:!!document.querySelector('script[type=module]'),demoBoot:!!window.demoV3})")}
     try:page.locator('#btnOpenBroken').wait_for()
     except Exception:
-        print(json.dumps({'legacy_fixture':label,'response_status':response.status if response else None,'expected_url':page.url==base+'demo/','document_ready':page.evaluate('document.readyState'),'button_count':page.locator('#btnOpenBroken').count(),'js_error_count':len(errors),'external_request_count':len(external)}),flush=True)
+        print(json.dumps(diagnostic(),ensure_ascii=True),flush=True)
         raise
+    proof=diagnostic()
+    print(json.dumps({'legacy_asset_integrity':label,'assets':len(proof['assets']),'all_match':all(a['match'] and a['status']==200 for a in proof['assets']),'failed_requests':proof['failed_requests'],'console_errors':proof['console_errors'],'boot_state':proof['boot_state']},ensure_ascii=True),flush=True)
+    assert proof['assets'] and all(a['match'] and a['status']==200 for a in proof['assets']),proof
+    assert not failed,proof
     load_ms=(time.perf_counter()-t0)*1000
     assert page.locator('#btnRepairBroken').is_enabled()
     frames=[];starts=[]
