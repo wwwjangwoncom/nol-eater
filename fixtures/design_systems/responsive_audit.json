@@ -1,0 +1,10 @@
+{
+ "system": "ibm-carbon",
+ "viewportWidth": 800,
+ "layout": {
+  "columns": 8,
+  "gutterPx": 32,
+  "marginPx": 16,
+  "touchTargetPx": 48
+ }
+}

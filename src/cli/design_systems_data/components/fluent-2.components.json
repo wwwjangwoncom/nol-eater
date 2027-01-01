@@ -1,0 +1,634 @@
+{
+ "schema": "design-components/1",
+ "system": "fluent-2",
+ "retrieved": "2027-01-01",
+ "web_components": [
+  {
+   "id": "accordion",
+   "name": "Accordion",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/accordion/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "avatar",
+   "name": "Avatar",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/avatar/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "avatargroup",
+   "name": "Avatargroup",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/avatargroup/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "badge",
+   "name": "Badge",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/badge/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "breadcrumb",
+   "name": "Breadcrumb",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/breadcrumb/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "button",
+   "name": "Button",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/button/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "card",
+   "name": "Card",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/card/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "carousel",
+   "name": "Carousel",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/carousel/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "chatinput",
+   "name": "Chatinput",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-ai",
+   "url": "https://fluent2.microsoft.design/components/web/react/ai/chatinput/usage/",
+   "package": "@fluentui/react-components (AI)"
+  },
+  {
+   "id": "chatoutput",
+   "name": "Chatoutput",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-ai",
+   "url": "https://fluent2.microsoft.design/components/web/react/ai/chatoutput/usage/",
+   "package": "@fluentui/react-components (AI)"
+  },
+  {
+   "id": "checkbox",
+   "name": "Checkbox",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/checkbox/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "combobox",
+   "name": "Combobox",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/combobox/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "copilotfre",
+   "name": "Copilotfre",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-ai",
+   "url": "https://fluent2.microsoft.design/components/web/react/ai/copilotfre/usage/",
+   "package": "@fluentui/react-components (AI)"
+  },
+  {
+   "id": "dialog",
+   "name": "Dialog",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/dialog/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "divider",
+   "name": "Divider",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/divider/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "drawer",
+   "name": "Drawer",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/drawer/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "dropdown",
+   "name": "Dropdown",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/dropdown/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "entitycards",
+   "name": "Entitycards",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-ai",
+   "url": "https://fluent2.microsoft.design/components/web/react/ai/entitycards/usage/",
+   "package": "@fluentui/react-components (AI)"
+  },
+  {
+   "id": "field",
+   "name": "Field",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/field/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "fluentprovider",
+   "name": "Fluentprovider",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/fluentprovider/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "ghosttext",
+   "name": "Ghosttext",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-ai",
+   "url": "https://fluent2.microsoft.design/components/web/react/ai/ghosttext/usage/",
+   "package": "@fluentui/react-components (AI)"
+  },
+  {
+   "id": "icon",
+   "name": "Icon",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/icon/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "image",
+   "name": "Image",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/image/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "infolabel",
+   "name": "Infolabel",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/infolabel/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "input",
+   "name": "Input",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/input/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "label",
+   "name": "Label",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/label/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "link",
+   "name": "Link",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/link/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "list",
+   "name": "List",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/list/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "menu",
+   "name": "Menu",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/menu/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "messagebar",
+   "name": "Messagebar",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/messagebar/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "nav",
+   "name": "Nav",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/nav/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "persona",
+   "name": "Persona",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/persona/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "popover",
+   "name": "Popover",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/popover/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "progressbar",
+   "name": "Progressbar",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/progressbar/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "promptstarters",
+   "name": "Promptstarters",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-ai",
+   "url": "https://fluent2.microsoft.design/components/web/react/ai/promptstarters/usage/",
+   "package": "@fluentui/react-components (AI)"
+  },
+  {
+   "id": "radiogroup",
+   "name": "Radiogroup",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/radiogroup/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "rating",
+   "name": "Rating",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/rating/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "searchbox",
+   "name": "Searchbox",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/searchbox/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "select",
+   "name": "Select",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/select/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "skeleton",
+   "name": "Skeleton",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/skeleton/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "slider",
+   "name": "Slider",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/slider/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "spin",
+   "name": "Spin",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/spin/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "spinner",
+   "name": "Spinner",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/spinner/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "switch",
+   "name": "Switch",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/switch/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "systemmessage",
+   "name": "Systemmessage",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-ai",
+   "url": "https://fluent2.microsoft.design/components/web/react/ai/systemmessage/usage/",
+   "package": "@fluentui/react-components (AI)"
+  },
+  {
+   "id": "tablist",
+   "name": "Tablist",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/tablist/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "tag",
+   "name": "Tag",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/tag/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "tagpicker",
+   "name": "Tagpicker",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/tagpicker/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "text",
+   "name": "Text",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/text/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "textarea",
+   "name": "Textarea",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/textarea/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "toast",
+   "name": "Toast",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/toast/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "toolbar",
+   "name": "Toolbar",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/toolbar/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "tooltip",
+   "name": "Tooltip",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/tooltip/usage/",
+   "package": "@fluentui/react-components"
+  },
+  {
+   "id": "tree",
+   "name": "Tree",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "category": "web-react-core",
+   "url": "https://fluent2.microsoft.design/components/web/react/core/tree/usage/",
+   "package": "@fluentui/react-components"
+  }
+ ],
+ "ios_components": [
+  "activityindicator",
+  "avatar",
+  "avatargroup",
+  "button",
+  "cardnudge",
+  "hud",
+  "navigationbar",
+  "progressbar",
+  "segmentedcontrol",
+  "shimmer",
+  "textfield",
+  "tooltip"
+ ],
+ "android_components": [
+  "avatar",
+  "avatargroup",
+  "button",
+  "progressindicator",
+  "shimmer"
+ ],
+ "ios_url": "https://fluent2.microsoft.design/components/ios/",
+ "android_url": "https://fluent2.microsoft.design/components/android/",
+ "antiPatterns": [
+  {
+   "rule": "토큰(예: colorNeutralForeground1, spacingHorizontalM) 밖의 임의 색·간격 하드코딩을 피한다.",
+   "source": "https://fluent2.microsoft.design/design-tokens/"
+  },
+  {
+   "rule": "접근성: 포커스 표시를 제거하지 않고, 키보드 탐색과 스크린리더 레이블을 제공한다.",
+   "source": "https://fluent2.microsoft.design/accessibility/"
+  }
+ ]
+}

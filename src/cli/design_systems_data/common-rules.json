@@ -1,0 +1,208 @@
+{
+ "schema": "design-selection-rules/1",
+ "retrieved": "2027-01-01",
+ "principles": [
+   "제품 성격·플랫폼·생태계에 맞는 회사 체계 하나를 '기준 체계(base)'로 고른다.",
+   "기준 체계를 고른 뒤에는 컴포넌트·토큰·상호작용 문법을 전부 그 체계에서 가져온다.",
+   "다른 회사의 외형(버튼 모양·색·라운드·모션 등)을 취향대로 섞지 않는다. 섞으면 일관성·접근성·유지보수 비용이 무너진다.",
+   "정말 필요한 예외는 '기준 체계 위에서 허용된 확장(extension)'으로 문서화한다: 하나의 컴포넌트/표면에만, 이유·출처·롤백 계획과 함께.",
+   "접근성(WCAG 2.2 AA)과 플랫폼 최소 터치 타깃은 어떤 기준 체계를 골라도 상한선이 아니라 하한선이다."
+ ],
+ "mixingPolicy": {
+   "default": "single-base-system",
+   "forbidden": [
+     "색 팔레트만 다른 회사 토큰으로 치환하기",
+     "버튼/폼은 A회사, 테이블·내비게이션은 B회사 컴포넌트 세트를 한 화면에 공존시키기",
+     "회사별 규칙을 근거 없이 '보기 좋은 조합'으로 섞기"
+   ],
+   "allowedException": "기준 체계의 토큰·컴포넌트로 표현할 수 없는 요구가 접근성/법령/플랫폼 강제 사항일 때만, 최소 범위로 예외를 두고 source URL과 함께 기록한다."
+ },
+ "decisionOrder": [
+   "1. 타깃 플랫폼이 애플 네이티브(iOS/iPadOS/macOS/watchOS/tvOS/visionOS)인가 → apple-hig",
+   "2. 타깃이 Android/Google Material 생태계이거나 Material 3 기반 크로스플랫폼 모바일인가 → material-3",
+   "3. Microsoft 365/Teams/Windows 제품에 붙거나 Fluent 생태계(React v9)로 개발하는가 → fluent-2",
+   "4. IBM 브랜드/클라우드 콘솔이거나 초고밀도 데이터 테이블·2x 그리드 규율이 핵심인가 → ibm-carbon",
+   "5. Jira/Confluence/Atlassian 제품군 또는 그와 나란히 쓰는 협업 도구인가 → atlassian",
+   "6. 위에 해당하지 않는 B2B 관리 콘솔·대시보드·CRUD 중심 React 웹 앱인가 → ant-design",
+   "7. 그래도 애매하면: 사용자가 이미 매일 쓰는 제품의 체계를 고른다(전환 학습 비용 최소화)."
+ ],
+ "systems": {
+   "apple-hig": {
+     "name": "Apple Human Interface Guidelines",
+     "company": "Apple",
+     "license": "Apple 독점 문서(재배포 금지). 인덱스·사실 규칙만 요약 저장",
+     "platforms": ["iOS", "iPadOS", "macOS", "tvOS", "visionOS", "watchOS"],
+     "strengths": ["플랫폼 네이티브 관례", "Dynamic Type·접근성 기능 통합", "시스템 컬러·컴포넌트와 완전한 일관성"],
+     "avoidFor": ["Android 앱", "웹 관리 콘솔을 Apple 외형으로 흉내 내기"],
+     "tokenStatus": "공개 수치 토큰 배포 없음. 규칙(터치 44pt, 대비 4.5:1, Dynamic Type 기본 크기)만 규칙 JSON에 수록",
+     "keyFacts": {"touchTarget": "44x44 pt (visionOS 60x60 pt)", "contrastAA": "17pt 이하 4.5:1, 18pt 3:1, Bold 3:1"}
+   },
+   "material-3": {
+     "name": "Material Design 3",
+     "company": "Google",
+     "license": "Apache-2.0 (material-components/material-web, material-color-utilities)",
+     "platforms": ["Android", "Web", "Flutter", "크로스플랫폼"],
+     "strengths": ["동적 색상(dynamic color) 역할 토큰 49개 라이트/다크", "타입 스케일 15종", "컴포넌트 문서 20종 공개"],
+     "avoidFor": ["Apple 네이티브 앱", "초고밀도 데스크톱 데이터 그리드"],
+     "tokenStatus": "v0.192 기준 팔레트 91색, 색상 역할 light/dark 49개, 타이포 15스타일, shape/motion/elevation/state 정규화",
+     "keyFacts": {"touchTarget": "48x48 dp", "breakpoints": "compact <600 / medium 600–839 / expanded 840–1199 / large 1200–1599 / extra-large ≥1600 dp"}
+   },
+   "fluent-2": {
+     "name": "Fluent 2",
+     "company": "Microsoft",
+     "license": "MIT (microsoft/fluentui)",
+     "platforms": ["Windows", "Web (React v9)", "iOS", "Android"],
+     "strengths": ["Microsoft 제품과 같은 토큰(@fluentui/tokens)", "라이트/다크 색상 토큰 각 164개", "간격 램프·모션·타이포 스타일 17종"],
+     "avoidFor": ["Material·Apple 플랫폼 네이티브 앱"],
+     "tokenStatus": "@fluentui/tokens 1.0.0-alpha.25: webLight/webDark 색상 164개씩, 간격 11단계, 라운드 11종, 모션 8+9종, 타이포 스타일 17종",
+     "keyFacts": {"touchTarget": "iOS·Web 44x44, Android 48x48 px", "breakpoints": "small 320–479 / medium 480–639 / large 640–1023 / x-large 1024–1365 / xx-large 1366–1919 / xxx-large ≥1920 px"}
+   },
+   "ibm-carbon": {
+     "name": "IBM Carbon",
+     "company": "IBM",
+     "license": "Apache-2.0 (carbon-design-system/carbon, carbon-mcp)",
+     "platforms": ["Web", "React", "Web Components"],
+     "strengths": ["2x 그리드(16열, 8px 미니 유닛, 32px 기본 거터)", "4개 테마(white/g10/g90/g100) 색상 토큰 234개씩", "공식 Carbon MCP 호스팅 서버 + Carbon Builder skill"],
+     "avoidFor": ["소비자용 모바일 앱", "Apple/Android 네이티브 UI"],
+     "tokenStatus": "@carbon/themes 11.88.0 DTCG JSON 해석 완료(4테마×234), @carbon/colors 11.64.0 팔레트, layout/motion DTCG, type 36스타일",
+     "keyFacts": {"touchTarget": "WCAG 2.5.8 최소 24x24, Carbon 기본 44x44 px 권장", "breakpoints": "sm 320(4열) / md 672(8열) / lg 1056(16열) / xlg 1312(16열) / max 1584(16열)"}
+   },
+   "atlassian": {
+     "name": "Atlassian Design System",
+     "company": "Atlassian",
+     "license": "Apache-2.0 (@atlaskit/tokens 20.18.0, @atlaskit/ads-mcp)",
+     "platforms": ["Web", "React (@atlaskit)"],
+     "strengths": ["llms.txt 계열 공식 AI 문서 8종", "색상 토큰 477개(라이트/다크 쌍)", "ADS MCP 원격·로컬 서버 공식 제공"],
+     "avoidFor": ["모바일 네이티브", "Apple/Windows 데스크톱 앱"],
+     "tokenStatus": "@atlaskit/tokens 20.18.0 raw artifacts 정규화: 색상 477쌍, shape 12, spacing 40, typography 23, motion 91 + llms-tokens 표 9종",
+     "keyFacts": {"contrast": "본문 4.5:1, 큰 텍스트 3:1", "breakpoints": "xxs 0 / xs 480 / sm 768 / md 1024 / lg 1440 / xl 1768 px (30/48/64/90/110.5rem)"}
+   },
+   "ant-design": {
+     "name": "Ant Design",
+     "company": "Ant Group",
+     "license": "MIT (ant-design/ant-design)",
+     "platforms": ["Web", "React"],
+     "strengths": ["B2B 관리 콘솔·데이터 테이블에 특화", "design.md·llms.txt·llms-full.txt 공식 제공", "24열 그리드, 4px 스페이싱 그리드"],
+     "avoidFor": ["소비자 모바일 앱", "Apple/Microsoft 네이티브 외형"],
+     "tokenStatus": "design.md(버전 alpha, v6 기본 라이트) 색상 26, 타이포 10, 라운드 7, 간격 7, 컴포넌트 20종 + motion 3구간 + 7 브레이크포인트",
+     "keyFacts": {"touchTarget": "기본 컨트롤 높이 32px, 커스텀 타깃은 WCAG 2.5.8 최소 24px", "breakpoints": "xs<576 / sm≥576 / md≥768 / lg≥992 / xl≥1200 / xxl≥1600 / xxxl≥1920 px"}
+   }
+ },
+ "purposes": [
+   {
+     "id": "ios-native-app",
+     "label": "iOS/iPadOS 네이티브 앱",
+     "aliases": ["아이폰 앱", "iOS 앱", "아이패드 앱", "swiftui", "uikit", "iphone app"],
+     "platforms": ["ios", "ipados"],
+     "primary": "apple-hig",
+     "fallback": null,
+     "rationale": "플랫폼 표준 컨트롤·Dynamic Type·접근성 설정을 그대로 쓰는 것이 사용자 기대와 심사 기준에 맞다.",
+     "mustFollow": ["터치 타깃 44x44 pt 이상", "Dynamic Type 지원", "라이트/다크/Increase Contrast 대비 확인", "WCAG AA 대비(17pt 이하 4.5:1)"],
+     "doNotMix": ["Material 3 버튼·FAB를 iOS 화면에 섞지 않는다", "Fluent 토큰을 iOS 컨트롤에 덧씌우지 않는다"]
+   },
+   {
+     "id": "macos-native-app",
+     "label": "macOS 네이티브 앱",
+     "aliases": ["맥 앱", "mac app", "macos"],
+     "platforms": ["macos"],
+     "primary": "apple-hig",
+     "fallback": null,
+     "rationale": "메뉴 바·윈도·툴바·키보드 관례 등 macOS 고유 패턴이 HIG에 정리되어 있다.",
+     "mustFollow": ["포인터·키보드 접근성", "시스템 컬러/머티리얼", "대비 4.5:1(본문)"],
+     "doNotMix": ["웹 디자인 시스템 컴포넌트를 데스크톱 크롬에 그대로 이식하지 않는다"]
+   },
+   {
+     "id": "android-native-app",
+     "label": "Android 네이티브 앱 / Material 3 앱",
+     "aliases": ["안드로이드 앱", "코틀린", "jetpack compose", "material you", "material3"],
+     "platforms": ["android"],
+     "primary": "material-3",
+     "fallback": null,
+     "rationale": "Android 사용자 관례와 시스템 다이내믹 컬러·타입 스케일을 그대로 활용한다.",
+     "mustFollow": ["터치 타깃 48x48 dp", "dynamic color 역할 토큰 사용", "윈도 사이즈 클래스별 레이아웃"],
+     "doNotMix": ["iOS HIG 컴포넌트를 Android에 이식하지 않는다"]
+   },
+   {
+     "id": "cross-platform-mobile-web",
+     "label": "크로스플랫폼 모바일(웹 포함) 제품",
+     "aliases": ["플러터", "flutter", "react native", "모바일 웹", "pwa", "compose multiplatform"],
+     "platforms": ["android", "web", "ios"],
+     "primary": "material-3",
+     "fallback": "fluent-2",
+     "rationale": "Material 3는 웹·Android·Flutter에 공식 컴포넌트/토큰 자료가 가장 넓고, 터치·적응형 규칙이 수치로 공개되어 있다.",
+     "mustFollow": ["48dp 터치 타깃", "윈도 사이즈 클래스 브레이크포인트(600/840/1200/1600)", "색상 역할 토큰 라이트/다크"],
+     "doNotMix": ["iOS 화면을 별도로 만들 때만 apple-hig를 그 표면에 한정해 예외로 둔다"]
+   },
+   {
+     "id": "microsoft-ecosystem-web",
+     "label": "Microsoft 365/Teams/Windows 웹·데스크톱 제품",
+     "aliases": ["팀즈", "teams", "outlook", "office add-in", "윈도우 앱", "windows app", "microsoft 365", "fluent"],
+     "platforms": ["windows", "web"],
+     "primary": "fluent-2",
+     "fallback": null,
+     "rationale": "Microsoft 제품 옆에 나란히 놓였을 때 가장 이질감이 적고 공식 @fluentui/react-components와 토큰을 바로 쓸 수 있다.",
+     "mustFollow": ["Fluent 토큰만 사용", "44x44(Android 48x48) 터치 타깃", "접근성 포커스 표시 유지"],
+     "doNotMix": ["Material 3 FAB/칩을 Fluent 화면에 섞지 않는다"]
+   },
+   {
+     "id": "ibm-enterprise-console",
+     "label": "IBM 브랜드/초고밀도 엔터프라이즈 콘솔",
+     "aliases": ["ibm", "carbon", "클라우드 콘솔", "데이터 그리드", "2x 그리드", "초고밀도"],
+     "platforms": ["web"],
+     "primary": "ibm-carbon",
+     "fallback": "ant-design",
+     "rationale": "2x 그리드, 4테마 색상 토큰, Carbon MCP로 컴포넌트·토큰·아이콘 조회까지 공식 경로가 갖춰져 있다.",
+     "mustFollow": ["16열·8px 미니 유닛·32px 기본 거터", "Carbon 포커스 링 유지", "터치 최소 24px, 기본 44px 권장"],
+     "doNotMix": ["Carbon 테이블에 Ant 색상 토큰을 덧입히지 않는다"]
+   },
+   {
+     "id": "team-collaboration-app",
+     "label": "Jira/Confluence 계열 협업 도구",
+     "aliases": ["atlassian", "jira", "confluence", "협업 도구", "애틀라시안"],
+     "platforms": ["web"],
+     "primary": "atlassian",
+     "fallback": "fluent-2",
+     "rationale": "@atlaskit 컴포넌트·토큰과 ADS MCP가 공식 제공되고, llms.txt가 AI 작업 흐름에 바로 맞춰져 있다.",
+     "mustFollow": ["llms-tokens에 나열된 토큰만 사용", "본문 4.5:1 / 큰 텍스트 3:1", "media.above/only/below 브레이크포인트 헬퍼"],
+     "doNotMix": ["Ant Design의 테이블·모달을 Jira풍 화면에 섞지 않는다"]
+   },
+   {
+     "id": "b2b-admin-console-react",
+     "label": "B2B 관리 콘솔·대시보드·CRUD 중심 React 웹 앱",
+     "aliases": ["어드민", "admin", "관리자 페이지", "백오피스", "대시보드", "crud", "antd", "ant design", "사내 시스템"],
+     "platforms": ["web"],
+     "primary": "ant-design",
+     "fallback": "ibm-carbon",
+     "rationale": "Ant Design v6는 폼·테이블·내비게이션 등 백오피스 패턴이 가장 촘촘하게 갖춰져 있고 설계 문서(design.md)가 공개되어 있다.",
+     "mustFollow": ["4px 스페이싱 그리드", "primary 버튼은 화면당 하나", "24열 그리드·거터 (16+8n)px", "흰 글자 on #1677FF 등 AA 미달 조합은 colorPrimary 조정"],
+     "doNotMix": ["Apple HIG·Material 외형을 관리 콘솔에 섞지 않는다"]
+   },
+   {
+     "id": "data-dense-dashboard",
+     "label": "데이터 밀도 높은 대시보드·리포트",
+     "aliases": ["리포트", "report", "charts", "차트", "테이블 많은", "모니터링"],
+     "platforms": ["web"],
+     "primary": "ant-design",
+     "fallback": "ibm-carbon",
+     "rationale": "Ant Design은 테이블·폼·필터 패턴이 풍부하고, IBM 브랜드이거나 2x 그리드 규율이 필요하면 Carbon으로 내린다.",
+     "mustFollow": ["숫자 정렬·고정 헤더·빈/로딩/오류 상태 명시", "차트 색은 프리셋(태그·차트 전용)에서", "AA 대비 확인"],
+     "doNotMix": ["한 대시보드에 Ant와 Carbon 위젯을 섞지 않는다"]
+   },
+   {
+     "id": "internal-tool-fast",
+     "label": "사내 도구·빠른 프로토타입(웹)",
+     "aliases": ["내부 툴", "사내 툴", "프로토타입", "mvp", "prototype"],
+     "platforms": ["web"],
+     "primary": "ant-design",
+     "fallback": "fluent-2",
+     "rationale": "컴포넌트 수와 문서가 많아 가장 빨리 조립할 수 있고, React 생태계와 궁합이 좋다.",
+     "mustFollow": ["토큰 밖 매직 넘버 금지", "접근성 기본기(포커스·키보드·레이블)"],
+     "doNotMix": ["프로토타입이라도 두 회사 컴포넌트를 한 화면에 섞지 않는다"]
+   }
+ ],
+ "ambiguityRules": [
+   {"when": "두 후보가 비슷하면", "choose": "사용자가 이미 매일 쓰는 제품의 체계", "reason": "학습 비용과 이질감 최소화"},
+   {"when": "브랜드 아이덴티티가 IBM/Atlassian/Microsoft/Google 중 하나에 속하면", "choose": "해당 회사 체계", "reason": "생태계 일관성"},
+   {"when": "네이티브 앱이면", "choose": "해당 OS 체계(apple-hig 또는 material-3)", "reason": "플랫폼 관례가 웹 디자인 시스템보다 우선"}
+ ]
+}

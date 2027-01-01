@@ -1,0 +1,351 @@
+{
+ "schema": "design-tokens/1",
+ "system": "ant-design",
+ "version": {
+  "distribution": "antd 6.7.5 (ant-design/ant-design@89c9b70)",
+  "design_md": "design.md front-matter version: alpha (Ant Design v6 default light theme)",
+  "site": "ant.design (retrieved 2027-01-01)"
+ },
+ "license": "MIT",
+ "sources": [
+  {
+   "path": "official/site/design.md",
+   "url": "https://ant.design/design.md",
+   "sha256": "ed8ca7e3692a1a05980b09af24669c9a97a23d7c4f3421cf33e3eaeed989f5a9",
+   "bytes": 21175
+  },
+  {
+   "path": "official/site/llms.txt",
+   "url": "https://ant.design/llms.txt",
+   "sha256": "f191d52cb576db508fd09bf149cd5f993c88d2fe981652fc70db761c9beb8162",
+   "bytes": 34802
+  },
+  {
+   "path": "official/site/llms-full.txt",
+   "url": "https://ant.design/llms-full.txt",
+   "sha256": "98c3adab9bf0c6fb9a052ab491488383fe109598f55329f84f6cc4aadda9cfe8",
+   "bytes": 2183190
+  },
+  {
+   "path": "official/ant-design/package.json",
+   "url": "https://raw.githubusercontent.com/ant-design/ant-design/89c9b70735735fc0190b54ce7f49731b9a3f2957/package.json",
+   "sha256": "6ca4ca519d24d47ca5d0697a145abc0b2a0152093ff511f473c68d9e6cf97a38",
+   "bytes": 12664
+  },
+  {
+   "path": "official/ant-design/components/theme/interface/seeds.ts",
+   "url": "https://raw.githubusercontent.com/ant-design/ant-design/89c9b70735735fc0190b54ce7f49731b9a3f2957/components/theme/interface/seeds.ts",
+   "sha256": "3db399d537e926c8fbc1748ff654e72a2d16a892128ee5ace2d726a3445b85d8",
+   "bytes": 10692
+  },
+  {
+   "path": "official/ant-design/components/theme/interface/alias.ts",
+   "url": "https://raw.githubusercontent.com/ant-design/ant-design/89c9b70735735fc0190b54ce7f49731b9a3f2957/components/theme/interface/alias.ts",
+   "sha256": "437f850a5665817580ad6def345d336750f090eed8034cd5bb4dc219117ac58c",
+   "bytes": 22201
+  }
+ ],
+ "color": {
+  "themes": {
+   "light": {
+    "primary": "#1677FF",
+    "success": "#52C41A",
+    "warning": "#FAAD14",
+    "error": "#FF4D4F",
+    "info": "#1677FF",
+    "blue": "#1677FF",
+    "blue-7": "#0958D9",
+    "purple": "#722ED1",
+    "cyan": "#13C2C2",
+    "green": "#52C41A",
+    "magenta": "#EB2F96",
+    "red": "#F5222D",
+    "orange": "#FA8C16",
+    "yellow": "#FADB14",
+    "volcano": "#FA541C",
+    "geekblue": "#2F54EB",
+    "gold": "#FAAD14",
+    "lime": "#A0D911",
+    "surface": "#FFFFFF",
+    "surface-container": "#FAFAFA",
+    "surface-layout": "#F5F5F5",
+    "on-surface": "#1F1F1F",
+    "on-surface-variant": "#595959",
+    "on-surface-disabled": "#BFBFBF",
+    "outline": "#D9D9D9",
+    "outline-variant": "#F0F0F0"
+   }
+  }
+ },
+ "typography": {
+  "scale": {
+   "display-lg": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+    "fontSize": "38px",
+    "fontWeight": "600",
+    "lineHeight": "46px"
+   },
+   "headline-lg": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+    "fontSize": "30px",
+    "fontWeight": "600",
+    "lineHeight": "38px"
+   },
+   "headline-md": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "600",
+    "lineHeight": "32px"
+   },
+   "headline-sm": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "600",
+    "lineHeight": "28px"
+   },
+   "title-lg": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "600",
+    "lineHeight": "24px"
+   },
+   "title-md": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "lineHeight": "22px"
+   },
+   "body-lg": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px"
+   },
+   "body-md": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "lineHeight": "22px"
+   },
+   "body-sm": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "20px"
+   },
+   "code": {
+    "fontFamily": "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace",
+    "fontSize": "13px",
+    "fontWeight": "400",
+    "lineHeight": "20px"
+   }
+  }
+ },
+ "shape": {
+  "none": "0px",
+  "sm": "2px",
+  "md": "4px",
+  "DEFAULT": "6px",
+  "lg": "8px",
+  "xl": "16px",
+  "full": "9999px"
+ },
+ "spacing": {
+  "unit": "4px",
+  "xs": "4px",
+  "sm": "8px",
+  "md": "16px",
+  "lg": "24px",
+  "xl": "32px",
+  "control-height": "32px"
+ },
+ "components": {
+  "button-primary": {
+   "backgroundColor": "{colors.primary}",
+   "textColor": "#FFFFFF",
+   "typography": "{typography.body-md}",
+   "rounded": "{rounded.DEFAULT}",
+   "height": "32px",
+   "padding": "0 15px"
+  },
+  "button-primary-hover": {
+   "backgroundColor": "#4096FF"
+  },
+  "button-primary-active": {
+   "backgroundColor": "#0958D9"
+  },
+  "button-default": {
+   "backgroundColor": "{colors.surface}",
+   "textColor": "{colors.on-surface}",
+   "typography": "{typography.body-md}",
+   "rounded": "{rounded.DEFAULT}",
+   "height": "32px",
+   "padding": "0 15px"
+  },
+  "button-default-hover": {
+   "textColor": "#4096FF"
+  },
+  "input-field": {
+   "backgroundColor": "{colors.surface}",
+   "textColor": "{colors.on-surface}",
+   "typography": "{typography.body-md}",
+   "rounded": "{rounded.DEFAULT}",
+   "height": "32px",
+   "padding": "4px 11px"
+  },
+  "input-field-focus": {
+   "backgroundColor": "{colors.surface}"
+  },
+  "select-field": {
+   "backgroundColor": "{colors.surface}",
+   "textColor": "{colors.on-surface}",
+   "typography": "{typography.body-md}",
+   "rounded": "{rounded.DEFAULT}",
+   "height": "32px",
+   "padding": "0 11px"
+  },
+  "card": {
+   "backgroundColor": "{colors.surface}",
+   "textColor": "{colors.on-surface}",
+   "rounded": "{rounded.lg}",
+   "padding": "24px"
+  },
+  "modal": {
+   "backgroundColor": "{colors.surface}",
+   "textColor": "{colors.on-surface}",
+   "rounded": "{rounded.lg}",
+   "padding": "20px 24px"
+  },
+  "menu-item-selected": {
+   "backgroundColor": "#E6F4FF",
+   "textColor": "{colors.primary}",
+   "typography": "{typography.body-md}"
+  },
+  "tabs-tab-active": {
+   "textColor": "{colors.primary}",
+   "typography": "{typography.body-md}"
+  },
+  "table-header": {
+   "backgroundColor": "{colors.surface-container}",
+   "textColor": "{colors.on-surface}",
+   "typography": "{typography.title-md}",
+   "padding": "16px"
+  },
+  "tag": {
+   "backgroundColor": "{colors.surface-container}",
+   "textColor": "{colors.on-surface}",
+   "typography": "{typography.body-sm}",
+   "rounded": "{rounded.md}",
+   "padding": "0 7px"
+  },
+  "tooltip": {
+   "backgroundColor": "rgba(0, 0, 0, 0.85)",
+   "textColor": "#FFFFFF",
+   "typography": "{typography.body-md}",
+   "rounded": "{rounded.md}",
+   "padding": "6px 8px"
+  },
+  "dropdown-item-hover": {
+   "backgroundColor": "{colors.surface-container}",
+   "textColor": "{colors.on-surface}"
+  },
+  "alert-success": {
+   "backgroundColor": "#F6FFED",
+   "textColor": "{colors.on-surface}",
+   "rounded": "{rounded.lg}",
+   "padding": "8px 12px"
+  },
+  "alert-warning": {
+   "backgroundColor": "#FFFBE6",
+   "textColor": "{colors.on-surface}",
+   "rounded": "{rounded.lg}",
+   "padding": "8px 12px"
+  },
+  "alert-error": {
+   "backgroundColor": "#FFF2F0",
+   "textColor": "{colors.on-surface}",
+   "rounded": "{rounded.lg}",
+   "padding": "8px 12px"
+  },
+  "alert-info": {
+   "backgroundColor": "#E6F4FF",
+   "textColor": "{colors.on-surface}",
+   "rounded": "{rounded.lg}",
+   "padding": "8px 12px"
+  },
+  "badge-status-error": {
+   "backgroundColor": "{colors.error}",
+   "rounded": "{rounded.full}",
+   "width": "6px",
+   "height": "6px"
+  },
+  "tag-blue": {
+   "backgroundColor": "#E6F4FF",
+   "textColor": "{colors.blue-7}",
+   "typography": "{typography.body-sm}",
+   "rounded": "{rounded.md}",
+   "padding": "0 7px"
+  }
+ },
+ "motion": {
+  "durations": {
+   "motionDurationFast": "0.1s",
+   "motionDurationMid": "0.2s",
+   "motionDurationSlow": "0.3s"
+  },
+  "note": "Easings: motionEaseInOut, motionEaseOut, motionEaseIn, motionEaseOutBack, motionEaseOutCirc, ... (design.md)",
+  "source": "https://ant.design/design.md"
+ },
+ "breakpoints": [
+  {
+   "name": "xs",
+   "minPx": 0,
+   "maxPx": 479
+  },
+  {
+   "name": "sm",
+   "minPx": 576,
+   "maxPx": 767
+  },
+  {
+   "name": "md",
+   "minPx": 768,
+   "maxPx": 991
+  },
+  {
+   "name": "lg",
+   "minPx": 992,
+   "maxPx": 1199
+  },
+  {
+   "name": "xl",
+   "minPx": 1200,
+   "maxPx": 1599
+  },
+  {
+   "name": "xxl",
+   "minPx": 1600,
+   "maxPx": 1919
+  },
+  {
+   "name": "xxxl",
+   "minPx": 1920,
+   "maxPx": null
+  }
+ ],
+ "grid": {
+  "columns": 24,
+  "gutterRecommendedPx": [
+   16,
+   24,
+   32,
+   40
+  ],
+  "gutterRule": "(16 + 8n) px",
+  "source": "https://ant.design/components/grid (llms-full.txt 'Grid Gutter'; screen map xs 480 … xxxl 1920)"
+ },
+ "touchTarget": {
+  "controlHeightPx": 32,
+  "note": "Ant Design default control height 32px (design.md spacing.control-height); WCAG 2.5.8 minimum 24px applies to custom targets."
+ }
+}

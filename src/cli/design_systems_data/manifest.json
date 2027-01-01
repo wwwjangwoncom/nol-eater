@@ -1,0 +1,144 @@
+{
+ "schema": "design-node-bundle/1",
+ "retrieved": "2027-01-01",
+ "description": "Normalized design-system data bundle for NOL-EATER design.* nodes. Derived from official public sources; per-system provenance is in each system manifest under the Design Systems archive (SHA-256 pinned in files below). Apple HIG contains only index metadata/short factual rules (proprietary prose excluded).",
+ "systems": {
+  "apple-hig": {
+   "name": "Apple Human Interface Guidelines (HIG)",
+   "company": "Apple",
+   "version": "상시 갱신(공식 버전 번호 없음), metadata.availableLanguages: en-US·zh-CN·ja-JP·ko-KR",
+   "license": "Apple 독점 문서 — 재배포 금지(인덱스 메타데이터·사실 규칙만 수록)",
+   "status": "restricted",
+   "official_sources": [
+    "https://developer.apple.com/design/human-interface-guidelines/",
+    "https://developer.apple.com/tutorials/data/design/human-interface-guidelines.json"
+   ]
+  },
+  "material-3": {
+   "name": "Google Material Design 3",
+   "company": "Google",
+   "version": "@material/web 2.5.0 (material-components/material-web@86a9ab8), 토큰 기준 v0.192, material-color-utilities 0.4.0",
+   "license": "Apache-2.0",
+   "status": "verified",
+   "official_sources": [
+    "https://m3.material.io/",
+    "https://m3.material.io/sitemap.xml",
+    "https://github.com/material-components/material-web",
+    "https://github.com/material-foundation/material-color-utilities"
+   ]
+  },
+  "fluent-2": {
+   "name": "Microsoft Fluent 2",
+   "company": "Microsoft",
+   "version": "@fluentui/tokens 1.0.0-alpha.25 (microsoft/fluentui@95441fe), 사이트 2027-01-01 조회",
+   "license": "MIT",
+   "status": "verified",
+   "official_sources": [
+    "https://fluent2.microsoft.design/",
+    "https://fluent2.microsoft.design/sitemap-index.xml",
+    "https://github.com/microsoft/fluentui/tree/master/packages/tokens"
+   ]
+  },
+  "ibm-carbon": {
+   "name": "IBM Carbon Design System",
+   "company": "IBM",
+   "version": "@carbon/themes 11.88.0 / @carbon/colors 11.64.0 / @carbon/type 11.73.0 / @carbon/layout 11.65.0 / @carbon/motion 11.59.0 (carbon@8d12690)",
+   "license": "Apache-2.0",
+   "status": "verified",
+   "official_sources": [
+    "https://carbondesignsystem.com/",
+    "https://carbondesignsystem.com/sitemap.xml",
+    "https://github.com/carbon-design-system/carbon",
+    "https://github.com/carbon-design-system/carbon-mcp",
+    "https://www.npmjs.com/package/@carbon/themes"
+   ]
+  },
+  "atlassian": {
+   "name": "Atlassian Design System (ADS)",
+   "company": "Atlassian",
+   "version": "@atlaskit/tokens 20.18.0 · @atlaskit/ads-mcp 3.0.11 (npm latest, 2027-01-01)",
+   "license": "Apache-2.0",
+   "status": "verified",
+   "official_sources": [
+    "https://atlassian.design/",
+    "https://atlassian.design/llms.txt",
+    "https://atlassian.design/llms-full.txt",
+    "https://www.npmjs.com/package/@atlaskit/tokens",
+    "https://github.com/atlassian/atlassian-mcp-server"
+   ]
+  },
+  "ant-design": {
+   "name": "Ant Design",
+   "company": "Ant Group",
+   "version": "antd 6.7.5 (ant-design/ant-design@89c9b70), design.md version: alpha (Ant Design v6 기본 라이트 테마)",
+   "license": "MIT",
+   "status": "verified",
+   "official_sources": [
+    "https://ant.design/",
+    "https://ant.design/design.md",
+    "https://ant.design/llms.txt",
+    "https://ant.design/llms-full.txt",
+    "https://ant.design/llms-semantic.md",
+    "https://github.com/ant-design/ant-design"
+   ]
+  }
+ },
+ "files": {
+  "common-rules.json": {
+   "bytes": 14503,
+   "sha256": "3a4d55d7a3b0e33a0a76f793715c3781fea14c94e19c02f08ec58a05001a6601"
+  },
+  "components/ant-design.components.json": {
+   "bytes": 12191,
+   "sha256": "a372ce988fe4dbb0be7755469b7442e02ca694797cbf60ecb9951bd3d4b3adeb"
+  },
+  "components/apple-hig.components.json": {
+   "bytes": 32496,
+   "sha256": "4b5039188d93de67aafc4efdecb9e880ea0c0db7fd1311007f9c9c0cc3ea6977"
+  },
+  "components/atlassian.components.json": {
+   "bytes": 18495,
+   "sha256": "9b92f5d6a3fa253a5facad792fc8803b9353dcacef2ddf24bedb8d2a416ca713"
+  },
+  "components/fluent-2.components.json": {
+   "bytes": 15123,
+   "sha256": "1815dda31cea99ac7044a630bbae41649d15600ea6d8e1026a022b6c6ee46be4"
+  },
+  "components/ibm-carbon.components.json": {
+   "bytes": 15336,
+   "sha256": "7b2613f27d27e8e21da40b175082206591cc42fc0bf251f2df9e1e5ecf186e3f"
+  },
+  "components/material-3.components.json": {
+   "bytes": 11069,
+   "sha256": "0999ee576ee5ca7402f29e6d25d30f4b93f0fa8cdbdcb9ddd4ade8934e82d6ac"
+  },
+  "rules/apple-hig.rules.json": {
+   "bytes": 3927,
+   "sha256": "72f1c87d2db0ba7420e4c7171968e436d7bf169cae331b2de87592a81801c40e"
+  },
+  "tokens/ant-design.tokens.json": {
+   "bytes": 9575,
+   "sha256": "7042b6bb00019e093673fc12b991d97ec833373d43926dbf991d634105e354d0"
+  },
+  "tokens/atlassian.tokens.json": {
+   "bytes": 161220,
+   "sha256": "0415d544b007416e3238b075820cbd82d9f6cf161333d153489086e3948f8951"
+  },
+  "tokens/fluent-2.tokens.json": {
+   "bytes": 46977,
+   "sha256": "4ec28f80067ab56f17d28563018945a14b11adce5aeec8c3fa6605ecfb684837"
+  },
+  "tokens/ibm-carbon.tokens.json": {
+   "bytes": 75813,
+   "sha256": "3675c871ea0bc4d69b8ad7e91862021a271a44a585cf591d1ae6df5235c98791"
+  },
+  "tokens/material-3.tokens.json": {
+   "bytes": 18830,
+   "sha256": "bca008d283791edf7d01a396d6c874aed9e1e6640dd50ed7829a5afecf040f76"
+  },
+  "topic-index.json": {
+   "bytes": 325176,
+   "sha256": "2359ca975b1daaf4d0e1613c1a3f89d2cfeeec4daff08a63e45f58ef6abbfec3"
+  }
+ }
+}

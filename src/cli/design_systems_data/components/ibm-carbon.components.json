@@ -1,0 +1,724 @@
+{
+ "schema": "design-components/1",
+ "system": "ibm-carbon",
+ "retrieved": "2027-01-01",
+ "core_components": [
+  {
+   "id": "ai-label",
+   "name": "Ai Label",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/ai-label/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "accordion",
+   "name": "Accordion",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/accordion/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "breadcrumb",
+   "name": "Breadcrumb",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/breadcrumb/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "button",
+   "name": "Button",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/button/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "checkbox",
+   "name": "Checkbox",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/checkbox/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "code-snippet",
+   "name": "Code Snippet",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/code-snippet/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "contained-list",
+   "name": "Contained List",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/contained-list/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "content-switcher",
+   "name": "Content Switcher",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/content-switcher/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "data-table",
+   "name": "Data Table",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "date-picker",
+   "name": "Date Picker",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/date-picker/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "dropdown",
+   "name": "Dropdown",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/dropdown/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "file-uploader",
+   "name": "File Uploader",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/file-uploader/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "form",
+   "name": "Form",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/form/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "inline-loading",
+   "name": "Inline Loading",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/inline-loading/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "link",
+   "name": "Link",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/link/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "list",
+   "name": "List",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/list/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "loading",
+   "name": "Loading",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/loading/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "menu",
+   "name": "Menu",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/menu/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "menu-buttons",
+   "name": "Menu Buttons",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/menu-buttons/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "modal",
+   "name": "Modal",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/modal/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "notification",
+   "name": "Notification",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/notification/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "number-input",
+   "name": "Number Input",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/number-input/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "overview",
+   "name": "Overview",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/overview/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "pagination",
+   "name": "Pagination",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/pagination/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "popover",
+   "name": "Popover",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/popover/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "progress-bar",
+   "name": "Progress Bar",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/progress-bar/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "progress-indicator",
+   "name": "Progress Indicator",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/progress-indicator/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "radio-button",
+   "name": "Radio Button",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/radio-button/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "search",
+   "name": "Search",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/search/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "select",
+   "name": "Select",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/select/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "slider",
+   "name": "Slider",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/slider/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "structured-list",
+   "name": "Structured List",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/structured-list/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "tabs",
+   "name": "Tabs",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/tabs/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "tag",
+   "name": "Tag",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/tag/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "text-input",
+   "name": "Text Input",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/text-input/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "tile",
+   "name": "Tile",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/tile/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "toggle",
+   "name": "Toggle",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/toggle/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "toggletip",
+   "name": "Toggletip",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/toggletip/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "tooltip",
+   "name": "Tooltip",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/tooltip/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "tree-view",
+   "name": "Tree View",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/tree-view/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "ui-shell-header",
+   "name": "Ui Shell Header",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/ui-shell-header/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "ui-shell-left-panel",
+   "name": "Ui Shell Left Panel",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/ui-shell-left-panel/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  },
+  {
+   "id": "ui-shell-right-panel",
+   "name": "Ui Shell Right Panel",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/ui-shell-right-panel/guidelines",
+   "package": "@carbon/react",
+   "pages": [
+    "guidelines",
+    "specifications",
+    "code",
+    "accessibility"
+   ]
+  }
+ ],
+ "carbonMcp": {
+  "hosted_url": "https://mcp.carbondesignsystem.com/mcp",
+  "auth": "IBMid (OAuth) or token+session id",
+  "repo": "https://github.com/carbon-design-system/carbon-mcp",
+  "skill": "Carbon Builder skill (Apache-2.0)",
+  "local_docs": [
+   "official/carbon-mcp/README.md",
+   "official/carbon-mcp/public/llms.txt",
+   "official/carbon-mcp/public/skills/carbon-builder/SKILL.md"
+  ]
+ },
+ "antiPatterns": [
+  {
+   "rule": "Carbon 포커스 링을 제거하지 않는다(:focus 스타일 덮어쓰기 금지).",
+   "source": "carbon-mcp accessibility-rules.md (Focus visibility, WCAG 2.4.7)"
+  },
+  {
+   "rule": "Modal에 role=\"dialog\"를 수동으로 덧붙이거나 내부 요소 tabIndex를 덮어쓰지 않는다.",
+   "source": "carbon-mcp accessibility-rules.md"
+  },
+  {
+   "rule": "인터랙티브 타깃은 최소 24x24 CSS px, 가능하면 Carbon 기본 44x44px 크기를 쓴다.",
+   "source": "carbon-mcp accessibility-rules.md (WCAG 2.5.8)"
+  },
+  {
+   "rule": "커스텀 그리드는 기본 32px 거터(16열) 규칙을 따르고, 좁은 간격에는 narrow(16px)·condensed(0) 변형을 명시한다.",
+   "source": "carbon-mcp grid-system.md"
+  }
+ ]
+}

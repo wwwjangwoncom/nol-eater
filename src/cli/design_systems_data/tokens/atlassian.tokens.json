@@ -1,0 +1,5364 @@
+{
+ "schema": "design-tokens/1",
+ "system": "atlassian",
+ "version": {
+  "distribution": "@atlaskit/tokens 20.18.0 (npm official package)",
+  "site": "atlassian.design (retrieved 2027-01-01)",
+  "note": "atlassian-light/dark/shape/spacing/typography/motion raw artifacts + llms-tokens documentation tables"
+ },
+ "license": "Apache-2.0",
+ "sources": [
+  {
+   "path": "official/atlaskit-tokens-20.18.0/dist/esm/artifacts/tokens-raw/atlassian-light.js",
+   "url": "https://unpkg.com/@atlaskit/tokens@20.18.0/dist/esm/artifacts/tokens-raw/atlassian-light.js",
+   "sha256": "168be71b1d3529746c773bf34e902283003ff5fab59b39da681ca79c0850fe83",
+   "bytes": 344314
+  },
+  {
+   "path": "official/atlaskit-tokens-20.18.0/dist/esm/artifacts/tokens-raw/atlassian-dark.js",
+   "url": "https://unpkg.com/@atlaskit/tokens@20.18.0/dist/esm/artifacts/tokens-raw/atlassian-dark.js",
+   "sha256": "db147fddb62dc12208d6f27bb09abd140c3bf600e337b1b369929284c88fb2ea",
+   "bytes": 344859
+  },
+  {
+   "path": "official/atlaskit-tokens-20.18.0/dist/esm/artifacts/tokens-raw/atlassian-shape.js",
+   "url": "https://unpkg.com/@atlaskit/tokens@20.18.0/dist/esm/artifacts/tokens-raw/atlassian-shape.js",
+   "sha256": "f7d553094c2fe0edd1ff0964c82392cee3cbc67f078654e924bc61cbb21b2ddb",
+   "bytes": 9622
+  },
+  {
+   "path": "official/atlaskit-tokens-20.18.0/dist/esm/artifacts/tokens-raw/atlassian-spacing.js",
+   "url": "https://unpkg.com/@atlaskit/tokens@20.18.0/dist/esm/artifacts/tokens-raw/atlassian-spacing.js",
+   "sha256": "c8cecd24618662226dd1bca5535e33955e8182f8dea9180a69049949c82d0a17",
+   "bytes": 30128
+  },
+  {
+   "path": "official/atlaskit-tokens-20.18.0/dist/esm/artifacts/tokens-raw/atlassian-typography.js",
+   "url": "https://unpkg.com/@atlaskit/tokens@20.18.0/dist/esm/artifacts/tokens-raw/atlassian-typography.js",
+   "sha256": "cd0e8a6809960ad0e66d630bc83fd1459710664c49c5d7bad9a1da927b5b3801",
+   "bytes": 21193
+  },
+  {
+   "path": "official/atlaskit-tokens-20.18.0/dist/esm/artifacts/tokens-raw/atlassian-motion.js",
+   "url": "https://unpkg.com/@atlaskit/tokens@20.18.0/dist/esm/artifacts/tokens-raw/atlassian-motion.js",
+   "sha256": "d09a2d2ef08b864697e29aeccd7098add8dc6a24a5ef4ea4280069dcc6955acb",
+   "bytes": 81325
+  },
+  {
+   "path": "official/site/llms-tokens.txt",
+   "url": "https://atlassian.design/llms-tokens.txt",
+   "sha256": "9e5414538dedd50ca6413e98f4dab08f42003a4feebe7d8c47dcc6a3a07887d2",
+   "bytes": 16707
+  }
+ ],
+ "color": {
+  "themes": {
+   "light": {
+    "color.background.accent.blue.bolder": "#1868DB",
+    "color.background.accent.blue.bolder.hovered": "#1558BC",
+    "color.background.accent.blue.bolder.pressed": "#144794",
+    "color.background.accent.blue.subtle": "#669DF1",
+    "color.background.accent.blue.subtle.hovered": "#8FB8F6",
+    "color.background.accent.blue.subtle.pressed": "#ADCBFB",
+    "color.background.accent.blue.subtler": "#CFE1FD",
+    "color.background.accent.blue.subtler.hovered": "#ADCBFB",
+    "color.background.accent.blue.subtler.pressed": "#8FB8F6",
+    "color.background.accent.blue.subtlest": "#E9F2FE",
+    "color.background.accent.blue.subtlest.hovered": "#CFE1FD",
+    "color.background.accent.blue.subtlest.pressed": "#ADCBFB",
+    "color.background.accent.gray.bolder": "#6B6E76",
+    "color.background.accent.gray.bolder.hovered": "#505258",
+    "color.background.accent.gray.bolder.pressed": "#3B3D42",
+    "color.background.accent.gray.subtle": "#8C8F97",
+    "color.background.accent.gray.subtle.hovered": "#B7B9BE",
+    "color.background.accent.gray.subtle.pressed": "#DDDEE1",
+    "color.background.accent.gray.subtler": "#DDDEE1",
+    "color.background.accent.gray.subtler.hovered": "#B7B9BE",
+    "color.background.accent.gray.subtler.pressed": "#8C8F97",
+    "color.background.accent.gray.subtlest": "#F0F1F2",
+    "color.background.accent.gray.subtlest.hovered": "#DDDEE1",
+    "color.background.accent.gray.subtlest.pressed": "#B7B9BE",
+    "color.background.accent.green.bolder": "#1F845A",
+    "color.background.accent.green.bolder.hovered": "#216E4E",
+    "color.background.accent.green.bolder.pressed": "#19573D",
+    "color.background.accent.green.subtle": "#4BCE97",
+    "color.background.accent.green.subtle.hovered": "#7EE2B8",
+    "color.background.accent.green.subtle.pressed": "#97EDC9",
+    "color.background.accent.green.subtler": "#BAF3DB",
+    "color.background.accent.green.subtler.hovered": "#97EDC9",
+    "color.background.accent.green.subtler.pressed": "#7EE2B8",
+    "color.background.accent.green.subtlest": "#DCFFF1",
+    "color.background.accent.green.subtlest.hovered": "#BAF3DB",
+    "color.background.accent.green.subtlest.pressed": "#97EDC9",
+    "color.background.accent.lime.bolder": "#5B7F24",
+    "color.background.accent.lime.bolder.hovered": "#4C6B1F",
+    "color.background.accent.lime.bolder.pressed": "#3F5224",
+    "color.background.accent.lime.subtle": "#94C748",
+    "color.background.accent.lime.subtle.hovered": "#B3DF72",
+    "color.background.accent.lime.subtle.pressed": "#BDE97C",
+    "color.background.accent.lime.subtler": "#D3F1A7",
+    "color.background.accent.lime.subtler.hovered": "#BDE97C",
+    "color.background.accent.lime.subtler.pressed": "#B3DF72",
+    "color.background.accent.lime.subtlest": "#EFFFD6",
+    "color.background.accent.lime.subtlest.hovered": "#D3F1A7",
+    "color.background.accent.lime.subtlest.pressed": "#BDE97C",
+    "color.background.accent.magenta.bolder": "#AE4787",
+    "color.background.accent.magenta.bolder.hovered": "#943D73",
+    "color.background.accent.magenta.bolder.pressed": "#77325B",
+    "color.background.accent.magenta.subtle": "#E774BB",
+    "color.background.accent.magenta.subtle.hovered": "#F797D2",
+    "color.background.accent.magenta.subtle.pressed": "#FCB6E1",
+    "color.background.accent.magenta.subtler": "#FDD0EC",
+    "color.background.accent.magenta.subtler.hovered": "#FCB6E1",
+    "color.background.accent.magenta.subtler.pressed": "#F797D2",
+    "color.background.accent.magenta.subtlest": "#FFECF8",
+    "color.background.accent.magenta.subtlest.hovered": "#FDD0EC",
+    "color.background.accent.magenta.subtlest.pressed": "#FCB6E1",
+    "color.background.accent.orange.bolder": "#BD5B00",
+    "color.background.accent.orange.bolder.hovered": "#9E4C00",
+    "color.background.accent.orange.bolder.pressed": "#7A3B00",
+    "color.background.accent.orange.subtle": "#FCA700",
+    "color.background.accent.orange.subtle.hovered": "#FBC828",
+    "color.background.accent.orange.subtle.pressed": "#FBD779",
+    "color.background.accent.orange.subtler": "#FCE4A6",
+    "color.background.accent.orange.subtler.hovered": "#FBD779",
+    "color.background.accent.orange.subtler.pressed": "#FBC828",
+    "color.background.accent.orange.subtlest": "#FFF5DB",
+    "color.background.accent.orange.subtlest.hovered": "#FCE4A6",
+    "color.background.accent.orange.subtlest.pressed": "#FBD779",
+    "color.background.accent.purple.bolder": "#964AC0",
+    "color.background.accent.purple.bolder.hovered": "#803FA5",
+    "color.background.accent.purple.bolder.pressed": "#673286",
+    "color.background.accent.purple.subtle": "#C97CF4",
+    "color.background.accent.purple.subtle.hovered": "#D8A0F7",
+    "color.background.accent.purple.subtle.pressed": "#E3BDFA",
+    "color.background.accent.purple.subtler": "#EED7FC",
+    "color.background.accent.purple.subtler.hovered": "#E3BDFA",
+    "color.background.accent.purple.subtler.pressed": "#D8A0F7",
+    "color.background.accent.purple.subtlest": "#F8EEFE",
+    "color.background.accent.purple.subtlest.hovered": "#EED7FC",
+    "color.background.accent.purple.subtlest.pressed": "#E3BDFA",
+    "color.background.accent.red.bolder": "#C9372C",
+    "color.background.accent.red.bolder.hovered": "#AE2E24",
+    "color.background.accent.red.bolder.pressed": "#872821",
+    "color.background.accent.red.subtle": "#F87168",
+    "color.background.accent.red.subtle.hovered": "#FD9891",
+    "color.background.accent.red.subtle.pressed": "#FFB8B2",
+    "color.background.accent.red.subtler": "#FFD5D2",
+    "color.background.accent.red.subtler.hovered": "#FFB8B2",
+    "color.background.accent.red.subtler.pressed": "#FD9891",
+    "color.background.accent.red.subtlest": "#FFECEB",
+    "color.background.accent.red.subtlest.hovered": "#FFD5D2",
+    "color.background.accent.red.subtlest.pressed": "#FFB8B2",
+    "color.background.accent.teal.bolder": "#227D9B",
+    "color.background.accent.teal.bolder.hovered": "#206A83",
+    "color.background.accent.teal.bolder.pressed": "#1A5265",
+    "color.background.accent.teal.subtle": "#6CC3E0",
+    "color.background.accent.teal.subtle.hovered": "#9DD9EE",
+    "color.background.accent.teal.subtle.pressed": "#B1E4F7",
+    "color.background.accent.teal.subtler": "#C6EDFB",
+    "color.background.accent.teal.subtler.hovered": "#B1E4F7",
+    "color.background.accent.teal.subtler.pressed": "#9DD9EE",
+    "color.background.accent.teal.subtlest": "#E7F9FF",
+    "color.background.accent.teal.subtlest.hovered": "#C6EDFB",
+    "color.background.accent.teal.subtlest.pressed": "#B1E4F7",
+    "color.background.accent.yellow.bolder": "#946F00",
+    "color.background.accent.yellow.bolder.hovered": "#7F5F01",
+    "color.background.accent.yellow.bolder.pressed": "#614A05",
+    "color.background.accent.yellow.subtle": "#EED12B",
+    "color.background.accent.yellow.subtle.hovered": "#DDB30E",
+    "color.background.accent.yellow.subtle.pressed": "#EFDD4E",
+    "color.background.accent.yellow.subtler": "#F5E989",
+    "color.background.accent.yellow.subtler.hovered": "#EFDD4E",
+    "color.background.accent.yellow.subtler.pressed": "#EED12B",
+    "color.background.accent.yellow.subtlest": "#FEF7C8",
+    "color.background.accent.yellow.subtlest.hovered": "#F5E989",
+    "color.background.accent.yellow.subtlest.pressed": "#EFDD4E",
+    "color.background.brand.bold": "#1868DB",
+    "color.background.brand.bold.hovered": "#1558BC",
+    "color.background.brand.bold.pressed": "#144794",
+    "color.background.brand.boldest": "#1C2B42",
+    "color.background.brand.boldest.hovered": "#123263",
+    "color.background.brand.boldest.pressed": "#144794",
+    "color.background.brand.subtlest": "#E9F2FE",
+    "color.background.brand.subtlest.hovered": "#CFE1FD",
+    "color.background.brand.subtlest.pressed": "#ADCBFB",
+    "color.background.code.added.highlight": "#DCFFF1",
+    "color.background.code.added.line": "#BAF3DB66",
+    "color.background.code.default": "#FFFFFF",
+    "color.background.code.gutter": "#F0F1F2",
+    "color.background.code.highlight": "#F0F1F2",
+    "color.background.code.removed.highlight": "#FFECEB",
+    "color.background.code.removed.line": "#FFD5D266",
+    "color.background.danger": "#FFECEB",
+    "color.background.danger.bold": "#C9372C",
+    "color.background.danger.bold.hovered": "#AE2E24",
+    "color.background.danger.bold.pressed": "#872821",
+    "color.background.danger.hovered": "#FFD5D2",
+    "color.background.danger.pressed": "#FFB8B2",
+    "color.background.danger.subtle": "#FD9891",
+    "color.background.danger.subtler": "#FFD5D2",
+    "color.background.danger.subtler.hovered": "#FFB8B2",
+    "color.background.danger.subtler.pressed": "#FD9891",
+    "color.background.disabled": "#0515240F",
+    "color.background.discovery": "#F8EEFE",
+    "color.background.discovery.bold": "#964AC0",
+    "color.background.discovery.bold.hovered": "#803FA5",
+    "color.background.discovery.bold.pressed": "#673286",
+    "color.background.discovery.hovered": "#EED7FC",
+    "color.background.discovery.pressed": "#E3BDFA",
+    "color.background.discovery.subtle": "#D8A0F7",
+    "color.background.discovery.subtler": "#EED7FC",
+    "color.background.discovery.subtler.hovered": "#E3BDFA",
+    "color.background.discovery.subtler.pressed": "#D8A0F7",
+    "color.background.draghandle": "#1868DB",
+    "color.background.draghandle.hovered": "#1558BC",
+    "color.background.draghandle.pressed": "#123263",
+    "color.background.droptarget": "#E9F2FE",
+    "color.background.droptarget.hovered": "#CFE1FD",
+    "color.background.information": "#E9F2FE",
+    "color.background.information.bold": "#1868DB",
+    "color.background.information.bold.hovered": "#1558BC",
+    "color.background.information.bold.pressed": "#144794",
+    "color.background.information.hovered": "#CFE1FD",
+    "color.background.information.pressed": "#ADCBFB",
+    "color.background.information.subtle": "#8FB8F6",
+    "color.background.information.subtler": "#CFE1FD",
+    "color.background.information.subtler.hovered": "#ADCBFB",
+    "color.background.information.subtler.pressed": "#8FB8F6",
+    "color.background.input": "#FFFFFF",
+    "color.background.input.hovered": "#F8F8F8",
+    "color.background.input.pressed": "#FFFFFF",
+    "color.background.inverse.subtle": "#00000029",
+    "color.background.inverse.subtle.hovered": "#0000003D",
+    "color.background.inverse.subtle.pressed": "#00000052",
+    "color.background.neutral": "#0515240F",
+    "color.background.neutral.bold": "#292A2E",
+    "color.background.neutral.bold.hovered": "#3B3D42",
+    "color.background.neutral.bold.pressed": "#505258",
+    "color.background.neutral.hovered": "#0B120E24",
+    "color.background.neutral.pressed": "#080F214A",
+    "color.background.neutral.subtle": "#00000000",
+    "color.background.neutral.subtle.hovered": "#0515240F",
+    "color.background.neutral.subtle.pressed": "#0B120E24",
+    "color.background.selected": "#E9F2FE",
+    "color.background.selected.bold": "#1868DB",
+    "color.background.selected.bold.hovered": "#1558BC",
+    "color.background.selected.bold.pressed": "#123263",
+    "color.background.selected.hovered": "#CFE1FD",
+    "color.background.selected.pressed": "#8FB8F6",
+    "color.background.success": "#EFFFD6",
+    "color.background.success.bold": "#5B7F24",
+    "color.background.success.bold.hovered": "#4C6B1F",
+    "color.background.success.bold.pressed": "#3F5224",
+    "color.background.success.hovered": "#D3F1A7",
+    "color.background.success.pressed": "#BDE97C",
+    "color.background.success.subtle": "#B3DF72",
+    "color.background.success.subtler": "#D3F1A7",
+    "color.background.success.subtler.hovered": "#BDE97C",
+    "color.background.success.subtler.pressed": "#B3DF72",
+    "color.background.warning": "#FFF5DB",
+    "color.background.warning.bold": "#FBC828",
+    "color.background.warning.bold.hovered": "#FCA700",
+    "color.background.warning.bold.pressed": "#F68909",
+    "color.background.warning.hovered": "#FCE4A6",
+    "color.background.warning.pressed": "#FBD779",
+    "color.background.warning.subtle": "#FBD779",
+    "color.background.warning.subtler": "#FCE4A6",
+    "color.background.warning.subtler.hovered": "#FBD779",
+    "color.background.warning.subtler.pressed": "#FBC828",
+    "color.blanket": "#050C1F75",
+    "color.blanket.danger": "#EF5C4814",
+    "color.blanket.selected": "#388BFF14",
+    "color.border": "#0B120E24",
+    "color.border.accent.blue": "#357DE8",
+    "color.border.accent.blue.subtle": "#8FB8F6",
+    "color.border.accent.gray": "#7D818A",
+    "color.border.accent.gray.subtle": "#B7B9BE",
+    "color.border.accent.green": "#22A06B",
+    "color.border.accent.green.subtle": "#7EE2B8",
+    "color.border.accent.lime": "#6A9A23",
+    "color.border.accent.lime.subtle": "#B3DF72",
+    "color.border.accent.magenta": "#CD519D",
+    "color.border.accent.magenta.subtle": "#F797D2",
+    "color.border.accent.orange": "#E06C00",
+    "color.border.accent.orange.subtle": "#FBC828",
+    "color.border.accent.purple": "#AF59E1",
+    "color.border.accent.purple.subtle": "#D8A0F7",
+    "color.border.accent.red": "#E2483D",
+    "color.border.accent.red.subtle": "#FD9891",
+    "color.border.accent.teal": "#2898BD",
+    "color.border.accent.teal.subtle": "#9DD9EE",
+    "color.border.accent.yellow": "#B38600",
+    "color.border.accent.yellow.subtle": "#EED12B",
+    "color.border.bold": "#7D818A",
+    "color.border.brand": "#1868DB",
+    "color.border.code": "#0B120E24",
+    "color.border.danger": "#E2483D",
+    "color.border.danger.subtle": "#FD9891",
+    "color.border.disabled": "#0515240F",
+    "color.border.discovery": "#AF59E1",
+    "color.border.discovery.subtle": "#D8A0F7",
+    "color.border.dropindicator": "#1868DB",
+    "color.border.dropindicator.warning": "#E06C00",
+    "color.border.focused": "#4688EC",
+    "color.border.focused.bold": "#292A2E",
+    "color.border.focused.inverse": "#FFFFFF",
+    "color.border.information": "#357DE8",
+    "color.border.information.subtle": "#8FB8F6",
+    "color.border.input": "#8C8F97",
+    "color.border.input.search": "#0B120E24",
+    "color.border.inverse": "#FFFFFF",
+    "color.border.selected": "#1868DB",
+    "color.border.selected.bold": "#1868DB",
+    "color.border.success": "#6A9A23",
+    "color.border.success.subtle": "#B3DF72",
+    "color.border.warning": "#E06C00",
+    "color.border.warning.subtle": "#FBC828",
+    "color.chart.blue.bold": "#4688EC",
+    "color.chart.blue.bold.hovered": "#357DE8",
+    "color.chart.blue.bolder": "#357DE8",
+    "color.chart.blue.bolder.hovered": "#1868DB",
+    "color.chart.blue.boldest": "#1558BC",
+    "color.chart.blue.boldest.hovered": "#123263",
+    "color.chart.brand": "#357DE8",
+    "color.chart.brand.hovered": "#1868DB",
+    "color.chart.categorical.1": "#357DE8",
+    "color.chart.categorical.1.hovered": "#1868DB",
+    "color.chart.categorical.2": "#82B536",
+    "color.chart.categorical.2.hovered": "#6A9A23",
+    "color.chart.categorical.3": "#BF63F3",
+    "color.chart.categorical.3.hovered": "#AF59E1",
+    "color.chart.categorical.4": "#F68909",
+    "color.chart.categorical.4.hovered": "#E06C00",
+    "color.chart.categorical.5": "#1558BC",
+    "color.chart.categorical.5.hovered": "#123263",
+    "color.chart.categorical.6": "#964AC0",
+    "color.chart.categorical.6.hovered": "#803FA5",
+    "color.chart.categorical.7": "#42B2D7",
+    "color.chart.categorical.7.hovered": "#2898BD",
+    "color.chart.categorical.8": "#BD5B00",
+    "color.chart.categorical.8.hovered": "#7A3B00",
+    "color.chart.danger": "#E2483D",
+    "color.chart.danger.bold": "#872821",
+    "color.chart.danger.bold.hovered": "#5D1F1A",
+    "color.chart.danger.hovered": "#C9372C",
+    "color.chart.discovery": "#BF63F3",
+    "color.chart.discovery.bold": "#803FA5",
+    "color.chart.discovery.bold.hovered": "#964AC0",
+    "color.chart.discovery.hovered": "#AF59E1",
+    "color.chart.gray.bold": "#8C8F97",
+    "color.chart.gray.bold.hovered": "#7D818A",
+    "color.chart.gray.bolder": "#7D818A",
+    "color.chart.gray.bolder.hovered": "#6B6E76",
+    "color.chart.gray.boldest": "#505258",
+    "color.chart.gray.boldest.hovered": "#3B3D42",
+    "color.chart.green.bold": "#22A06B",
+    "color.chart.green.bold.hovered": "#1F845A",
+    "color.chart.green.bolder": "#1F845A",
+    "color.chart.green.bolder.hovered": "#216E4E",
+    "color.chart.green.boldest": "#216E4E",
+    "color.chart.green.boldest.hovered": "#164B35",
+    "color.chart.information": "#357DE8",
+    "color.chart.information.bold": "#1558BC",
+    "color.chart.information.bold.hovered": "#123263",
+    "color.chart.information.hovered": "#1868DB",
+    "color.chart.lime.bold": "#6A9A23",
+    "color.chart.lime.bold.hovered": "#5B7F24",
+    "color.chart.lime.bolder": "#5B7F24",
+    "color.chart.lime.bolder.hovered": "#4C6B1F",
+    "color.chart.lime.boldest": "#4C6B1F",
+    "color.chart.lime.boldest.hovered": "#37471F",
+    "color.chart.magenta.bold": "#DA62AC",
+    "color.chart.magenta.bold.hovered": "#CD519D",
+    "color.chart.magenta.bolder": "#CD519D",
+    "color.chart.magenta.bolder.hovered": "#AE4787",
+    "color.chart.magenta.boldest": "#943D73",
+    "color.chart.magenta.boldest.hovered": "#50253F",
+    "color.chart.neutral": "#8C8F97",
+    "color.chart.neutral.hovered": "#7D818A",
+    "color.chart.orange.bold": "#E06C00",
+    "color.chart.orange.bold.hovered": "#BD5B00",
+    "color.chart.orange.bolder": "#BD5B00",
+    "color.chart.orange.bolder.hovered": "#9E4C00",
+    "color.chart.orange.boldest": "#7A3B00",
+    "color.chart.orange.boldest.hovered": "#693200",
+    "color.chart.purple.bold": "#BF63F3",
+    "color.chart.purple.bold.hovered": "#AF59E1",
+    "color.chart.purple.bolder": "#AF59E1",
+    "color.chart.purple.bolder.hovered": "#964AC0",
+    "color.chart.purple.boldest": "#803FA5",
+    "color.chart.purple.boldest.hovered": "#48245D",
+    "color.chart.red.bold": "#F15B50",
+    "color.chart.red.bold.hovered": "#E2483D",
+    "color.chart.red.bolder": "#E2483D",
+    "color.chart.red.bolder.hovered": "#C9372C",
+    "color.chart.red.boldest": "#AE2E24",
+    "color.chart.red.boldest.hovered": "#5D1F1A",
+    "color.chart.success": "#82B536",
+    "color.chart.success.bold": "#5B7F24",
+    "color.chart.success.bold.hovered": "#4C6B1F",
+    "color.chart.success.hovered": "#6A9A23",
+    "color.chart.teal.bold": "#2898BD",
+    "color.chart.teal.bold.hovered": "#227D9B",
+    "color.chart.teal.bolder": "#227D9B",
+    "color.chart.teal.bolder.hovered": "#206A83",
+    "color.chart.teal.boldest": "#206A83",
+    "color.chart.teal.boldest.hovered": "#164555",
+    "color.chart.warning": "#F68909",
+    "color.chart.warning.bold": "#BD5B00",
+    "color.chart.warning.bold.hovered": "#9E4C00",
+    "color.chart.warning.hovered": "#E06C00",
+    "color.chart.yellow.bold": "#B38600",
+    "color.chart.yellow.bold.hovered": "#946F00",
+    "color.chart.yellow.bolder": "#946F00",
+    "color.chart.yellow.bolder.hovered": "#7F5F01",
+    "color.chart.yellow.boldest": "#7F5F01",
+    "color.chart.yellow.boldest.hovered": "#533F04",
+    "color.icon": "#292A2E",
+    "color.icon.accent.blue": "#357DE8",
+    "color.icon.accent.gray": "#7D818A",
+    "color.icon.accent.green": "#22A06B",
+    "color.icon.accent.lime": "#6A9A23",
+    "color.icon.accent.magenta": "#CD519D",
+    "color.icon.accent.orange": "#E06C00",
+    "color.icon.accent.purple": "#AF59E1",
+    "color.icon.accent.red": "#C9372C",
+    "color.icon.accent.teal": "#2898BD",
+    "color.icon.accent.yellow": "#B38600",
+    "color.icon.brand": "#1868DB",
+    "color.icon.danger": "#C9372C",
+    "color.icon.disabled": "#080F214A",
+    "color.icon.discovery": "#AF59E1",
+    "color.icon.information": "#357DE8",
+    "color.icon.inverse": "#FFFFFF",
+    "color.icon.selected": "#1868DB",
+    "color.icon.subtle": "#505258",
+    "color.icon.subtlest": "#6B6E76",
+    "color.icon.success": "#6A9A23",
+    "color.icon.warning": "#E06C00",
+    "color.icon.warning.inverse": "#292A2E",
+    "color.interaction.hovered": "#00000029",
+    "color.interaction.pressed": "#00000052",
+    "color.link": "#1868DB",
+    "color.link.pressed": "#1558BC",
+    "color.link.visited": "#803FA5",
+    "color.link.visited.pressed": "#48245D",
+    "color.rovo.background.brand.bold": "#000000",
+    "color.rovo.background.brand.bold.hovered": "#1E1F21",
+    "color.rovo.background.brand.bold.pressed": "#292A2E",
+    "color.rovo.border.blue": "#1868DB",
+    "color.rovo.border.lime": "#6A9A23",
+    "color.rovo.border.purple": "#AF59E1",
+    "color.rovo.border.saffron": "#FCA700",
+    "color.rovo.icon.blue": "#1868DB",
+    "color.rovo.icon.lime": "#6A9A23",
+    "color.rovo.icon.purple": "#AF59E1",
+    "color.rovo.icon.saffron": "#FCA700",
+    "color.skeleton": "#0515240F",
+    "color.skeleton.subtle": "#17171708",
+    "color.text": "#292A2E",
+    "color.text.accent.blue": "#1558BC",
+    "color.text.accent.blue.bolder": "#123263",
+    "color.text.accent.gray": "#505258",
+    "color.text.accent.gray.bolder": "#1E1F21",
+    "color.text.accent.green": "#216E4E",
+    "color.text.accent.green.bolder": "#164B35",
+    "color.text.accent.lime": "#4C6B1F",
+    "color.text.accent.lime.bolder": "#37471F",
+    "color.text.accent.magenta": "#943D73",
+    "color.text.accent.magenta.bolder": "#50253F",
+    "color.text.accent.orange": "#9E4C00",
+    "color.text.accent.orange.bolder": "#693200",
+    "color.text.accent.purple": "#803FA5",
+    "color.text.accent.purple.bolder": "#48245D",
+    "color.text.accent.red": "#AE2E24",
+    "color.text.accent.red.bolder": "#5D1F1A",
+    "color.text.accent.teal": "#206A83",
+    "color.text.accent.teal.bolder": "#164555",
+    "color.text.accent.yellow": "#7F5F01",
+    "color.text.accent.yellow.bolder": "#533F04",
+    "color.text.brand": "#1868DB",
+    "color.text.code.accent.1": "#943D73",
+    "color.text.code.accent.2": "#1558BC",
+    "color.text.code.comments": "#505258",
+    "color.text.code.default": "#505258",
+    "color.text.code.functions": "#216E4E",
+    "color.text.code.gutter": "#6B6E76",
+    "color.text.code.keywords": "#AE2E24",
+    "color.text.code.numbers": "#7F5F01",
+    "color.text.code.operators": "#292A2E",
+    "color.text.code.strings": "#4C6B1F",
+    "color.text.code.tags": "#9E4C00",
+    "color.text.danger": "#AE2E24",
+    "color.text.danger.bolder": "#5D1F1A",
+    "color.text.disabled": "#080F214A",
+    "color.text.discovery": "#803FA5",
+    "color.text.discovery.bolder": "#48245D",
+    "color.text.information": "#1558BC",
+    "color.text.information.bolder": "#123263",
+    "color.text.inverse": "#FFFFFF",
+    "color.text.selected": "#1868DB",
+    "color.text.subtle": "#505258",
+    "color.text.subtlest": "#6B6E76",
+    "color.text.success": "#4C6B1F",
+    "color.text.success.bolder": "#37471F",
+    "color.text.warning": "#9E4C00",
+    "color.text.warning.bolder": "#693200",
+    "color.text.warning.inverse": "#292A2E",
+    "elevation.rovo.surface.overlay": "#F8F8F8",
+    "elevation.rovo.surface.overlay.hovered": "#F0F1F2",
+    "elevation.rovo.surface.overlay.pressed": "#DDDEE1",
+    "elevation.shadow.overflow": [
+     {
+      "radius": 8,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#1E1F21",
+      "opacity": 0.16
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#1E1F21",
+      "opacity": 0.12
+     }
+    ],
+    "elevation.shadow.overflow.perimeter": "#1E1F211f",
+    "elevation.shadow.overflow.spread": "#1E1F2129",
+    "elevation.shadow.overlay": [
+     {
+      "radius": 12,
+      "offset": {
+       "x": 0,
+       "y": 8
+      },
+      "color": "#1E1F21",
+      "opacity": 0.15
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#1E1F21",
+      "opacity": 0.31
+     }
+    ],
+    "elevation.shadow.raised": [
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 1
+      },
+      "color": "#1E1F21",
+      "opacity": 0.25
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#1E1F21",
+      "opacity": 0.31
+     }
+    ],
+    "elevation.surface": "#FFFFFF",
+    "elevation.surface.container": "#17171708",
+    "elevation.surface.container.hovered": "#0515240F",
+    "elevation.surface.container.pressed": "#0B120E24",
+    "elevation.surface.hovered": "#F0F1F2",
+    "elevation.surface.overlay": "#FFFFFF",
+    "elevation.surface.overlay.hovered": "#F0F1F2",
+    "elevation.surface.overlay.pressed": "#DDDEE1",
+    "elevation.surface.pressed": "#DDDEE1",
+    "elevation.surface.raised": "#FFFFFF",
+    "elevation.surface.raised.hovered": "#F0F1F2",
+    "elevation.surface.raised.pressed": "#DDDEE1",
+    "elevation.surface.sunken": "#F8F8F8",
+    "opacity.disabled": 0.4,
+    "opacity.loading": 0.2,
+    "utility.UNSAFE.transparent": "transparent",
+    "utility.elevation.surface.current": "#FFFFFF"
+   },
+   "dark": {
+    "color.background.accent.blue.bolder": "#669DF1",
+    "color.background.accent.blue.bolder.hovered": "#8FB8F6",
+    "color.background.accent.blue.bolder.pressed": "#ADCBFB",
+    "color.background.accent.blue.subtle": "#1558BC",
+    "color.background.accent.blue.subtle.hovered": "#144794",
+    "color.background.accent.blue.subtle.pressed": "#123263",
+    "color.background.accent.blue.subtler": "#123263",
+    "color.background.accent.blue.subtler.hovered": "#144794",
+    "color.background.accent.blue.subtler.pressed": "#1558BC",
+    "color.background.accent.blue.subtlest": "#1C2B42",
+    "color.background.accent.blue.subtlest.hovered": "#123263",
+    "color.background.accent.blue.subtlest.pressed": "#144794",
+    "color.background.accent.gray.bolder": "#96999E",
+    "color.background.accent.gray.bolder.hovered": "#A9ABAF",
+    "color.background.accent.gray.bolder.pressed": "#BFC1C4",
+    "color.background.accent.gray.subtle": "#63666B",
+    "color.background.accent.gray.subtle.hovered": "#4B4D51",
+    "color.background.accent.gray.subtle.pressed": "#3D3F43",
+    "color.background.accent.gray.subtler": "#4B4D51",
+    "color.background.accent.gray.subtler.hovered": "#63666B",
+    "color.background.accent.gray.subtler.pressed": "#7E8188",
+    "color.background.accent.gray.subtlest": "#303134",
+    "color.background.accent.gray.subtlest.hovered": "#3D3F43",
+    "color.background.accent.gray.subtlest.pressed": "#4B4D51",
+    "color.background.accent.green.bolder": "#4BCE97",
+    "color.background.accent.green.bolder.hovered": "#7EE2B8",
+    "color.background.accent.green.bolder.pressed": "#97EDC9",
+    "color.background.accent.green.subtle": "#216E4E",
+    "color.background.accent.green.subtle.hovered": "#19573D",
+    "color.background.accent.green.subtle.pressed": "#164B35",
+    "color.background.accent.green.subtler": "#164B35",
+    "color.background.accent.green.subtler.hovered": "#19573D",
+    "color.background.accent.green.subtler.pressed": "#216E4E",
+    "color.background.accent.green.subtlest": "#1C3329",
+    "color.background.accent.green.subtlest.hovered": "#164B35",
+    "color.background.accent.green.subtlest.pressed": "#19573D",
+    "color.background.accent.lime.bolder": "#94C748",
+    "color.background.accent.lime.bolder.hovered": "#B3DF72",
+    "color.background.accent.lime.bolder.pressed": "#BDE97C",
+    "color.background.accent.lime.subtle": "#4C6B1F",
+    "color.background.accent.lime.subtle.hovered": "#3F5224",
+    "color.background.accent.lime.subtle.pressed": "#37471F",
+    "color.background.accent.lime.subtler": "#37471F",
+    "color.background.accent.lime.subtler.hovered": "#3F5224",
+    "color.background.accent.lime.subtler.pressed": "#4C6B1F",
+    "color.background.accent.lime.subtlest": "#28311B",
+    "color.background.accent.lime.subtlest.hovered": "#37471F",
+    "color.background.accent.lime.subtlest.pressed": "#3F5224",
+    "color.background.accent.magenta.bolder": "#E774BB",
+    "color.background.accent.magenta.bolder.hovered": "#F797D2",
+    "color.background.accent.magenta.bolder.pressed": "#FCB6E1",
+    "color.background.accent.magenta.subtle": "#943D73",
+    "color.background.accent.magenta.subtle.hovered": "#77325B",
+    "color.background.accent.magenta.subtle.pressed": "#50253F",
+    "color.background.accent.magenta.subtler": "#50253F",
+    "color.background.accent.magenta.subtler.hovered": "#77325B",
+    "color.background.accent.magenta.subtler.pressed": "#943D73",
+    "color.background.accent.magenta.subtlest": "#3D2232",
+    "color.background.accent.magenta.subtlest.hovered": "#50253F",
+    "color.background.accent.magenta.subtlest.pressed": "#77325B",
+    "color.background.accent.orange.bolder": "#FCA700",
+    "color.background.accent.orange.bolder.hovered": "#FBC828",
+    "color.background.accent.orange.bolder.pressed": "#FBD779",
+    "color.background.accent.orange.subtle": "#9E4C00",
+    "color.background.accent.orange.subtle.hovered": "#7A3B00",
+    "color.background.accent.orange.subtle.pressed": "#693200",
+    "color.background.accent.orange.subtler": "#693200",
+    "color.background.accent.orange.subtler.hovered": "#7A3B00",
+    "color.background.accent.orange.subtler.pressed": "#9E4C00",
+    "color.background.accent.orange.subtlest": "#3A2C1F",
+    "color.background.accent.orange.subtlest.hovered": "#693200",
+    "color.background.accent.orange.subtlest.pressed": "#7A3B00",
+    "color.background.accent.purple.bolder": "#C97CF4",
+    "color.background.accent.purple.bolder.hovered": "#D8A0F7",
+    "color.background.accent.purple.bolder.pressed": "#E3BDFA",
+    "color.background.accent.purple.subtle": "#803FA5",
+    "color.background.accent.purple.subtle.hovered": "#673286",
+    "color.background.accent.purple.subtle.pressed": "#48245D",
+    "color.background.accent.purple.subtler": "#48245D",
+    "color.background.accent.purple.subtler.hovered": "#673286",
+    "color.background.accent.purple.subtler.pressed": "#803FA5",
+    "color.background.accent.purple.subtlest": "#35243F",
+    "color.background.accent.purple.subtlest.hovered": "#48245D",
+    "color.background.accent.purple.subtlest.pressed": "#673286",
+    "color.background.accent.red.bolder": "#F87168",
+    "color.background.accent.red.bolder.hovered": "#FD9891",
+    "color.background.accent.red.bolder.pressed": "#FFB8B2",
+    "color.background.accent.red.subtle": "#AE2E24",
+    "color.background.accent.red.subtle.hovered": "#872821",
+    "color.background.accent.red.subtle.pressed": "#5D1F1A",
+    "color.background.accent.red.subtler": "#5D1F1A",
+    "color.background.accent.red.subtler.hovered": "#872821",
+    "color.background.accent.red.subtler.pressed": "#AE2E24",
+    "color.background.accent.red.subtlest": "#42221F",
+    "color.background.accent.red.subtlest.hovered": "#5D1F1A",
+    "color.background.accent.red.subtlest.pressed": "#872821",
+    "color.background.accent.teal.bolder": "#6CC3E0",
+    "color.background.accent.teal.bolder.hovered": "#9DD9EE",
+    "color.background.accent.teal.bolder.pressed": "#B1E4F7",
+    "color.background.accent.teal.subtle": "#206A83",
+    "color.background.accent.teal.subtle.hovered": "#1A5265",
+    "color.background.accent.teal.subtle.pressed": "#164555",
+    "color.background.accent.teal.subtler": "#164555",
+    "color.background.accent.teal.subtler.hovered": "#1A5265",
+    "color.background.accent.teal.subtler.pressed": "#206A83",
+    "color.background.accent.teal.subtlest": "#1E3137",
+    "color.background.accent.teal.subtlest.hovered": "#164555",
+    "color.background.accent.teal.subtlest.pressed": "#1A5265",
+    "color.background.accent.yellow.bolder": "#DDB30E",
+    "color.background.accent.yellow.bolder.hovered": "#EED12B",
+    "color.background.accent.yellow.bolder.pressed": "#EFDD4E",
+    "color.background.accent.yellow.subtle": "#7F5F01",
+    "color.background.accent.yellow.subtle.hovered": "#614A05",
+    "color.background.accent.yellow.subtle.pressed": "#533F04",
+    "color.background.accent.yellow.subtler": "#533F04",
+    "color.background.accent.yellow.subtler.hovered": "#614A05",
+    "color.background.accent.yellow.subtler.pressed": "#7F5F01",
+    "color.background.accent.yellow.subtlest": "#332E1B",
+    "color.background.accent.yellow.subtlest.hovered": "#533F04",
+    "color.background.accent.yellow.subtlest.pressed": "#614A05",
+    "color.background.brand.bold": "#669DF1",
+    "color.background.brand.bold.hovered": "#8FB8F6",
+    "color.background.brand.bold.pressed": "#ADCBFB",
+    "color.background.brand.boldest": "#E9F2FE",
+    "color.background.brand.boldest.hovered": "#CFE1FD",
+    "color.background.brand.boldest.pressed": "#ADCBFB",
+    "color.background.brand.subtlest": "#1C2B42",
+    "color.background.brand.subtlest.hovered": "#123263",
+    "color.background.brand.subtlest.pressed": "#144794",
+    "color.background.code.added.highlight": "#1C3329",
+    "color.background.code.added.line": "#164B35B2",
+    "color.background.code.default": "#1F1F21",
+    "color.background.code.gutter": "#242528",
+    "color.background.code.highlight": "#242528",
+    "color.background.code.removed.highlight": "#42221F",
+    "color.background.code.removed.line": "#5D1F1AB2",
+    "color.background.danger": "#42221F",
+    "color.background.danger.bold": "#F87168",
+    "color.background.danger.bold.hovered": "#FD9891",
+    "color.background.danger.bold.pressed": "#FFB8B2",
+    "color.background.danger.hovered": "#5D1F1A",
+    "color.background.danger.pressed": "#872821",
+    "color.background.danger.subtle": "#AE2E24",
+    "color.background.danger.subtler": "#5D1F1A",
+    "color.background.danger.subtler.hovered": "#872821",
+    "color.background.danger.subtler.pressed": "#AE2E24",
+    "color.background.disabled": "#E3E4F21F",
+    "color.background.discovery": "#35243F",
+    "color.background.discovery.bold": "#C97CF4",
+    "color.background.discovery.bold.hovered": "#D8A0F7",
+    "color.background.discovery.bold.pressed": "#E3BDFA",
+    "color.background.discovery.hovered": "#48245D",
+    "color.background.discovery.pressed": "#673286",
+    "color.background.discovery.subtle": "#803FA5",
+    "color.background.discovery.subtler": "#48245D",
+    "color.background.discovery.subtler.hovered": "#673286",
+    "color.background.discovery.subtler.pressed": "#803FA5",
+    "color.background.draghandle": "#669DF1",
+    "color.background.draghandle.hovered": "#8FB8F6",
+    "color.background.draghandle.pressed": "#CFE1FD",
+    "color.background.droptarget": "#1C2B42",
+    "color.background.droptarget.hovered": "#123263",
+    "color.background.information": "#1C2B42",
+    "color.background.information.bold": "#669DF1",
+    "color.background.information.bold.hovered": "#8FB8F6",
+    "color.background.information.bold.pressed": "#ADCBFB",
+    "color.background.information.hovered": "#123263",
+    "color.background.information.pressed": "#144794",
+    "color.background.information.subtle": "#1558BC",
+    "color.background.information.subtler": "#123263",
+    "color.background.information.subtler.hovered": "#144794",
+    "color.background.information.subtler.pressed": "#1558BC",
+    "color.background.input": "#242528",
+    "color.background.input.hovered": "#2B2C2F",
+    "color.background.input.pressed": "#242528",
+    "color.background.inverse.subtle": "#FFFFFF29",
+    "color.background.inverse.subtle.hovered": "#FFFFFF3D",
+    "color.background.inverse.subtle.pressed": "#FFFFFF52",
+    "color.background.neutral": "#CECED912",
+    "color.background.neutral.bold": "#CECFD2",
+    "color.background.neutral.bold.hovered": "#BFC1C4",
+    "color.background.neutral.bold.pressed": "#A9ABAF",
+    "color.background.neutral.hovered": "#E3E4F21F",
+    "color.background.neutral.pressed": "#E5E9F640",
+    "color.background.neutral.subtle": "#00000000",
+    "color.background.neutral.subtle.hovered": "#CECED912",
+    "color.background.neutral.subtle.pressed": "#E3E4F21F",
+    "color.background.selected": "#1C2B42",
+    "color.background.selected.bold": "#669DF1",
+    "color.background.selected.bold.hovered": "#8FB8F6",
+    "color.background.selected.bold.pressed": "#CFE1FD",
+    "color.background.selected.hovered": "#123263",
+    "color.background.selected.pressed": "#1558BC",
+    "color.background.success": "#28311B",
+    "color.background.success.bold": "#94C748",
+    "color.background.success.bold.hovered": "#B3DF72",
+    "color.background.success.bold.pressed": "#BDE97C",
+    "color.background.success.hovered": "#37471F",
+    "color.background.success.pressed": "#3F5224",
+    "color.background.success.subtle": "#4C6B1F",
+    "color.background.success.subtler": "#37471F",
+    "color.background.success.subtler.hovered": "#3F5224",
+    "color.background.success.subtler.pressed": "#4C6B1F",
+    "color.background.warning": "#3A2C1F",
+    "color.background.warning.bold": "#FBC828",
+    "color.background.warning.bold.hovered": "#FCA700",
+    "color.background.warning.bold.pressed": "#F68909",
+    "color.background.warning.hovered": "#693200",
+    "color.background.warning.pressed": "#7A3B00",
+    "color.background.warning.subtle": "#9E4C00",
+    "color.background.warning.subtler": "#693200",
+    "color.background.warning.subtler.hovered": "#7A3B00",
+    "color.background.warning.subtler.pressed": "#9E4C00",
+    "color.blanket": "#10121499",
+    "color.blanket.danger": "#E3493514",
+    "color.blanket.selected": "#1D7AFC14",
+    "color.border": "#E3E4F21F",
+    "color.border.accent.blue": "#4688EC",
+    "color.border.accent.blue.subtle": "#1558BC",
+    "color.border.accent.gray": "#7E8188",
+    "color.border.accent.gray.subtle": "#4B4D51",
+    "color.border.accent.green": "#2ABB7F",
+    "color.border.accent.green.subtle": "#216E4E",
+    "color.border.accent.lime": "#82B536",
+    "color.border.accent.lime.subtle": "#4C6B1F",
+    "color.border.accent.magenta": "#DA62AC",
+    "color.border.accent.magenta.subtle": "#943D73",
+    "color.border.accent.orange": "#F68909",
+    "color.border.accent.orange.subtle": "#9E4C00",
+    "color.border.accent.purple": "#BF63F3",
+    "color.border.accent.purple.subtle": "#803FA5",
+    "color.border.accent.red": "#F15B50",
+    "color.border.accent.red.subtle": "#AE2E24",
+    "color.border.accent.teal": "#42B2D7",
+    "color.border.accent.teal.subtle": "#206A83",
+    "color.border.accent.yellow": "#CF9F02",
+    "color.border.accent.yellow.subtle": "#7F5F01",
+    "color.border.bold": "#7E8188",
+    "color.border.brand": "#669DF1",
+    "color.border.code": "#E3E4F21F",
+    "color.border.danger": "#F15B50",
+    "color.border.danger.subtle": "#AE2E24",
+    "color.border.disabled": "#CECED912",
+    "color.border.discovery": "#BF63F3",
+    "color.border.discovery.subtle": "#803FA5",
+    "color.border.dropindicator": "#4688EC",
+    "color.border.dropindicator.warning": "#F68909",
+    "color.border.focused": "#8FB8F6",
+    "color.border.focused.bold": "#FFFFFF",
+    "color.border.focused.inverse": "#1F1F21",
+    "color.border.information": "#4688EC",
+    "color.border.information.subtle": "#1558BC",
+    "color.border.input": "#7E8188",
+    "color.border.input.search": "#E3E4F21F",
+    "color.border.inverse": "#18191A",
+    "color.border.selected": "#669DF1",
+    "color.border.selected.bold": "#669DF1",
+    "color.border.success": "#82B536",
+    "color.border.success.subtle": "#4C6B1F",
+    "color.border.warning": "#F68909",
+    "color.border.warning.subtle": "#9E4C00",
+    "color.chart.blue.bold": "#357DE8",
+    "color.chart.blue.bold.hovered": "#4688EC",
+    "color.chart.blue.bolder": "#4688EC",
+    "color.chart.blue.bolder.hovered": "#669DF1",
+    "color.chart.blue.boldest": "#8FB8F6",
+    "color.chart.blue.boldest.hovered": "#CFE1FD",
+    "color.chart.brand": "#4688EC",
+    "color.chart.brand.hovered": "#669DF1",
+    "color.chart.categorical.1": "#4688EC",
+    "color.chart.categorical.1.hovered": "#669DF1",
+    "color.chart.categorical.2": "#94C748",
+    "color.chart.categorical.2.hovered": "#B3DF72",
+    "color.chart.categorical.3": "#C97CF4",
+    "color.chart.categorical.3.hovered": "#D8A0F7",
+    "color.chart.categorical.4": "#FCA700",
+    "color.chart.categorical.4.hovered": "#FBC828",
+    "color.chart.categorical.5": "#1558BC",
+    "color.chart.categorical.5.hovered": "#1868DB",
+    "color.chart.categorical.6": "#964AC0",
+    "color.chart.categorical.6.hovered": "#AF59E1",
+    "color.chart.categorical.7": "#42B2D7",
+    "color.chart.categorical.7.hovered": "#6CC3E0",
+    "color.chart.categorical.8": "#E06C00",
+    "color.chart.categorical.8.hovered": "#FBD779",
+    "color.chart.danger": "#E2483D",
+    "color.chart.danger.bold": "#FFB8B2",
+    "color.chart.danger.bold.hovered": "#FD9891",
+    "color.chart.danger.hovered": "#F15B50",
+    "color.chart.discovery": "#BF63F3",
+    "color.chart.discovery.bold": "#D8A0F7",
+    "color.chart.discovery.bold.hovered": "#EED7FC",
+    "color.chart.discovery.hovered": "#C97CF4",
+    "color.chart.gray.bold": "#7E8188",
+    "color.chart.gray.bold.hovered": "#96999E",
+    "color.chart.gray.bolder": "#96999E",
+    "color.chart.gray.bolder.hovered": "#A9ABAF",
+    "color.chart.gray.boldest": "#A9ABAF",
+    "color.chart.gray.boldest.hovered": "#BFC1C4",
+    "color.chart.green.bold": "#2ABB7F",
+    "color.chart.green.bold.hovered": "#4BCE97",
+    "color.chart.green.bolder": "#4BCE97",
+    "color.chart.green.bolder.hovered": "#7EE2B8",
+    "color.chart.green.boldest": "#7EE2B8",
+    "color.chart.green.boldest.hovered": "#BAF3DB",
+    "color.chart.information": "#4688EC",
+    "color.chart.information.bold": "#8FB8F6",
+    "color.chart.information.bold.hovered": "#CFE1FD",
+    "color.chart.information.hovered": "#669DF1",
+    "color.chart.lime.bold": "#82B536",
+    "color.chart.lime.bold.hovered": "#94C748",
+    "color.chart.lime.bolder": "#94C748",
+    "color.chart.lime.bolder.hovered": "#B3DF72",
+    "color.chart.lime.boldest": "#B3DF72",
+    "color.chart.lime.boldest.hovered": "#D3F1A7",
+    "color.chart.magenta.bold": "#CD519D",
+    "color.chart.magenta.bold.hovered": "#DA62AC",
+    "color.chart.magenta.bolder": "#DA62AC",
+    "color.chart.magenta.bolder.hovered": "#E774BB",
+    "color.chart.magenta.boldest": "#F797D2",
+    "color.chart.magenta.boldest.hovered": "#FDD0EC",
+    "color.chart.neutral": "#7E8188",
+    "color.chart.neutral.hovered": "#96999E",
+    "color.chart.orange.bold": "#F68909",
+    "color.chart.orange.bold.hovered": "#FCA700",
+    "color.chart.orange.bolder": "#FCA700",
+    "color.chart.orange.bolder.hovered": "#FBC828",
+    "color.chart.orange.boldest": "#FBD779",
+    "color.chart.orange.boldest.hovered": "#FCE4A6",
+    "color.chart.purple.bold": "#AF59E1",
+    "color.chart.purple.bold.hovered": "#BF63F3",
+    "color.chart.purple.bolder": "#BF63F3",
+    "color.chart.purple.bolder.hovered": "#C97CF4",
+    "color.chart.purple.boldest": "#D8A0F7",
+    "color.chart.purple.boldest.hovered": "#EED7FC",
+    "color.chart.red.bold": "#E2483D",
+    "color.chart.red.bold.hovered": "#F15B50",
+    "color.chart.red.bolder": "#F15B50",
+    "color.chart.red.bolder.hovered": "#F87168",
+    "color.chart.red.boldest": "#FD9891",
+    "color.chart.red.boldest.hovered": "#FFD5D2",
+    "color.chart.success": "#82B536",
+    "color.chart.success.bold": "#B3DF72",
+    "color.chart.success.bold.hovered": "#D3F1A7",
+    "color.chart.success.hovered": "#94C748",
+    "color.chart.teal.bold": "#42B2D7",
+    "color.chart.teal.bold.hovered": "#6CC3E0",
+    "color.chart.teal.bolder": "#6CC3E0",
+    "color.chart.teal.bolder.hovered": "#9DD9EE",
+    "color.chart.teal.boldest": "#9DD9EE",
+    "color.chart.teal.boldest.hovered": "#C6EDFB",
+    "color.chart.warning": "#F68909",
+    "color.chart.warning.bold": "#FBC828",
+    "color.chart.warning.bold.hovered": "#FCE4A6",
+    "color.chart.warning.hovered": "#FCA700",
+    "color.chart.yellow.bold": "#CF9F02",
+    "color.chart.yellow.bold.hovered": "#DDB30E",
+    "color.chart.yellow.bolder": "#DDB30E",
+    "color.chart.yellow.bolder.hovered": "#EED12B",
+    "color.chart.yellow.boldest": "#EED12B",
+    "color.chart.yellow.boldest.hovered": "#F5E989",
+    "color.icon": "#CECFD2",
+    "color.icon.accent.blue": "#4688EC",
+    "color.icon.accent.gray": "#7E8188",
+    "color.icon.accent.green": "#2ABB7F",
+    "color.icon.accent.lime": "#82B536",
+    "color.icon.accent.magenta": "#DA62AC",
+    "color.icon.accent.orange": "#F68909",
+    "color.icon.accent.purple": "#BF63F3",
+    "color.icon.accent.red": "#E2483D",
+    "color.icon.accent.teal": "#42B2D7",
+    "color.icon.accent.yellow": "#EED12B",
+    "color.icon.brand": "#669DF1",
+    "color.icon.danger": "#F15B50",
+    "color.icon.disabled": "#E5E9F640",
+    "color.icon.discovery": "#BF63F3",
+    "color.icon.information": "#4688EC",
+    "color.icon.inverse": "#1F1F21",
+    "color.icon.selected": "#669DF1",
+    "color.icon.subtle": "#A9ABAF",
+    "color.icon.subtlest": "#96999E",
+    "color.icon.success": "#82B536",
+    "color.icon.warning": "#FBC828",
+    "color.icon.warning.inverse": "#1F1F21",
+    "color.interaction.hovered": "#ffffff33",
+    "color.interaction.pressed": "#ffffff5c",
+    "color.link": "#669DF1",
+    "color.link.pressed": "#8FB8F6",
+    "color.link.visited": "#D8A0F7",
+    "color.link.visited.pressed": "#EED7FC",
+    "color.rovo.background.brand.bold": "#FFFFFF",
+    "color.rovo.background.brand.bold.hovered": "#E2E3E4",
+    "color.rovo.background.brand.bold.pressed": "#CECFD2",
+    "color.rovo.border.blue": "#357DE8",
+    "color.rovo.border.lime": "#82B536",
+    "color.rovo.border.purple": "#BF63F3",
+    "color.rovo.border.saffron": "#FCA700",
+    "color.rovo.icon.blue": "#357DE8",
+    "color.rovo.icon.lime": "#82B536",
+    "color.rovo.icon.purple": "#BF63F3",
+    "color.rovo.icon.saffron": "#FCA700",
+    "color.skeleton": "#CECED912",
+    "color.skeleton.subtle": "#BDBDBD0A",
+    "color.text": "#CECFD2",
+    "color.text.accent.blue": "#8FB8F6",
+    "color.text.accent.blue.bolder": "#CFE1FD",
+    "color.text.accent.gray": "#A9ABAF",
+    "color.text.accent.gray.bolder": "#E2E3E4",
+    "color.text.accent.green": "#7EE2B8",
+    "color.text.accent.green.bolder": "#BAF3DB",
+    "color.text.accent.lime": "#B3DF72",
+    "color.text.accent.lime.bolder": "#D3F1A7",
+    "color.text.accent.magenta": "#F797D2",
+    "color.text.accent.magenta.bolder": "#FDD0EC",
+    "color.text.accent.orange": "#FBC828",
+    "color.text.accent.orange.bolder": "#FCE4A6",
+    "color.text.accent.purple": "#D8A0F7",
+    "color.text.accent.purple.bolder": "#EED7FC",
+    "color.text.accent.red": "#FD9891",
+    "color.text.accent.red.bolder": "#FFD5D2",
+    "color.text.accent.teal": "#9DD9EE",
+    "color.text.accent.teal.bolder": "#C6EDFB",
+    "color.text.accent.yellow": "#EED12B",
+    "color.text.accent.yellow.bolder": "#F5E989",
+    "color.text.brand": "#669DF1",
+    "color.text.code.accent.1": "#F797D2",
+    "color.text.code.accent.2": "#8FB8F6",
+    "color.text.code.comments": "#A9ABAF",
+    "color.text.code.default": "#A9ABAF",
+    "color.text.code.functions": "#7EE2B8",
+    "color.text.code.gutter": "#96999E",
+    "color.text.code.keywords": "#FD9891",
+    "color.text.code.numbers": "#EED12B",
+    "color.text.code.operators": "#CECFD2",
+    "color.text.code.strings": "#B3DF72",
+    "color.text.code.tags": "#FCA700",
+    "color.text.danger": "#FD9891",
+    "color.text.danger.bolder": "#FFD5D2",
+    "color.text.disabled": "#E5E9F640",
+    "color.text.discovery": "#D8A0F7",
+    "color.text.discovery.bolder": "#EED7FC",
+    "color.text.information": "#8FB8F6",
+    "color.text.information.bolder": "#CFE1FD",
+    "color.text.inverse": "#1F1F21",
+    "color.text.selected": "#669DF1",
+    "color.text.subtle": "#A9ABAF",
+    "color.text.subtlest": "#96999E",
+    "color.text.success": "#B3DF72",
+    "color.text.success.bolder": "#D3F1A7",
+    "color.text.warning": "#FBC828",
+    "color.text.warning.bolder": "#FCE4A6",
+    "color.text.warning.inverse": "#1F1F21",
+    "elevation.rovo.surface.overlay": "#242528",
+    "elevation.rovo.surface.overlay.hovered": "#2B2C2F",
+    "elevation.rovo.surface.overlay.pressed": "#303134",
+    "elevation.shadow.overflow": [
+     {
+      "radius": 12,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#01040475",
+      "opacity": 0.56
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#01040475",
+      "opacity": 0.5
+     }
+    ],
+    "elevation.shadow.overflow.perimeter": "#01040480",
+    "elevation.shadow.overflow.spread": "#0104048f",
+    "elevation.shadow.overlay": [
+     {
+      "radius": 0,
+      "spread": 1,
+      "color": "#BDBDBD",
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "opacity": 0.12
+     },
+     {
+      "radius": 12,
+      "offset": {
+       "x": 0,
+       "y": 8
+      },
+      "color": "#01040475",
+      "opacity": 0.36
+     },
+     {
+      "radius": 1,
+      "spread": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#01040475",
+      "opacity": 0.5
+     }
+    ],
+    "elevation.shadow.raised": [
+     {
+      "radius": 0,
+      "spread": 1,
+      "color": "#000000",
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "opacity": 0
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 1
+      },
+      "color": "#01040475",
+      "opacity": 0.5
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#01040475",
+      "opacity": 0.5
+     }
+    ],
+    "elevation.surface": "#1F1F21",
+    "elevation.surface.container": "#BDBDBD0A",
+    "elevation.surface.container.hovered": "#CECED912",
+    "elevation.surface.container.pressed": "#D9DAE71A",
+    "elevation.surface.hovered": "#242528",
+    "elevation.surface.overlay": "#2B2C2F",
+    "elevation.surface.overlay.hovered": "#303134",
+    "elevation.surface.overlay.pressed": "#3D3F43",
+    "elevation.surface.pressed": "#2B2C2F",
+    "elevation.surface.raised": "#242528",
+    "elevation.surface.raised.hovered": "#2B2C2F",
+    "elevation.surface.raised.pressed": "#303134",
+    "elevation.surface.sunken": "#18191A",
+    "opacity.disabled": 0.4,
+    "opacity.loading": 0.2,
+    "utility.UNSAFE.transparent": "transparent",
+    "utility.elevation.surface.current": "#1F1F21"
+   }
+  },
+  "paired": {
+   "color.background.accent.blue.bolder": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.background.accent.blue.bolder.hovered": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.background.accent.blue.bolder.pressed": {
+    "light": "#144794",
+    "dark": "#ADCBFB"
+   },
+   "color.background.accent.blue.subtle": {
+    "light": "#669DF1",
+    "dark": "#1558BC"
+   },
+   "color.background.accent.blue.subtle.hovered": {
+    "light": "#8FB8F6",
+    "dark": "#144794"
+   },
+   "color.background.accent.blue.subtle.pressed": {
+    "light": "#ADCBFB",
+    "dark": "#123263"
+   },
+   "color.background.accent.blue.subtler": {
+    "light": "#CFE1FD",
+    "dark": "#123263"
+   },
+   "color.background.accent.blue.subtler.hovered": {
+    "light": "#ADCBFB",
+    "dark": "#144794"
+   },
+   "color.background.accent.blue.subtler.pressed": {
+    "light": "#8FB8F6",
+    "dark": "#1558BC"
+   },
+   "color.background.accent.blue.subtlest": {
+    "light": "#E9F2FE",
+    "dark": "#1C2B42"
+   },
+   "color.background.accent.blue.subtlest.hovered": {
+    "light": "#CFE1FD",
+    "dark": "#123263"
+   },
+   "color.background.accent.blue.subtlest.pressed": {
+    "light": "#ADCBFB",
+    "dark": "#144794"
+   },
+   "color.background.accent.gray.bolder": {
+    "light": "#6B6E76",
+    "dark": "#96999E"
+   },
+   "color.background.accent.gray.bolder.hovered": {
+    "light": "#505258",
+    "dark": "#A9ABAF"
+   },
+   "color.background.accent.gray.bolder.pressed": {
+    "light": "#3B3D42",
+    "dark": "#BFC1C4"
+   },
+   "color.background.accent.gray.subtle": {
+    "light": "#8C8F97",
+    "dark": "#63666B"
+   },
+   "color.background.accent.gray.subtle.hovered": {
+    "light": "#B7B9BE",
+    "dark": "#4B4D51"
+   },
+   "color.background.accent.gray.subtle.pressed": {
+    "light": "#DDDEE1",
+    "dark": "#3D3F43"
+   },
+   "color.background.accent.gray.subtler": {
+    "light": "#DDDEE1",
+    "dark": "#4B4D51"
+   },
+   "color.background.accent.gray.subtler.hovered": {
+    "light": "#B7B9BE",
+    "dark": "#63666B"
+   },
+   "color.background.accent.gray.subtler.pressed": {
+    "light": "#8C8F97",
+    "dark": "#7E8188"
+   },
+   "color.background.accent.gray.subtlest": {
+    "light": "#F0F1F2",
+    "dark": "#303134"
+   },
+   "color.background.accent.gray.subtlest.hovered": {
+    "light": "#DDDEE1",
+    "dark": "#3D3F43"
+   },
+   "color.background.accent.gray.subtlest.pressed": {
+    "light": "#B7B9BE",
+    "dark": "#4B4D51"
+   },
+   "color.background.accent.green.bolder": {
+    "light": "#1F845A",
+    "dark": "#4BCE97"
+   },
+   "color.background.accent.green.bolder.hovered": {
+    "light": "#216E4E",
+    "dark": "#7EE2B8"
+   },
+   "color.background.accent.green.bolder.pressed": {
+    "light": "#19573D",
+    "dark": "#97EDC9"
+   },
+   "color.background.accent.green.subtle": {
+    "light": "#4BCE97",
+    "dark": "#216E4E"
+   },
+   "color.background.accent.green.subtle.hovered": {
+    "light": "#7EE2B8",
+    "dark": "#19573D"
+   },
+   "color.background.accent.green.subtle.pressed": {
+    "light": "#97EDC9",
+    "dark": "#164B35"
+   },
+   "color.background.accent.green.subtler": {
+    "light": "#BAF3DB",
+    "dark": "#164B35"
+   },
+   "color.background.accent.green.subtler.hovered": {
+    "light": "#97EDC9",
+    "dark": "#19573D"
+   },
+   "color.background.accent.green.subtler.pressed": {
+    "light": "#7EE2B8",
+    "dark": "#216E4E"
+   },
+   "color.background.accent.green.subtlest": {
+    "light": "#DCFFF1",
+    "dark": "#1C3329"
+   },
+   "color.background.accent.green.subtlest.hovered": {
+    "light": "#BAF3DB",
+    "dark": "#164B35"
+   },
+   "color.background.accent.green.subtlest.pressed": {
+    "light": "#97EDC9",
+    "dark": "#19573D"
+   },
+   "color.background.accent.lime.bolder": {
+    "light": "#5B7F24",
+    "dark": "#94C748"
+   },
+   "color.background.accent.lime.bolder.hovered": {
+    "light": "#4C6B1F",
+    "dark": "#B3DF72"
+   },
+   "color.background.accent.lime.bolder.pressed": {
+    "light": "#3F5224",
+    "dark": "#BDE97C"
+   },
+   "color.background.accent.lime.subtle": {
+    "light": "#94C748",
+    "dark": "#4C6B1F"
+   },
+   "color.background.accent.lime.subtle.hovered": {
+    "light": "#B3DF72",
+    "dark": "#3F5224"
+   },
+   "color.background.accent.lime.subtle.pressed": {
+    "light": "#BDE97C",
+    "dark": "#37471F"
+   },
+   "color.background.accent.lime.subtler": {
+    "light": "#D3F1A7",
+    "dark": "#37471F"
+   },
+   "color.background.accent.lime.subtler.hovered": {
+    "light": "#BDE97C",
+    "dark": "#3F5224"
+   },
+   "color.background.accent.lime.subtler.pressed": {
+    "light": "#B3DF72",
+    "dark": "#4C6B1F"
+   },
+   "color.background.accent.lime.subtlest": {
+    "light": "#EFFFD6",
+    "dark": "#28311B"
+   },
+   "color.background.accent.lime.subtlest.hovered": {
+    "light": "#D3F1A7",
+    "dark": "#37471F"
+   },
+   "color.background.accent.lime.subtlest.pressed": {
+    "light": "#BDE97C",
+    "dark": "#3F5224"
+   },
+   "color.background.accent.magenta.bolder": {
+    "light": "#AE4787",
+    "dark": "#E774BB"
+   },
+   "color.background.accent.magenta.bolder.hovered": {
+    "light": "#943D73",
+    "dark": "#F797D2"
+   },
+   "color.background.accent.magenta.bolder.pressed": {
+    "light": "#77325B",
+    "dark": "#FCB6E1"
+   },
+   "color.background.accent.magenta.subtle": {
+    "light": "#E774BB",
+    "dark": "#943D73"
+   },
+   "color.background.accent.magenta.subtle.hovered": {
+    "light": "#F797D2",
+    "dark": "#77325B"
+   },
+   "color.background.accent.magenta.subtle.pressed": {
+    "light": "#FCB6E1",
+    "dark": "#50253F"
+   },
+   "color.background.accent.magenta.subtler": {
+    "light": "#FDD0EC",
+    "dark": "#50253F"
+   },
+   "color.background.accent.magenta.subtler.hovered": {
+    "light": "#FCB6E1",
+    "dark": "#77325B"
+   },
+   "color.background.accent.magenta.subtler.pressed": {
+    "light": "#F797D2",
+    "dark": "#943D73"
+   },
+   "color.background.accent.magenta.subtlest": {
+    "light": "#FFECF8",
+    "dark": "#3D2232"
+   },
+   "color.background.accent.magenta.subtlest.hovered": {
+    "light": "#FDD0EC",
+    "dark": "#50253F"
+   },
+   "color.background.accent.magenta.subtlest.pressed": {
+    "light": "#FCB6E1",
+    "dark": "#77325B"
+   },
+   "color.background.accent.orange.bolder": {
+    "light": "#BD5B00",
+    "dark": "#FCA700"
+   },
+   "color.background.accent.orange.bolder.hovered": {
+    "light": "#9E4C00",
+    "dark": "#FBC828"
+   },
+   "color.background.accent.orange.bolder.pressed": {
+    "light": "#7A3B00",
+    "dark": "#FBD779"
+   },
+   "color.background.accent.orange.subtle": {
+    "light": "#FCA700",
+    "dark": "#9E4C00"
+   },
+   "color.background.accent.orange.subtle.hovered": {
+    "light": "#FBC828",
+    "dark": "#7A3B00"
+   },
+   "color.background.accent.orange.subtle.pressed": {
+    "light": "#FBD779",
+    "dark": "#693200"
+   },
+   "color.background.accent.orange.subtler": {
+    "light": "#FCE4A6",
+    "dark": "#693200"
+   },
+   "color.background.accent.orange.subtler.hovered": {
+    "light": "#FBD779",
+    "dark": "#7A3B00"
+   },
+   "color.background.accent.orange.subtler.pressed": {
+    "light": "#FBC828",
+    "dark": "#9E4C00"
+   },
+   "color.background.accent.orange.subtlest": {
+    "light": "#FFF5DB",
+    "dark": "#3A2C1F"
+   },
+   "color.background.accent.orange.subtlest.hovered": {
+    "light": "#FCE4A6",
+    "dark": "#693200"
+   },
+   "color.background.accent.orange.subtlest.pressed": {
+    "light": "#FBD779",
+    "dark": "#7A3B00"
+   },
+   "color.background.accent.purple.bolder": {
+    "light": "#964AC0",
+    "dark": "#C97CF4"
+   },
+   "color.background.accent.purple.bolder.hovered": {
+    "light": "#803FA5",
+    "dark": "#D8A0F7"
+   },
+   "color.background.accent.purple.bolder.pressed": {
+    "light": "#673286",
+    "dark": "#E3BDFA"
+   },
+   "color.background.accent.purple.subtle": {
+    "light": "#C97CF4",
+    "dark": "#803FA5"
+   },
+   "color.background.accent.purple.subtle.hovered": {
+    "light": "#D8A0F7",
+    "dark": "#673286"
+   },
+   "color.background.accent.purple.subtle.pressed": {
+    "light": "#E3BDFA",
+    "dark": "#48245D"
+   },
+   "color.background.accent.purple.subtler": {
+    "light": "#EED7FC",
+    "dark": "#48245D"
+   },
+   "color.background.accent.purple.subtler.hovered": {
+    "light": "#E3BDFA",
+    "dark": "#673286"
+   },
+   "color.background.accent.purple.subtler.pressed": {
+    "light": "#D8A0F7",
+    "dark": "#803FA5"
+   },
+   "color.background.accent.purple.subtlest": {
+    "light": "#F8EEFE",
+    "dark": "#35243F"
+   },
+   "color.background.accent.purple.subtlest.hovered": {
+    "light": "#EED7FC",
+    "dark": "#48245D"
+   },
+   "color.background.accent.purple.subtlest.pressed": {
+    "light": "#E3BDFA",
+    "dark": "#673286"
+   },
+   "color.background.accent.red.bolder": {
+    "light": "#C9372C",
+    "dark": "#F87168"
+   },
+   "color.background.accent.red.bolder.hovered": {
+    "light": "#AE2E24",
+    "dark": "#FD9891"
+   },
+   "color.background.accent.red.bolder.pressed": {
+    "light": "#872821",
+    "dark": "#FFB8B2"
+   },
+   "color.background.accent.red.subtle": {
+    "light": "#F87168",
+    "dark": "#AE2E24"
+   },
+   "color.background.accent.red.subtle.hovered": {
+    "light": "#FD9891",
+    "dark": "#872821"
+   },
+   "color.background.accent.red.subtle.pressed": {
+    "light": "#FFB8B2",
+    "dark": "#5D1F1A"
+   },
+   "color.background.accent.red.subtler": {
+    "light": "#FFD5D2",
+    "dark": "#5D1F1A"
+   },
+   "color.background.accent.red.subtler.hovered": {
+    "light": "#FFB8B2",
+    "dark": "#872821"
+   },
+   "color.background.accent.red.subtler.pressed": {
+    "light": "#FD9891",
+    "dark": "#AE2E24"
+   },
+   "color.background.accent.red.subtlest": {
+    "light": "#FFECEB",
+    "dark": "#42221F"
+   },
+   "color.background.accent.red.subtlest.hovered": {
+    "light": "#FFD5D2",
+    "dark": "#5D1F1A"
+   },
+   "color.background.accent.red.subtlest.pressed": {
+    "light": "#FFB8B2",
+    "dark": "#872821"
+   },
+   "color.background.accent.teal.bolder": {
+    "light": "#227D9B",
+    "dark": "#6CC3E0"
+   },
+   "color.background.accent.teal.bolder.hovered": {
+    "light": "#206A83",
+    "dark": "#9DD9EE"
+   },
+   "color.background.accent.teal.bolder.pressed": {
+    "light": "#1A5265",
+    "dark": "#B1E4F7"
+   },
+   "color.background.accent.teal.subtle": {
+    "light": "#6CC3E0",
+    "dark": "#206A83"
+   },
+   "color.background.accent.teal.subtle.hovered": {
+    "light": "#9DD9EE",
+    "dark": "#1A5265"
+   },
+   "color.background.accent.teal.subtle.pressed": {
+    "light": "#B1E4F7",
+    "dark": "#164555"
+   },
+   "color.background.accent.teal.subtler": {
+    "light": "#C6EDFB",
+    "dark": "#164555"
+   },
+   "color.background.accent.teal.subtler.hovered": {
+    "light": "#B1E4F7",
+    "dark": "#1A5265"
+   },
+   "color.background.accent.teal.subtler.pressed": {
+    "light": "#9DD9EE",
+    "dark": "#206A83"
+   },
+   "color.background.accent.teal.subtlest": {
+    "light": "#E7F9FF",
+    "dark": "#1E3137"
+   },
+   "color.background.accent.teal.subtlest.hovered": {
+    "light": "#C6EDFB",
+    "dark": "#164555"
+   },
+   "color.background.accent.teal.subtlest.pressed": {
+    "light": "#B1E4F7",
+    "dark": "#1A5265"
+   },
+   "color.background.accent.yellow.bolder": {
+    "light": "#946F00",
+    "dark": "#DDB30E"
+   },
+   "color.background.accent.yellow.bolder.hovered": {
+    "light": "#7F5F01",
+    "dark": "#EED12B"
+   },
+   "color.background.accent.yellow.bolder.pressed": {
+    "light": "#614A05",
+    "dark": "#EFDD4E"
+   },
+   "color.background.accent.yellow.subtle": {
+    "light": "#EED12B",
+    "dark": "#7F5F01"
+   },
+   "color.background.accent.yellow.subtle.hovered": {
+    "light": "#DDB30E",
+    "dark": "#614A05"
+   },
+   "color.background.accent.yellow.subtle.pressed": {
+    "light": "#EFDD4E",
+    "dark": "#533F04"
+   },
+   "color.background.accent.yellow.subtler": {
+    "light": "#F5E989",
+    "dark": "#533F04"
+   },
+   "color.background.accent.yellow.subtler.hovered": {
+    "light": "#EFDD4E",
+    "dark": "#614A05"
+   },
+   "color.background.accent.yellow.subtler.pressed": {
+    "light": "#EED12B",
+    "dark": "#7F5F01"
+   },
+   "color.background.accent.yellow.subtlest": {
+    "light": "#FEF7C8",
+    "dark": "#332E1B"
+   },
+   "color.background.accent.yellow.subtlest.hovered": {
+    "light": "#F5E989",
+    "dark": "#533F04"
+   },
+   "color.background.accent.yellow.subtlest.pressed": {
+    "light": "#EFDD4E",
+    "dark": "#614A05"
+   },
+   "color.background.brand.bold": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.background.brand.bold.hovered": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.background.brand.bold.pressed": {
+    "light": "#144794",
+    "dark": "#ADCBFB"
+   },
+   "color.background.brand.boldest": {
+    "light": "#1C2B42",
+    "dark": "#E9F2FE"
+   },
+   "color.background.brand.boldest.hovered": {
+    "light": "#123263",
+    "dark": "#CFE1FD"
+   },
+   "color.background.brand.boldest.pressed": {
+    "light": "#144794",
+    "dark": "#ADCBFB"
+   },
+   "color.background.brand.subtlest": {
+    "light": "#E9F2FE",
+    "dark": "#1C2B42"
+   },
+   "color.background.brand.subtlest.hovered": {
+    "light": "#CFE1FD",
+    "dark": "#123263"
+   },
+   "color.background.brand.subtlest.pressed": {
+    "light": "#ADCBFB",
+    "dark": "#144794"
+   },
+   "color.background.code.added.highlight": {
+    "light": "#DCFFF1",
+    "dark": "#1C3329"
+   },
+   "color.background.code.added.line": {
+    "light": "#BAF3DB66",
+    "dark": "#164B35B2"
+   },
+   "color.background.code.default": {
+    "light": "#FFFFFF",
+    "dark": "#1F1F21"
+   },
+   "color.background.code.gutter": {
+    "light": "#F0F1F2",
+    "dark": "#242528"
+   },
+   "color.background.code.highlight": {
+    "light": "#F0F1F2",
+    "dark": "#242528"
+   },
+   "color.background.code.removed.highlight": {
+    "light": "#FFECEB",
+    "dark": "#42221F"
+   },
+   "color.background.code.removed.line": {
+    "light": "#FFD5D266",
+    "dark": "#5D1F1AB2"
+   },
+   "color.background.danger": {
+    "light": "#FFECEB",
+    "dark": "#42221F"
+   },
+   "color.background.danger.bold": {
+    "light": "#C9372C",
+    "dark": "#F87168"
+   },
+   "color.background.danger.bold.hovered": {
+    "light": "#AE2E24",
+    "dark": "#FD9891"
+   },
+   "color.background.danger.bold.pressed": {
+    "light": "#872821",
+    "dark": "#FFB8B2"
+   },
+   "color.background.danger.hovered": {
+    "light": "#FFD5D2",
+    "dark": "#5D1F1A"
+   },
+   "color.background.danger.pressed": {
+    "light": "#FFB8B2",
+    "dark": "#872821"
+   },
+   "color.background.danger.subtle": {
+    "light": "#FD9891",
+    "dark": "#AE2E24"
+   },
+   "color.background.danger.subtler": {
+    "light": "#FFD5D2",
+    "dark": "#5D1F1A"
+   },
+   "color.background.danger.subtler.hovered": {
+    "light": "#FFB8B2",
+    "dark": "#872821"
+   },
+   "color.background.danger.subtler.pressed": {
+    "light": "#FD9891",
+    "dark": "#AE2E24"
+   },
+   "color.background.disabled": {
+    "light": "#0515240F",
+    "dark": "#E3E4F21F"
+   },
+   "color.background.discovery": {
+    "light": "#F8EEFE",
+    "dark": "#35243F"
+   },
+   "color.background.discovery.bold": {
+    "light": "#964AC0",
+    "dark": "#C97CF4"
+   },
+   "color.background.discovery.bold.hovered": {
+    "light": "#803FA5",
+    "dark": "#D8A0F7"
+   },
+   "color.background.discovery.bold.pressed": {
+    "light": "#673286",
+    "dark": "#E3BDFA"
+   },
+   "color.background.discovery.hovered": {
+    "light": "#EED7FC",
+    "dark": "#48245D"
+   },
+   "color.background.discovery.pressed": {
+    "light": "#E3BDFA",
+    "dark": "#673286"
+   },
+   "color.background.discovery.subtle": {
+    "light": "#D8A0F7",
+    "dark": "#803FA5"
+   },
+   "color.background.discovery.subtler": {
+    "light": "#EED7FC",
+    "dark": "#48245D"
+   },
+   "color.background.discovery.subtler.hovered": {
+    "light": "#E3BDFA",
+    "dark": "#673286"
+   },
+   "color.background.discovery.subtler.pressed": {
+    "light": "#D8A0F7",
+    "dark": "#803FA5"
+   },
+   "color.background.draghandle": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.background.draghandle.hovered": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.background.draghandle.pressed": {
+    "light": "#123263",
+    "dark": "#CFE1FD"
+   },
+   "color.background.droptarget": {
+    "light": "#E9F2FE",
+    "dark": "#1C2B42"
+   },
+   "color.background.droptarget.hovered": {
+    "light": "#CFE1FD",
+    "dark": "#123263"
+   },
+   "color.background.information": {
+    "light": "#E9F2FE",
+    "dark": "#1C2B42"
+   },
+   "color.background.information.bold": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.background.information.bold.hovered": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.background.information.bold.pressed": {
+    "light": "#144794",
+    "dark": "#ADCBFB"
+   },
+   "color.background.information.hovered": {
+    "light": "#CFE1FD",
+    "dark": "#123263"
+   },
+   "color.background.information.pressed": {
+    "light": "#ADCBFB",
+    "dark": "#144794"
+   },
+   "color.background.information.subtle": {
+    "light": "#8FB8F6",
+    "dark": "#1558BC"
+   },
+   "color.background.information.subtler": {
+    "light": "#CFE1FD",
+    "dark": "#123263"
+   },
+   "color.background.information.subtler.hovered": {
+    "light": "#ADCBFB",
+    "dark": "#144794"
+   },
+   "color.background.information.subtler.pressed": {
+    "light": "#8FB8F6",
+    "dark": "#1558BC"
+   },
+   "color.background.input": {
+    "light": "#FFFFFF",
+    "dark": "#242528"
+   },
+   "color.background.input.hovered": {
+    "light": "#F8F8F8",
+    "dark": "#2B2C2F"
+   },
+   "color.background.input.pressed": {
+    "light": "#FFFFFF",
+    "dark": "#242528"
+   },
+   "color.background.inverse.subtle": {
+    "light": "#00000029",
+    "dark": "#FFFFFF29"
+   },
+   "color.background.inverse.subtle.hovered": {
+    "light": "#0000003D",
+    "dark": "#FFFFFF3D"
+   },
+   "color.background.inverse.subtle.pressed": {
+    "light": "#00000052",
+    "dark": "#FFFFFF52"
+   },
+   "color.background.neutral": {
+    "light": "#0515240F",
+    "dark": "#CECED912"
+   },
+   "color.background.neutral.bold": {
+    "light": "#292A2E",
+    "dark": "#CECFD2"
+   },
+   "color.background.neutral.bold.hovered": {
+    "light": "#3B3D42",
+    "dark": "#BFC1C4"
+   },
+   "color.background.neutral.bold.pressed": {
+    "light": "#505258",
+    "dark": "#A9ABAF"
+   },
+   "color.background.neutral.hovered": {
+    "light": "#0B120E24",
+    "dark": "#E3E4F21F"
+   },
+   "color.background.neutral.pressed": {
+    "light": "#080F214A",
+    "dark": "#E5E9F640"
+   },
+   "color.background.neutral.subtle": {
+    "light": "#00000000",
+    "dark": "#00000000"
+   },
+   "color.background.neutral.subtle.hovered": {
+    "light": "#0515240F",
+    "dark": "#CECED912"
+   },
+   "color.background.neutral.subtle.pressed": {
+    "light": "#0B120E24",
+    "dark": "#E3E4F21F"
+   },
+   "color.background.selected": {
+    "light": "#E9F2FE",
+    "dark": "#1C2B42"
+   },
+   "color.background.selected.bold": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.background.selected.bold.hovered": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.background.selected.bold.pressed": {
+    "light": "#123263",
+    "dark": "#CFE1FD"
+   },
+   "color.background.selected.hovered": {
+    "light": "#CFE1FD",
+    "dark": "#123263"
+   },
+   "color.background.selected.pressed": {
+    "light": "#8FB8F6",
+    "dark": "#1558BC"
+   },
+   "color.background.success": {
+    "light": "#EFFFD6",
+    "dark": "#28311B"
+   },
+   "color.background.success.bold": {
+    "light": "#5B7F24",
+    "dark": "#94C748"
+   },
+   "color.background.success.bold.hovered": {
+    "light": "#4C6B1F",
+    "dark": "#B3DF72"
+   },
+   "color.background.success.bold.pressed": {
+    "light": "#3F5224",
+    "dark": "#BDE97C"
+   },
+   "color.background.success.hovered": {
+    "light": "#D3F1A7",
+    "dark": "#37471F"
+   },
+   "color.background.success.pressed": {
+    "light": "#BDE97C",
+    "dark": "#3F5224"
+   },
+   "color.background.success.subtle": {
+    "light": "#B3DF72",
+    "dark": "#4C6B1F"
+   },
+   "color.background.success.subtler": {
+    "light": "#D3F1A7",
+    "dark": "#37471F"
+   },
+   "color.background.success.subtler.hovered": {
+    "light": "#BDE97C",
+    "dark": "#3F5224"
+   },
+   "color.background.success.subtler.pressed": {
+    "light": "#B3DF72",
+    "dark": "#4C6B1F"
+   },
+   "color.background.warning": {
+    "light": "#FFF5DB",
+    "dark": "#3A2C1F"
+   },
+   "color.background.warning.bold": {
+    "light": "#FBC828",
+    "dark": "#FBC828"
+   },
+   "color.background.warning.bold.hovered": {
+    "light": "#FCA700",
+    "dark": "#FCA700"
+   },
+   "color.background.warning.bold.pressed": {
+    "light": "#F68909",
+    "dark": "#F68909"
+   },
+   "color.background.warning.hovered": {
+    "light": "#FCE4A6",
+    "dark": "#693200"
+   },
+   "color.background.warning.pressed": {
+    "light": "#FBD779",
+    "dark": "#7A3B00"
+   },
+   "color.background.warning.subtle": {
+    "light": "#FBD779",
+    "dark": "#9E4C00"
+   },
+   "color.background.warning.subtler": {
+    "light": "#FCE4A6",
+    "dark": "#693200"
+   },
+   "color.background.warning.subtler.hovered": {
+    "light": "#FBD779",
+    "dark": "#7A3B00"
+   },
+   "color.background.warning.subtler.pressed": {
+    "light": "#FBC828",
+    "dark": "#9E4C00"
+   },
+   "color.blanket": {
+    "light": "#050C1F75",
+    "dark": "#10121499"
+   },
+   "color.blanket.danger": {
+    "light": "#EF5C4814",
+    "dark": "#E3493514"
+   },
+   "color.blanket.selected": {
+    "light": "#388BFF14",
+    "dark": "#1D7AFC14"
+   },
+   "color.border": {
+    "light": "#0B120E24",
+    "dark": "#E3E4F21F"
+   },
+   "color.border.accent.blue": {
+    "light": "#357DE8",
+    "dark": "#4688EC"
+   },
+   "color.border.accent.blue.subtle": {
+    "light": "#8FB8F6",
+    "dark": "#1558BC"
+   },
+   "color.border.accent.gray": {
+    "light": "#7D818A",
+    "dark": "#7E8188"
+   },
+   "color.border.accent.gray.subtle": {
+    "light": "#B7B9BE",
+    "dark": "#4B4D51"
+   },
+   "color.border.accent.green": {
+    "light": "#22A06B",
+    "dark": "#2ABB7F"
+   },
+   "color.border.accent.green.subtle": {
+    "light": "#7EE2B8",
+    "dark": "#216E4E"
+   },
+   "color.border.accent.lime": {
+    "light": "#6A9A23",
+    "dark": "#82B536"
+   },
+   "color.border.accent.lime.subtle": {
+    "light": "#B3DF72",
+    "dark": "#4C6B1F"
+   },
+   "color.border.accent.magenta": {
+    "light": "#CD519D",
+    "dark": "#DA62AC"
+   },
+   "color.border.accent.magenta.subtle": {
+    "light": "#F797D2",
+    "dark": "#943D73"
+   },
+   "color.border.accent.orange": {
+    "light": "#E06C00",
+    "dark": "#F68909"
+   },
+   "color.border.accent.orange.subtle": {
+    "light": "#FBC828",
+    "dark": "#9E4C00"
+   },
+   "color.border.accent.purple": {
+    "light": "#AF59E1",
+    "dark": "#BF63F3"
+   },
+   "color.border.accent.purple.subtle": {
+    "light": "#D8A0F7",
+    "dark": "#803FA5"
+   },
+   "color.border.accent.red": {
+    "light": "#E2483D",
+    "dark": "#F15B50"
+   },
+   "color.border.accent.red.subtle": {
+    "light": "#FD9891",
+    "dark": "#AE2E24"
+   },
+   "color.border.accent.teal": {
+    "light": "#2898BD",
+    "dark": "#42B2D7"
+   },
+   "color.border.accent.teal.subtle": {
+    "light": "#9DD9EE",
+    "dark": "#206A83"
+   },
+   "color.border.accent.yellow": {
+    "light": "#B38600",
+    "dark": "#CF9F02"
+   },
+   "color.border.accent.yellow.subtle": {
+    "light": "#EED12B",
+    "dark": "#7F5F01"
+   },
+   "color.border.bold": {
+    "light": "#7D818A",
+    "dark": "#7E8188"
+   },
+   "color.border.brand": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.border.code": {
+    "light": "#0B120E24",
+    "dark": "#E3E4F21F"
+   },
+   "color.border.danger": {
+    "light": "#E2483D",
+    "dark": "#F15B50"
+   },
+   "color.border.danger.subtle": {
+    "light": "#FD9891",
+    "dark": "#AE2E24"
+   },
+   "color.border.disabled": {
+    "light": "#0515240F",
+    "dark": "#CECED912"
+   },
+   "color.border.discovery": {
+    "light": "#AF59E1",
+    "dark": "#BF63F3"
+   },
+   "color.border.discovery.subtle": {
+    "light": "#D8A0F7",
+    "dark": "#803FA5"
+   },
+   "color.border.dropindicator": {
+    "light": "#1868DB",
+    "dark": "#4688EC"
+   },
+   "color.border.dropindicator.warning": {
+    "light": "#E06C00",
+    "dark": "#F68909"
+   },
+   "color.border.focused": {
+    "light": "#4688EC",
+    "dark": "#8FB8F6"
+   },
+   "color.border.focused.bold": {
+    "light": "#292A2E",
+    "dark": "#FFFFFF"
+   },
+   "color.border.focused.inverse": {
+    "light": "#FFFFFF",
+    "dark": "#1F1F21"
+   },
+   "color.border.information": {
+    "light": "#357DE8",
+    "dark": "#4688EC"
+   },
+   "color.border.information.subtle": {
+    "light": "#8FB8F6",
+    "dark": "#1558BC"
+   },
+   "color.border.input": {
+    "light": "#8C8F97",
+    "dark": "#7E8188"
+   },
+   "color.border.input.search": {
+    "light": "#0B120E24",
+    "dark": "#E3E4F21F"
+   },
+   "color.border.inverse": {
+    "light": "#FFFFFF",
+    "dark": "#18191A"
+   },
+   "color.border.selected": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.border.selected.bold": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.border.success": {
+    "light": "#6A9A23",
+    "dark": "#82B536"
+   },
+   "color.border.success.subtle": {
+    "light": "#B3DF72",
+    "dark": "#4C6B1F"
+   },
+   "color.border.warning": {
+    "light": "#E06C00",
+    "dark": "#F68909"
+   },
+   "color.border.warning.subtle": {
+    "light": "#FBC828",
+    "dark": "#9E4C00"
+   },
+   "color.chart.blue.bold": {
+    "light": "#4688EC",
+    "dark": "#357DE8"
+   },
+   "color.chart.blue.bold.hovered": {
+    "light": "#357DE8",
+    "dark": "#4688EC"
+   },
+   "color.chart.blue.bolder": {
+    "light": "#357DE8",
+    "dark": "#4688EC"
+   },
+   "color.chart.blue.bolder.hovered": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.chart.blue.boldest": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.chart.blue.boldest.hovered": {
+    "light": "#123263",
+    "dark": "#CFE1FD"
+   },
+   "color.chart.brand": {
+    "light": "#357DE8",
+    "dark": "#4688EC"
+   },
+   "color.chart.brand.hovered": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.chart.categorical.1": {
+    "light": "#357DE8",
+    "dark": "#4688EC"
+   },
+   "color.chart.categorical.1.hovered": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.chart.categorical.2": {
+    "light": "#82B536",
+    "dark": "#94C748"
+   },
+   "color.chart.categorical.2.hovered": {
+    "light": "#6A9A23",
+    "dark": "#B3DF72"
+   },
+   "color.chart.categorical.3": {
+    "light": "#BF63F3",
+    "dark": "#C97CF4"
+   },
+   "color.chart.categorical.3.hovered": {
+    "light": "#AF59E1",
+    "dark": "#D8A0F7"
+   },
+   "color.chart.categorical.4": {
+    "light": "#F68909",
+    "dark": "#FCA700"
+   },
+   "color.chart.categorical.4.hovered": {
+    "light": "#E06C00",
+    "dark": "#FBC828"
+   },
+   "color.chart.categorical.5": {
+    "light": "#1558BC",
+    "dark": "#1558BC"
+   },
+   "color.chart.categorical.5.hovered": {
+    "light": "#123263",
+    "dark": "#1868DB"
+   },
+   "color.chart.categorical.6": {
+    "light": "#964AC0",
+    "dark": "#964AC0"
+   },
+   "color.chart.categorical.6.hovered": {
+    "light": "#803FA5",
+    "dark": "#AF59E1"
+   },
+   "color.chart.categorical.7": {
+    "light": "#42B2D7",
+    "dark": "#42B2D7"
+   },
+   "color.chart.categorical.7.hovered": {
+    "light": "#2898BD",
+    "dark": "#6CC3E0"
+   },
+   "color.chart.categorical.8": {
+    "light": "#BD5B00",
+    "dark": "#E06C00"
+   },
+   "color.chart.categorical.8.hovered": {
+    "light": "#7A3B00",
+    "dark": "#FBD779"
+   },
+   "color.chart.danger": {
+    "light": "#E2483D",
+    "dark": "#E2483D"
+   },
+   "color.chart.danger.bold": {
+    "light": "#872821",
+    "dark": "#FFB8B2"
+   },
+   "color.chart.danger.bold.hovered": {
+    "light": "#5D1F1A",
+    "dark": "#FD9891"
+   },
+   "color.chart.danger.hovered": {
+    "light": "#C9372C",
+    "dark": "#F15B50"
+   },
+   "color.chart.discovery": {
+    "light": "#BF63F3",
+    "dark": "#BF63F3"
+   },
+   "color.chart.discovery.bold": {
+    "light": "#803FA5",
+    "dark": "#D8A0F7"
+   },
+   "color.chart.discovery.bold.hovered": {
+    "light": "#964AC0",
+    "dark": "#EED7FC"
+   },
+   "color.chart.discovery.hovered": {
+    "light": "#AF59E1",
+    "dark": "#C97CF4"
+   },
+   "color.chart.gray.bold": {
+    "light": "#8C8F97",
+    "dark": "#7E8188"
+   },
+   "color.chart.gray.bold.hovered": {
+    "light": "#7D818A",
+    "dark": "#96999E"
+   },
+   "color.chart.gray.bolder": {
+    "light": "#7D818A",
+    "dark": "#96999E"
+   },
+   "color.chart.gray.bolder.hovered": {
+    "light": "#6B6E76",
+    "dark": "#A9ABAF"
+   },
+   "color.chart.gray.boldest": {
+    "light": "#505258",
+    "dark": "#A9ABAF"
+   },
+   "color.chart.gray.boldest.hovered": {
+    "light": "#3B3D42",
+    "dark": "#BFC1C4"
+   },
+   "color.chart.green.bold": {
+    "light": "#22A06B",
+    "dark": "#2ABB7F"
+   },
+   "color.chart.green.bold.hovered": {
+    "light": "#1F845A",
+    "dark": "#4BCE97"
+   },
+   "color.chart.green.bolder": {
+    "light": "#1F845A",
+    "dark": "#4BCE97"
+   },
+   "color.chart.green.bolder.hovered": {
+    "light": "#216E4E",
+    "dark": "#7EE2B8"
+   },
+   "color.chart.green.boldest": {
+    "light": "#216E4E",
+    "dark": "#7EE2B8"
+   },
+   "color.chart.green.boldest.hovered": {
+    "light": "#164B35",
+    "dark": "#BAF3DB"
+   },
+   "color.chart.information": {
+    "light": "#357DE8",
+    "dark": "#4688EC"
+   },
+   "color.chart.information.bold": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.chart.information.bold.hovered": {
+    "light": "#123263",
+    "dark": "#CFE1FD"
+   },
+   "color.chart.information.hovered": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.chart.lime.bold": {
+    "light": "#6A9A23",
+    "dark": "#82B536"
+   },
+   "color.chart.lime.bold.hovered": {
+    "light": "#5B7F24",
+    "dark": "#94C748"
+   },
+   "color.chart.lime.bolder": {
+    "light": "#5B7F24",
+    "dark": "#94C748"
+   },
+   "color.chart.lime.bolder.hovered": {
+    "light": "#4C6B1F",
+    "dark": "#B3DF72"
+   },
+   "color.chart.lime.boldest": {
+    "light": "#4C6B1F",
+    "dark": "#B3DF72"
+   },
+   "color.chart.lime.boldest.hovered": {
+    "light": "#37471F",
+    "dark": "#D3F1A7"
+   },
+   "color.chart.magenta.bold": {
+    "light": "#DA62AC",
+    "dark": "#CD519D"
+   },
+   "color.chart.magenta.bold.hovered": {
+    "light": "#CD519D",
+    "dark": "#DA62AC"
+   },
+   "color.chart.magenta.bolder": {
+    "light": "#CD519D",
+    "dark": "#DA62AC"
+   },
+   "color.chart.magenta.bolder.hovered": {
+    "light": "#AE4787",
+    "dark": "#E774BB"
+   },
+   "color.chart.magenta.boldest": {
+    "light": "#943D73",
+    "dark": "#F797D2"
+   },
+   "color.chart.magenta.boldest.hovered": {
+    "light": "#50253F",
+    "dark": "#FDD0EC"
+   },
+   "color.chart.neutral": {
+    "light": "#8C8F97",
+    "dark": "#7E8188"
+   },
+   "color.chart.neutral.hovered": {
+    "light": "#7D818A",
+    "dark": "#96999E"
+   },
+   "color.chart.orange.bold": {
+    "light": "#E06C00",
+    "dark": "#F68909"
+   },
+   "color.chart.orange.bold.hovered": {
+    "light": "#BD5B00",
+    "dark": "#FCA700"
+   },
+   "color.chart.orange.bolder": {
+    "light": "#BD5B00",
+    "dark": "#FCA700"
+   },
+   "color.chart.orange.bolder.hovered": {
+    "light": "#9E4C00",
+    "dark": "#FBC828"
+   },
+   "color.chart.orange.boldest": {
+    "light": "#7A3B00",
+    "dark": "#FBD779"
+   },
+   "color.chart.orange.boldest.hovered": {
+    "light": "#693200",
+    "dark": "#FCE4A6"
+   },
+   "color.chart.purple.bold": {
+    "light": "#BF63F3",
+    "dark": "#AF59E1"
+   },
+   "color.chart.purple.bold.hovered": {
+    "light": "#AF59E1",
+    "dark": "#BF63F3"
+   },
+   "color.chart.purple.bolder": {
+    "light": "#AF59E1",
+    "dark": "#BF63F3"
+   },
+   "color.chart.purple.bolder.hovered": {
+    "light": "#964AC0",
+    "dark": "#C97CF4"
+   },
+   "color.chart.purple.boldest": {
+    "light": "#803FA5",
+    "dark": "#D8A0F7"
+   },
+   "color.chart.purple.boldest.hovered": {
+    "light": "#48245D",
+    "dark": "#EED7FC"
+   },
+   "color.chart.red.bold": {
+    "light": "#F15B50",
+    "dark": "#E2483D"
+   },
+   "color.chart.red.bold.hovered": {
+    "light": "#E2483D",
+    "dark": "#F15B50"
+   },
+   "color.chart.red.bolder": {
+    "light": "#E2483D",
+    "dark": "#F15B50"
+   },
+   "color.chart.red.bolder.hovered": {
+    "light": "#C9372C",
+    "dark": "#F87168"
+   },
+   "color.chart.red.boldest": {
+    "light": "#AE2E24",
+    "dark": "#FD9891"
+   },
+   "color.chart.red.boldest.hovered": {
+    "light": "#5D1F1A",
+    "dark": "#FFD5D2"
+   },
+   "color.chart.success": {
+    "light": "#82B536",
+    "dark": "#82B536"
+   },
+   "color.chart.success.bold": {
+    "light": "#5B7F24",
+    "dark": "#B3DF72"
+   },
+   "color.chart.success.bold.hovered": {
+    "light": "#4C6B1F",
+    "dark": "#D3F1A7"
+   },
+   "color.chart.success.hovered": {
+    "light": "#6A9A23",
+    "dark": "#94C748"
+   },
+   "color.chart.teal.bold": {
+    "light": "#2898BD",
+    "dark": "#42B2D7"
+   },
+   "color.chart.teal.bold.hovered": {
+    "light": "#227D9B",
+    "dark": "#6CC3E0"
+   },
+   "color.chart.teal.bolder": {
+    "light": "#227D9B",
+    "dark": "#6CC3E0"
+   },
+   "color.chart.teal.bolder.hovered": {
+    "light": "#206A83",
+    "dark": "#9DD9EE"
+   },
+   "color.chart.teal.boldest": {
+    "light": "#206A83",
+    "dark": "#9DD9EE"
+   },
+   "color.chart.teal.boldest.hovered": {
+    "light": "#164555",
+    "dark": "#C6EDFB"
+   },
+   "color.chart.warning": {
+    "light": "#F68909",
+    "dark": "#F68909"
+   },
+   "color.chart.warning.bold": {
+    "light": "#BD5B00",
+    "dark": "#FBC828"
+   },
+   "color.chart.warning.bold.hovered": {
+    "light": "#9E4C00",
+    "dark": "#FCE4A6"
+   },
+   "color.chart.warning.hovered": {
+    "light": "#E06C00",
+    "dark": "#FCA700"
+   },
+   "color.chart.yellow.bold": {
+    "light": "#B38600",
+    "dark": "#CF9F02"
+   },
+   "color.chart.yellow.bold.hovered": {
+    "light": "#946F00",
+    "dark": "#DDB30E"
+   },
+   "color.chart.yellow.bolder": {
+    "light": "#946F00",
+    "dark": "#DDB30E"
+   },
+   "color.chart.yellow.bolder.hovered": {
+    "light": "#7F5F01",
+    "dark": "#EED12B"
+   },
+   "color.chart.yellow.boldest": {
+    "light": "#7F5F01",
+    "dark": "#EED12B"
+   },
+   "color.chart.yellow.boldest.hovered": {
+    "light": "#533F04",
+    "dark": "#F5E989"
+   },
+   "color.icon": {
+    "light": "#292A2E",
+    "dark": "#CECFD2"
+   },
+   "color.icon.accent.blue": {
+    "light": "#357DE8",
+    "dark": "#4688EC"
+   },
+   "color.icon.accent.gray": {
+    "light": "#7D818A",
+    "dark": "#7E8188"
+   },
+   "color.icon.accent.green": {
+    "light": "#22A06B",
+    "dark": "#2ABB7F"
+   },
+   "color.icon.accent.lime": {
+    "light": "#6A9A23",
+    "dark": "#82B536"
+   },
+   "color.icon.accent.magenta": {
+    "light": "#CD519D",
+    "dark": "#DA62AC"
+   },
+   "color.icon.accent.orange": {
+    "light": "#E06C00",
+    "dark": "#F68909"
+   },
+   "color.icon.accent.purple": {
+    "light": "#AF59E1",
+    "dark": "#BF63F3"
+   },
+   "color.icon.accent.red": {
+    "light": "#C9372C",
+    "dark": "#E2483D"
+   },
+   "color.icon.accent.teal": {
+    "light": "#2898BD",
+    "dark": "#42B2D7"
+   },
+   "color.icon.accent.yellow": {
+    "light": "#B38600",
+    "dark": "#EED12B"
+   },
+   "color.icon.brand": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.icon.danger": {
+    "light": "#C9372C",
+    "dark": "#F15B50"
+   },
+   "color.icon.disabled": {
+    "light": "#080F214A",
+    "dark": "#E5E9F640"
+   },
+   "color.icon.discovery": {
+    "light": "#AF59E1",
+    "dark": "#BF63F3"
+   },
+   "color.icon.information": {
+    "light": "#357DE8",
+    "dark": "#4688EC"
+   },
+   "color.icon.inverse": {
+    "light": "#FFFFFF",
+    "dark": "#1F1F21"
+   },
+   "color.icon.selected": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.icon.subtle": {
+    "light": "#505258",
+    "dark": "#A9ABAF"
+   },
+   "color.icon.subtlest": {
+    "light": "#6B6E76",
+    "dark": "#96999E"
+   },
+   "color.icon.success": {
+    "light": "#6A9A23",
+    "dark": "#82B536"
+   },
+   "color.icon.warning": {
+    "light": "#E06C00",
+    "dark": "#FBC828"
+   },
+   "color.icon.warning.inverse": {
+    "light": "#292A2E",
+    "dark": "#1F1F21"
+   },
+   "color.interaction.hovered": {
+    "light": "#00000029",
+    "dark": "#ffffff33"
+   },
+   "color.interaction.pressed": {
+    "light": "#00000052",
+    "dark": "#ffffff5c"
+   },
+   "color.link": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.link.pressed": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.link.visited": {
+    "light": "#803FA5",
+    "dark": "#D8A0F7"
+   },
+   "color.link.visited.pressed": {
+    "light": "#48245D",
+    "dark": "#EED7FC"
+   },
+   "color.rovo.background.brand.bold": {
+    "light": "#000000",
+    "dark": "#FFFFFF"
+   },
+   "color.rovo.background.brand.bold.hovered": {
+    "light": "#1E1F21",
+    "dark": "#E2E3E4"
+   },
+   "color.rovo.background.brand.bold.pressed": {
+    "light": "#292A2E",
+    "dark": "#CECFD2"
+   },
+   "color.rovo.border.blue": {
+    "light": "#1868DB",
+    "dark": "#357DE8"
+   },
+   "color.rovo.border.lime": {
+    "light": "#6A9A23",
+    "dark": "#82B536"
+   },
+   "color.rovo.border.purple": {
+    "light": "#AF59E1",
+    "dark": "#BF63F3"
+   },
+   "color.rovo.border.saffron": {
+    "light": "#FCA700",
+    "dark": "#FCA700"
+   },
+   "color.rovo.icon.blue": {
+    "light": "#1868DB",
+    "dark": "#357DE8"
+   },
+   "color.rovo.icon.lime": {
+    "light": "#6A9A23",
+    "dark": "#82B536"
+   },
+   "color.rovo.icon.purple": {
+    "light": "#AF59E1",
+    "dark": "#BF63F3"
+   },
+   "color.rovo.icon.saffron": {
+    "light": "#FCA700",
+    "dark": "#FCA700"
+   },
+   "color.skeleton": {
+    "light": "#0515240F",
+    "dark": "#CECED912"
+   },
+   "color.skeleton.subtle": {
+    "light": "#17171708",
+    "dark": "#BDBDBD0A"
+   },
+   "color.text": {
+    "light": "#292A2E",
+    "dark": "#CECFD2"
+   },
+   "color.text.accent.blue": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.text.accent.blue.bolder": {
+    "light": "#123263",
+    "dark": "#CFE1FD"
+   },
+   "color.text.accent.gray": {
+    "light": "#505258",
+    "dark": "#A9ABAF"
+   },
+   "color.text.accent.gray.bolder": {
+    "light": "#1E1F21",
+    "dark": "#E2E3E4"
+   },
+   "color.text.accent.green": {
+    "light": "#216E4E",
+    "dark": "#7EE2B8"
+   },
+   "color.text.accent.green.bolder": {
+    "light": "#164B35",
+    "dark": "#BAF3DB"
+   },
+   "color.text.accent.lime": {
+    "light": "#4C6B1F",
+    "dark": "#B3DF72"
+   },
+   "color.text.accent.lime.bolder": {
+    "light": "#37471F",
+    "dark": "#D3F1A7"
+   },
+   "color.text.accent.magenta": {
+    "light": "#943D73",
+    "dark": "#F797D2"
+   },
+   "color.text.accent.magenta.bolder": {
+    "light": "#50253F",
+    "dark": "#FDD0EC"
+   },
+   "color.text.accent.orange": {
+    "light": "#9E4C00",
+    "dark": "#FBC828"
+   },
+   "color.text.accent.orange.bolder": {
+    "light": "#693200",
+    "dark": "#FCE4A6"
+   },
+   "color.text.accent.purple": {
+    "light": "#803FA5",
+    "dark": "#D8A0F7"
+   },
+   "color.text.accent.purple.bolder": {
+    "light": "#48245D",
+    "dark": "#EED7FC"
+   },
+   "color.text.accent.red": {
+    "light": "#AE2E24",
+    "dark": "#FD9891"
+   },
+   "color.text.accent.red.bolder": {
+    "light": "#5D1F1A",
+    "dark": "#FFD5D2"
+   },
+   "color.text.accent.teal": {
+    "light": "#206A83",
+    "dark": "#9DD9EE"
+   },
+   "color.text.accent.teal.bolder": {
+    "light": "#164555",
+    "dark": "#C6EDFB"
+   },
+   "color.text.accent.yellow": {
+    "light": "#7F5F01",
+    "dark": "#EED12B"
+   },
+   "color.text.accent.yellow.bolder": {
+    "light": "#533F04",
+    "dark": "#F5E989"
+   },
+   "color.text.brand": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.text.code.accent.1": {
+    "light": "#943D73",
+    "dark": "#F797D2"
+   },
+   "color.text.code.accent.2": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.text.code.comments": {
+    "light": "#505258",
+    "dark": "#A9ABAF"
+   },
+   "color.text.code.default": {
+    "light": "#505258",
+    "dark": "#A9ABAF"
+   },
+   "color.text.code.functions": {
+    "light": "#216E4E",
+    "dark": "#7EE2B8"
+   },
+   "color.text.code.gutter": {
+    "light": "#6B6E76",
+    "dark": "#96999E"
+   },
+   "color.text.code.keywords": {
+    "light": "#AE2E24",
+    "dark": "#FD9891"
+   },
+   "color.text.code.numbers": {
+    "light": "#7F5F01",
+    "dark": "#EED12B"
+   },
+   "color.text.code.operators": {
+    "light": "#292A2E",
+    "dark": "#CECFD2"
+   },
+   "color.text.code.strings": {
+    "light": "#4C6B1F",
+    "dark": "#B3DF72"
+   },
+   "color.text.code.tags": {
+    "light": "#9E4C00",
+    "dark": "#FCA700"
+   },
+   "color.text.danger": {
+    "light": "#AE2E24",
+    "dark": "#FD9891"
+   },
+   "color.text.danger.bolder": {
+    "light": "#5D1F1A",
+    "dark": "#FFD5D2"
+   },
+   "color.text.disabled": {
+    "light": "#080F214A",
+    "dark": "#E5E9F640"
+   },
+   "color.text.discovery": {
+    "light": "#803FA5",
+    "dark": "#D8A0F7"
+   },
+   "color.text.discovery.bolder": {
+    "light": "#48245D",
+    "dark": "#EED7FC"
+   },
+   "color.text.information": {
+    "light": "#1558BC",
+    "dark": "#8FB8F6"
+   },
+   "color.text.information.bolder": {
+    "light": "#123263",
+    "dark": "#CFE1FD"
+   },
+   "color.text.inverse": {
+    "light": "#FFFFFF",
+    "dark": "#1F1F21"
+   },
+   "color.text.selected": {
+    "light": "#1868DB",
+    "dark": "#669DF1"
+   },
+   "color.text.subtle": {
+    "light": "#505258",
+    "dark": "#A9ABAF"
+   },
+   "color.text.subtlest": {
+    "light": "#6B6E76",
+    "dark": "#96999E"
+   },
+   "color.text.success": {
+    "light": "#4C6B1F",
+    "dark": "#B3DF72"
+   },
+   "color.text.success.bolder": {
+    "light": "#37471F",
+    "dark": "#D3F1A7"
+   },
+   "color.text.warning": {
+    "light": "#9E4C00",
+    "dark": "#FBC828"
+   },
+   "color.text.warning.bolder": {
+    "light": "#693200",
+    "dark": "#FCE4A6"
+   },
+   "color.text.warning.inverse": {
+    "light": "#292A2E",
+    "dark": "#1F1F21"
+   },
+   "elevation.rovo.surface.overlay": {
+    "light": "#F8F8F8",
+    "dark": "#242528"
+   },
+   "elevation.rovo.surface.overlay.hovered": {
+    "light": "#F0F1F2",
+    "dark": "#2B2C2F"
+   },
+   "elevation.rovo.surface.overlay.pressed": {
+    "light": "#DDDEE1",
+    "dark": "#303134"
+   },
+   "elevation.shadow.overflow": {
+    "light": [
+     {
+      "radius": 8,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#1E1F21",
+      "opacity": 0.16
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#1E1F21",
+      "opacity": 0.12
+     }
+    ],
+    "dark": [
+     {
+      "radius": 12,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#01040475",
+      "opacity": 0.56
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#01040475",
+      "opacity": 0.5
+     }
+    ]
+   },
+   "elevation.shadow.overflow.perimeter": {
+    "light": "#1E1F211f",
+    "dark": "#01040480"
+   },
+   "elevation.shadow.overflow.spread": {
+    "light": "#1E1F2129",
+    "dark": "#0104048f"
+   },
+   "elevation.shadow.overlay": {
+    "light": [
+     {
+      "radius": 12,
+      "offset": {
+       "x": 0,
+       "y": 8
+      },
+      "color": "#1E1F21",
+      "opacity": 0.15
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#1E1F21",
+      "opacity": 0.31
+     }
+    ],
+    "dark": [
+     {
+      "radius": 0,
+      "spread": 1,
+      "color": "#BDBDBD",
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "opacity": 0.12
+     },
+     {
+      "radius": 12,
+      "offset": {
+       "x": 0,
+       "y": 8
+      },
+      "color": "#01040475",
+      "opacity": 0.36
+     },
+     {
+      "radius": 1,
+      "spread": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#01040475",
+      "opacity": 0.5
+     }
+    ]
+   },
+   "elevation.shadow.raised": {
+    "light": [
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 1
+      },
+      "color": "#1E1F21",
+      "opacity": 0.25
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#1E1F21",
+      "opacity": 0.31
+     }
+    ],
+    "dark": [
+     {
+      "radius": 0,
+      "spread": 1,
+      "color": "#000000",
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "opacity": 0
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 1
+      },
+      "color": "#01040475",
+      "opacity": 0.5
+     },
+     {
+      "radius": 1,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "color": "#01040475",
+      "opacity": 0.5
+     }
+    ]
+   },
+   "elevation.surface": {
+    "light": "#FFFFFF",
+    "dark": "#1F1F21"
+   },
+   "elevation.surface.container": {
+    "light": "#17171708",
+    "dark": "#BDBDBD0A"
+   },
+   "elevation.surface.container.hovered": {
+    "light": "#0515240F",
+    "dark": "#CECED912"
+   },
+   "elevation.surface.container.pressed": {
+    "light": "#0B120E24",
+    "dark": "#D9DAE71A"
+   },
+   "elevation.surface.hovered": {
+    "light": "#F0F1F2",
+    "dark": "#242528"
+   },
+   "elevation.surface.overlay": {
+    "light": "#FFFFFF",
+    "dark": "#2B2C2F"
+   },
+   "elevation.surface.overlay.hovered": {
+    "light": "#F0F1F2",
+    "dark": "#303134"
+   },
+   "elevation.surface.overlay.pressed": {
+    "light": "#DDDEE1",
+    "dark": "#3D3F43"
+   },
+   "elevation.surface.pressed": {
+    "light": "#DDDEE1",
+    "dark": "#2B2C2F"
+   },
+   "elevation.surface.raised": {
+    "light": "#FFFFFF",
+    "dark": "#242528"
+   },
+   "elevation.surface.raised.hovered": {
+    "light": "#F0F1F2",
+    "dark": "#2B2C2F"
+   },
+   "elevation.surface.raised.pressed": {
+    "light": "#DDDEE1",
+    "dark": "#303134"
+   },
+   "elevation.surface.sunken": {
+    "light": "#F8F8F8",
+    "dark": "#18191A"
+   },
+   "opacity.disabled": {
+    "light": 0.4,
+    "dark": 0.4
+   },
+   "opacity.loading": {
+    "light": 0.2,
+    "dark": 0.2
+   },
+   "utility.UNSAFE.transparent": {
+    "light": "transparent",
+    "dark": "transparent"
+   },
+   "utility.elevation.surface.current": {
+    "light": "#FFFFFF",
+    "dark": "#1F1F21"
+   }
+  }
+ },
+ "typography": {
+  "font.heading.xxlarge": {
+   "value": "normal 653 32px/36px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "For overlapping brand with app promotions, such as marketplace content. Migrate instances of H900 to Heading XXL."
+  },
+  "font.heading.xlarge": {
+   "value": "normal 653 28px/32px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "For overlapping brand with app promotions, such as marketplace content. Migrate instances of H800 to Heading XL."
+  },
+  "font.heading.large": {
+   "value": "normal 653 24px/28px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "App page titles, such as forms. Migrate instances of H700 to Heading L."
+  },
+  "font.heading.medium": {
+   "value": "normal 653 20px/24px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "Headers in large components, such as modal dialogs. Migrate instances of H600 to Heading M."
+  },
+  "font.heading.small": {
+   "value": "normal 653 16px/20px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "For headers in small components where space is limited. Migrate instances of H500 to Heading S."
+  },
+  "font.heading.xsmall": {
+   "value": "normal 653 14px/20px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "For headers in small components where space is limited. Migrate instances of H400 to Heading XS."
+  },
+  "font.heading.xxsmall": {
+   "value": "normal 653 12px/16px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "For headers in fine print or tight spaces. Use sparingly. Migrate instances of H100, H200 and H300 to Heading XXS."
+  },
+  "font.body.large": {
+   "value": "normal 400 16px/24px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "For long-form text, such as in blogs."
+  },
+  "font.body": {
+   "value": "normal 400 14px/20px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "Use in short descriptions or labels. The default size for text in components. Migrate instances of Paragraph Default and UI Text to Body M."
+  },
+  "font.body.small": {
+   "value": "normal 400 12px/16px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "Use in secondary level content such as fine print or semantic messaging. Use sparingly. Migrate instances of Small text to Body S."
+  },
+  "font.metric.large": {
+   "value": "normal 653 28px/32px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "Use to emphasize a number within a large donut."
+  },
+  "font.metric.medium": {
+   "value": "normal 653 24px/28px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "Use to emphasize a number within a medium donut."
+  },
+  "font.metric.small": {
+   "value": "normal 653 16px/20px \"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "Use to emphasize a number and words in single-value tiles, or small donuts."
+  },
+  "font.code": {
+   "value": "normal 400 0.875em/1 \"Atlassian Mono\", ui-monospace, Menlo, \"Segoe UI Mono\", \"Ubuntu Mono\", monospace",
+   "description": "For representing code only, either inline or in code blocks."
+  },
+  "font.weight.regular": {
+   "value": "400",
+   "description": "Default font weight for body text styles."
+  },
+  "font.weight.medium": {
+   "value": "500",
+   "description": "For all text that may appear beside iconography, such as in a button."
+  },
+  "font.weight.semibold": {
+   "value": "600",
+   "description": "Use with caution as fallback fonts do not support this font weight and will default to bold weight."
+  },
+  "font.weight.bold": {
+   "value": "653",
+   "description": "Use sparingly for emphasising text, such as in a lozenge."
+  },
+  "font.family.heading": {
+   "value": "\"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "For our default UI heading text."
+  },
+  "font.family.body": {
+   "value": "\"Atlassian Sans\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "For our default UI body text."
+  },
+  "font.family.code": {
+   "value": "\"Atlassian Mono\", ui-monospace, Menlo, \"Segoe UI Mono\", \"Ubuntu Mono\", monospace",
+   "description": "For representing code only."
+  },
+  "font.family.brand.heading": {
+   "value": "\"Charlie Display\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "For our brand heading text. Uses Charlie Display."
+  },
+  "font.family.brand.body": {
+   "value": "\"Charlie Text\", ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Ubuntu, \"Helvetica Neue\", sans-serif",
+   "description": "For our brand body text. Uses Charlie Text."
+  }
+ },
+ "spacing": {
+  "space.0": {
+   "value": "0px",
+   "description": "Equates to `0`. Use for resetting default spacing styles."
+  },
+  "space.025": {
+   "value": "2px",
+   "description": "Use for small and compact pieces of UI."
+  },
+  "space.050": {
+   "value": "4px",
+   "description": "Use for small and compact pieces of UI."
+  },
+  "space.075": {
+   "value": "6px",
+   "description": "Use for small and compact pieces of UI."
+  },
+  "space.100": {
+   "value": "8px",
+   "description": "Use for small and compact pieces of UI."
+  },
+  "space.150": {
+   "value": "12px",
+   "description": "Use for larger and less dense pieces of UI."
+  },
+  "space.200": {
+   "value": "16px",
+   "description": "Use for larger and less dense pieces of UI."
+  },
+  "space.250": {
+   "value": "20px",
+   "description": "Use for larger and less dense pieces of UI."
+  },
+  "space.300": {
+   "value": "24px",
+   "description": "Use for larger and less dense pieces of UI."
+  },
+  "space.400": {
+   "value": "32px",
+   "description": "Use for the largest pieces of UI and for layout elements."
+  },
+  "space.500": {
+   "value": "40px",
+   "description": "Use for the largest pieces of UI and for layout elements."
+  },
+  "space.600": {
+   "value": "48px",
+   "description": "Use for the largest pieces of UI and for layout elements."
+  },
+  "space.800": {
+   "value": "64px",
+   "description": "Use for the largest pieces of UI and for layout elements."
+  },
+  "space.1000": {
+   "value": "80px",
+   "description": "Use for the largest pieces of UI and for layout elements."
+  },
+  "space.gap.large": {
+   "value": "12px",
+   "description": "Use for large gaps between elements in horizontal or vertical layouts. Do not use for component insets or dimensions."
+  },
+  "space.gap.medium": {
+   "value": "8px",
+   "description": "Use for medium gaps between related elements in horizontal or vertical layouts. Do not use for component insets or dimensions."
+  },
+  "space.gap.small": {
+   "value": "6px",
+   "description": "Use for small gaps between related elements, such as icons and text. Do not use for component insets or dimensions."
+  },
+  "space.gap.xlarge": {
+   "value": "16px",
+   "description": "Use for extra-large gaps between elements or groups of related content. Do not use for component insets or dimensions."
+  },
+  "space.gap.xsmall": {
+   "value": "4px",
+   "description": "Use for extra-small gaps between closely related elements. Do not use for component insets or dimensions."
+  },
+  "space.gap.xxlarge": {
+   "value": "24px",
+   "description": "Use for the largest gaps between groups of related content. Do not use for component insets or dimensions."
+  },
+  "space.gap.xxsmall": {
+   "value": "2px",
+   "description": "Use for the smallest gaps between closely related elements. Do not use for component insets or dimensions."
+  },
+  "space.inset.3xlarge": {
+   "value": "24px",
+   "description": "Use for very large padding between a surface and its content, on individual sides or all sides. Do not use for gaps, margins, or dimensions."
+  },
+  "space.inset.4xlarge": {
+   "value": "32px",
+   "description": "Use for 32px default padding between a surface and its content, on individual sides or all sides. Do not use for gaps, margins, or dimensions."
+  },
+  "space.inset.5xlarge": {
+   "value": "48px",
+   "description": "Use for the largest padding between a surface and its content, on individual sides or all sides. Do not use for gaps, margins, or dimensions."
+  },
+  "space.inset.large": {
+   "value": "12px",
+   "description": "Use for large padding between a surface and its content, on individual sides or all sides. Do not use for gaps, margins, or dimensions."
+  },
+  "space.inset.medium": {
+   "value": "8px",
+   "description": "Use for medium padding between a surface and its content, on individual sides or all sides. Do not use for gaps, margins, or dimensions."
+  },
+  "space.inset.small": {
+   "value": "6px",
+   "description": "Use for small padding between a surface and its content, on individual sides or all sides. Do not use for gaps, margins, or dimensions."
+  },
+  "space.inset.xlarge": {
+   "value": "16px",
+   "description": "Use for extra-large padding between a surface and its content, on individual sides or all sides. Do not use for gaps, margins, or dimensions."
+  },
+  "space.inset.xsmall": {
+   "value": "4px",
+   "description": "Use for extra-small padding between a surface and its content, on individual sides or all sides. Do not use for gaps, margins, or dimensions."
+  },
+  "space.inset.xxlarge": {
+   "value": "20px",
+   "description": "Use for extra-extra-large padding between a surface and its content, on individual sides or all sides. Do not use for gaps, margins, or dimensions."
+  },
+  "space.inset.xxsmall": {
+   "value": "2px",
+   "description": "Use for the smallest padding between a surface and its content, on individual sides or all sides. Do not use for gaps, margins, or dimensions."
+  },
+  "space.negative.025": {
+   "value": "-2px",
+   "description": "Use to negate parent whitespace or overlap small pieces of UI."
+  },
+  "space.negative.050": {
+   "value": "-4px",
+   "description": "Use to negate parent whitespace or overlap small pieces of UI."
+  },
+  "space.negative.075": {
+   "value": "-6px",
+   "description": "Use to negate parent whitespace or overlap small pieces of UI."
+  },
+  "space.negative.100": {
+   "value": "-8px",
+   "description": "Use to negate parent whitespace or overlap small pieces of UI."
+  },
+  "space.negative.150": {
+   "value": "-12px",
+   "description": "Use to negate parent whitespace or overlap larger pieces of UI."
+  },
+  "space.negative.200": {
+   "value": "-16px",
+   "description": "Use to negate parent whitespace or overlap larger pieces of UI."
+  },
+  "space.negative.250": {
+   "value": "-20px",
+   "description": "Use to negate parent whitespace or overlap larger pieces of UI."
+  },
+  "space.negative.300": {
+   "value": "-24px",
+   "description": "Use to negate parent whitespace or overlap larger pieces of UI."
+  },
+  "space.negative.400": {
+   "value": "-32px",
+   "description": "Use to negate parent whitespace or overlap the largest pieces of UI."
+  }
+ },
+ "shape": {
+  "radius.xsmall": {
+   "value": "2px",
+   "description": "Use for small detail elements: badges, checkboxes, avatar labels, keyboard shortcuts."
+  },
+  "radius.small": {
+   "value": "4px",
+   "description": "Use for supporting elements: labels, lozenges, timestamps, tags, dates, tooltip containers, imagery inside a table, compact buttons."
+  },
+  "radius.medium": {
+   "value": "6px",
+   "description": "Use for interactive elements: buttons, inputs, text areas, selects, navigation items, smart links."
+  },
+  "radius.large": {
+   "value": "8px",
+   "description": "Use for containment elements: cards, in-page containers, floating UI, dropdown menus."
+  },
+  "radius.xlarge": {
+   "value": "12px",
+   "description": "Use for large page elements: full-page containers, large containers, modals, Kanban columns, tables."
+  },
+  "radius.xxlarge": {
+   "value": "16px",
+   "description": "Use for video player containers."
+  },
+  "radius.full": {
+   "value": "9999px",
+   "description": "Use for circular elements (user/people related): avatars, names, user-related UI, emoji reactions."
+  },
+  "radius.tile": {
+   "value": "25%",
+   "description": "Use this specific radius token exclusively for the tile component system."
+  },
+  "border.width": {
+   "value": "1px",
+   "description": "The default width for all standard component borders and dividers."
+  },
+  "border.width.dropindicator": {
+   "value": "2px",
+   "description": "Use for the stroke of a drop-target outline or insertion line. Pair with color.border.dropindicator for an accepting target or color.border.dropindicator.warning for a blocked instruction."
+  },
+  "border.width.selected": {
+   "value": "2px",
+   "description": "Use for the width of a border or visual indicator that communicates selection, such as an active tab or a chosen item. Pair with color.border.selected.bold for tabs and navigation indicators, or color.border.selected for"
+  },
+  "border.width.focused": {
+   "value": "2px",
+   "description": "Use for the width of the focus ring on an interactive element that currently has keyboard or input focus. Pair with color.border.focused. When the element is also selected, keep the selection indicator and add the focus "
+  }
+ },
+ "motion": {
+  "motion.avatar.enter": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "keyframes": [
+     "ScaleIn80to100",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for avatar group enter transitions."
+  },
+  "motion.avatar.exit": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "ScaleOut100to80",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for avatar group exit transitions."
+  },
+  "motion.avatar.hovered": {
+   "value": {
+    "duration": 250,
+    "curve": "linear(0, 0.021, 0.058, 0.107, 0.164, 0.227, 0.292, 0.359, 0.425, 0.49, 0.552, 0.61, 0.664, 0.714, 0.759, 0.8, 0.837, 0.869, 0.898, 0.922, 0.943, 0.961, 0.976, 0.988, 0.998, 1.006, 1.013, 1.017, 1.02, 1.023, 1.024, 1.024, 1.024, 1.024, 1.023, 1.022, 1.02, 1.019, 1.017, 1.015, 1.014, 1.012, 1.011, 1.009, 1.008, 1.007, 1.006, 1.005, 1.004, 1.003, 1.002, 1.002, 1.001, 1.001, 1.001, 1, 1, 1, 1, 1, 0.999, 0.999, 0.999, 0.999, 1)",
+    "properties": [
+     "transform"
+    ]
+   },
+   "description": "Use for hover state on avatar elements."
+  },
+  "motion.blanket.enter": {
+   "value": {
+    "duration": 250,
+    "curve": "cubic-bezier(0.4, 0, 0, 1)",
+    "keyframes": [
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for blanket enter transitions."
+  },
+  "motion.blanket.exit": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for blanket exit transitions."
+  },
+  "motion.button.hovered": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "properties": [
+     "background-color",
+     "border-color"
+    ]
+   },
+   "description": "Use for button hover state transitions."
+  },
+  "motion.button.pressed": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "properties": [
+     "background-color",
+     "border-color"
+    ]
+   },
+   "description": "Use for button pressed state transitions."
+  },
+  "motion.duration.instant": {
+   "value": "0ms",
+   "description": "Use for instant feedback with no perceptible delay, such as list item hover, selected and focus states."
+  },
+  "motion.duration.long": {
+   "value": "250ms",
+   "description": "Use for medium entrance transitions, such as modal enter and flag enter."
+  },
+  "motion.duration.medium": {
+   "value": "200ms",
+   "description": "Use for medium exit transitions, such as modal exit and flag exit."
+  },
+  "motion.duration.short": {
+   "value": "150ms",
+   "description": "Use for interactive state emphasis and small entrances, such as button hover and pressed states, popup enter, and avatar appear."
+  },
+  "motion.duration.xlong": {
+   "value": "400ms",
+   "description": "Use for large transitions, such as panel enter/exit, page transitions, and full-screen overlays."
+  },
+  "motion.duration.xshort": {
+   "value": "100ms",
+   "description": "Use for subtle pressed states and quick exits, such as component press feedback, popup dismiss, and avatar transitions."
+  },
+  "motion.duration.xxlong": {
+   "value": "600ms",
+   "description": "Use for large transitions, such as onboarding steps and full-screen overlays."
+  },
+  "motion.duration.xxshort": {
+   "value": "50ms",
+   "description": "Use for instant feedback, such as list item hover, selected and focus states."
+  },
+  "motion.easing.in.practical": {
+   "value": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+   "description": "Starts slowly and accelerates away. Best for exit transitions where elements leaving the screen should feel like they are getting out of the way."
+  },
+  "motion.easing.inout.bold": {
+   "value": "cubic-bezier(0.4, 0, 0, 1)",
+   "description": "The bold in-out curve pairs naturally with scale and repositioning of elements. It controls both the start and end of the motion."
+  },
+  "motion.easing.out.expo": {
+   "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+   "description": "Use for floating controls following a panel entrance, with fast acceleration and a soft landing."
+  },
+  "motion.easing.out.practical": {
+   "value": "cubic-bezier(0.4, 1, 0.6, 1)",
+   "description": "A practical, everyday enter curve. Less dramatic than the bold variant, good for subtle transitions like content swaps, tab changes, and list reordering."
+  },
+  "motion.easing.out.quart": {
+   "value": "cubic-bezier(0.25, 1, 0.5, 1)",
+   "description": "Use for floating controls following a panel exit, moving immediately and easing to rest."
+  },
+  "motion.easing.out.bold": {
+   "value": "cubic-bezier(0, 0.4, 0, 1)",
+   "description": "Elements arrive quickly and decelerate to a stop. The fast start grabs attention and the gentle landing feels controlled."
+  },
+  "motion.easing.spring": {
+   "value": "linear(0, 0.021, 0.058, 0.107, 0.164, 0.227, 0.292, 0.359, 0.425, 0.49, 0.552, 0.61, 0.664, 0.714, 0.759, 0.8, 0.837, 0.869, 0.898, 0.922, 0.943, 0.961, 0.976, 0.988, 0.998, 1.006, 1.013, 1.017, 1.02, 1.023, 1.024, 1.024, 1.024, 1.024, 1.023, 1.022, 1.02, 1.019, 1.017, 1.015, 1.014, 1.012, 1.011, 1.009, 1.008, 1.007, 1.006, 1.005, 1.004, 1.003, 1.002, 1.002, 1.001, 1.001, 1.001, 1, 1, 1, 1, 1, 0.999, 0.999, 0.999, 0.999, 1)",
+   "description": "A spring curve that overshoots slightly before settling. Use for playful, tactile feedback on small branded elements such as avatar hover, where the slight overshoot reinforces a sense of life."
+  },
+  "motion.flag.enter": {
+   "value": {
+    "duration": 250,
+    "curve": "cubic-bezier(0, 0.4, 0, 1)",
+    "keyframes": [
+     "SlideIn50PercentLeft",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for flag enter transitions."
+  },
+  "motion.flag.exit": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "SlideOut15PercentLeft",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for flag exit transitions."
+  },
+  "motion.flag.reposition": {
+   "value": {
+    "duration": 250,
+    "curve": "cubic-bezier(0.4, 0, 0, 1)",
+    "properties": [
+     "transform"
+    ]
+   },
+   "description": "Use for repositioning flag elements."
+  },
+  "motion.floating.controls.follow.panel.enter": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "properties": [
+     "transform"
+    ]
+   },
+   "description": "Use as a CSS transform transition for floating controls that follow an entering panel. Translate horizontally by the panel width when opening begins, reversing direction for RTL. Keeps movement independent of page layout"
+  },
+  "motion.floating.controls.follow.panel.exit": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.25, 1, 0.5, 1)",
+    "properties": [
+     "transform"
+    ]
+   },
+   "description": "Use as a CSS transform transition for floating controls that follow an exiting panel. Restore the horizontal translation when closing begins. Does not include vertical movement or visibility changes. Disable the transiti"
+  },
+  "motion.form.message.enter": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "keyframes": [
+     "SlideInBottom2px",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use when a form message enters."
+  },
+  "motion.form.message.exit": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "SlideOutBottom2px",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use when a form message exits."
+  },
+  "motion.iconography.enter.cycle.up": {
+   "value": {
+    "duration": 400,
+    "curve": "cubic-bezier(0.65, 0, 0.35, 1)",
+    "keyframes": [
+     "SlideIn100PercentBottom"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for an icon sliding up into place from below. Pair with `motion.iconography.exit.cycle.up`."
+  },
+  "motion.iconography.enter.fade": {
+   "value": {
+    "duration": 250,
+    "curve": "cubic-bezier(0, 0.4, 0, 1)",
+    "keyframes": [
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for an icon fading in as it appears or replaces another icon. Pair with `motion.iconography.exit.fade`."
+  },
+  "motion.iconography.enter.fade.fast": {
+   "value": {
+    "duration": 50,
+    "curve": "cubic-bezier(0, 0.4, 0, 1)",
+    "keyframes": [
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for an icon fading in as it appears or replaces another icon. Pair with `motion.iconography.exit.fade.fast`."
+  },
+  "motion.iconography.exit.cycle.up": {
+   "value": {
+    "duration": 400,
+    "curve": "cubic-bezier(0.65, 0, 0.35, 1)",
+    "keyframes": [
+     "SlideOut100PercentTop"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for an icon sliding up and out of its box. Pair with `motion.iconography.enter.cycle.up`."
+  },
+  "motion.iconography.exit.fade": {
+   "value": {
+    "duration": 250,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for an icon fading out as it disappears or is replaced by another icon. Pair with `motion.iconography.enter.fade`."
+  },
+  "motion.iconography.exit.fade.fast": {
+   "value": {
+    "duration": 50,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for an icon fading out as it disappears or is replaced by another icon. Pair with `motion.iconography.enter.fade.fast`."
+  },
+  "motion.input": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "properties": [
+     "background-color",
+     "border-color",
+     "box-shadow"
+    ]
+   },
+   "description": "Use for input hover, focus, and error state transitions."
+  },
+  "motion.input.selection": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "properties": [
+     "background-color",
+     "border-color",
+     "color",
+     "fill",
+     "stroke",
+     "opacity"
+    ]
+   },
+   "description": "Use for checkbox and radio surface, border and indicator state cross-fades."
+  },
+  "motion.input.toggle": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "properties": [
+     "background-color",
+     "color",
+     "transform",
+     "opacity"
+    ]
+   },
+   "description": "Use for toggle track colour, handle slide and icon transitions."
+  },
+  "motion.keyframe.fade.in": {
+   "value": "FadeIn0to100",
+   "description": "Use for fade-in transitions where an element goes from fully transparent to fully opaque."
+  },
+  "motion.keyframe.fade.out": {
+   "value": "FadeOut100to0",
+   "description": "Use for fade-out transitions where an element goes from fully opaque to fully transparent."
+  },
+  "motion.keyframe.grid.column.in": {
+   "value": "GridColumnIn80to100",
+   "description": "Use to expand an inline grid column from 80% to full size on enter."
+  },
+  "motion.keyframe.grid.column.out": {
+   "value": "GridColumnOut100to0",
+   "description": "Use to collapse an inline grid column from full size to zero on exit."
+  },
+  "motion.keyframe.scale.in.medium": {
+   "value": "ScaleIn80to100",
+   "description": "Use for medium scale-in transitions where an element grows from 80% to full size on enter."
+  },
+  "motion.keyframe.scale.in.small": {
+   "value": "ScaleIn95to100",
+   "description": "Use for small scale-in transitions where an element grows from 95% to full size on enter."
+  },
+  "motion.keyframe.scale.out.medium": {
+   "value": "ScaleOut100to80",
+   "description": "Use for medium scale-out transitions where an element shrinks from full size to 80% on exit."
+  },
+  "motion.keyframe.scale.out.small": {
+   "value": "ScaleOut100to95",
+   "description": "Use for small scale-out transitions where an element shrinks from full size to 95% on exit."
+  },
+  "motion.keyframe.slide.in.bottom.short": {
+   "value": "SlideInBottom8px",
+   "description": "Use for short slide-in transitions where an element enters from below its final position by 8px."
+  },
+  "motion.keyframe.slide.in.left.half": {
+   "value": "SlideIn50PercentLeft",
+   "description": "Use for slide-in transitions where an element enters from the left of its final position by 50%."
+  },
+  "motion.keyframe.slide.in.left.short": {
+   "value": "SlideInLeft8px",
+   "description": "Use for short slide-in transitions where an element enters from the left of its final position by 8px."
+  },
+  "motion.keyframe.slide.in.right.short": {
+   "value": "SlideInRight8px",
+   "description": "Use for short slide-in transitions where an element enters from the right of its final position by 8px."
+  },
+  "motion.keyframe.slide.in.top.short": {
+   "value": "SlideInTop8px",
+   "description": "Use for short slide-in transitions where an element enters from above its final position by 8px."
+  },
+  "motion.keyframe.slide.out.bottom.short": {
+   "value": "SlideOutBottom4px",
+   "description": "Use for short slide-out transitions where an element exits downward by 8px from its starting position."
+  },
+  "motion.keyframe.slide.out.left.half": {
+   "value": "SlideOut15PercentLeft",
+   "description": "Use for slide-out transitions where an element exits to the left of its starting position by 15%."
+  },
+  "motion.keyframe.slide.out.left.short": {
+   "value": "SlideOutLeft4px",
+   "description": "Use for short slide-out transitions where an element exits to the left by 8px from its starting position."
+  },
+  "motion.keyframe.slide.out.right.short": {
+   "value": "SlideOutRight4px",
+   "description": "Use for short slide-out transitions where an element exits to the right by 8px from its starting position."
+  },
+  "motion.keyframe.slide.out.top.short": {
+   "value": "SlideOutTop4px",
+   "description": "Use for short slide-out transitions where an element exits upward by 8px from its starting position."
+  },
+  "motion.label.enter": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "keyframes": [
+     "GridColumnIn80to100",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for label enter transitions (e.g. tag component)."
+  },
+  "motion.label.exit": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "GridColumnOut100to0",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for label exit transitions (e.g. tag component)."
+  },
+  "motion.listitem.hovered": {
+   "value": {
+    "duration": 50,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "properties": [
+     "background-color",
+     "border-color",
+     "color",
+     "text-decoration-color"
+    ]
+   },
+   "description": "Use for list item hover state transitions."
+  },
+  "motion.listitem.pressed": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "properties": [
+     "background-color",
+     "border-color",
+     "color",
+     "text-decoration-color"
+    ]
+   },
+   "description": "Use for list item pressed state transitions."
+  },
+  "motion.listitem.selected": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "properties": [
+     "background-color",
+     "border-color",
+     "color",
+     "text-decoration-color"
+    ]
+   },
+   "description": "Use for list item selected state transitions."
+  },
+  "motion.modal.enter": {
+   "value": {
+    "duration": 250,
+    "curve": "cubic-bezier(0.4, 0, 0, 1)",
+    "keyframes": [
+     "ScaleIn95to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for modal enter transitions."
+  },
+  "motion.modal.exit": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "ScaleOut100to95"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for modal exit transitions."
+  },
+  "motion.panel.content.enter": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "keyframes": [
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use to fade in replacement content within an open panel, without an opening delay. For content appearing when the panel opens, use motion.panel.content.open."
+  },
+  "motion.panel.content.exit": {
+   "value": {
+    "duration": 50,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use to fade out panel content before it is replaced or as the panel closes. This animates the content; use motion.panel.exit to animate the panel surface."
+  },
+  "motion.panel.content.open": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "keyframes": [
+     "FadeIn0to100"
+    ],
+    "delay": 100,
+    "fill": "backwards"
+   },
+   "description": "Use to fade in content when a panel opens. Includes a delay to coordinate with the panel entrance animation. For replacement content in an open panel, use motion.panel.content.enter."
+  },
+  "motion.panel.enter": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "keyframes": [
+     "SlideIn100PercentRight"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for panel enter transitions."
+  },
+  "motion.panel.enter.left": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "keyframes": [
+     "SlideIn100PercentLeft"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for panel enter from the left."
+  },
+  "motion.panel.enter.right": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "keyframes": [
+     "SlideIn100PercentRight"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for panel enter from the right."
+  },
+  "motion.panel.exit": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.25, 1, 0.5, 1)",
+    "keyframes": [
+     "SlideOut100PercentRight"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for panel exit transitions."
+  },
+  "motion.panel.exit.left": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.25, 1, 0.5, 1)",
+    "keyframes": [
+     "SlideOut100PercentLeft"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for panel exit towards the left."
+  },
+  "motion.panel.exit.right": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.25, 1, 0.5, 1)",
+    "keyframes": [
+     "SlideOut100PercentRight"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for panel exit towards the right."
+  },
+  "motion.popup.enter.bottom": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "keyframes": [
+     "SlideInBottom8px",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for popup enter from the bottom."
+  },
+  "motion.popup.enter.left": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "keyframes": [
+     "SlideInLeft8px",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for popup enter from the left."
+  },
+  "motion.popup.enter.right": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "keyframes": [
+     "SlideInRight8px",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for popup enter from the right."
+  },
+  "motion.popup.enter.top": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "keyframes": [
+     "SlideInTop8px",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for popup enter from the top: popup, tooltip, dropdown, inline message, inline dialog."
+  },
+  "motion.popup.exit.bottom": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "SlideOutBottom4px",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for popup exit toward the bottom."
+  },
+  "motion.popup.exit.left": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "SlideOutLeft4px",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for popup exit toward the left."
+  },
+  "motion.popup.exit.right": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "SlideOutRight4px",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for popup exit toward the right."
+  },
+  "motion.popup.exit.top": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "SlideOutTop4px",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for popup exit toward the top."
+  },
+  "motion.sidenav.enter.left": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "keyframes": [
+     "SlideIn100PercentLeft"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for side nav enter from the left."
+  },
+  "motion.sidenav.enter.right": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "keyframes": [
+     "SlideIn100PercentRight"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for side nav enter from the right."
+  },
+  "motion.sidenav.exit.left": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.25, 1, 0.5, 1)",
+    "keyframes": [
+     "SlideOut100PercentLeft"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for side nav exit towards the left."
+  },
+  "motion.sidenav.exit.right": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.25, 1, 0.5, 1)",
+    "keyframes": [
+     "SlideOut100PercentRight"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for side nav exit towards the right."
+  },
+  "motion.spotlight.enter": {
+   "value": {
+    "duration": 250,
+    "curve": "cubic-bezier(0.4, 0, 0, 1)",
+    "keyframes": [
+     "ScaleIn95to100",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for spotlight enter transitions."
+  },
+  "motion.spotlight.exit": {
+   "value": {
+    "duration": 200,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "ScaleOut100to95",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for spotlight exit transitions."
+  },
+  "motion.tab": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0.4, 1, 0.6, 1)",
+    "properties": [
+     "color",
+     "opacity"
+    ]
+   },
+   "description": "Use for tab text color and neutral indicator opacity transitions."
+  },
+  "motion.tab.indicator.enter.left": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0, 0.4, 0, 1)",
+    "keyframes": [
+     "SlideInRight8px",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for tab indicators entering from the left."
+  },
+  "motion.tab.indicator.enter.right": {
+   "value": {
+    "duration": 150,
+    "curve": "cubic-bezier(0, 0.4, 0, 1)",
+    "keyframes": [
+     "SlideInLeft8px",
+     "FadeIn0to100"
+    ],
+    "fill": "backwards"
+   },
+   "description": "Use for tab indicators entering from the right."
+  },
+  "motion.tab.indicator.exit.left": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "SlideOutLeft8px",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for tab indicators exiting toward the left."
+  },
+  "motion.tab.indicator.exit.right": {
+   "value": {
+    "duration": 100,
+    "curve": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+    "keyframes": [
+     "SlideOutRight8px",
+     "FadeOut100to0"
+    ],
+    "fill": "forwards"
+   },
+   "description": "Use for tab indicators exiting toward the right."
+  }
+ },
+ "docTables": {
+  "Colors": [
+   {
+    "Token": "color.background.brand.bold",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#1D7AFC",
+    "Usage": "Brand elements with emphasis"
+   },
+   {
+    "Token": "color.background.brand.bold.hovered",
+    "Light Value": "#0055CC",
+    "Dark Value": "#388BFF",
+    "Usage": "Hover state of brand.bold"
+   },
+   {
+    "Token": "color.background.brand.bold.pressed",
+    "Light Value": "#09326C",
+    "Dark Value": "#1D7AFC",
+    "Usage": "Pressed state of brand.bold"
+   },
+   {
+    "Token": "color.background.brand.boldest",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#1D7AFC",
+    "Usage": "Brand elements that need to stand out"
+   },
+   {
+    "Token": "color.background.brand.boldest.hovered",
+    "Light Value": "#0055CC",
+    "Dark Value": "#388BFF",
+    "Usage": "Hover state of brand.boldest"
+   },
+   {
+    "Token": "color.background.brand.boldest.pressed",
+    "Light Value": "#09326C",
+    "Dark Value": "#1D7AFC",
+    "Usage": "Pressed state of brand.boldest"
+   },
+   {
+    "Token": "color.background.brand.subtlest",
+    "Light Value": "#E9F2FF",
+    "Dark Value": "#0C66E4",
+    "Usage": "Brand elements with less emphasis"
+   },
+   {
+    "Token": "color.background.brand.subtlest.hovered",
+    "Light Value": "#CCE0FF",
+    "Dark Value": "#1D7AFC",
+    "Usage": "Hover state of brand.subtlest"
+   },
+   {
+    "Token": "color.background.brand.subtlest.pressed",
+    "Light Value": "#85B8FF",
+    "Dark Value": "#1D7AFC",
+    "Usage": "Pressed state of brand.subtlest"
+   },
+   {
+    "Token": "color.background.danger",
+    "Light Value": "#FFEDEB",
+    "Dark Value": "#4F1C16",
+    "Usage": "Critical information backgrounds"
+   },
+   {
+    "Token": "color.background.danger.hovered",
+    "Light Value": "#FFD5D2",
+    "Dark Value": "#5D1F1A",
+    "Usage": "Hover state of danger"
+   },
+   {
+    "Token": "color.background.danger.pressed",
+    "Light Value": "#FFC2BE",
+    "Dark Value": "#6D231B",
+    "Usage": "Pressed state of danger"
+   },
+   {
+    "Token": "color.background.danger.bold",
+    "Light Value": "#CA3521",
+    "Dark Value": "#FF9C8F",
+    "Usage": "Vibrant danger backgrounds"
+   },
+   {
+    "Token": "color.background.danger.bold.hovered",
+    "Light Value": "#AE2A19",
+    "Dark Value": "#FFB3A8",
+    "Usage": "Hover state of danger.bold"
+   },
+   {
+    "Token": "color.background.danger.bold.pressed",
+    "Light Value": "#601E16",
+    "Dark Value": "#FF9C8F",
+    "Usage": "Pressed state of danger.bold"
+   },
+   {
+    "Token": "color.background.discovery",
+    "Light Value": "#F3F0FF",
+    "Dark Value": "#2B2451",
+    "Usage": "Change/new feature backgrounds"
+   },
+   {
+    "Token": "color.background.discovery.hovered",
+    "Light Value": "#DFD8FD",
+    "Dark Value": "#352C63",
+    "Usage": "Hover state of discovery"
+   },
+   {
+    "Token": "color.background.discovery.pressed",
+    "Light Value": "#C0B6F2",
+    "Dark Value": "#3D3274",
+    "Usage": "Pressed state of discovery"
+   },
+   {
+    "Token": "color.background.discovery.bold",
+    "Light Value": "#5E4DB2",
+    "Dark Value": "#B8ACF6",
+    "Usage": "Vibrant discovery backgrounds"
+   },
+   {
+    "Token": "color.background.discovery.bold.hovered",
+    "Light Value": "#4C3B9C",
+    "Dark Value": "#C7BFFF",
+    "Usage": "Hover state of discovery.bold"
+   },
+   {
+    "Token": "color.background.discovery.bold.pressed",
+    "Light Value": "#352C63",
+    "Dark Value": "#B8ACF6",
+    "Usage": "Pressed state of discovery.bold"
+   },
+   {
+    "Token": "color.background.information",
+    "Light Value": "#E9F2FF",
+    "Dark Value": "#1C2B41",
+    "Usage": "Information/in-progress backgrounds"
+   },
+   {
+    "Token": "color.background.information.hovered",
+    "Light Value": "#CCE0FF",
+    "Dark Value": "#22324B",
+    "Usage": "Hover state of information"
+   },
+   {
+    "Token": "color.background.information.pressed",
+    "Light Value": "#85B8FF",
+    "Dark Value": "#2B3E5C",
+    "Usage": "Pressed state of information"
+   },
+   {
+    "Token": "color.background.information.bold",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Vibrant information backgrounds"
+   },
+   {
+    "Token": "color.background.information.bold.hovered",
+    "Light Value": "#0055CC",
+    "Dark Value": "#99C7FF",
+    "Usage": "Hover state of information.bold"
+   },
+   {
+    "Token": "color.background.information.bold.pressed",
+    "Light Value": "#09326C",
+    "Dark Value": "#85B8FF",
+    "Usage": "Pressed state of information.bold"
+   },
+   {
+    "Token": "color.background.input",
+    "Light Value": "#FFFFFF",
+    "Dark Value": "#1D2125",
+    "Usage": "Form element backgrounds"
+   },
+   {
+    "Token": "color.background.input.hovered",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Hover state of input"
+   },
+   {
+    "Token": "color.background.input.pressed",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Pressed state of input"
+   },
+   {
+    "Token": "color.background.neutral",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Default neutral backgrounds"
+   },
+   {
+    "Token": "color.background.neutral.hovered",
+    "Light Value": "#F1F2F4",
+    "Dark Value": "#38414A",
+    "Usage": "Hover state of neutral"
+   },
+   {
+    "Token": "color.background.neutral.pressed",
+    "Light Value": "#F1F2F4",
+    "Dark Value": "#38414A",
+    "Usage": "Pressed state of neutral"
+   },
+   {
+    "Token": "color.background.neutral.subtle",
+    "Light Value": "#FFFFFF",
+    "Dark Value": "#1D2125",
+    "Usage": "Subtle neutral backgrounds"
+   },
+   {
+    "Token": "color.background.neutral.subtle.hovered",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Hover state of neutral.subtle"
+   },
+   {
+    "Token": "color.background.neutral.subtle.pressed",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Pressed state of neutral.subtle"
+   },
+   {
+    "Token": "color.background.neutral.bold",
+    "Light Value": "#091E420F",
+    "Dark Value": "#A1BDD914",
+    "Usage": "Vibrant neutral backgrounds"
+   },
+   {
+    "Token": "color.background.neutral.bold.hovered",
+    "Light Value": "#091E4224",
+    "Dark Value": "#A1BDD924",
+    "Usage": "Hover state of neutral.bold"
+   },
+   {
+    "Token": "color.background.neutral.bold.pressed",
+    "Light Value": "#091E4236",
+    "Dark Value": "#A1BDD936",
+    "Usage": "Pressed state of neutral.bold"
+   },
+   {
+    "Token": "color.background.selected",
+    "Light Value": "#E9F2FF",
+    "Dark Value": "#092957",
+    "Usage": "Selected element backgrounds"
+   },
+   {
+    "Token": "color.background.selected.hovered",
+    "Light Value": "#CCE0FF",
+    "Dark Value": "#0C3B85",
+    "Usage": "Hover state of selected"
+   },
+   {
+    "Token": "color.background.selected.pressed",
+    "Light Value": "#85B8FF",
+    "Dark Value": "#0C3B85",
+    "Usage": "Pressed state of selected"
+   },
+   {
+    "Token": "color.background.selected.bold",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#388BFF",
+    "Usage": "Vibrant selected backgrounds"
+   },
+   {
+    "Token": "color.background.selected.bold.hovered",
+    "Light Value": "#0055CC",
+    "Dark Value": "#579DFF",
+    "Usage": "Hover state of selected.bold"
+   },
+   {
+    "Token": "color.background.selected.bold.pressed",
+    "Light Value": "#09326C",
+    "Dark Value": "#388BFF",
+    "Usage": "Pressed state of selected.bold"
+   },
+   {
+    "Token": "color.background.success",
+    "Light Value": "#DFFCF0",
+    "Dark Value": "#164B35",
+    "Usage": "Success message backgrounds"
+   },
+   {
+    "Token": "color.background.success.hovered",
+    "Light Value": "#BAF3DB",
+    "Dark Value": "#1C5339",
+    "Usage": "Hover state of success"
+   },
+   {
+    "Token": "color.background.success.pressed",
+    "Light Value": "#7EE2B8",
+    "Dark Value": "#216E4E",
+    "Usage": "Pressed state of success"
+   },
+   {
+    "Token": "color.background.success.bold",
+    "Light Value": "#1F845A",
+    "Dark Value": "#4BCE97",
+    "Usage": "Vibrant success backgrounds"
+   },
+   {
+    "Token": "color.background.success.bold.hovered",
+    "Light Value": "#216E4E",
+    "Dark Value": "#6BE6B8",
+    "Usage": "Hover state of success.bold"
+   },
+   {
+    "Token": "color.background.success.bold.pressed",
+    "Light Value": "#164B35",
+    "Dark Value": "#4BCE97",
+    "Usage": "Pressed state of success.bold"
+   },
+   {
+    "Token": "color.background.warning",
+    "Light Value": "#FFF7D6",
+    "Dark Value": "#533F04",
+    "Usage": "Warning message backgrounds"
+   },
+   {
+    "Token": "color.background.warning.hovered",
+    "Light Value": "#F8E6A0",
+    "Dark Value": "#624F0A",
+    "Usage": "Hover state of warning"
+   },
+   {
+    "Token": "color.background.warning.pressed",
+    "Light Value": "#F5CD47",
+    "Dark Value": "#7F5F01",
+    "Usage": "Pressed state of warning"
+   },
+   {
+    "Token": "color.background.warning.bold",
+    "Light Value": "#B38600",
+    "Dark Value": "#E2B203",
+    "Usage": "Vibrant warning backgrounds"
+   },
+   {
+    "Token": "color.background.warning.bold.hovered",
+    "Light Value": "#946F00",
+    "Dark Value": "#F5CD47",
+    "Usage": "Hover state of warning.bold"
+   },
+   {
+    "Token": "color.background.warning.bold.pressed",
+    "Light Value": "#533F04",
+    "Dark Value": "#E2B203",
+    "Usage": "Pressed state of warning.bold"
+   },
+   {
+    "Token": "Token",
+    "Light Value": "Light Value",
+    "Dark Value": "Dark Value",
+    "Usage": "Usage"
+   },
+   {
+    "Token": "-",
+    "Light Value": "-",
+    "Dark Value": "-",
+    "Usage": "-"
+   },
+   {
+    "Token": "color.text",
+    "Light Value": "#172B4D",
+    "Dark Value": "#C7D1DB",
+    "Usage": "Primary text"
+   },
+   {
+    "Token": "color.text.subtle",
+    "Light Value": "#44546F",
+    "Dark Value": "#9FADBC",
+    "Usage": "Secondary text"
+   },
+   {
+    "Token": "color.text.subtlest",
+    "Light Value": "#626F86",
+    "Dark Value": "#738496",
+    "Usage": "Tertiary text"
+   },
+   {
+    "Token": "color.text.disabled",
+    "Light Value": "#091E424F",
+    "Dark Value": "#7384964F",
+    "Usage": "Disabled text"
+   },
+   {
+    "Token": "color.text.inverse",
+    "Light Value": "#FFFFFF",
+    "Dark Value": "#1D2125",
+    "Usage": "Text on bold backgrounds"
+   },
+   {
+    "Token": "color.text.selected",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Selected text"
+   },
+   {
+    "Token": "color.text.brand",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Brand text"
+   },
+   {
+    "Token": "color.text.danger",
+    "Light Value": "#CA3521",
+    "Dark Value": "#FF9C8F",
+    "Usage": "Critical text"
+   },
+   {
+    "Token": "color.text.warning",
+    "Light Value": "#B38600",
+    "Dark Value": "#E2B203",
+    "Usage": "Warning text"
+   },
+   {
+    "Token": "color.text.warning.inverse",
+    "Light Value": "#172B4D",
+    "Dark Value": "#C7D1DB",
+    "Usage": "Warning text on bold backgrounds"
+   },
+   {
+    "Token": "color.text.success",
+    "Light Value": "#1F845A",
+    "Dark Value": "#4BCE97",
+    "Usage": "Success text"
+   },
+   {
+    "Token": "color.text.discovery",
+    "Light Value": "#5E4DB2",
+    "Dark Value": "#B8ACF6",
+    "Usage": "Discovery text"
+   },
+   {
+    "Token": "color.text.information",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Information text"
+   },
+   {
+    "Token": "Token",
+    "Light Value": "Light Value",
+    "Dark Value": "Dark Value",
+    "Usage": "Usage"
+   },
+   {
+    "Token": "-",
+    "Light Value": "-",
+    "Dark Value": "-",
+    "Usage": "-"
+   },
+   {
+    "Token": "color.icon",
+    "Light Value": "#44546F",
+    "Dark Value": "#9FADBC",
+    "Usage": "Default icons"
+   },
+   {
+    "Token": "color.icon.subtle",
+    "Light Value": "#626F86",
+    "Dark Value": "#738496",
+    "Usage": "Subtle icons"
+   },
+   {
+    "Token": "color.icon.subtlest",
+    "Light Value": "#626F86",
+    "Dark Value": "#738496",
+    "Usage": "Most subtle icons"
+   },
+   {
+    "Token": "color.icon.inverse",
+    "Light Value": "#FFFFFF",
+    "Dark Value": "#1D2125",
+    "Usage": "Icons on bold backgrounds"
+   },
+   {
+    "Token": "color.icon.disabled",
+    "Light Value": "#091E424F",
+    "Dark Value": "#7384964F",
+    "Usage": "Disabled icons"
+   },
+   {
+    "Token": "color.icon.selected",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Selected icons"
+   },
+   {
+    "Token": "color.icon.brand",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Brand icons"
+   },
+   {
+    "Token": "color.icon.danger",
+    "Light Value": "#CA3521",
+    "Dark Value": "#FF9C8F",
+    "Usage": "Critical icons"
+   },
+   {
+    "Token": "color.icon.warning",
+    "Light Value": "#B38600",
+    "Dark Value": "#E2B203",
+    "Usage": "Warning icons"
+   },
+   {
+    "Token": "color.icon.warning.inverse",
+    "Light Value": "#172B4D",
+    "Dark Value": "#C7D1DB",
+    "Usage": "Warning icons on bold backgrounds"
+   },
+   {
+    "Token": "color.icon.success",
+    "Light Value": "#1F845A",
+    "Dark Value": "#4BCE97",
+    "Usage": "Success icons"
+   },
+   {
+    "Token": "color.icon.discovery",
+    "Light Value": "#5E4DB2",
+    "Dark Value": "#B8ACF6",
+    "Usage": "Discovery icons"
+   },
+   {
+    "Token": "color.icon.information",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Information icons"
+   },
+   {
+    "Token": "Token",
+    "Light Value": "Light Value",
+    "Dark Value": "Dark Value",
+    "Usage": "Usage"
+   },
+   {
+    "Token": "-",
+    "Light Value": "-",
+    "Dark Value": "-",
+    "Usage": "-"
+   },
+   {
+    "Token": "color.border",
+    "Light Value": "#091E4224",
+    "Dark Value": "#A1BDD914",
+    "Usage": "Default borders"
+   },
+   {
+    "Token": "color.border.bold",
+    "Light Value": "#091E4240",
+    "Dark Value": "#A1BDD940",
+    "Usage": "Bold borders"
+   },
+   {
+    "Token": "color.border.brand",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Brand borders"
+   },
+   {
+    "Token": "color.border.danger",
+    "Light Value": "#CA3521",
+    "Dark Value": "#FF9C8F",
+    "Usage": "Critical borders"
+   },
+   {
+    "Token": "color.border.disabled",
+    "Light Value": "#091E420F",
+    "Dark Value": "#A1BDD908",
+    "Usage": "Disabled borders"
+   },
+   {
+    "Token": "color.border.discovery",
+    "Light Value": "#5E4DB2",
+    "Dark Value": "#B8ACF6",
+    "Usage": "Discovery borders"
+   },
+   {
+    "Token": "color.border.focused",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Focused borders"
+   },
+   {
+    "Token": "color.border.information",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Information borders"
+   },
+   {
+    "Token": "color.border.input",
+    "Light Value": "#091E4224",
+    "Dark Value": "#A1BDD914",
+    "Usage": "Input borders"
+   },
+   {
+    "Token": "color.border.inverse",
+    "Light Value": "#FFFFFF",
+    "Dark Value": "#1D2125",
+    "Usage": "Borders on bold backgrounds"
+   },
+   {
+    "Token": "color.border.selected",
+    "Light Value": "#0C66E4",
+    "Dark Value": "#85B8FF",
+    "Usage": "Selected borders"
+   },
+   {
+    "Token": "color.border.success",
+    "Light Value": "#1F845A",
+    "Dark Value": "#4BCE97",
+    "Usage": "Success borders"
+   },
+   {
+    "Token": "color.border.warning",
+    "Light Value": "#B38600",
+    "Dark Value": "#E2B203",
+    "Usage": "Warning borders"
+   }
+  ],
+  "Typography": [
+   {
+    "Token": "font.heading.xxlarge",
+    "Usage": "Brand promotions"
+   },
+   {
+    "Token": "font.heading.xlarge",
+    "Usage": "Brand promotions"
+   },
+   {
+    "Token": "font.heading.large",
+    "Usage": "Page titles"
+   },
+   {
+    "Token": "font.heading.medium",
+    "Usage": "Component headers"
+   },
+   {
+    "Token": "font.heading.small",
+    "Usage": "Small component headers"
+   },
+   {
+    "Token": "font.heading.xsmall",
+    "Usage": "Small component headers"
+   },
+   {
+    "Token": "font.heading.xxsmall",
+    "Usage": "Fine print headers"
+   },
+   {
+    "Token": "font.body.large",
+    "Usage": "Long-form text"
+   },
+   {
+    "Token": "font.body",
+    "Usage": "Default text"
+   },
+   {
+    "Token": "font.body.small",
+    "Usage": "Secondary content"
+   },
+   {
+    "Token": "font.code",
+    "Usage": "Code representation"
+   },
+   {
+    "Token": "Token",
+    "Usage": "Usage"
+   },
+   {
+    "Token": "-",
+    "Usage": "-"
+   },
+   {
+    "Token": "font.family.heading",
+    "Usage": "UI headings"
+   },
+   {
+    "Token": "font.family.body",
+    "Usage": "UI body text"
+   },
+   {
+    "Token": "font.family.code",
+    "Usage": "Code text"
+   },
+   {
+    "Token": "font.family.brand.heading",
+    "Usage": "Brand headings"
+   },
+   {
+    "Token": "font.family.brand.body",
+    "Usage": "Brand body text"
+   }
+  ],
+  "Spacing": [
+   {
+    "Token": "space.0",
+    "Value (px)": "0px",
+    "Value (rem)": "0rem",
+    "Usage": "Reset spacing"
+   },
+   {
+    "Token": "space.025",
+    "Value (px)": "2px",
+    "Value (rem)": "0.125rem",
+    "Usage": "Compact UI"
+   },
+   {
+    "Token": "space.050",
+    "Value (px)": "4px",
+    "Value (rem)": "0.25rem",
+    "Usage": "Compact UI"
+   },
+   {
+    "Token": "space.075",
+    "Value (px)": "6px",
+    "Value (rem)": "0.375rem",
+    "Usage": "Compact UI"
+   },
+   {
+    "Token": "space.100",
+    "Value (px)": "8px",
+    "Value (rem)": "0.5rem",
+    "Usage": "Compact UI"
+   },
+   {
+    "Token": "space.150",
+    "Value (px)": "12px",
+    "Value (rem)": "0.75rem",
+    "Usage": "Less dense UI"
+   },
+   {
+    "Token": "space.200",
+    "Value (px)": "16px",
+    "Value (rem)": "1rem",
+    "Usage": "Less dense UI"
+   },
+   {
+    "Token": "space.250",
+    "Value (px)": "20px",
+    "Value (rem)": "1.25rem",
+    "Usage": "Less dense UI"
+   },
+   {
+    "Token": "space.300",
+    "Value (px)": "24px",
+    "Value (rem)": "1.5rem",
+    "Usage": "Less dense UI"
+   },
+   {
+    "Token": "space.400",
+    "Value (px)": "32px",
+    "Value (rem)": "2rem",
+    "Usage": "Large UI"
+   },
+   {
+    "Token": "space.500",
+    "Value (px)": "40px",
+    "Value (rem)": "2.5rem",
+    "Usage": "Large UI"
+   },
+   {
+    "Token": "space.600",
+    "Value (px)": "48px",
+    "Value (rem)": "3rem",
+    "Usage": "Large UI"
+   },
+   {
+    "Token": "space.800",
+    "Value (px)": "64px",
+    "Value (rem)": "4rem",
+    "Usage": "Largest UI"
+   },
+   {
+    "Token": "space.1000",
+    "Value (px)": "80px",
+    "Value (rem)": "5rem",
+    "Usage": "Largest UI"
+   },
+   {
+    "Token": "Token",
+    "Value (px)": "Value (px)",
+    "Value (rem)": "Value (rem)",
+    "Usage": "Usage"
+   },
+   {
+    "Token": "-",
+    "Value (px)": "-",
+    "Value (rem)": "-",
+    "Usage": "-"
+   },
+   {
+    "Token": "space.negative.025",
+    "Value (px)": "-2px",
+    "Value (rem)": "-0.125rem",
+    "Usage": "Small overlap"
+   },
+   {
+    "Token": "space.negative.050",
+    "Value (px)": "-4px",
+    "Value (rem)": "-0.25rem",
+    "Usage": "Small overlap"
+   },
+   {
+    "Token": "space.negative.075",
+    "Value (px)": "-6px",
+    "Value (rem)": "-0.375rem",
+    "Usage": "Small overlap"
+   },
+   {
+    "Token": "space.negative.100",
+    "Value (px)": "-8px",
+    "Value (rem)": "-0.5rem",
+    "Usage": "Small overlap"
+   },
+   {
+    "Token": "space.negative.150",
+    "Value (px)": "-12px",
+    "Value (rem)": "-0.75rem",
+    "Usage": "Large overlap"
+   },
+   {
+    "Token": "space.negative.200",
+    "Value (px)": "-16px",
+    "Value (rem)": "-1rem",
+    "Usage": "Large overlap"
+   },
+   {
+    "Token": "space.negative.250",
+    "Value (px)": "-20px",
+    "Value (rem)": "-1.25rem",
+    "Usage": "Large overlap"
+   },
+   {
+    "Token": "space.negative.300",
+    "Value (px)": "-24px",
+    "Value (rem)": "-1.5rem",
+    "Usage": "Large overlap"
+   },
+   {
+    "Token": "space.negative.400",
+    "Value (px)": "-32px",
+    "Value (rem)": "-2rem",
+    "Usage": "Largest overlap"
+   }
+  ],
+  "Border Radius": [
+   {
+    "Token": "radius.xsmall",
+    "Value (px)": "2px",
+    "Value (rem)": "0.125rem",
+    "Usage": "Small containers such as badges"
+   },
+   {
+    "Token": "radius.small",
+    "Value (px)": "4px",
+    "Value (rem)": "0.25rem",
+    "Usage": "Default radius, labels"
+   },
+   {
+    "Token": "radius.medium",
+    "Value (px)": "6px",
+    "Value (rem)": "0.375rem",
+    "Usage": "Buttons and inputs"
+   },
+   {
+    "Token": "radius.large",
+    "Value (px)": "8px",
+    "Value (rem)": "0.5rem",
+    "Usage": "Cards/small containers"
+   },
+   {
+    "Token": "radius.xlarge",
+    "Value (px)": "12px",
+    "Value (rem)": "0.75rem",
+    "Usage": "Modals/large containers"
+   },
+   {
+    "Token": "radius.xxlarge",
+    "Value (px)": "16px",
+    "Value (rem)": "1rem",
+    "Usage": "Largest containers (sparingly)"
+   },
+   {
+    "Token": "radius.full",
+    "Value (px)": "9999px",
+    "Value (rem)": "624.9375rem",
+    "Usage": "Circular elements"
+   }
+  ],
+  "Border Width": [
+   {
+    "Token": "border.width",
+    "Value (px)": "1px",
+    "Value (rem)": "0.0625rem",
+    "Usage": "Default width"
+   },
+   {
+    "Token": "border.width.selected",
+    "Value (px)": "2px",
+    "Value (rem)": "0.125rem",
+    "Usage": "Selected elements"
+   },
+   {
+    "Token": "border.width.focused",
+    "Value (px)": "2px",
+    "Value (rem)": "0.125rem",
+    "Usage": "Focus states"
+   }
+  ],
+  "Elevation": [
+   {
+    "Token": "elevation.surface",
+    "Light Value": "#FFFFFF",
+    "Dark Value": "#1D2125",
+    "Usage": "Primary background"
+   },
+   {
+    "Token": "elevation.surface.hovered",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Hover state"
+   },
+   {
+    "Token": "elevation.surface.pressed",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Pressed state"
+   },
+   {
+    "Token": "elevation.surface.overlay",
+    "Light Value": "#FFFFFF",
+    "Dark Value": "#1D2125",
+    "Usage": "Overlay elements"
+   },
+   {
+    "Token": "elevation.surface.overlay.hovered",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Overlay hover state"
+   },
+   {
+    "Token": "elevation.surface.overlay.pressed",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Overlay pressed state"
+   },
+   {
+    "Token": "elevation.surface.raised",
+    "Light Value": "#FFFFFF",
+    "Dark Value": "#1D2125",
+    "Usage": "Movable elements"
+   },
+   {
+    "Token": "elevation.surface.raised.hovered",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Raised hover state"
+   },
+   {
+    "Token": "elevation.surface.raised.pressed",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Raised pressed state"
+   },
+   {
+    "Token": "elevation.surface.sunken",
+    "Light Value": "#F7F8F9",
+    "Dark Value": "#2C3338",
+    "Usage": "Grouped elements"
+   }
+  ],
+  "Interaction States": [
+   {
+    "Token": "color.interaction.hovered",
+    "Light Value": "#091E4208",
+    "Dark Value": "#A1BDD908",
+    "Usage": "Hover overlay"
+   },
+   {
+    "Token": "color.interaction.pressed",
+    "Light Value": "#091E4214",
+    "Dark Value": "#A1BDD914",
+    "Usage": "Pressed overlay"
+   },
+   {
+    "Token": "color.interaction.inverse.hovered",
+    "Light Value": "#FFFFFF14",
+    "Dark Value": "#FFFFFF14",
+    "Usage": "Inverse hover overlay"
+   },
+   {
+    "Token": "color.interaction.inverse.pressed",
+    "Light Value": "#FFFFFF29",
+    "Dark Value": "#FFFFFF29",
+    "Usage": "Inverse pressed overlay"
+   }
+  ],
+  "Skeleton States": [
+   {
+    "Token": "color.skeleton",
+    "Light Value": "#091E4208",
+    "Dark Value": "#A1BDD908",
+    "Usage": "Loading state"
+   },
+   {
+    "Token": "color.skeleton.subtle",
+    "Light Value": "#091E4204",
+    "Dark Value": "#A1BDD904",
+    "Usage": "Loading effect"
+   }
+  ],
+  "Opacity": [
+   {
+    "Token": "opacity.disabled",
+    "Light Value": "0.4",
+    "Dark Value": "0.4",
+    "Usage": "Disabled state"
+   },
+   {
+    "Token": "opacity.loading",
+    "Light Value": "0.4",
+    "Dark Value": "0.4",
+    "Usage": "Loading state"
+   }
+  ]
+ },
+ "breakpoints": [
+  {
+   "name": "xxs",
+   "minPx": 0,
+   "maxPx": 479.84
+  },
+  {
+   "name": "xs",
+   "minPx": 480,
+   "maxPx": 767.84
+  },
+  {
+   "name": "sm",
+   "minPx": 768,
+   "maxPx": 1023.84
+  },
+  {
+   "name": "md",
+   "minPx": 1024,
+   "maxPx": 1439.84
+  },
+  {
+   "name": "lg",
+   "minPx": 1440,
+   "maxPx": 1767.84
+  },
+  {
+   "name": "xl",
+   "minPx": 1768,
+   "maxPx": null
+  }
+ ],
+ "grid": {
+  "note": "Breakpoints from @atlaskit/primitives media helpers in rem (30/48/64/90/110.5rem at 16px root).",
+  "source": "https://atlassian.design/llms-primitives.txt"
+ }
+}
