@@ -280,6 +280,7 @@ async function mountEditor() {
     return true;
   } catch (err) {
     ta.dataset.testid = "editor-fallback"; ta.dataset.editor = "textarea-fallback";
+    $("editor-keyboard-hint").textContent = "Plain textarea fallback. Tab moves to Exit editor; Enter there moves focus to Diagnostics.";
     state.ed = makeTextareaFacade(ta);
     state.ed.blank();
     notify("CodeMirror bundle unavailable: using plain textarea fallback (no multi-cursor, per-tab undo).", "warn");
