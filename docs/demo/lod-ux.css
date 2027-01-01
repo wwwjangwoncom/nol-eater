@@ -2,3 +2,13 @@
 .nol-lod-recovery{position:absolute;inset:40% 8% auto;z-index:6;display:flex;flex-direction:column;align-items:center;gap:12px;color:#e2e8f0;font:600 15px/1.4 system-ui;text-align:center;pointer-events:none}.nol-lod-recovery[hidden]{display:none}.nol-lod-recovery button{pointer-events:auto}.nol-lod-host .lod-hud,#lod100kView .lod-hud{max-width:calc(100% - 180px);overflow-wrap:anywhere}.nol-lod-minimap{bottom:48px}@media(max-width:640px){.nol-lod-actions{margin-left:0}.nol-lod-search-wrap{flex:1 1 110px}.nol-lod-btn{padding:7px 8px}.nol-lod-minimap{bottom:64px}#lod100kView .lod-hud{max-width:calc(100% - 12px);bottom:12px;left:6px;font-size:10px;line-height:1.2}}
 /* Keep existing stage badge / global controls readable; local controls occupy their own row. */
 #lod100kView .nol-lod-toolbar{top:44px} @media(max-width:640px){#lod100kView .nol-lod-toolbar{top:42px}}
+
+/* Keep functional controls opaque and readable over a live moving canvas. */
+.nol-lod-search, .nol-lod-btn, .nol-lod-breadcrumb, .nol-lod-results {
+  color: var(--nol-color-g100-text-primary); background: var(--nol-color-g100-layer-01);
+  border-color: var(--nol-color-g100-border-strong-01);
+}
+.nol-lod-search,.nol-lod-btn,.nol-lod-result { min-block-size: var(--nol-size-md); }
+.nol-lod-result { color: var(--nol-color-g100-text-primary); background: var(--nol-color-g100-layer-01); }
+.nol-lod-result:hover,.nol-lod-btn:hover { background: var(--nol-color-g100-layer-hover-01); }
+.nol-lod-result small,.nol-lod-empty { color: var(--nol-color-g100-text-secondary); }
