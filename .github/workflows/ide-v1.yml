@@ -26,6 +26,7 @@ jobs:
       - if: runner.os != 'Linux'
         run: python -m playwright install chromium
       - run: python -B -X utf8 tests/test_ide_backend_security.py
+      - run: python -B -X utf8 tests/ide/test_innovation_service.py
       - run: python -B -X utf8 tests/test_ide_v1_design_registry.py
       - name: Actual local IDE replay; hosted CI excludes subscribed live AI
         run: python -B -X utf8 tools/ide_v1_design_registry.py replay --project . --out verification/ide-v1
