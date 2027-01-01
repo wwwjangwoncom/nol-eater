@@ -39,6 +39,8 @@ jobs:
       - run: python -B -X utf8 tests/test_ide_project_search_snapshot.py
       - run: python -B -X utf8 tests/test_ide_snapshot_query_node.py
       - run: python -B -X utf8 tests/test_ide_node_fabric.py
+      - run: python -B -X utf8 tests/test_ide_node_fabric_acceptance.py -v
+      - run: python -B -X utf8 tests/ide/test_ide_node_fabric_browser.py -v
       - run: python -B -X utf8 tests/test_ide_project_snapshot_browser.py
       - run: python -B -X utf8 tests/ide/test_ide_keyboard_focus.py
       - run: python -B -X utf8 tests/test_ide_dap_ci_fixture.py
