@@ -96,5 +96,13 @@
     "after_receipts": "reports/design-dogfood/nav-after/browser_receipts.json",
     "contrast_receipt": "reports/design-dogfood/nav_contrast.json",
     "tradeoff": "All nav links visible at 390px; taller mobile header may place graph below first viewport. Graph pan is unaffected."
-  }
+  },
+  "integrated_gate": {
+    "status": "HOLD",
+    "exit": 1,
+    "reason": "external_or_dynamic_asset",
+    "command": "python -B tools/design_gate.py audit --project . --require-browser",
+    "scope": "full legacy NOL UI; not release certified"
+  },
+  "integrated_manifest_sha256": "4eaa96fb1b3b91deda118f77fcaeef79aaca55979697e525bcf7f6a3371369bb"
 }

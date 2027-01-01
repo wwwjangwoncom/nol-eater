@@ -19,6 +19,10 @@
     "--nol-spacing-md": {
       "kind": "spacing",
       "name": "spacing-05"
+    },
+    "--nol-size-lg": {
+      "kind": "spacing",
+      "name": "size.size-lg"
     }
   },
   "screens": [

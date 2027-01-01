@@ -235,4 +235,3 @@ def prove(root, plan, actual, node, safe_path, digest):
     result={"schema":"nol.static-browser-proof.v1","status":"PASS_STATIC_BROWSER","scope":"listed static HTML/CSS; computed text and control contrast, horizontal overflow, measured target sizes, sequential keyboard focus; not universal WCAG or native/dynamic UI certification","engine":"Chromium","browser_version":version,"audit_sha256":actual["audit_sha256"],"source_sha256":digest(actual["sources"]),"probe_sha256":probe_hash,"viewports":list(WIDTHS),"schemes":["light","dark"],"measurements":results,"external_request_attempts":len(external),"network_calls":0,"runtime_llm_calls":0}
     result["browser_proof_sha256"]=digest(result)
     return result
-

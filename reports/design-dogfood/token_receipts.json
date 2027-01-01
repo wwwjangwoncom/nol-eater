@@ -1680,7 +1680,7 @@
         "action": "plan"
       },
       "exit": 0,
-      "result_sha256": "a67254890b9c501d0424772574d668e7f87d864481dbc924e8f84e0d5f2bcf12",
+      "result_sha256": "57511d9bc4530e96c02fde799db8036b9ba0c3d84edf43571bd083acfd151669",
       "extra_llm_calls": 0,
       "network_calls": null,
       "value": {
@@ -1761,7 +1761,7 @@
         "detachPolicy": "suite\ub294 \uac1c\ubcc4 \ub178\ub4dc ID\ub97c \ucc38\uc870\ub9cc \ub098\uc5f4\ud558\uba70 \uac80\uc0c9\u00b7\ud1a0\ud070\u00b7\uac80\uc218 \ub85c\uc9c1\uc744 \ub2e4\uc2dc \uad6c\ud604\ud558\uc9c0 \uc54a\ub294\ub2e4. \uc5b4\ub5a4 leaf \ub178\ub4dc\ub97c \ubd84\ub9ac\ud574\ub3c4 \ub098\uba38\uc9c0 \ub178\ub4dc\ub294 \ub3c5\ub9bd\uc801\uc73c\ub85c \ub3d9\uc791\ud55c\ub2e4.",
         "dataBundle": {
           "schema": "design-node-bundle/1",
-          "manifest_sha256": "e3ff7b0dc48a6043dc291307d69b60abc274447fc4d75423b115035bce2e1c24",
+          "manifest_sha256": "4eaa96fb1b3b91deda118f77fcaeef79aaca55979697e525bcf7f6a3371369bb",
           "retrieved": "2027-01-01",
           "systems": {
             "apple-hig": {
@@ -1865,7 +1865,7 @@
             }
           }
         ],
-        "result_sha256": "abe9a00a40b67b4231e4a831b70c71590ccdd1a1d5d9cae9a9c04ad2a82d75af"
+        "result_sha256": "ef6498a70ac836ac95e4851ece828cd9757b15c4d1da10ea9503856537494380"
       }
     }
   ]

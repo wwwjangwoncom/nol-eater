@@ -1,0 +1,12 @@
+{
+  "schema": "nol.design-audit.hold.v1",
+  "status": "HOLD",
+  "baseSystem": "ibm-carbon",
+  "full_application_certification": false,
+  "reason": "external_or_dynamic_asset",
+  "exit": 1,
+  "plan_sha256": "22b83ec6d00a45cfcbe21283f5b997ae38d9399f96dfb5344893150e71661c50",
+  "evidence_path": "reports/design-dogfood/design_audit.json",
+  "evidence_sha256": "1fad6d998f440b5f7c3f6a9dc4e3156f62603fbc2893ed6a06f2801a55ee08cc",
+  "scope": "full NOL UI audit has unresolved legacy dynamic assets and unmeasured surface cases; no build release pass"
+}

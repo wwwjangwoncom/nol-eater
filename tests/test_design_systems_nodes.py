@@ -94,8 +94,13 @@ def test_registry_and_bundle():
         p = subprocess.run(["git", "diff", "--name-only", "main...HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=20)
         if p.returncode == 0:
             changed = [x for x in p.stdout.split() if x]
+            # PR9 prohibited any UI edits. The owner separately authorized the
+            # Carbon dogfood migration: only these four presentation assets may change.
+            approved_ui = {"src/ui/index.html", "src/ui/styles.css", "src/ui/workflow.css", "src/ui/workflow.html"}
             for path in changed:
-                ok(not path.startswith(("src/ui/", "src/engine/", "src/grader/", ".github/workflows/historical-audit.yml")), "protected path changed: " + path)
+                ok(not path.startswith(("src/engine/", "src/grader/", ".github/workflows/historical-audit.yml")), "protected path changed: " + path)
+                if path.startswith("src/ui/"):
+                    ok(path in approved_ui, "UI change outside authorized presentation scope: " + path)
     except (OSError, subprocess.SubprocessError):
         pass
 

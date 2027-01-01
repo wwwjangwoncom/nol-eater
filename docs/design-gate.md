@@ -20,3 +20,7 @@ To enforce on a real project, add its repository-relative directory to `design_g
 Tests: `python -B tests/test_design_gate.py`. Test PNGs are deterministic synthetic structural fixtures only, not actual screenshots.
 
 Full release: python -B tools/design_gate.py check --project <project> --require-browser exits nonzero until independent browser replay certification exists. This implementation cannot generate that certification itself; the strict CI/pre-commit gates are intentionally HOLD for registered projects, even if static PASS_SCOPED.
+
+## Integrated product status
+
+The registered static example is replayed with the trusted browser proof on each strict CI check. It is not the actual NOL application. The full NOL UI has a separate root design_plan.json and a HOLD audit receipt: the strict gate rejects external or dynamic assets. Unmeasured surfaces and unsupported UI remain blocked from full-release certification. See reports/design-dogfood/README.md and docs/design-gate-static-browser.md.
