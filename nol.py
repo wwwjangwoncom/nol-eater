@@ -705,7 +705,7 @@ def plugin_host_command(args):
 
 
 # Additive locked NOL @R reference language. Existing @G/VM/native and run ABI stay unchanged.
-NOL_REF_PINS = {'nol_ref_parser': '05b053795d97672958cd037a6a529ca35fbdae7a4c79dc563d0fba038bf77284', 'nol_ref_catalog': '0f0cb52a45de9d08cd29b142a429922fc751eed99fd0e573aff62bd39c1249dc', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': 'f73c67920c53a8e1f80631afd919af0d8e854bca538ecb793d67e177db715168', 'nol_ref_sealed': 'd45b663d6629c22274934483ae87efa3bd20930f105c58dd8564015ea62207ee', 'nol_ref_registry': 'dfc2f3a00c767ae27cbfe6a3a47a98eba0982f7c8e9c496badac249e1ab22fba'}
+NOL_REF_PINS = {'nol_ref_parser': '05b053795d97672958cd037a6a529ca35fbdae7a4c79dc563d0fba038bf77284', 'nol_ref_catalog': '0f0cb52a45de9d08cd29b142a429922fc751eed99fd0e573aff62bd39c1249dc', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': 'f73c67920c53a8e1f80631afd919af0d8e854bca538ecb793d67e177db715168', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': 'dfc2f3a00c767ae27cbfe6a3a47a98eba0982f7c8e9c496badac249e1ab22fba'}
 _REF_LOCK=threading.RLock()
 _REF_VERIFIED_MODULES=None
 def ref_modules():

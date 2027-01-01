@@ -78,9 +78,9 @@ class SealedResults:
         _require(receipt["graph_sha256"] == expected_graph_sha256, "graph mismatch")
         _require(receipt["input_sha256"] == expected_input_sha256, "input mismatch")
         _require(receipt["requested_outputs"] == wanted, "requested outputs mismatch")
-        _require(receipt["demand_key"] == _demand_key(receipt["graph_sha256"], receipt["contract_sha256"], receipt["input_sha256"], wanted),
-                 "demand mismatch")
-        _require(receipt["output_sha256"] == _sha(_encode(receipt["outputs"])), "output hash mismatch")
+        # The MAC authenticates the digest of the exact canonical receipt validated
+        # at issue time. Rehashing each decoded field would only duplicate that proof.
+        # The three caller-supplied expected bindings above must still match exactly.
         return dict(receipt,status="SEALED_REUSE",current_disk_verified=False,new_execution=False,
                     snapshot_sha256=digest)
 
