@@ -1,26 +1,45 @@
 #!/usr/bin/env python3
 """Fixed read-only discovery/status adapter. Never runs model tasks."""
-import json, os, queue, re, shutil, subprocess, sys, threading, time
+import datetime, json, os, queue, re, shutil, subprocess, sys, threading, time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"/"cli"))
 from agent_cli_probe import NODE, run, SOURCES, parse_agy_usage, parse_claude_auth
 from model_cli_router import _bounded_run, _safe_env
 COMMANDS={"codex":("codex",("login","status")),"claude":("claude",("auth","status")),
           "antigravity":("agy",("login","--status")),"gemini":("gemini",None)}
+METADATA_ARGS={("--version",),("login","status"),("auth","status"),("login","--status"),("usage","--json"),("usage",),("models",),("app-server","--stdio")}
+def metadata_argv(path,args):
+    """Only fixed metadata operations; no caller arguments, shell expressions or model prompts."""
+    args=tuple(args)
+    if args not in METADATA_ARGS: raise ValueError("unsupported metadata operation")
+    p=Path(path)
+    if not p.is_absolute():raise ValueError("untrusted CLI path")
+    if os.name=="nt" and p.suffix.lower()==".cmd":
+        # Standard installed npm launcher; all parameters are constants, and
+        # refuse path characters which carry cmd.exe expansion/command syntax.
+        if not re.fullmatch(r"[A-Za-z0-9_ .:/\\-]+",str(p)):raise ValueError("unsafe metadata launcher path")
+        # Python/Windows launches a discovered .cmd shim via the native shell
+        # semantics. The path and fixed metadata-only argv above admit no
+        # shell metacharacters or untrusted input.
+        return [str(p),*args]
+    if os.name=="nt" and p.suffix.lower() not in (".exe",".com"):
+        raise ValueError("unsupported metadata launcher")
+    return [str(p),*args]
+
 def call(path,args):
     start=time.monotonic_ns()
     try:
-        p=_bounded_run([path,*args],stdin=subprocess.DEVNULL,env=_safe_env(),timeout=6,cwd=Path.home())
+        p=_bounded_run(metadata_argv(path,args),stdin=subprocess.DEVNULL,env=_safe_env(),timeout=6,cwd=Path.home())
         raw=(p.stdout+'\n'+p.stderr).strip().encode() if tuple(args)==('login','status') else p.stdout.encode()
         if len(raw)>65536: return None,b"",round((time.monotonic_ns()-start)/1e6,3)
         return p.returncode,raw,round((time.monotonic_ns()-start)/1e6,3)
-    except (OSError,subprocess.SubprocessError):
+    except (OSError,ValueError,subprocess.SubprocessError):
         return None,b"",round((time.monotonic_ns()-start)/1e6,3)
-def codex_quota(path):
-    """Official app-server read-only JSON-RPC; no thread/turn/model methods."""
+def codex_metadata(path, include_models=False):
+    """Only official account/model-list metadata; never starts a thread or inference turn."""
     proc=None; lines=queue.Queue(maxsize=32)
     try:
-        proc=subprocess.Popen([path,"app-server"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+        proc=subprocess.Popen(metadata_argv(path,("app-server","--stdio")),stdin=subprocess.PIPE,stdout=subprocess.PIPE,
              stderr=subprocess.DEVNULL,cwd=Path.home(),env=_safe_env(),shell=False)
         def reader():
             try:
@@ -40,17 +59,109 @@ def codex_quota(path):
                     return msg.get("result")
             return None
         send({"id":1,"method":"initialize","params":{"clientInfo":{"name":"nol_cli_probe","version":"1.0.0"}}})
-        if response(1) is None:return []
+        if response(1) is None:return {"quota":[],"models":[]}
         send({"method":"initialized"})
-        send({"id":2,"method":"account/rateLimits/read"})
+        send({"id":2,"method":"account/rateLimits/read","params":{}})
         result=response(2)
-        return parse_codex_quota(result)
-    except (OSError,ValueError,queue.Empty,TypeError):return []
+        models=[]
+        if include_models:
+            send({"id":3,"method":"model/list","params":{"limit":100,"includeHidden":False}})
+            models=parse_codex_models(response(3))
+        return {"quota":parse_codex_quota(result),"models":models}
+    except (OSError,ValueError,queue.Empty,TypeError):return {"quota":[],"models":[]}
     finally:
         if proc:
-            proc.kill()
-            try:proc.wait(timeout=2)
-            except subprocess.TimeoutExpired:pass
+            try:
+                proc.stdin.close()
+                proc.wait(timeout=2)
+            except (OSError,subprocess.TimeoutExpired):
+                proc.kill()
+                try:proc.wait(timeout=2)
+                except subprocess.TimeoutExpired:pass
+def codex_quota(path):
+    return codex_metadata(path)["quota"]
+
+def parse_codex_models(result):
+    if not isinstance(result,dict) or result.get("nextCursor") not in (None,"") or not isinstance(result.get("data"),list):return []
+    out=[]
+    for row in result["data"]:
+        if not isinstance(row,dict):return []
+        ident=row.get("model",row.get("id"))
+        if row.get("hidden") is True:continue
+        if not isinstance(ident,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}",ident) or ident in out:return []
+        out.append(ident)
+    return sorted(out)
+
+def parse_agy_models(raw):
+    out=[]
+    try:
+        for line in raw.decode("utf8").splitlines():
+            if line.strip()=="Fetching available models..." or not line.strip():continue
+            fields=line.split("\t")
+            if len(fields)!=2 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}",fields[0]) or fields[0] in out:return []
+            out.append(fields[0])
+    except UnicodeDecodeError:return []
+    return sorted(out)
+
+def parse_agy_usage_text(raw):
+    groups={};seen=set()
+    try:
+        for line in raw.decode("utf8").splitlines():
+            if not line.strip():continue
+            f=line.split("\t")
+            if len(f)!=4 or f[0] not in {"Gemini Models","Claude and GPT models"} or f[1] not in {"Weekly Limit Remaining","Five Hour Limit Remaining"} or not re.fullmatch(r"(?:100|[0-9]{1,2})%",f[2]):return {}
+            if (f[0],f[1]) in seen:return {}
+            seen.add((f[0],f[1]))
+            reset=None
+            if f[3]:
+                dt=datetime.datetime.fromisoformat(f[3].replace("Z","+00:00"))
+                if dt.tzinfo is None:return {}
+                reset=int(dt.timestamp())
+            groups.setdefault(f[0],[]).append({"remaining_percent":int(f[2][:-1]),"resets_at":reset,"window_minutes":10080 if f[1].startswith("Weekly") else 300})
+    except (ValueError,OverflowError,UnicodeDecodeError):return {}
+    return groups
+
+def discover_model_roster():
+    """Explicit read-only host discovery. No model call, billing approval, or dispatch."""
+    rows=[]
+    for provider,exe in (("codex","codex"),("claude","claude"),("antigravity","agy")):
+        path=shutil.which(exe)
+        row={"provider":provider,"observed_at":int(time.time()),"installed":bool(path),"version":None,"authenticated":None,"models":[],"quota_by_model":{},"quota_scope":"unverified"}
+        if not path:rows.append(row);continue
+        code,raw,_=call(path,("--version",))
+        if code==0:
+            m=re.fullmatch(rb"(?:codex-cli |claude-code |Claude Code |agy |gemini )?([0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}(?:-[a-z0-9.-]{1,30})?)(?: \(Claude Code\))?\s*",raw)
+            if m:row["version"]=m.group(1).decode("ascii")
+        if not row["version"]:rows.append(row);continue
+        if provider=="claude":
+            code,raw,_=call(path,("auth","status"))
+            try:
+                x=json.loads(raw)
+                row["authenticated"]=True if code==0 and x.get("loggedIn") is True and x.get("authMethod")=="claude.ai" else False if x.get("loggedIn") is False else None
+            except (ValueError,AttributeError,UnicodeDecodeError):pass
+            # Model aliases are not a live account model list. No inference to probe.
+        elif provider=="codex":
+            code,raw,_=call(path,("login","status"))
+            row["authenticated"]=True if code==0 and b"Logged in using ChatGPT" in raw else None
+            if row["authenticated"] is True:
+                m=codex_metadata(path,include_models=True)
+                row["models"]=m["models"]
+                if {x.get("window_minutes") for x in m["quota"]}=={300,10080}:
+                    row["quota_by_model"]={x:m["quota"] for x in row["models"]}
+                    row["quota_scope"]="provider_shared_not_model_specific"
+        else:
+            code,raw,_=call(path,("models",));models=parse_agy_models(raw) if code==0 else []
+            code,raw,_=call(path,("usage",));groups=parse_agy_usage_text(raw) if code==0 else {}
+            row["models"]=models;row["authenticated"]=True if models and groups else None
+            if row["authenticated"] is True:
+                for model in models:
+                    group="Gemini Models" if model.startswith("gemini-") else "Claude and GPT models" if model.startswith(("claude-","gpt-")) else None
+                    windows=groups.get(group,[])
+                    if {x["window_minutes"] for x in windows}=={300,10080}:row["quota_by_model"][model]=windows
+                row["quota_scope"]="provider_shared_group_not_model_specific"
+        rows.append(row)
+    return {"schema":"nol.live-model-roster.v1","checked_at":int(time.time()),"providers":rows,"metadata_only":True,"probe_model_calls":0,"paid_api_fallback":False}
+
 def parse_codex_quota(result):
     if not isinstance(result,dict): return []
     # Restrict to the documented codex bucket; never expose workspace identifiers.
@@ -105,7 +216,9 @@ def collect(include_quota=False,include_agy_quota=False):
                      "authorized":None,"zero_cost":None,"capabilities":[],"permissions":[],"tools":[]})
     return rows,timings
 def main():
-    if len(set(sys.argv[1:]))!=len(sys.argv[1:]) or not set(sys.argv[1:])<={"--read-codex-quota","--read-agy-quota"}: raise SystemExit("Only --read-codex-quota and --read-agy-quota accepted")
+    if sys.argv[1:]==["--model-roster"]:
+        print(json.dumps(discover_model_roster(),sort_keys=True));return
+    if len(set(sys.argv[1:]))!=len(sys.argv[1:]) or not set(sys.argv[1:])<={"--read-codex-quota","--read-agy-quota"}: raise SystemExit("Only --read-codex-quota, --read-agy-quota, or standalone --model-roster accepted")
     t=time.monotonic_ns(); start=int(time.time()); records,timings=collect("--read-codex-quota" in sys.argv[1:],"--read-agy-quota" in sys.argv[1:])
     out=run(NODE,{"records":records,"thresholds":{}})
     print(json.dumps({"probe_result":out,"probe_timing":{"started_at":start,"finished_at":int(time.time()),

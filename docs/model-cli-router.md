@@ -67,3 +67,43 @@ path-open/exec primitive: host must ensure no attacker can mutate approved
 path components during dispatch, particularly on Windows. This remains
 unverified on a real Windows filesystem. No live provider task was invoked.
 Both direct module and package import paths are regression tested.
+
+## B21 live model eligibility and checkpointed safe fallback
+
+`python -B tools/agent_cli_probe_local.py --model-roster` is an explicitly
+requested metadata-only discovery operation. Fixed CLI commands query version,
+login/auth status, official Codex app-server model/list and account/rateLimits/read,
+and AGY models and usage. No inference, token extraction, login change or paid
+fallback. Claude's direct CLI help aliases are not live account model evidence:
+its model list remains empty rather than guessing. Shared quota windows are
+reported as shared, not an individual model's quota. A fresh list is not
+authorization, guaranteed availability, or evidence of no-overage.
+
+The existing host-only router accepts an optional exact model ID. It requires
+a current trusted `nol.live-model-roster.v1` snapshot with verified provider
+auth, exact listed model, positive fresh 5h/weekly quota windows plus the existing
+model/job-bound zero-cost approval, reserved quota, no-overage evidence and
+atomic receipt consumption. The only currently supported execution contract
+remains safe read-only Codex. Unsupported provider launch is HOLD; no new
+Claude/Antigravity execution adapters or model API charge are enabled.
+
+`run_checkpointed_model_job` takes trusted host callbacks to refresh metadata
+and issue a fresh exact receipt per attempt. It tries another candidate only
+after an authoritative pre-launch HOLD with zero dispatched model calls.
+Timeout, output truncation, missing completion, private sink failure, crash
+after IN_FLIGHT or any uncertain outcome is never retried automatically.
+Checkpoint creation is exclusively locked and atomically replaced/fsynced in a
+host-controlled directory. Contents include request/attempt hashes, state and
+sanitized result fields, never raw prompts or output. A digest catches accidental
+corruption but is not authenticity against malicious host modifications.
+Existing lock/in-flight/indeterminate/mismatched checkpoint HOLDs; completed
+matching checkpoint is returned without execution. Operator reconciliation
+is required before a new approved run. No automatic stale lock removal.
+
+Offline tests: `python -B src/tests/test_model_cli_checkpoint.py` and
+`python -B src/tests/test_model_cli_router.py`. Injected transport proves
+launch and no-retry decisions without actual model invocation. Explicit live
+metadata check is separate and never enables a dispatch by itself.
+
+### Independent review hardening
+`--model-roster` discovers metadata only; PATH-based discovery and provider-shared/group quota snapshots are advisory, not dispatch authorization. New explicit-model jobs require a trusted host model-specific quota scope (`host_verified_model_specific`) and exact provider executable SHA plus opaque account-binding SHA configured in `Provider`. Host attests that account identity and actual reservation through its authentication integration; this tool does not infer either from CLI status. The receipt must bind the exact provider/model/account/executable/quota windows via `model_quota_binding`; successful atomic receipt consumption remains mandatory. Unknown/shared quota or unbound provider evidence is HOLD, even if CLI discovery reports 100%. Per-provider observation age and receipt expiry are rechecked immediately before launch. Current subscription CLIs do not expose model-specific quota reservations through the metadata commands; live explicit-model dispatch therefore remains HOLD without host integration. Offline transport tests are synthetic; they do not establish live billing safety.

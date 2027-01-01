@@ -4,7 +4,7 @@ import model_cli_router as r
 class Test(unittest.TestCase):
  def test_all(self):
   with tempfile.TemporaryDirectory() as d:
-   root=pathlib.Path(d); exe=root/'official-test-executable';exe.write_bytes(b'fixture')
+   root=pathlib.Path(d).resolve(strict=True); exe=root/'official-test-executable';exe.write_bytes(b'fixture')
    a=root/'a';b=root/'b';a.mkdir();b.mkdir()
    cfg=r.Provider(str(exe),r.file_sha(exe),{'a':str(a),'b':str(b)},True)
    def job(i,ws='a',provider='codex'):
@@ -78,7 +78,7 @@ class Test(unittest.TestCase):
   finally:r.MAX_OUTPUT=old
  def test_path_race_and_alias(self):
   with tempfile.TemporaryDirectory() as d:
-   root=pathlib.Path(d); exe=root/'test';exe.write_text('x');a=root/'a';a.mkdir()
+   root=pathlib.Path(d).resolve(strict=True); exe=root/'test';exe.write_text('x');a=root/'a';a.mkdir()
    job=dict(id='a',provider='codex',workspace='a',prompt='read',approval=True,cost_cap_usd=0)
    receipt=r.Receipt(r.digest(job),'codex',True,True,True,True,100,200,'r')
    cfg=r.Provider(str(exe),r.file_sha(exe),{'a':str(a)},True)
