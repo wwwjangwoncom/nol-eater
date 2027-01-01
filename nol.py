@@ -826,17 +826,36 @@ def ref_compose_command(action,args):
     except (OSError,ValueError,UnicodeError,TypeError,KeyError,subprocess.SubprocessError):
         return {"status":"HOLD","reason":"composer input or execution rejected","runtime_llm_calls":0,"external_actions":0}
 
+NOL_PROOF_PIN = '9eccb323c2cbf32e84943214881e2a82bbee83a87616eb26cce675c10e9662b0'
+_REF_PROOF_MODULE=None
+def ref_proof_module():
+    import types
+    global _REF_PROOF_MODULE
+    with _REF_LOCK:
+        ref_modules()
+        file=ROOT/'src'/'cli'/'nol_ref_proof.py'
+        if file.is_symlink() or not file.is_file():fail('INTEGRITY','Graph proof source unavailable')
+        text=file.read_bytes().decode('utf-8').replace('\r\n','\n')
+        if sha(text)!=NOL_PROOF_PIN:fail('INTEGRITY','Graph proof source SHA mismatch')
+        package='_nol_verified_reference';full=package+'.nol_ref_proof'
+        if _REF_PROOF_MODULE is not None:
+            if sys.modules.get(full) is not _REF_PROOF_MODULE:fail('INTEGRITY','Graph proof module identity changed')
+            return _REF_PROOF_MODULE
+        m=types.ModuleType(full);m.__file__=str(file);m.__package__=package;sys.modules[full]=m
+        exec(compile(text,str(file),'exec'),m.__dict__);_REF_PROOF_MODULE=m
+        return m
+
 def ref_command(args):
     if args and args[0] in ("compose","compose-run","compose-promote-run","compose-catalog"):return ref_compose_command(args[0],args[1:])
-    if not args or args[0] not in ("compile","format","run"):
-        fail("USAGE","nol ref compile|format|run --source file.nol [--attach child.nol] [--input -]")
+    if not args or args[0] not in ("compile","format","run","prove","verify"):
+        fail("USAGE","nol ref compile|format|run|prove|verify --source file.nol [--attach child.nol] [--input -]")
     action=args[0];rest=args[1:];opts={};attached=[]
     if len(rest)%2:fail("USAGE","Reference command expects option/value pairs")
     for flag,value in zip(rest[::2],rest[1::2]):
         if flag=="--attach":attached.append(value)
-        elif flag in ("--source","--input","--workers") and flag not in opts:opts[flag]=value
+        elif flag in ("--source","--input","--workers","--property","--outputs","--certificate") and flag not in opts:opts[flag]=value
         else:fail("USAGE","Unknown or duplicate reference option")
-    if "--source" not in opts or ("--input" in opts)!=(action=="run") or len(attached)>8 or ("--workers" in opts and action!="run"):
+    if "--source" not in opts or ("--input" in opts)!=(action in ("run","prove","verify")) or len(attached)>8 or ("--workers" in opts and action!="run") or ("--certificate" in opts)!=(action=="verify") or (any(x in opts for x in ("--property","--outputs")) and action not in ("prove","verify")):
         fail("USAGE","Reference command source/input mismatch")
     modules=ref_modules();parser=modules["nol_ref_parser"]
     def source(path):
@@ -849,7 +868,9 @@ def ref_command(args):
         workers=int(opts.get("--workers","1"))
         if not 1<=workers<=8:raise ValueError("invalid workers")
         loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded);runner,verify=ref_session_runner(loaded,cat);registry=modules["nol_ref_registry"].GraphRegistry(cat,ref_parallel_execute_node if workers>1 else runner,verify_sources=verify)
-        for child in attached:registry.attach(parser.compile_source(source(child),cat))
+        child_graphs=[]
+        for child in attached:
+            compiled=parser.compile_source(source(child),cat);registry.attach(compiled);child_graphs.append(compiled)
         text=source(opts["--source"]);g=parser.compile_source(text,registry.catalog())
         if action in ("compile","format"):
             result={"status":"COMPILED","graph_sha256":g["graph_sha256"],"graph":g,"runtime_llm_calls":0}
@@ -857,7 +878,28 @@ def ref_command(args):
         else:
             raw=sys.stdin.buffer.read(2_000_001) if opts["--input"]=="-" else opts["--input"].encode("utf-8")
             if len(raw)>2_000_000:fail("JSON","Reference input too large")
-            result=registry.run(g,modules["nol_ref_runtime"]._decode(raw.decode("utf-8","strict")),parallel_workers=workers,parallel_safe=workers>1)
+            payload=modules["nol_ref_runtime"]._decode(raw.decode("utf-8","strict"))
+            if action=="run":result=registry.run(g,payload,parallel_workers=workers,parallel_safe=workers>1)
+            else:
+                proof=ref_proof_module()
+                requested=opts["--outputs"].split(',') if "--outputs" in opts else None
+                common=dict(child_graphs=child_graphs,requested_outputs=requested,property_id=opts.get("--property"))
+                if action=="prove":
+                    cert=proof.issue_certificate(text,payload,registry,**common)
+                    result={"status":"PROVED_BOUNDED","certificate":cert,"certificate_sha256":cert['certificate_sha256'],"runtime_llm_calls":0}
+                else:
+                    cert_path=Path(opts["--certificate"])
+                    if cert_path.is_symlink() or not cert_path.is_file() or cert_path.resolve()!=cert_path.absolute() or cert_path.stat().st_size>4*1024*1024:fail("SCHEMA","Bounded regular proof JSON required")
+                    cert_raw=cert_path.read_bytes()
+                    if len(cert_raw)>4*1024*1024:fail("SCHEMA","Proof JSON too large")
+                    cert=modules["nol_ref_runtime"]._decode(cert_raw)
+                    if type(cert) is dict and 'certificate' in cert:
+                        inner=cert['certificate']
+                        if type(inner) is not dict or cert.get('certificate_sha256')!=inner.get('certificate_sha256'):fail("INTEGRITY","Proof wrapper digest mismatch")
+                        cert=inner
+                    proof.verify_certificate(cert,text,payload,registry,**common)
+                    result={"status":"VERIFIED_BOUNDED","certificate_sha256":cert['certificate_sha256'],"output_sha256":cert['output_sha256'],"runtime_llm_calls":0}
+                result['proof_runtime_sha256']=NOL_PROOF_PIN
         result["source_sha256"]=sha(text);result["reference_runtime_sha256"]=sha(json.dumps(NOL_REF_PINS,sort_keys=True,separators=(",",":")))
         return result
     except parser.NolDiagnostic as e:
