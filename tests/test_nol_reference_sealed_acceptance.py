@@ -111,26 +111,51 @@ class IndependentSealedAcceptance(unittest.TestCase):
         semantic={k:v for k,v in historical.items() if k not in ("status","current_disk_verified","new_execution","snapshot_sha256")}
         immutable=enc(semantic);digest=sha(immutable)
         self.assertEqual(digest,historical["snapshot_sha256"])
-        secret=secrets.token_bytes(32);token=hmac.digest(secret,digest.encode("ascii"),"sha256")
-        def manual():
-            assert hmac.compare_digest(token,hmac.digest(secret,digest.encode("ascii"),"sha256"))
-            assert hmac.compare_digest(sha(immutable),digest)
-            result=json.loads(immutable)
-            assert result["graph_sha256"]==args[1] and result["input_sha256"]==args[2] and result["requested_outputs"]==sorted(args[3])
-            assert result["output_sha256"]==sha(enc(result["outputs"]))
-            return dict(result,status="SEALED_REUSE",new_execution=False,current_disk_verified=False,snapshot_sha256=digest)
+        # Manual issue validates all equivalent identity/integrity bindings once.
+        self.verify()
+        self.assertEqual(semantic["graph_sha256"],self.graph["graph_sha256"])
+        self.assertEqual(semantic["contract_sha256"],self.graph["contract_sha256"])
+        self.assertEqual(semantic["input_sha256"],sha(enc(self.data)))
+        self.assertEqual(semantic["demand_key"],sha(enc(["nol.ref-graph.request.v1",semantic["graph_sha256"],semantic["contract_sha256"],semantic["input_sha256"],semantic["requested_outputs"]])))
+        self.assertEqual(semantic["output_sha256"],sha(enc(semantic["outputs"])))
+        for alias,node_receipt in semantic["node_receipts"].items():
+            for field in ("node_id","version","source_sha256"):
+                self.assertEqual(node_receipt[field],self.graph["nodes"][alias][field])
+        # Hand-written session cache, not the NOL implementation. Authentication
+        # covers the immutable full digest, so issue-time field checks are not
+        # redundantly reencoded during retrieval in either final implementation.
+        secret=secrets.token_bytes(32);sid=secrets.token_hex(8);nonce=secrets.token_hex(16)
+        store={nonce:(immutable,digest)}
+        def mac(n,d):return hmac.new(secret,f"{sid}|{n}|{d}".encode("ascii"),hashlib.sha256).hexdigest()
+        token=f"manual1.{sid}.{nonce}.{mac(nonce,digest)}"
+        def manual(handle,graph,input_sha,labels):
+            parts=handle.split(".")
+            if len(parts)!=4 or parts[0]!="manual1" or parts[1]!=sid or parts[2] not in store:raise ValueError("unknown/revoked session")
+            raw,d=store[parts[2]]
+            if not hmac.compare_digest(parts[3],mac(parts[2],d)) or not hmac.compare_digest(sha(raw),d):raise ValueError("authentication failure")
+            result=json.loads(raw)
+            if type(labels) not in (list,tuple) or not all(type(x) is str for x in labels) or len(set(labels))!=len(labels):raise ValueError("invalid demand")
+            if result["graph_sha256"]!=graph or result["input_sha256"]!=input_sha or result["requested_outputs"]!=sorted(labels):raise ValueError("binding mismatch")
+            return dict(result,status="SEALED_REUSE",new_execution=False,current_disk_verified=False,snapshot_sha256=d)
+        manual_args=(token,*args[1:])
+        for invalid in ((token+"x",*args[1:]),(token,"0"*64,*args[2:]),(token,args[1],"0"*64,args[3]),(token,args[1],args[2],["parity"]),(token,args[1],args[2],["parity","parity"])):
+            with self.assertRaises(ValueError):manual(*invalid)
+        copy_result=manual(*manual_args);copy_result["outputs"]["parity"]=False
+        self.assertEqual(manual(*manual_args),historical)
         self.calls.clear();self.checks.clear();times={"sealed":[],"manual_authenticated_copy":[],"strict_warm":[]};n=30
         for i in range(n):
             for name in (["sealed","manual_authenticated_copy","strict_warm"] if i%2==0 else ["strict_warm","manual_authenticated_copy","sealed"]):
                 t=time.perf_counter_ns()
                 if name=="sealed":r=self.reg.reuse_sealed(*args)
-                elif name=="manual_authenticated_copy":r=manual()
+                elif name=="manual_authenticated_copy":r=manual(*manual_args)
                 else:r=self.reg.run(self.graph,self.data)
                 times[name].append((time.perf_counter_ns()-t)/1e6)
                 self.assertEqual(r["output_sha256"],EXPECTED)
                 if name!="strict_warm":self.assertEqual(r,historical)
                 else:self.assertEqual(r["executed_aliases"],[]);self.assertEqual(len(r["cached_aliases"]),6)
         self.assertEqual(self.calls,[]);self.assertEqual(len(self.checks),n)
+        store.clear()
+        with self.assertRaises(ValueError):manual(*manual_args)
         summary={k:{"p50_ms":statistics.median(v),"p95_ms":sorted(v)[math.ceil(n*.95)-1]} for k,v in times.items()}
         print(json.dumps({"scope":"same actual six-node semantic receipt; NOL sealed vs hand-written immutable authenticated copy, strict warm separately; no node execution in any benchmark arm; no framework ranking","repeats":n,"same_snapshot_bytes":len(immutable),"output_sha256":EXPECTED,"snapshot_sha256":digest,"raw_ms":times,"stats":summary,"runtime_llm_calls":0}))
 if __name__=="__main__":unittest.main(verbosity=2)
