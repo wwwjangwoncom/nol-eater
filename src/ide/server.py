@@ -1,5 +1,5 @@
 """Local authenticated IDE HTTP host. Loopback only; shell needs explicit launch opt-in."""
-import argparse, json, os, pathlib, re, secrets, subprocess, sys, threading, time, mimetypes, hmac, tempfile, signal
+import argparse, json, os, pathlib, re, secrets, subprocess, sys, threading, time, mimetypes, hmac, tempfile, signal, stat
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from socketserver import TCPServer
 from urllib.parse import urlsplit, parse_qs, unquote
@@ -125,7 +125,21 @@ class Server(ThreadingHTTPServer):
         from multi_dap import MultiDAPService
         self.multi_debugger=MultiDAPService(self.root)
         self.debugger_lock=threading.RLock();self.debugger_sessions={}
-        self.innovation=None;self.innovation_lock=threading.RLock();self.state=tempfile.TemporaryDirectory(prefix="nol-ide-state-")
+        self.innovation=None;self.innovation_lock=threading.RLock()
+        # Only the process-owned freshly created temp path is canonicalized; never user workspace paths.
+        try:
+            temp_parent=pathlib.Path(tempfile.gettempdir()).resolve(strict=True)
+            if not temp_parent.is_dir():raise PermissionError("Invalid state parent")
+            if os.name!="nt":
+                st=temp_parent.stat()
+                if st.st_uid not in (os.getuid(),0) or (st.st_mode & stat.S_IWOTH and not st.st_mode & stat.S_ISVTX):raise PermissionError("Unsafe state parent")
+            self.state=tempfile.TemporaryDirectory(prefix="nol-ide-state-",dir=temp_parent)
+            self.state_root=pathlib.Path(self.state.name)
+            if os.name!="nt":
+                st=self.state_root.stat()
+                if st.st_uid!=os.getuid() or st.st_mode & 0o077:self.state.cleanup();raise PermissionError("Private state permissions required")
+        except BaseException:
+            self.server_close();raise
         self.session_recovery=None;self.session_recovery_lock=threading.RLock()
         self.project_search=None;self.project_tests=None;self.project_tools_lock=threading.RLock()
         self.extension=None;self.extension_lock=threading.RLock()
@@ -242,7 +256,7 @@ class Handler(BaseHTTPRequestHandler):
                         from lsp_client import MultiLanguageLSP
                         with self.server.lsp_lock:
                             if self.server.lsp is None:
-                                self.server.lsp=MultiLanguageLSP(w,self.server.state.name,*self.server.lsp_options)
+                                self.server.lsp=MultiLanguageLSP(w,self.server.state_root,*self.server.lsp_options)
                             action=b.get("action");payload={k:v for k,v in b.items() if k!="action"}
                             result=self.server.lsp.dispatch(action,payload)
                 elif path=="/api/language":
@@ -270,14 +284,14 @@ class Handler(BaseHTTPRequestHandler):
                 elif path in {"/api/extensions/list","/api/extensions/connect","/api/extensions/verify","/api/extensions/run","/api/extensions/disconnect"}:
                     from extensions import ExtensionService
                     with self.server.extension_lock:
-                        if pathlib.Path(self.server.state.name).resolve().is_relative_to(self.server.root):raise PermissionError("Private state cannot be inside workspace")
-                        if self.server.extension is None:self.server.extension=ExtensionService(pathlib.Path(self.server.state.name))
+                        if self.server.state_root.resolve().is_relative_to(self.server.root):raise PermissionError("Private state cannot be inside workspace")
+                        if self.server.extension is None:self.server.extension=ExtensionService(self.server.state_root)
                         result=self.server.extension.dispatch(path.rsplit("/",1)[-1],b)
                 elif path in {"/api/innovation/ai-capture","/api/innovation/ai-reuse","/api/innovation/design","/api/innovation/impact","/api/ai-capture","/api/ai-reuse"}:
                     from innovations import InnovationService
                     with self.server.innovation_lock:
-                        if pathlib.Path(self.server.state.name).resolve().is_relative_to(self.server.root):raise PermissionError("Private state cannot be inside workspace")
-                        if self.server.innovation is None:self.server.innovation=InnovationService(self.server.root,pathlib.Path(self.server.state.name))
+                        if self.server.state_root.resolve().is_relative_to(self.server.root):raise PermissionError("Private state cannot be inside workspace")
+                        if self.server.innovation is None:self.server.innovation=InnovationService(self.server.root,self.server.state_root)
                         result=self.server.innovation.dispatch(path.rsplit("/",1)[-1],b)
                 else:return self.respond(404,{"error":"Unknown API"})
             if path=="/api/session-state" and result.get("status")=="conflict":return self.respond(409,result)

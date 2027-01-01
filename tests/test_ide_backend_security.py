@@ -1,5 +1,5 @@
 import json,os,pathlib,subprocess,sys,tempfile,time,unittest,urllib.request,urllib.error
-import http.client,threading
+import http.client,threading,shutil
 from unittest.mock import patch
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 _CATEGORIES=("PermissionError","ValueError","ModuleNotFoundError","ImportError","SyntaxError","FileNotFoundError","OSError","KeyError","TypeError")
@@ -35,6 +35,44 @@ class NoReverseDNS(unittest.TestCase):
                 finally:connection.close()
                 print(json.dumps({"loopback_bind_ms":round(elapsed,3),"reverse_dns_calls":lookup.call_count,"authenticated_HTTP":200}))
             finally:server.shutdown();worker.join(5);server.server_close();server.state.cleanup()
+class OwnedTempState(unittest.TestCase):
+    def test_owned_temp_canonicalizes_only_internal_state(self):
+        sys.path.insert(0,str(ROOT/"src/ide"))
+        from server import Server
+        with tempfile.TemporaryDirectory(prefix="nol-state-alias-") as d:
+            base=pathlib.Path(d).resolve(strict=True);workspace=base/"workspace"
+            shutil.copytree(ROOT/"examples/ide-v1-sample",workspace)
+            real=base/"real-temp";real.mkdir(mode=0o700);alias=base/"temp-alias"
+            try:alias.symlink_to(real,target_is_directory=True);aliased=True
+            except (OSError,NotImplementedError):alias=real;aliased=False
+            if os.name!="nt":self.assertTrue(aliased,"POSIX temp symlink fixture required")
+            with patch.object(tempfile,"gettempdir",return_value=str(alias)):srv=Server(workspace,0,False)
+            self.assertEqual(srv.state_root.parent,real);self.assertFalse(srv.state_root.is_relative_to(workspace))
+            worker=threading.Thread(target=srv.serve_forever,daemon=True);worker.start()
+            def post(action,payload,authorized=True):
+                c=http.client.HTTPConnection("127.0.0.1",srv.server_port,timeout=40)
+                headers={"Origin":srv.origin,"Content-Type":"application/json"}
+                if authorized:headers["X-NOL-Session"]=srv.token
+                try:
+                    c.request("POST","/api/innovation/"+action,body=json.dumps(payload),headers=headers)
+                    r=c.getresponse();return r.status,json.loads(r.read())
+                finally:c.close()
+            deny={"task_id":"mail-triage","approved":False,"overage_disabled_confirmed":True}
+            try:
+                self.assertEqual(post("ai-capture",deny,False)[0],403)
+                code,impact=post("impact",{"paths":["dag/leaf.py","dag/consumer.py","dag/independent.py"]})
+                self.assertEqual(code,200);self.assertEqual(impact["status"],"PASS");self.assertTrue(impact["cold_equal"])
+                code,design=post("design",{"path":"index.html","style_paths":["styles.css"]})
+                self.assertEqual(code,200);self.assertEqual(design["status"],"PASS_STATIC")
+                code,rejected=post("ai-capture",deny)
+                self.assertEqual(code,200);self.assertEqual(rejected["status"],"REJECT");self.assertEqual(rejected["runtime_llm_calls"],0)
+                if aliased:
+                    srv.innovation=None;old=srv.state_root;srv.state_root=alias/old.name
+                    try:self.assertGreaterEqual(post("ai-capture",deny)[0],400)
+                    finally:srv.state_root=old
+                    with self.assertRaises(PermissionError):Server(alias,0,False)
+                print(json.dumps({"owned_temp_alias_tested":aliased,"authenticated_innovation_routes":["impact","design","ai-capture"],"http":[200,200,200],"unauthenticated":403,"runtime_llm_calls":0}))
+            finally:srv.shutdown();worker.join(5);srv.server_close();srv.state.cleanup()
 class HTTPProof(unittest.TestCase):
     def test_real_loopback(self):
         with tempfile.TemporaryDirectory() as tmp:
