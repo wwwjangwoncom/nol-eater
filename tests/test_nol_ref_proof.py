@@ -69,6 +69,9 @@ class Proof(unittest.TestCase):
  def test_cli_actual_lock_prove_verify(self):
   code,r=self.call('prove','--source',str(SAMPLE),'--input','-','--property',PROPERTY,raw=INPUT.read_bytes());self.assertEqual(code,0,r);cert=r['certificate']
   with tempfile.TemporaryDirectory() as d:
-   p=Path(d)/'proof.json';p.write_text(json.dumps(cert),encoding='utf-8');code,v=self.call('verify','--source',str(SAMPLE),'--input','-','--property',PROPERTY,'--certificate',str(p),raw=INPUT.read_bytes());self.assertEqual(code,0,v);self.assertEqual(v['certificate_sha256'],cert['certificate_sha256'])
-   bad=self.source.replace(next(x for x in self.source.splitlines() if x.startswith('node '))[-64:],'0'*64,1);q=Path(d)/'bad.nol';q.write_text(bad,encoding='utf-8');code,e=self.call('prove','--source',str(q),'--input','-',raw=INPUT.read_bytes());self.assertEqual(code,2,e)
+   root=Path(d).resolve(strict=True);p=root/'proof.json';p.write_text(json.dumps(cert),encoding='utf-8');code,v=self.call('verify','--source',str(SAMPLE),'--input','-','--property',PROPERTY,'--certificate',str(p),raw=INPUT.read_bytes());self.assertEqual(code,0,v);self.assertEqual(v['certificate_sha256'],cert['certificate_sha256'])
+   # The certificate path guard must still reject user-supplied lexical aliases.
+   folder=root/'folder';folder.mkdir();alias=folder/'..'/p.name;self.assertEqual(alias.resolve(strict=True),p);self.assertNotEqual(alias.absolute(),p)
+   code,rejected=self.call('verify','--source',str(SAMPLE),'--input','-','--property',PROPERTY,'--certificate',str(alias),raw=INPUT.read_bytes());self.assertEqual(code,1,rejected);self.assertEqual(rejected['error']['code'],'SCHEMA')
+   bad=self.source.replace(next(x for x in self.source.splitlines() if x.startswith('node '))[-64:],'0'*64,1);q=root/'bad.nol';q.write_text(bad,encoding='utf-8');code,e=self.call('prove','--source',str(q),'--input','-',raw=INPUT.read_bytes());self.assertEqual(code,2,e)
 if __name__=='__main__':unittest.main(verbosity=2)
