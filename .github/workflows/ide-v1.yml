@@ -74,6 +74,7 @@ jobs:
           npm ci --prefix verification/lsp-tools/web --ignore-scripts --no-audit --no-fund
       - name: Acquire explicitly pinned official rust-analyzer platform archive
         run: python -B -c "import hashlib,pathlib,urllib.request; from src.ide.lsp_rust_provider import platform_asset,MAX_BYTES; pair=platform_asset(); assert pair,'unsupported CI host architecture'; name,sha=pair; data=urllib.request.urlopen('https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-28/'+name,timeout=60).read(MAX_BYTES+1); assert len(data)<=MAX_BYTES and hashlib.sha256(data).hexdigest()==sha,'pinned Rust Analyzer archive mismatch'; pathlib.Path('verification/lsp-tools/rust-analyzer-archive').write_bytes(data)"
+      - run: python -B -X utf8 tests/test_rust_module_import.py -v --live verification/lsp-tools/rust-analyzer-archive
       - name: Actual JS TS Rust HTML CSS provider tests; pinned tools only
         run: python -B -X utf8 -c "import pathlib,shutil,subprocess,sys; p=pathlib.Path('verification/lsp-tools').resolve(strict=True); sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/test_ide_lsp_providers.py','--live',shutil.which('node'),str((p/'web').resolve(strict=True)),str((p/'rust-analyzer-archive').resolve(strict=True)),subprocess.check_output(['rustup','which','rustfmt'],text=True).strip()]))"
       - name: Verify official pinned CodeLLDB and Node toolchain
