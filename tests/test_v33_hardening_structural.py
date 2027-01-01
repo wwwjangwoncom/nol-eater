@@ -62,6 +62,34 @@ class EnvFingerprint(Base):  # 15
         self.assertEqual(fp["fields"]["NOL_BACKEND"], "INVALID")
 
 
+class RuntimeCacheBoundary(Base):
+    def test_graph_env_change_recomputes_and_receipt_preserves_result(self):
+        doc={"nodes":[dict(id="a",op="sha",value="x",deps=[]),dict(id="b",op="sha",value="y",deps=["a"]),dict(id="z",op="sha",value="z",deps=[])]}
+        g=engine.Graph(doc,self.root)
+        self.assertEqual(len(g.execute()),3)
+        old=g.values.copy(); fp=g.last_execution_receipt["environment_sha256"]
+        self.assertEqual(g.execute(["b"]),["b"])
+        self.assertEqual(g.last_execution_receipt["reused"],2)
+        with patch.object(engine,"fingerprint",return_value={"sha256":"c"*64}):
+            self.assertEqual(set(g.execute([])),set(g.nodes))
+            self.assertEqual(g.last_execution_receipt["environment_sha256"],"c"*64)
+            self.assertTrue(g.last_execution_receipt["environment_changed"])
+            self.assertEqual(g.values,old)
+        self.assertNotEqual(fp,g.last_execution_receipt["environment_sha256"])
+
+    def test_forged_self_sealed_disk_cache_and_unanchored_cache_reexecute(self):
+        from v2.host import read, write, call
+        path=self.root/"bench-cache.json"; doc={"nodes":[dict(id="a",op="sha",value="a",deps=[])]}
+        true=bench.execute(doc,path)
+        original=read(path); self.assertEqual(original["environment_sha256"],envfp.fingerprint()["sha256"])
+        with patch.object(engine.Graph,"execute",side_effect=AssertionError("warm should not execute")):
+            self.assertEqual(bench.execute(doc,path),true)
+        forged=dict(original,values={"a":"forged"}); forged["digest"]=call("lock",manifest=forged["values"]);write(path,forged)
+        self.assertEqual(bench.execute(doc,path),true);self.assertEqual(read(path),original)
+        bench._CACHE_ANCHORS.clear()
+        write(path,forged)
+        self.assertEqual(bench.execute(doc,path),true);self.assertEqual(read(path),original)
+
 class AtomicHeadGuard(Base):  # 18
     def test_stale_expected_head_refused_after_winner(self):
         pre = audit.current()["head"]

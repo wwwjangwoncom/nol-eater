@@ -118,6 +118,10 @@ class PluginTest(unittest.TestCase):
             with self.subTest(grants=grants),self.assertRaises(ValueError):m.validate(self.s,trust(self.s),grants)
         self.assertEqual(m.describe(m.NODE)["capabilities"],{"file":False,"network":False,"process":False})
         result=m.validate(self.s,trust(self.s),GRANTS)
+        with patch.object(host.subprocess,"run") as denied:
+            for grants in (GRANTS[:1],[],GRANTS+[GRANTS[0]]):
+                with self.assertRaises(ValueError): host.execute(result,'{"a":1}',grants)
+            denied.assert_not_called()
         seen=[]
         real=subprocess.run
         def spy(argv,**kw):
