@@ -25,6 +25,13 @@ def main():
                 ext=[];ctx.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else (ext.append("blocked"),r.abort()))
                 page=ctx.new_page();page.goto(launch);page.wait_for_function("!location.hash")
                 page.locator("#open-workspace").click();page.locator("#extensions-toggle").click();panel=page.locator("#extensions-panel");expect(panel).to_be_visible()
+                asset_hashes={}
+                for name in ("extensions.js","extensions.css"):
+                    expected=subprocess.check_output(["git","show","HEAD:src/ide/web/"+name],cwd=ROOT)
+                    served=page.request.get(base+"/"+name)
+                    assert served.ok and served.body()==expected
+                    asset_hashes[name]=sha(expected)
+                result["served_extension_assets"]=asset_hashes
                 a="ext-ext-json-sha";b="ext-ext-sha-only"
                 def tid(id,suffix):return page.get_by_test_id(id+"-"+suffix)
                 def connect(id,action,expected):
@@ -71,8 +78,11 @@ def main():
                     page.locator("#theme-toggle").set_checked(theme=="light")
                     expect(page.locator("html")).to_have_attribute("data-theme",theme)
                     for width,height in ((390,844),(768,1024),(800,900),(1280,720),(1440,900)):
-                        page.set_viewport_size({"width":width,"height":height});tid(b,"run").scroll_into_view_if_needed()
-                        page.wait_for_timeout(100);m=page.evaluate(measurement_script());m.update(theme=theme,viewport=width)
+                        page.set_viewport_size({"width":width,"height":height})
+                        tid(b,"consent").focus();page.keyboard.press("Tab")
+                        assert tid(b,"input").evaluate("(e)=>document.activeElement===e && e.matches(':focus-visible') && getComputedStyle(e).outlineStyle!=='none' && parseFloat(getComputedStyle(e).outlineWidth)>0")
+                        tid(b,"run").scroll_into_view_if_needed()
+                        page.wait_for_timeout(100);m=page.evaluate(measurement_script());m.update(theme=theme,viewport=width,actual_keyboard_focus=True)
                         assert secret not in page.locator("body").inner_text()
                         shot=out/f"extensions-{theme}-{width}.png";page.screenshot(path=str(shot));m["screenshot_sha256"]=sha(shot.read_bytes());rows.append(m)
                 import copy
