@@ -14,7 +14,7 @@ import design_gate as gate
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = Path(__file__).with_name("design_dynamic_profile.json")
-PROFILE_SHA = "29c6f95d643358e369e6b167e2199b56a175b69b5d62a9621e1b418ad709f497"
+PROFILE_SHA = "897f3bae65d614cbf90a6e965c4bb015f7ce97144c622ce64d6f24912cb2ab5a"
 ORIGIN = "http://nol-dynamic.invalid"
 ENTRY = "docs/demo/index.html"
 WIDTHS = (390, 768, 800, 1280, 1440)
