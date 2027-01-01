@@ -705,7 +705,7 @@ def plugin_host_command(args):
 
 
 # Additive locked NOL @R reference language. Existing @G/VM/native and run ABI stay unchanged.
-NOL_REF_PINS = {'nol_ref_parser': '05b053795d97672958cd037a6a529ca35fbdae7a4c79dc563d0fba038bf77284', 'nol_ref_catalog': '0f0cb52a45de9d08cd29b142a429922fc751eed99fd0e573aff62bd39c1249dc', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': 'f73c67920c53a8e1f80631afd919af0d8e854bca538ecb793d67e177db715168', 'nol_ref_registry': 'a42e68da317f3ac7686a0c04910faffeb880b3c954ee50969bde42ee4ca37bd8'}
+NOL_REF_PINS = {'nol_ref_parser': '05b053795d97672958cd037a6a529ca35fbdae7a4c79dc563d0fba038bf77284', 'nol_ref_catalog': '0f0cb52a45de9d08cd29b142a429922fc751eed99fd0e573aff62bd39c1249dc', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': 'f73c67920c53a8e1f80631afd919af0d8e854bca538ecb793d67e177db715168', 'nol_ref_registry': '5e2af3109d67d11fa513314dc9476770aa8b38486bb18d8f462cb7ce10682c03'}
 _REF_LOCK=threading.RLock()
 _REF_VERIFIED_MODULES=None
 def ref_modules():
@@ -751,8 +751,11 @@ def ref_session_runner(loaded, allowed):
     # Compare exact source bytes again at the graph boundary; no reusable filesystem
     # proof from stat/mtime, and no repeated module import on each deterministic leaf.
     def verify():
+        seen=set()
         for node_id in allowed:
             module,pin=loaded[node_id];file=Path(module.__file__)
+            if (file,pin) in seen:continue
+            seen.add((file,pin))
             if file.is_symlink() or not file.is_file() or sha(file.read_bytes().decode('utf-8').replace('\r\n','\n'))!=pin:
                 fail('INTEGRITY','Reference leaf source SHA mismatch')
     def execute(node_id, data):
@@ -816,7 +819,7 @@ def ref_command(args):
         else:
             raw=sys.stdin.buffer.read(2_000_001) if opts["--input"]=="-" else opts["--input"].encode("utf-8")
             if len(raw)>2_000_000:fail("JSON","Reference input too large")
-            result=modules["nol_ref_runtime"].run_graph(g,modules["nol_ref_runtime"]._decode(raw.decode("utf-8","strict")),registry.catalog(),registry.execute,parallel_workers=workers,parallel_safe=workers>1)
+            result=registry.run(g,modules["nol_ref_runtime"]._decode(raw.decode("utf-8","strict")),parallel_workers=workers,parallel_safe=workers>1)
         result["source_sha256"]=sha(text);result["reference_runtime_sha256"]=sha(json.dumps(NOL_REF_PINS,sort_keys=True,separators=(",",":")))
         return result
     except parser.NolDiagnostic as e:

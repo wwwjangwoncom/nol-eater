@@ -68,8 +68,18 @@ class GraphRegistry:
             specs = {key: ref['spec'] for key, ref in self._refs.items()}
         return json.loads(canonical({**self._base, **specs}))
 
+    def run(self, graph, payload, requested_outputs=None, parallel_workers=1, parallel_safe=False):
+        # Recheck actual source pins at every graph boundary before reading any cache.
+        # The loaded byte-verified modules are immutable execution snapshots.
+        if self._verify_sources is not None: self._verify_sources()
+        return run_graph(graph,payload,self.catalog(),self._execute_verified,cache=self._cache,
+                         requested_outputs=requested_outputs,parallel_workers=parallel_workers,parallel_safe=parallel_safe)
+
     def execute(self, node_id, payload, requested_outputs=None):
         if self._verify_sources is not None: self._verify_sources()
+        return self._execute_verified(node_id,payload,requested_outputs)
+
+    def _execute_verified(self, node_id, payload, requested_outputs=None):
         if node_id in self._base:
             return self._runner(node_id, payload)
         with self._lock:
