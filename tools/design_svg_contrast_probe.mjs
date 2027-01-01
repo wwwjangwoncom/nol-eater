@@ -7,7 +7,7 @@ export function auditSvgRectText(root=document,collectElements=false){
  const overlap=(a,b,p=0)=>a.left<b.right+p&&a.right>b.left-p&&a.top<b.bottom+p&&a.bottom>b.top-p;
  const plain=e=>{for(let v=e;v;v=v.parentElement){const s=getComputedStyle(v);if(s.opacity!=='1'||s.filter!=='none'||s.mixBlendMode!=='normal'||s.maskImage!=='none'||s.clipPath!=='none'||s.visibility!=='visible'||s.display==='none')return false}return true};
  const reject=(text,reason)=>{const k=text.getAttribute('class')||text.tagName;unknown[k+':'+reason]=(unknown[k+':'+reason]||0)+1};
- const selectors='.domain > text.name,.domain > text.number,.wire-node > text.wn-title,.wire-node > text.wn-sub,.wire-node > text.wn-badge,.hub > text,.wn-del > text,.overview-caption > text.overview-caption-name';
+ const selectors='.domain > text.name,.domain > text.number,.wire-node > text.wn-title,.wire-node > text.wn-sub,.wire-node > text.wn-badge,.hub > text,.wn-del > text,.overview-caption > text.overview-caption-name,.wire-label > text,.cmp-label > text';
  for(const t of root.querySelectorAll(selectors)){
   const b=bounds(t);if(b.width<=0||b.height<=0)continue;
   if(!inview(b)){reject(t,'viewport_or_clip');continue}

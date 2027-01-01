@@ -720,8 +720,8 @@ $('btnPlugin').onclick = () => {
 };
 $('btnAgent').onclick = () => { if (agentDomain) enterDomain(agentDomain, 'btnAgent'); };
 $('btnResources').onclick = () => { if (resourceDomain) enterDomain(resourceDomain, 'btnResources'); };
-$('btnLiveWire').onclick = () => { delete document.body.dataset.guidedRepair;setActiveButton('btnLiveWire'); setMode('wire');workspaceEditor?.fit(); liveRunner.runPipeline(); };
-$('btnCompare').onclick = () => { setActiveButton('btnCompare'); setMode('compare'); compareSim.play(); };
+$('btnLiveWire').onclick = () => { delete document.body.dataset.guidedRepair;setActiveButton('btnLiveWire'); setMode('wire');workspaceEditor?.fit(); liveRunner.runPipeline(); $('stage').scrollIntoView({block:'start',inline:'nearest'}); };
+$('btnCompare').onclick = () => { setActiveButton('btnCompare'); setMode('compare'); compareSim.play(); $('stage').scrollIntoView({block:'start',inline:'nearest'}); };
 $('btnLod100k').onclick = () => { setActiveButton('btnLod100k'); setMode('lod100k'); };
 $('btnRunWire').onclick = () => liveRunner.runPipeline();
 $('btnInjectBug').onclick = () => liveRunner.injectBugNode();
