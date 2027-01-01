@@ -38,8 +38,9 @@ def main():
     result["assets"]=assets;result["source_sha256"]=sha(json.dumps(assets,sort_keys=True,separators=(",",":")).encode())
     rows=result["rows"];external=[];errors=result["errors"];colors={}
     with tempfile.TemporaryDirectory(prefix="nol-ide-ui-replay-") as td:
-        ws=pathlib.Path(td)/"fixture";shutil.copytree(ROOT/"examples/ide-v1-sample",ws)
-        q=queue.Queue();stderr_path=pathlib.Path(td)/"server.stderr";err=stderr_path.open("wb");secret=""
+        td=pathlib.Path(td).resolve(strict=True)
+        ws=td/"fixture";shutil.copytree(ROOT/"examples/ide-v1-sample",ws)
+        q=queue.Queue();stderr_path=td/"server.stderr";err=stderr_path.open("wb");secret=""
         host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--no-browser"],stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
         def reader():
             for line in host.stdout:
@@ -47,9 +48,13 @@ def main():
                     x=json.loads(line)
                     if isinstance(x,dict) and "url" in x:q.put(x)
                 except ValueError:pass
+            q.put(None)
+        info=None
         threading.Thread(target=reader,daemon=True).start()
         try:
-            info=q.get(timeout=15);base=info["url"].rstrip("/")+"/";secret=info["token"];launch=info["launch_url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/",base) and launch==base+"#session="+secret and re.fullmatch(r"[A-Za-z0-9_-]{40,80}",secret)
+            info=q.get(timeout=15)
+            if info is None:raise EOFError
+            base=info["url"].rstrip("/")+"/";secret=info["token"];launch=info["launch_url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/",base) and launch==base+"#session="+secret and re.fullmatch(r"[A-Za-z0-9_-]{40,80}",secret)
             with sync_playwright() as pw:
                 chrome=os.environ.get("NOL_CHROMIUM",r"C:\Program Files\Google\Chrome\Application\chrome.exe")
                 opts={"headless":True,"args":["--disable-background-networking","--disable-sync","--disable-extensions"],"env":{k:v for k,v in os.environ.items() if k.upper() in {"SYSTEMROOT","WINDIR","TEMP","TMP","TMPDIR","PATH","USERPROFILE","HOME","LOCALAPPDATA","APPDATA","LANG","LC_ALL"}}}
@@ -117,7 +122,10 @@ def main():
                             except Exception as e:errors.append(f"{theme}/{w}: {type(e).__name__}")
                             finally:ctx.close()
                 finally:browser.close()
-        except Exception as e:errors.append(type(e).__name__)
+        except Exception as e:
+            errors.append(type(e).__name__)
+            if info is None:
+                result["launch_error"]={"type":type(e).__name__,"exit_code":host.poll(),"stderr_bytes":stderr_path.stat().st_size}
         finally:
             stop_owned_tree(host)
             err.close()

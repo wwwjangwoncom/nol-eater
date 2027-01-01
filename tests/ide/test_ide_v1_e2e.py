@@ -37,9 +37,10 @@ def main():
         try: cases[name]={"status":"PASS","evidence":fn()}
         except Exception as e:cases[name]={"status":"FAIL","error":safe_error(e),"frames":[{"file":pathlib.Path(f.filename).name,"line":f.lineno,"function":f.name} for f in traceback.extract_tb(e.__traceback__) if pathlib.Path(f.filename).name==pathlib.Path(__file__).name]}
     with tempfile.TemporaryDirectory(prefix="nol-ide-e2e-") as tmp:
-        ws=pathlib.Path(tmp)/"workspace";shutil.copytree(ROOT/"examples/ide-v1-sample",ws)
+        tmp=pathlib.Path(tmp).resolve(strict=True)
+        ws=tmp/"workspace";shutil.copytree(ROOT/"examples/ide-v1-sample",ws)
         git(ws,"init");git(ws,"config","commit.gpgsign","false");git(ws,"config","core.autocrlf","false");git(ws,"config","core.hooksPath",os.devnull);git(ws,"config","user.name","NOL E2E");git(ws,"config","user.email","nol-e2e@example.invalid");git(ws,"add",".");git(ws,"-c","core.hooksPath=/dev/null","commit","-m","synthetic baseline")
-        stderr_path=pathlib.Path(tmp)/"server.stderr";stderr=stderr_path.open("wb")
+        stderr_path=tmp/"server.stderr";stderr=stderr_path.open("wb")
         start=time.perf_counter()
         p=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--no-browser"],stdout=subprocess.PIPE,stderr=stderr,text=True,encoding="utf-8")
         q=queue.Queue()
@@ -49,9 +50,13 @@ def main():
                     obj=json.loads(line)
                     if isinstance(obj,dict) and "url" in obj:q.put(obj)
                 except ValueError:continue
+            q.put(None)
+        info=None
         t=threading.Thread(target=collect,daemon=True);t.start()
         try:
-            info=q.get(timeout=15);server_ms=(time.perf_counter()-start)*1000;url=info["url"];secret=info["token"];launch=info["launch_url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/?",url) and launch==url.rstrip("/")+"/#session="+secret and re.fullmatch(r"[A-Za-z0-9_-]{40,80}",secret)
+            info=q.get(timeout=15)
+            if info is None:raise EOFError
+            server_ms=(time.perf_counter()-start)*1000;url=info["url"];secret=info["token"];launch=info["launch_url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/?",url) and launch==url.rstrip("/")+"/#session="+secret and re.fullmatch(r"[A-Za-z0-9_-]{40,80}",secret)
             with sync_playwright() as pw:
                 chrome=os.getenv("NOL_CHROMIUM",r"C:\Program Files\Google\Chrome\Application\chrome.exe")
                 options={"headless":True,"args":["--disable-background-networking","--disable-sync","--disable-extensions"]}
@@ -212,6 +217,8 @@ def main():
                 test("no_external_or_js_error",lambda:{"external":0,"page_errors":0} if not external and not errors else (_ for _ in ()).throw(AssertionError(f"external={len(external)} page_errors={len(errors)}")))
         except Exception as e:
             cases["harness"]={"status":"FAIL","error":safe_error(e)}
+            if info is None:
+                receipt["launch_error"]={"type":type(e).__name__,"exit_code":p.poll(),"stderr_bytes":stderr_path.stat().st_size}
         finally:
             stop_owned_tree(p)
             stderr.close()
