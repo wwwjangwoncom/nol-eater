@@ -244,6 +244,7 @@ function onEditorChange() {
   const tab = activeTab(); if (!tab) return;
   const dirty = !state.ed.sameAs(tab.saved);
   if (dirty !== tab.dirty) { tab.dirty = dirty; renderTabs(); markTree(); refreshToolbar(); }
+  if (dirty) scheduleAutosave(tab); else cancelAutosave(tab);
 }
 
 function onSelection(info) {
@@ -331,9 +332,11 @@ async function openFile(path, pos) {
 
 function closeTab(path) {
   const tab = state.tabs.get(path); if (!tab) return;
+  if (tab.saving) { notify(`${tab.path} is still saving; close held until it finishes.`, "warn"); return; }
   if (path === state.active) state.ed.capture(tab);
   if (path === state.active) tab.dirty = !state.ed.sameAs(tab.saved);
   if (tab.dirty && !window.confirm(`Discard unsaved changes to ${tab.path}?`)) return;
+  cancelAutosave(tab);
   const order = [...state.tabs.keys()]; const i = order.indexOf(path);
   state.tabs.delete(path); state.diags.file.delete(path);
   if (path === state.active) {
@@ -345,11 +348,38 @@ function closeTab(path) {
 }
 
 /* ---------- save / conflict ---------- */
-async function saveActive() {
-  const tab = activeTab(); if (!tab) { notify("No file to save", "warn"); return false; }
+const AUTOSAVE_MS = 600;
+/* Current buffer of any tab: live editor if active, else its captured CM state / stored text. */
+function tabText(tab) {
+  if (tab.path === state.active) return state.ed.text();
+  return tab.cm && tab.cm.doc ? tab.cm.doc.toString() : tab.text;
+}
+const isDirty = (tab) => tabText(tab) !== tab.saved;
+const autosaveOn = () => !!$("autosave-toggle")?.checked;
+function cancelAutosave(tab) { if (tab && tab.autoTimer) { clearTimeout(tab.autoTimer); tab.autoTimer = 0; } }
+function scheduleAutosave(tab) {
+  cancelAutosave(tab);
+  if (!tab || !autosaveOn() || tab.conflict || state.tabs.get(tab.path) !== tab) return;
+  tab.autoTimer = setTimeout(() => {
+    tab.autoTimer = 0;
+    // If a save is in flight, its completion reschedules when the buffer is still dirty.
+    if (!autosaveOn() || tab.saving || tab.conflict || state.tabs.get(tab.path) !== tab || !isDirty(tab)) return;
+    saveTab(tab, true);
+  }, AUTOSAVE_MS);
+}
+
+function saveActive() {
+  const tab = activeTab();
+  if (!tab) { notify("No file to save", "warn"); return Promise.resolve(false); }
+  return saveTab(tab, false);
+}
+
+async function saveTab(tab, auto) {
   if (tab.saving) return false;
-  const text = state.ed.text();
-  tab.saving = true; notify(`Saving ${tab.path}...`);
+  cancelAutosave(tab);
+  const text = tabText(tab);
+  tab.saving = true; if (!auto) notify(`Saving ${tab.path}...`);
+  let ok = false;
   try {
     let res;
     try {
@@ -357,27 +387,34 @@ async function saveActive() {
     } catch (e) {
       if (!(e.status === 409 || /conflict|sha|changed|modified/i.test(e.message))) throw e;
       tab.conflict = true; refreshToolbar();
+      if (auto) { notify(`Autosave paused: ${tab.path} changed on disk. Draft kept; press Save to resolve.`, "error"); return false; }
       if (window.confirm(`${tab.path} changed on disk since you opened it.\nOK = overwrite the disk version with your draft.\nCancel = other options.`)) {
         const disk = await api(`/api/file?path=${q(tab.path)}`);
         res = await postSave(tab, text, disk.sha256);
       } else if (window.confirm("Reload the disk version and discard your draft? Cancel keeps your draft unsaved.")) {
         const disk = await api(`/api/file?path=${q(tab.path)}`);
         tab.text = disk.text ?? ""; tab.saved = tab.text; tab.sha = disk.sha256 || ""; tab.cm = null; tab.dirty = false; tab.conflict = false;
-        state.ed.load(tab); renderTabs(); markTree(); refreshToolbar();
+        cancelAutosave(tab);
+        if (tab.path === state.active) state.ed.load(tab);
+        renderTabs(); markTree(); refreshToolbar();
         notify(`Reloaded ${tab.path} from disk`, "warn"); return false;
       } else { notify(`Conflict on ${tab.path}: draft kept, not saved`, "error"); return false; }
     }
     let sha = res && res.sha256;
     if (!sha) { const d = await api(`/api/file?path=${q(tab.path)}`); sha = d.sha256; }
     tab.sha = sha || tab.sha; tab.saved = text; tab.conflict = false;
-    tab.dirty = !state.ed.sameAs(tab.saved);
+    tab.dirty = isDirty(tab);
+    ok = true;
     renderTabs(); markTree(); refreshToolbar();
-    notify(`Saved ${tab.path}`);
+    notify(`${auto ? "Autosaved" : "Saved"} ${tab.path}`);
     window.dispatchEvent(new CustomEvent("nol:did-save", { detail: { path: tab.path } }));
     loadDiagnostics(tab.path); gitRefresh();
     return true;
-  } catch (e) { notify(`Save failed: ${e.message}`, "error"); return false; }
-  finally { tab.saving = false; }
+  } catch (e) { notify(`${auto ? "Autosave" : "Save"} failed: ${e.message}`, "error"); return false; }
+  finally {
+    tab.saving = false;
+    if (ok && tab.dirty) scheduleAutosave(tab); // edited mid-save; failures/conflicts never retry
+  }
 }
 function postSave(tab, text, expected) {
   return api("/api/file", { method: "POST", body: JSON.stringify({ path: tab.path, text, expected_sha256: expected }) });
@@ -701,6 +738,13 @@ function wire() {
   });
   $("close-tab").addEventListener("click", () => { if (state.active) closeTab(state.active); });
   $("save-file").addEventListener("click", () => saveActive());
+  $("autosave-toggle").addEventListener("change", () => {
+    for (const t of state.tabs.values()) {
+      if (!autosaveOn()) cancelAutosave(t);
+      else if (isDirty(t)) scheduleAutosave(t);
+    }
+    notify(autosaveOn() ? "Autosave on (600 ms after last edit)" : "Autosave off");
+  });
   $("undo").addEventListener("click", () => state.ed.undo());
   $("redo").addEventListener("click", () => state.ed.redo());
   $("find-toggle").addEventListener("click", () => toggleFind());
