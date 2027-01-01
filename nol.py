@@ -463,10 +463,22 @@ def run_patec_single(node_id, data, backend):
 def _patec_batch_envelope(node_id, values, receipt, start):
     rows = []
     aggregate = hashlib.sha256()
+    # Cache immutable canonical bytes only for exact plain label dictionaries.
+    # Every returned row keeps its own value identity and aggregate occurrence.
+    # The cache lives for one verified batch; pins, schema, and rechecks remain unchanged.
+    label_receipts = {}
     for value in values:
-        canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
-        raw = canonical.encode("utf8")
-        result_sha = hashlib.sha256(raw).hexdigest()
+        label = value.get("label") if type(value) is dict and len(value) == 1 else None
+        cacheable = type(label) is str
+        hit = label_receipts.get(label) if cacheable else None
+        if hit is None:
+            canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            raw = canonical.encode("utf8")
+            result_sha = hashlib.sha256(raw).hexdigest()
+            if cacheable:
+                label_receipts[label] = (raw, result_sha)
+        else:
+            raw, result_sha = hit
         aggregate.update(raw + b"\n")
         rows.append({"result": {"type": "object", "value": value}, "result_sha256": result_sha})
     return dict(node_id=node_id, rows=rows, count=len(rows), result_sha256=aggregate.hexdigest(),
