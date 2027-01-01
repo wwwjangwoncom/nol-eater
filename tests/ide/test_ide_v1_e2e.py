@@ -11,9 +11,8 @@ def main():
     cases={};receipt={"scope":"actual synthetic local workspace; emulated viewports, not physical device","cases":cases,"live_ai_opt_in":args.live_ai,"hosted_deterministic_scope":args.hosted}
     secret=""
     def safe_error(e):
-        text=type(e).__name__+": "+str(e)
-        if secret:text=text.replace(secret,"[REDACTED]")
-        return re.sub(r"#session=[A-Za-z0-9_-]+","#session=[REDACTED]",text)[:300]
+        # Exception strings can contain partial request credentials; never persist them.
+        return type(e).__name__
     def test(name,fn):
         try: cases[name]={"status":"PASS","evidence":fn()}
         except Exception as e:cases[name]={"status":"FAIL","error":safe_error(e)}
@@ -42,7 +41,10 @@ def main():
                 page=ctx.new_page();errors=[];external=[]
                 page.on("pageerror",lambda e:errors.append(safe_error(e)))
                 page.on("request",lambda r:external.append(r.url.split("?")[0]) if not r.url.startswith(url.rstrip("/")+"/") and r.url not in ("about:blank",url) else None)
-                ui_start=time.perf_counter();page.goto(launch);page.wait_for_function("!location.hash");page.locator("#open-workspace").click();page.locator("#workspace").wait_for(state="visible");elapsed=server_ms+(time.perf_counter()-ui_start)*1000
+                ui_start=time.perf_counter();page.goto(launch);page.wait_for_function("!location.hash");with_session=page.expect_response(lambda r:r.url.endswith("/api/session") and r.ok)
+                with with_session as session_response:page.locator("#open-workspace").click()
+                assert session_response.value.ok
+                page.locator("#workspace").wait_for(state="visible");elapsed=server_ms+(time.perf_counter()-ui_start)*1000
                 test("launch_le_3s",lambda: ({"elapsed_ms":elapsed} if elapsed<=3000 else (_ for _ in ()).throw(AssertionError(f"{elapsed:.3f}ms >3000"))))
                 def open_file(name):
                     page.locator("#open-palette").click();page.locator("#palette-query").fill(name)
@@ -102,30 +104,34 @@ def main():
                     return r.json()
                 def show_innovations():
                     if not page.locator("#innovations-panel").is_visible():page.locator("#innovations-toggle").click()
-                def invoke_ui(name,button,panel,timeout=30000):
+                def invoke_ui(name,button,panel,expected_payload,timeout=30000):
                     show_innovations()
                     with page.expect_response(lambda r:r.url.endswith("/api/innovation/"+name) and r.request.method=="POST",timeout=timeout) as event:
                         page.locator(button).click()
                     response=event.value;assert response.ok
                     actual=response.json()
-                    expect(page.locator(panel+" .nol-status")).to_contain_text(actual["status"],timeout=timeout)
+                    assert response.request.post_data_json==expected_payload
+                    expect(page.locator(panel+" .nol-status")).to_have_text(re.compile("^"+re.escape(actual["status"])+"(?:$|:.*)"),timeout=timeout)
+                    for key in ("result_sha256","output_sha256","capture_id"):
+                        if actual.get(key):
+                            expect(page.locator(panel+" .nol-out")).to_contain_text(str(actual[key]),timeout=timeout)
                     return actual
                 def impact_case():
                     paths=["dag/leaf.py","dag/consumer.py","dag/independent.py"]
                     show_innovations();page.locator("#innovation-impact-paths").fill("\n".join(paths))
-                    a=invoke_ui("impact","#innovation-impact-run","#innovation-impact-panel")
+                    a=invoke_ui("impact","#innovation-impact-run","#innovation-impact-panel",{"paths":paths})
                     old=(ws/paths[0]).read_text(encoding="utf-8");edit(paths[0],old.replace("(1+","(9+"))
-                    b=invoke_ui("impact","#innovation-impact-run","#innovation-impact-panel")
+                    b=invoke_ui("impact","#innovation-impact-run","#innovation-impact-panel",{"paths":paths})
                     assert a["status"]==b["status"]=="PASS" and set(a["executed"])==set(paths) and set(b["executed"])==set(paths[:2]) and set(b["cache_hits"])=={paths[2]} and b["cold_equal"] is True
-                    return {"first":a,"incremental":b}
+                    return {"executed":b["executed"],"cache_hits":b["cache_hits"],"output_sha256":b["output_sha256"],"cold_equal":b["cold_equal"]}
                 test("selective_dependency_reexecution",impact_case)
                 def design_case():
                     original=(ws/"styles.css").read_text(encoding="utf-8")
                     edit("styles.css",original+"\n#problem { color: #eee; background: #fff; font-size: 9px; }\n")
                     show_innovations();page.locator("#innovation-design-html").fill("index.html");page.locator("#innovation-design-css").fill("styles.css")
-                    a=invoke_ui("design","#innovation-design-preview","#innovation-design-panel")
+                    a=invoke_ui("design","#innovation-design-preview","#innovation-design-panel",{"path":"index.html","style_paths":["styles.css"]})
                     edit("styles.css",original)
-                    b=invoke_ui("design","#innovation-design-preview","#innovation-design-panel")
+                    b=invoke_ui("design","#innovation-design-preview","#innovation-design-panel",{"path":"index.html","style_paths":["styles.css"]})
                     assert a["status"]=="FAIL" and b["status"]=="PASS_STATIC"
                     return {"before_status":a["status"],"after_status":b["status"]}
                 test("live_design_repair",design_case)
@@ -137,10 +143,10 @@ def main():
                 if args.live_ai:
                     def ai():
                         show_innovations();page.locator("#innovation-ai-consent").check()
-                        a=invoke_ui("ai-capture","#innovation-ai-capture","#innovation-ai-panel",timeout=180000)
+                        a=invoke_ui("ai-capture","#innovation-ai-capture","#innovation-ai-panel",{"task_id":"mail-triage","approved":True},timeout=180000)
                         assert a["status"]=="CAPTURED" and a["capture_id"] and a["runtime_llm_calls"]==1
                         expect(page.locator("#innovation-capture-id")).to_have_value(a["capture_id"])
-                        b=invoke_ui("ai-reuse","#innovation-ai-reuse","#innovation-ai-panel")
+                        b=invoke_ui("ai-reuse","#innovation-ai-reuse","#innovation-ai-panel",{"capture_id":a["capture_id"]})
                         assert b["status"]=="VERIFIED_REUSE" and b["runtime_llm_calls"]==0 and a["result_sha256"]==b["result_sha256"] and a["verified_output"]==b["verified_output"]
                         return {"capture_id":a["capture_id"],"model":a.get("model"),"result_sha256":b["result_sha256"],"reuse_llm_calls":0,"capture_llm_calls":1}
                     test("actual_subscribed_ai_promote_reuse",ai)
@@ -150,6 +156,7 @@ def main():
                     for w,h in ((390,844),(768,1024),(800,900),(1280,720),(1440,900)):
                         page.set_viewport_size({"width":w,"height":h});page.wait_for_timeout(200)
                         size=page.evaluate("() => ({width:innerWidth,scroll:document.documentElement.scrollWidth})")
+                        assert secret not in page.locator("body").inner_text() and not page.evaluate("location.hash")
                         shot=out/f"viewport-{w}.png";page.screenshot(path=str(shot))
                         assert size["scroll"]<=w, size
                         evidence.append({"width":w,"sha256":digest(shot.read_bytes())})
@@ -173,6 +180,8 @@ def main():
             (out/"server.stderr.txt").write_text(re.sub(r"#session=[A-Za-z0-9_-]+","#session=[REDACTED]",raw),encoding="utf-8")
     receipt["pass"]=sum(c["status"]=="PASS" for c in cases.values());receipt["fail"]=sum(c["status"]=="FAIL" for c in cases.values());receipt["hold"]=sum(c["status"].startswith("HOLD") for c in cases.values())
     (out/"receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
+    if secret:
+        assert all(secret.encode() not in f.read_bytes() for f in out.rglob("*") if f.is_file()), "Sensitive token detected in evidence"
     print(json.dumps({k:v for k,v in receipt.items() if k!="cases"}))
     return 1 if receipt["fail"] else 2 if receipt["hold"] and not args.hosted else 0
 if __name__=="__main__":sys.exit(main())

@@ -52,6 +52,7 @@ def main():
                             def grab(state):
                                 page.wait_for_timeout(80)
                                 m=page.evaluate(measurement_script());m["state"]=state;m["theme_request"]=theme;m["viewport"]=w
+                                assert secret not in page.locator("body").inner_text() and not page.evaluate("location.hash")
                                 shot=out/f"{theme}-{w}-{state}.png";page.screenshot(path=str(shot));m["screenshot_sha256"]=sha(shot.read_bytes())
                                 rows.append(m)
                             try:
@@ -66,16 +67,21 @@ def main():
                                     body=r.body()
                                     if rel.endswith(".html") and b"NOL_CSP_NONCE" in raw_assets[path]:
                                         csp=r.headers.get("content-security-policy","")
-                                        matches=re.findall(r"'nonce-([A-Za-z0-9_-]{20,80})'",csp)
+                                        style=[x.strip() for x in csp.split(";") if x.strip().startswith("style-src ")]
+                                        assert len(style)==1
+                                        matches=re.findall(r"'nonce-([A-Za-z0-9_-]{20,80})'",style[0])
                                         assert len(matches)==1, "unique CSP nonce absent"
                                         nonce=matches[0].encode("ascii")
                                         expected_body=raw_assets[path].replace(b"NOL_CSP_NONCE",nonce)
-                                        assert body==expected_body, "served HTML differs beyond exact nonce substitution"
+                                        assert body==expected_body and b"NOL_CSP_NONCE" not in body, "served HTML differs beyond exact nonce substitution"
+                                        fresh=page.request.get(base+rel);assert fresh.ok and fresh.body()!=body and nonce not in fresh.body(),"nonce not rotated"
                                     else:assert sha(body)==expected, "served source mismatch: "+rel
                                 page.keyboard.press("Tab");focus=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
                                 assert focus["tag"]!="BODY" and focus["visible"] and focus["outline"]!="none" and focus["width"]>0, "welcome keyboard focus"
                                 grab("welcome")
-                                page.locator("#open-workspace").click();page.locator("#workspace").wait_for(state="visible")
+                                with page.expect_response(lambda r:r.url.endswith("/api/session") and r.ok) as session_response:page.locator("#open-workspace").click()
+                                assert session_response.value.ok and not page.request.get(base+"api/session").ok
+                                page.locator("#workspace").wait_for(state="visible")
                                 page.locator("#open-palette").click();page.locator("#palette-query").fill("calc.py");page.locator('#palette-results [data-path="calc.py"]').wait_for(state="visible");grab("palette")
                                 page.locator('#palette-results [data-path="calc.py"]').click();page.locator("#active-file").wait_for(state="visible");grab("file_open")
                                 if not page.locator("#terminal-panel").is_visible():page.locator("#terminal-toggle").click()
@@ -90,10 +96,10 @@ def main():
                                 page.keyboard.press("Tab")
                                 kb=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
                                 assert kb["tag"]!="BODY" and kb["visible"] and kb["outline"]!="none" and kb["width"]>0,"workspace keyboard focus"
-                            except Exception as e:errors.append(f"{theme}/{w}: {type(e).__name__}: "+(str(e).replace(secret,"[REDACTED]")[:120] if secret else "error"))
+                            except Exception as e:errors.append(f"{theme}/{w}: {type(e).__name__}")
                             finally:ctx.close()
                 finally:browser.close()
-        except Exception as e:errors.append(type(e).__name__+": "+(str(e).replace(secret,"[REDACTED]")[:150] if secret else "startup error"))
+        except Exception as e:errors.append(type(e).__name__)
         finally:
             host.terminate()
             try:host.wait(timeout=5)
@@ -116,6 +122,8 @@ def main():
     result["physical_mobile"]="HOLD_EXTERNAL";result["runtime_llm_calls"]=0
     result["proof_sha256"]=sha(json.dumps(result,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode())
     (out/"receipt.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+    if secret:
+        assert all(secret.encode() not in f.read_bytes() for f in out.rglob("*") if f.is_file()), "Sensitive token detected in evidence"
     print(json.dumps({k:v for k,v in result.items() if k not in ("rows","assets","contrast")},ensure_ascii=False))
     return 0 if passed else 1
 if __name__=="__main__":sys.exit(main())
