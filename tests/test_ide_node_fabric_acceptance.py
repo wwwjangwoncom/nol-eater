@@ -352,15 +352,17 @@ class Acceptance(unittest.TestCase):
         (self.root / SCRIPT).write_bytes(SOURCE.encode())
         desc = self.http("debugger/describe", dict(path=SCRIPT))
         self.assertTrue(desc["ok"])
-        launch = dict(path=SCRIPT, source_sha256=desc["source_sha256"], breakpoints=[], approved=False)
+        launch = dict(path=SCRIPT, source_sha256=desc["source_sha256"], breakpoints=[1], approved=False)
         self.assertEqual(self.http("debugger/launch", launch)["status"], "HOLD")
         sid = self.http("debugger/launch", dict(launch, approved=True))["session_id"]
+        self.wait(lambda: self.http("debugger/poll", dict(session_id=sid))["status"] == "paused")
+        self.http("debugger/command",dict(session_id=sid,command="continue"))
         self.wait(lambda: self.http("debugger/poll", dict(session_id=sid))["status"] == "finished")
-        self.witnessed("POST debugger/describe", "POST debugger/launch", "POST debugger/poll")
+        self.witnessed("POST debugger/describe", "POST debugger/launch", "POST debugger/poll", "POST debugger/command continue")
 
     def test_language_and_denials(self):
         (self.root / "broken76321.nol").write_bytes(MARK.encode())
-        self.http("debugger/launch", {}, codes=(403,))
+        self.http("debugger/launch",dict(path="broken76321.nol",source_sha256="0"*64,approved=True,breakpoints=[]),codes=(403,))
         for route in ("ai-capture", "innovation/ai-capture"):
             denied = self.http(route, dict(task_id="mail-triage", approved=False, overage_disabled_confirmed=False))
             self.assertIn(denied["status"], ("HOLD", "REJECT"))
@@ -383,7 +385,7 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(design["runtime_llm_calls"],0)
         sys.path.insert(0,str(IDE.parent/"cli"))
         from repo_dag import make_source
-        (self.root/"a.py").write_text(make_source("python",1,[]),encoding="utf8")
+        (self.root/"a.py").write_bytes(make_source("python",1,[]).encode("utf8"))
         impact=self.http("innovation/impact",dict(paths=["a.py"]))
         self.assertEqual(impact["status"],"PASS")
         self.witnessed("POST innovation/design","POST innovation/impact")
