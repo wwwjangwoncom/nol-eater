@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import statistics
+import shutil
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +63,26 @@ def offline_tokenizer():
 
 
 class Fixture(unittest.TestCase):
+    def test_actual_pinned_source_drift(self):
+        # Exercise the real automation registry in a fresh synthetic temp copy,
+        # never edit the source checkout. Even one harmless source byte rejects.
+        original=nol.ROOT
+        with tempfile.TemporaryDirectory(prefix="nol-pin-negative-") as td:
+            base=Path(td).resolve(strict=True)
+            dest=base/"src"/"cli"
+            dest.mkdir(parents=True)
+            for name in nol.AUTOMATION_PINS:
+                shutil.copyfile(original/"src"/"cli"/name,dest/name)
+            nol.ROOT=base
+            try:
+                self.assertIn(dag.INDEX,nol.automation_registry())
+                source=dest/"repo_dag.py"
+                with source.open("ab") as f:f.write(b" ")
+                with self.assertRaises(nol.CLIError) as caught:nol.automation_registry()
+                self.assertEqual(caught.exception.code,"INTEGRITY")
+            finally:
+                nol.ROOT=original
+
     def test_real_index(self):
         receipt = nol.run(dag.INDEX, {"files": files()})
         result = receipt["result"]["value"]
@@ -194,6 +215,15 @@ class Reference(unittest.TestCase):
         altered["nodes"]["ix"]["source_sha256"] = "0"*64
         with self.assertRaises(self.diagnostic):
             self.execute(altered, prior=files(7), other=files(11))
+        # Attacker can rehash metadata. Catalog lock must independently reject.
+        altered["graph_sha256"]=hashlib.sha256(canonical({k:v for k,v in altered.items() if k!="graph_sha256"}).encode()).hexdigest()
+        with self.assertRaises(self.diagnostic):
+            self.execute(altered,prior=files(7),other=files(11))
+        altered_catalog=json.loads(canonical(self.catalog))
+        altered_catalog[dag.INDEX]["effect"]="network"
+        with self.assertRaises(self.diagnostic) as caught:
+            self.compile(source_text,altered_catalog)
+        self.assertEqual(caught.exception.code,"E_EFFECT")
         # A statically invalid dormant wire must still be rejected.
         with self.assertRaises(self.diagnostic) as caught:
             self.compile(source_text.replace("$other>alt.files", "$other>alt.nope").replace("emit second=alt.graph_sha256\n", ""),self.catalog)
