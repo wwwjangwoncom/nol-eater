@@ -10,7 +10,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument("--out",required=True,type=pathlib.Path);args=p.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
     result={"source_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),"cases":{},"runtime_llm_calls":0,"external_network_calls":0}
     with tempfile.TemporaryDirectory(prefix="nol-extension-browser-") as t:
-        ws=pathlib.Path(t)/"synthetic";ws.mkdir();(ws/"README.md").write_text("Local synthetic extension sample")
+        ws=pathlib.Path(t).resolve(strict=True)/"synthetic";ws.mkdir();(ws/"README.md").write_text("Local synthetic extension sample")
         host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--no-browser"],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,encoding="utf8")
         secret=""
         try:

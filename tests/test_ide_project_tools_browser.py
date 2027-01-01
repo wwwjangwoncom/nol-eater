@@ -3,7 +3,7 @@ import hashlib,json,os,pathlib,subprocess,sys,tempfile,time,urllib.request,urlli
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as d:
- root=pathlib.Path(d); (root/'note.txt').write_text('alpha alpha\n',encoding='utf8'); before=(root/'note.txt').read_bytes()
+ root=pathlib.Path(d).resolve(strict=True); (root/'note.txt').write_text('alpha alpha\n',encoding='utf8'); before=(root/'note.txt').read_bytes()
  (root/'test_bad.py').write_text('import unittest\nclass T(unittest.TestCase):\n def test_bad(self):\n  self.assertEqual(1,2)\n',encoding='utf8')
  (root/'test_slow.py').write_text('import unittest,time\nclass T(unittest.TestCase):\n def test_slow(self): time.sleep(20)\n',encoding='utf8')
  p=subprocess.Popen([sys.executable,'-B',str(ROOT/'nol.py'),'ide',str(root),'--no-browser','--allow-shell','--port','0'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,encoding='utf8')
