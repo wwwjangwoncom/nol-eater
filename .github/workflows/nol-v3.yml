@@ -47,6 +47,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Public current-candidate receipt (Windows)
         run: python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci
+      - name: Design systems offline regression
+        run: python -B tests/test_design_systems_nodes.py
+      - name: Design system provenance
+        run: python -B tests/test_design_systems_provenance.py
+      - name: Design system audit boundaries
+        run: python -B tests/test_design_systems_audit_boundaries.py
       - name: V3.3 local I/O repeat regression
         run: python -B tests/test_v33_io_probe.py
       - name: V3.3 local I/O fault receipt
@@ -104,6 +110,12 @@ jobs:
           docker run --rm -e NOL_BACKEND=python -e NOL_AUDIT_ROOT=/tmp/nol-v3-smoke nol-v3-verify diff v3/sdk/node/package.json v3/sdk/node/package.json
       - name: Public current-candidate receipt (portable Linux subset)
         run: python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci
+      - name: Design systems offline regression
+        run: python -B tests/test_design_systems_nodes.py
+      - name: Design system provenance
+        run: python -B tests/test_design_systems_provenance.py
+      - name: Design system audit boundaries
+        run: python -B tests/test_design_systems_audit_boundaries.py
       - name: V3.3 local I/O repeat regression
         run: python -B tests/test_v33_io_probe.py
       - name: V3.3 local I/O fault receipt
@@ -156,6 +168,12 @@ jobs:
           c++ -std=c++17 -O2 -I"$(brew --prefix nlohmann-json)/include" v3/core.cpp -o .git/bin/v3
       - name: Public current-candidate receipt (portable macOS subset)
         run: python -B tools/v32_public_ci.py --evidence-dir verification/v32-public-ci
+      - name: Design systems offline regression
+        run: python -B tests/test_design_systems_nodes.py
+      - name: Design system provenance
+        run: python -B tests/test_design_systems_provenance.py
+      - name: Design system audit boundaries
+        run: python -B tests/test_design_systems_audit_boundaries.py
       - name: V3.3 local I/O repeat regression
         run: python -B tests/test_v33_io_probe.py
       - name: V3.3 local I/O fault receipt

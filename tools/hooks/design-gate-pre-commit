@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+# Avoid passing working-tree evidence while committing different staged source.
+git diff --quiet || { echo "HOLD: unstaged changes; stage or reconcile them before running design gate" >&2; exit 1; }
+python -B tools/design_gate.py check-projects --project . --require-browser

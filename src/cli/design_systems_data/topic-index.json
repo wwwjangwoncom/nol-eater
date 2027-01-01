@@ -28,1205 +28,1033 @@
      "title": "Getting started",
      "url": "https://developer.apple.com/design/human-interface-guidelines/getting-started",
      "kind": "collectionGroup",
-     "topic": "principles",
-     "abstract": "Create an app or game that feels at home on every platform you support."
+     "topic": "principles"
     },
     {
      "title": "Design principles",
      "url": "https://developer.apple.com/design/human-interface-guidelines/design-principles",
      "kind": "article",
-     "topic": "principles",
-     "abstract": "Explore fundamental principles that guide design across Apple platforms."
+     "topic": "principles"
     },
     {
      "title": "Designing for iOS",
      "url": "https://developer.apple.com/design/human-interface-guidelines/designing-for-ios",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People depend on their iPhone to help them stay connected, play games, view media, accomplish tasks, and track personal data in any location and while on the go."
+     "topic": "general"
     },
     {
      "title": "Designing for iPadOS",
      "url": "https://developer.apple.com/design/human-interface-guidelines/designing-for-ipados",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People value the power, mobility, and flexibility of iPad as they enjoy media, play games, perform detailed productivity tasks, and bring their creations to life."
+     "topic": "general"
     },
     {
      "title": "Designing for macOS",
      "url": "https://developer.apple.com/design/human-interface-guidelines/designing-for-macos",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People rely on the power, spaciousness, and flexibility of a Mac as they perform in-depth productivity tasks, view media or content, and play games, often using several apps at once."
+     "topic": "general"
     },
     {
      "title": "Designing for tvOS",
      "url": "https://developer.apple.com/design/human-interface-guidelines/designing-for-tvos",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People enjoy the vibrant content, immersive experiences, and streamlined interactions that tvOS delivers in media and games, as well as in fitness, education, and home utility apps."
+     "topic": "general"
     },
     {
      "title": "Designing for visionOS",
      "url": "https://developer.apple.com/design/human-interface-guidelines/designing-for-visionos",
      "kind": "article",
-     "topic": "general",
-     "abstract": "When people wear Apple Vision Pro, they enter an infinite 3D space where they can engage with your app or game while staying connected to their surroundings."
+     "topic": "general"
     },
     {
      "title": "Designing for watchOS",
      "url": "https://developer.apple.com/design/human-interface-guidelines/designing-for-watchos",
      "kind": "article",
-     "topic": "general",
-     "abstract": "When people glance at their Apple Watch, they know they can access essential information and perform simple, timely tasks whether they’re stationary or in motion."
+     "topic": "general"
     },
     {
      "title": "Designing for games",
      "url": "https://developer.apple.com/design/human-interface-guidelines/designing-for-games",
      "kind": "article",
-     "topic": "general",
-     "abstract": "When people play your game on an Apple device, they dive into the world you designed while relying on the platform features they love."
+     "topic": "general"
     },
     {
      "title": "Designing for iPhone Duo",
      "url": "https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo",
      "kind": "article",
-     "topic": "general",
-     "abstract": "An app designed for iPhone Duo adapts seamlessly to both displays, providing a continuous experience as the device opens and closes."
+     "topic": "general"
     },
     {
      "title": "Foundations",
      "url": "https://developer.apple.com/design/human-interface-guidelines/foundations",
      "kind": "collectionGroup",
-     "topic": "principles",
-     "abstract": "Understand how fundamental design elements help you create rich experiences."
+     "topic": "principles"
     },
     {
      "title": "Accessibility",
      "url": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
      "kind": "article",
-     "topic": "accessibility",
-     "abstract": "Accessible user interfaces empower everyone to have a great experience with your app or game."
+     "topic": "accessibility"
     },
     {
      "title": "App icons",
      "url": "https://developer.apple.com/design/human-interface-guidelines/app-icons",
      "kind": "article",
-     "topic": "icons",
-     "abstract": "A unique, memorable icon expresses your app’s or game’s purpose and personality and helps people recognize it at a glance."
+     "topic": "icons"
     },
     {
      "title": "Branding",
      "url": "https://developer.apple.com/design/human-interface-guidelines/branding",
      "kind": "article",
-     "topic": "principles",
-     "abstract": "Apps and games express their unique brand identity in ways that make them instantly recognizable while feeling at home on the platform and giving people a consistent experience."
+     "topic": "principles"
     },
     {
      "title": "Color",
      "url": "https://developer.apple.com/design/human-interface-guidelines/color",
      "kind": "article",
-     "topic": "color",
-     "abstract": "Judicious use of color can enhance communication, evoke your brand, provide visual continuity, communicate status and feedback, and help people understand information."
+     "topic": "color"
     },
     {
      "title": "Dark Mode",
      "url": "https://developer.apple.com/design/human-interface-guidelines/dark-mode",
      "kind": "article",
-     "topic": "color",
-     "abstract": "Dark Mode is a systemwide appearance setting that uses a dark color palette to provide a comfortable viewing experience tailored for low-light environments."
+     "topic": "color"
     },
     {
      "title": "Icons",
      "url": "https://developer.apple.com/design/human-interface-guidelines/icons",
      "kind": "article",
-     "topic": "icons",
-     "abstract": "An effective icon is a graphic asset that expresses a single concept in ways people instantly understand."
+     "topic": "icons"
     },
     {
      "title": "Images",
      "url": "https://developer.apple.com/design/human-interface-guidelines/images",
      "kind": "article",
-     "topic": "general",
-     "abstract": "To make sure your artwork looks great on all devices you support, learn how the system displays content and how to deliver art at the appropriate scale factors."
+     "topic": "general"
     },
     {
      "title": "Immersive experiences",
      "url": "https://developer.apple.com/design/human-interface-guidelines/immersive-experiences",
      "kind": "article",
-     "topic": "general",
-     "abstract": "In visionOS, you can design apps and games that extend beyond windows and volumes, immersing people in your content."
+     "topic": "general"
     },
     {
      "title": "Inclusion",
      "url": "https://developer.apple.com/design/human-interface-guidelines/inclusion",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Inclusive apps and games put people first by prioritizing respectful communication and presenting content and functionality in ways that everyone can access and understand."
+     "topic": "general"
     },
     {
      "title": "Layout",
      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
      "kind": "article",
-     "topic": "layout",
-     "abstract": "A consistent layout that adapts across display sizes, orientations, and multitasking configurations helps people understand and enjoy your app or game on all their devices."
+     "topic": "layout"
     },
     {
      "title": "Materials",
      "url": "https://developer.apple.com/design/human-interface-guidelines/materials",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A material is a visual effect that creates a sense of depth, layering, and hierarchy between foreground and background elements."
+     "topic": "general"
     },
     {
      "title": "Motion",
      "url": "https://developer.apple.com/design/human-interface-guidelines/motion",
      "kind": "article",
-     "topic": "motion",
-     "abstract": "Beautiful, fluid motions bring the interface to life, conveying status, providing feedback and instruction, and enriching the visual experience of your app or game."
+     "topic": "motion"
     },
     {
      "title": "Privacy",
      "url": "https://developer.apple.com/design/human-interface-guidelines/privacy",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Privacy is paramount: it’s critical to be transparent about the privacy-related data and resources you require and essential to protect the data people allow you to access."
+     "topic": "general"
     },
     {
      "title": "Right to left",
      "url": "https://developer.apple.com/design/human-interface-guidelines/right-to-left",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Support right-to-left languages like Arabic and Hebrew by reversing your interface as needed to match the reading direction of the related scripts."
+     "topic": "general"
     },
     {
      "title": "SF Symbols",
      "url": "https://developer.apple.com/design/human-interface-guidelines/sf-symbols",
      "kind": "article",
-     "topic": "icons",
-     "abstract": "SF Symbols provides thousands of consistent, highly configurable symbols that integrate seamlessly with the San Francisco system font, automatically aligning with text in all weights and sizes."
+     "topic": "icons"
     },
     {
      "title": "Spatial layout",
      "url": "https://developer.apple.com/design/human-interface-guidelines/spatial-layout",
      "kind": "article",
-     "topic": "layout",
-     "abstract": "Spatial layout techniques help you take advantage of the infinite canvas of Apple Vision Pro and present your content in engaging, comfortable ways."
+     "topic": "layout"
     },
     {
      "title": "Typography",
      "url": "https://developer.apple.com/design/human-interface-guidelines/typography",
      "kind": "article",
-     "topic": "typography",
-     "abstract": "Your typographic choices can help you display legible text, convey an information hierarchy, communicate important content, and express your brand or style."
+     "topic": "typography"
     },
     {
      "title": "Writing",
      "url": "https://developer.apple.com/design/human-interface-guidelines/writing",
      "kind": "article",
-     "topic": "principles",
-     "abstract": "The words you choose within your app are an essential part of its user experience."
+     "topic": "principles"
     },
     {
      "title": "Patterns",
      "url": "https://developer.apple.com/design/human-interface-guidelines/patterns",
      "kind": "collectionGroup",
-     "topic": "general",
-     "abstract": "Get design guidance for supporting common user actions, tasks, and experiences."
+     "topic": "general"
     },
     {
      "title": "Charting data",
      "url": "https://developer.apple.com/design/human-interface-guidelines/charting-data",
      "kind": "article",
-     "topic": "charts",
-     "abstract": "Presenting data in a chart can help you communicate information with clarity and appeal."
+     "topic": "charts"
     },
     {
      "title": "Collaboration and sharing",
      "url": "https://developer.apple.com/design/human-interface-guidelines/collaboration-and-sharing",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Great collaboration and sharing experiences are simple and responsive, letting people engage with the content while communicating effectively with others."
+     "topic": "general"
     },
     {
      "title": "Drag and drop",
      "url": "https://developer.apple.com/design/human-interface-guidelines/drag-and-drop",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Using drag and drop, people can move or duplicate selected photos, text, and other content by dragging the selection from one location to another."
+     "topic": "general"
     },
     {
      "title": "Entering data",
      "url": "https://developer.apple.com/design/human-interface-guidelines/entering-data",
      "kind": "article",
-     "topic": "general",
-     "abstract": "When you need information from people, design ways that make it easy for them to provide it without making mistakes."
+     "topic": "general"
     },
     {
      "title": "Feedback",
      "url": "https://developer.apple.com/design/human-interface-guidelines/feedback",
      "kind": "article",
-     "topic": "states",
-     "abstract": "Feedback helps people know what’s happening, discover what they can do next, understand the results of actions, and avoid mistakes."
+     "topic": "states"
     },
     {
      "title": "File management",
      "url": "https://developer.apple.com/design/human-interface-guidelines/file-management",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Some apps can support documents and files that people expect to manage throughout the system."
+     "topic": "general"
     },
     {
      "title": "Going full screen",
      "url": "https://developer.apple.com/design/human-interface-guidelines/going-full-screen",
      "kind": "article",
-     "topic": "layout",
-     "abstract": "iPhone, iPad, and Mac offer full-screen modes that let people expand a window to fill the screen, hiding system controls and providing a distraction-free environment."
+     "topic": "layout"
     },
     {
      "title": "Launching",
      "url": "https://developer.apple.com/design/human-interface-guidelines/launching",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A streamlined launch experience helps people start using your app or game immediately."
+     "topic": "general"
     },
     {
      "title": "Live-viewing apps",
      "url": "https://developer.apple.com/design/human-interface-guidelines/live-viewing-apps",
      "kind": "article",
-     "topic": "general",
-     "abstract": "As you design a live-viewing app, prioritize the content and create fun, fluid interactions that encourage immersion in the live-viewing experience."
+     "topic": "general"
     },
     {
      "title": "Loading",
      "url": "https://developer.apple.com/design/human-interface-guidelines/loading",
      "kind": "article",
-     "topic": "states",
-     "abstract": "The best content-loading experience finishes before people become aware of it."
+     "topic": "states"
     },
     {
      "title": "Managing accounts",
      "url": "https://developer.apple.com/design/human-interface-guidelines/managing-accounts",
      "kind": "article",
-     "topic": "general",
-     "abstract": "When it doesn’t create an unnecessary barrier to your experience, an account can be a convenient way for people to access their content and track personal details."
+     "topic": "general"
     },
     {
      "title": "Managing notifications",
      "url": "https://developer.apple.com/design/human-interface-guidelines/managing-notifications",
      "kind": "article",
-     "topic": "states",
-     "abstract": "Notifications can give people timely and important information, whether the device is locked or in use."
+     "topic": "states"
     },
     {
      "title": "Modality",
      "url": "https://developer.apple.com/design/human-interface-guidelines/modality",
      "kind": "article",
-     "topic": "components",
-     "abstract": "Modality is a design technique that presents content in a separate, dedicated mode that prevents interaction with the parent view and requires an explicit action to dismiss."
+     "topic": "components"
     },
     {
      "title": "Multitasking",
      "url": "https://developer.apple.com/design/human-interface-guidelines/multitasking",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Multitasking lets people switch quickly from one app to another, performing tasks in each."
+     "topic": "general"
     },
     {
      "title": "Offering help",
      "url": "https://developer.apple.com/design/human-interface-guidelines/offering-help",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Although the most effective experiences are approachable and intuitive, you can provide contextual help when necessary."
+     "topic": "general"
     },
     {
      "title": "Onboarding",
      "url": "https://developer.apple.com/design/human-interface-guidelines/onboarding",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Onboarding can help people get a quick start using your app or game."
+     "topic": "general"
     },
     {
      "title": "Playing audio",
      "url": "https://developer.apple.com/design/human-interface-guidelines/playing-audio",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People expect rich audio experiences that automatically adjust when the context changes on the device."
+     "topic": "general"
     },
     {
      "title": "Playing haptics",
      "url": "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Playing haptics can engage people’s sense of touch and bring their familiarity with the physical world into your app or game."
+     "topic": "general"
     },
     {
      "title": "Playing video",
      "url": "https://developer.apple.com/design/human-interface-guidelines/playing-video",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People expect to enjoy rich video experiences on their devices, regardless of the app or game they’re using."
+     "topic": "general"
     },
     {
      "title": "Printing",
      "url": "https://developer.apple.com/design/human-interface-guidelines/printing",
      "kind": "article",
-     "topic": "general",
-     "abstract": "An iOS, iPadOS, macOS, or visionOS app can integrate system-provided print functionality when it makes sense, presenting custom printer- and document-specific options if necessary."
+     "topic": "general"
     },
     {
      "title": "Ratings and reviews",
      "url": "https://developer.apple.com/design/human-interface-guidelines/ratings-and-reviews",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People often view the ratings and reviews for an app or game before they download it."
+     "topic": "general"
     },
     {
      "title": "Searching",
      "url": "https://developer.apple.com/design/human-interface-guidelines/searching",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People use various search techniques to find content on their device, within an app, and within a document or file."
+     "topic": "general"
     },
     {
      "title": "Settings",
      "url": "https://developer.apple.com/design/human-interface-guidelines/settings",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People expect apps and games to just work, but they also appreciate having ways to customize the experience to fit their needs."
+     "topic": "general"
     },
     {
      "title": "Undo and redo",
      "url": "https://developer.apple.com/design/human-interface-guidelines/undo-and-redo",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Undo and redo gives people easy ways to reverse many types of actions, which can also help people explore and experiment safely as they learn a new interface or task."
+     "topic": "general"
     },
     {
      "title": "Workouts",
      "url": "https://developer.apple.com/design/human-interface-guidelines/workouts",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A great workout or fitness experience encourages people to engage with their current activity and helps them track their progress on their devices."
+     "topic": "general"
     },
     {
      "title": "Components",
      "url": "https://developer.apple.com/design/human-interface-guidelines/components",
      "kind": "collectionGroup",
-     "topic": "components",
-     "abstract": "Learn how to use and customize system-defined components to give people a familiar and consistent experience."
+     "topic": "components"
     },
     {
      "title": "Content",
      "url": "https://developer.apple.com/design/human-interface-guidelines/content",
      "kind": "collectionGroup",
-     "topic": "general",
-     "abstract": ""
+     "topic": "general"
     },
     {
      "title": "Charts",
      "url": "https://developer.apple.com/design/human-interface-guidelines/charts",
      "kind": "article",
-     "topic": "charts",
-     "abstract": "Organize data in a chart to communicate information with clarity and visual appeal."
+     "topic": "charts"
     },
     {
      "title": "Image views",
      "url": "https://developer.apple.com/design/human-interface-guidelines/image-views",
      "kind": "article",
-     "topic": "general",
-     "abstract": "An image view displays a single image — or in some cases, an animated sequence of images — on a transparent or opaque background."
+     "topic": "general"
     },
     {
      "title": "Text views",
      "url": "https://developer.apple.com/design/human-interface-guidelines/text-views",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A text view displays multiline, styled text content, which can optionally be editable."
+     "topic": "general"
     },
     {
      "title": "Web views",
      "url": "https://developer.apple.com/design/human-interface-guidelines/web-views",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A web view loads and displays rich web content, such as embedded HTML and websites, directly within your app."
+     "topic": "general"
     },
     {
      "title": "Layout and organization",
      "url": "https://developer.apple.com/design/human-interface-guidelines/layout-and-organization",
      "kind": "collectionGroup",
-     "topic": "layout",
-     "abstract": ""
+     "topic": "layout"
     },
     {
      "title": "Boxes",
      "url": "https://developer.apple.com/design/human-interface-guidelines/boxes",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A box creates a visually distinct group of logically related information and components."
+     "topic": "general"
     },
     {
      "title": "Collections",
      "url": "https://developer.apple.com/design/human-interface-guidelines/collections",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A collection manages an ordered set of content and presents it in a customizable and highly visual layout."
+     "topic": "general"
     },
     {
      "title": "Column views",
      "url": "https://developer.apple.com/design/human-interface-guidelines/column-views",
      "kind": "article",
-     "topic": "grid",
-     "abstract": "A column view — also called a  — lets people view and navigate a data hierarchy using a series of vertical columns."
+     "topic": "grid"
     },
     {
      "title": "Disclosure controls",
      "url": "https://developer.apple.com/design/human-interface-guidelines/disclosure-controls",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Disclosure controls reveal and hide information and functionality related to specific controls or views."
+     "topic": "general"
     },
     {
      "title": "Labels",
      "url": "https://developer.apple.com/design/human-interface-guidelines/labels",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A label is a static piece of text that people can read and often copy, but not edit."
+     "topic": "general"
     },
     {
      "title": "Lists and tables",
      "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
      "kind": "article",
-     "topic": "tables",
-     "abstract": "Lists and tables present data in one or more columns of rows."
+     "topic": "tables"
     },
     {
      "title": "Lockups",
      "url": "https://developer.apple.com/design/human-interface-guidelines/lockups",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Lockups combine multiple separate views into a single, interactive unit."
+     "topic": "general"
     },
     {
      "title": "Outline views",
      "url": "https://developer.apple.com/design/human-interface-guidelines/outline-views",
      "kind": "article",
-     "topic": "general",
-     "abstract": "An outline view presents hierarchical data in a scrolling list of cells that are organized into columns and rows."
+     "topic": "general"
     },
     {
      "title": "Split views",
      "url": "https://developer.apple.com/design/human-interface-guidelines/split-views",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A split view manages the presentation of multiple adjacent panes of content, each of which can contain a variety of components, including tables, collections, images, and custom views."
+     "topic": "general"
     },
     {
      "title": "Tab views",
      "url": "https://developer.apple.com/design/human-interface-guidelines/tab-views",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A tab view presents multiple mutually exclusive panes of content in the same area, which people can switch between using a tabbed control."
+     "topic": "general"
     },
     {
      "title": "Menus and actions",
      "url": "https://developer.apple.com/design/human-interface-guidelines/menus-and-actions",
      "kind": "collectionGroup",
-     "topic": "button",
-     "abstract": ""
+     "topic": "button"
     },
     {
      "title": "Activity views",
      "url": "https://developer.apple.com/design/human-interface-guidelines/activity-views",
      "kind": "article",
-     "topic": "general",
-     "abstract": "An activity view — often called a  — presents a range of tasks that people can perform in the current context."
+     "topic": "general"
     },
     {
      "title": "Buttons",
      "url": "https://developer.apple.com/design/human-interface-guidelines/buttons",
      "kind": "article",
-     "topic": "button",
-     "abstract": "A button initiates an instantaneous action."
+     "topic": "button"
     },
     {
      "title": "Context menus",
      "url": "https://developer.apple.com/design/human-interface-guidelines/context-menus",
      "kind": "article",
-     "topic": "navigation",
-     "abstract": "A context menu provides access to functionality that’s directly related to an item, without cluttering the interface."
+     "topic": "navigation"
     },
     {
      "title": "Dock menus",
      "url": "https://developer.apple.com/design/human-interface-guidelines/dock-menus",
      "kind": "article",
-     "topic": "navigation",
-     "abstract": "On a Mac, people can secondary click an app’s or game’s icon in the Dock to reveal a Dock menu, which presents both system-provided and custom items."
+     "topic": "navigation"
     },
     {
      "title": "Edit menus",
      "url": "https://developer.apple.com/design/human-interface-guidelines/edit-menus",
      "kind": "article",
-     "topic": "navigation",
-     "abstract": "An edit menu lets people make changes to selected content in the current view, in addition to offering related commands like Copy, Select, Translate, and Look Up."
+     "topic": "navigation"
     },
     {
      "title": "Home Screen quick actions",
      "url": "https://developer.apple.com/design/human-interface-guidelines/home-screen-quick-actions",
      "kind": "article",
-     "topic": "layout",
-     "abstract": "Home Screen quick actions give people a way to perform app-specific actions from the Home Screen."
+     "topic": "layout"
     },
     {
      "title": "Menus",
      "url": "https://developer.apple.com/design/human-interface-guidelines/menus",
      "kind": "article",
-     "topic": "navigation",
-     "abstract": "A menu reveals its options when people interact with it, making it a space-efficient way to present commands in your app or game."
+     "topic": "navigation"
     },
     {
      "title": "Ornaments",
      "url": "https://developer.apple.com/design/human-interface-guidelines/ornaments",
      "kind": "article",
-     "topic": "general",
-     "abstract": "In visionOS, an ornament presents controls and information related to a window, without crowding or obscuring the window’s contents."
+     "topic": "general"
     },
     {
      "title": "Pop-up buttons",
      "url": "https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons",
      "kind": "article",
-     "topic": "button",
-     "abstract": "A pop-up button displays a menu of mutually exclusive options."
+     "topic": "button"
     },
     {
      "title": "Pull-down buttons",
      "url": "https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons",
      "kind": "article",
-     "topic": "button",
-     "abstract": "A pull-down button displays a menu of items or actions that directly relate to the button’s purpose."
+     "topic": "button"
     },
     {
      "title": "The menu bar",
      "url": "https://developer.apple.com/design/human-interface-guidelines/the-menu-bar",
      "kind": "article",
-     "topic": "navigation",
-     "abstract": "On a Mac or an iPad, the menu bar at the top of the screen displays the top-level menus in your app or game."
+     "topic": "navigation"
     },
     {
      "title": "Toolbars",
      "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
      "kind": "article",
-     "topic": "navigation",
-     "abstract": "A toolbar provides convenient access to frequently used commands, controls, navigation, and search."
+     "topic": "navigation"
     },
     {
      "title": "Navigation and search",
      "url": "https://developer.apple.com/design/human-interface-guidelines/navigation-and-search",
      "kind": "collectionGroup",
-     "topic": "navigation",
-     "abstract": ""
+     "topic": "navigation"
     },
     {
      "title": "Path controls",
      "url": "https://developer.apple.com/design/human-interface-guidelines/path-controls",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A path control shows the file system path of a selected file or folder."
+     "topic": "general"
     },
     {
      "title": "Search fields",
      "url": "https://developer.apple.com/design/human-interface-guidelines/search-fields",
      "kind": "article",
-     "topic": "forms",
-     "abstract": "A search field lets people search a collection of content for specific terms they enter."
+     "topic": "forms"
     },
     {
      "title": "Sidebars",
      "url": "https://developer.apple.com/design/human-interface-guidelines/sidebars",
      "kind": "article",
-     "topic": "navigation",
-     "abstract": "A sidebar appears on the leading side of a view and lets people navigate between areas of your app or top-level collections of content, like folders and playlists."
+     "topic": "navigation"
     },
     {
      "title": "Tab bars",
      "url": "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A tab bar lets people navigate between top-level sections of your app."
+     "topic": "general"
     },
     {
      "title": "Token fields",
      "url": "https://developer.apple.com/design/human-interface-guidelines/token-fields",
      "kind": "article",
-     "topic": "forms",
-     "abstract": "A token field is a type of text field that can convert text into  that are easy to select and manipulate."
+     "topic": "forms"
     },
     {
      "title": "Presentation",
      "url": "https://developer.apple.com/design/human-interface-guidelines/presentation",
      "kind": "collectionGroup",
-     "topic": "general",
-     "abstract": ""
+     "topic": "general"
     },
     {
      "title": "Action sheets",
      "url": "https://developer.apple.com/design/human-interface-guidelines/action-sheets",
      "kind": "article",
-     "topic": "button",
-     "abstract": "An action sheet is a modal view that presents choices related to an action people initiate."
+     "topic": "button"
     },
     {
      "title": "Alerts",
      "url": "https://developer.apple.com/design/human-interface-guidelines/alerts",
      "kind": "article",
-     "topic": "states",
-     "abstract": "An alert gives people critical information they need right away."
+     "topic": "states"
     },
     {
      "title": "Page controls",
      "url": "https://developer.apple.com/design/human-interface-guidelines/page-controls",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A page control displays a row of indicator images, each of which represents a page in a flat list."
+     "topic": "general"
     },
     {
      "title": "Panels",
      "url": "https://developer.apple.com/design/human-interface-guidelines/panels",
      "kind": "article",
-     "topic": "general",
-     "abstract": "In a macOS app, a panel typically floats above other open windows providing supplementary controls, options, or information related to the active window or current selection."
+     "topic": "general"
     },
     {
      "title": "Popovers",
      "url": "https://developer.apple.com/design/human-interface-guidelines/popovers",
      "kind": "article",
-     "topic": "components",
-     "abstract": "A popover is a transient view that appears above other content when people click or tap a control or interactive area."
+     "topic": "components"
     },
     {
      "title": "Scroll views",
      "url": "https://developer.apple.com/design/human-interface-guidelines/scroll-views",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A scroll view lets people view content that’s larger than the view’s boundaries by moving the content vertically or horizontally."
+     "topic": "general"
     },
     {
      "title": "Sheets",
      "url": "https://developer.apple.com/design/human-interface-guidelines/sheets",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A sheet helps people perform a scoped task that’s closely related to their current context."
+     "topic": "general"
     },
     {
      "title": "Windows",
      "url": "https://developer.apple.com/design/human-interface-guidelines/windows",
      "kind": "article",
-     "topic": "layout",
-     "abstract": "A window presents UI views and components in your app or game."
+     "topic": "layout"
     },
     {
      "title": "Selection and input",
      "url": "https://developer.apple.com/design/human-interface-guidelines/selection-and-input",
      "kind": "collectionGroup",
-     "topic": "forms",
-     "abstract": ""
+     "topic": "forms"
     },
     {
      "title": "Color wells",
      "url": "https://developer.apple.com/design/human-interface-guidelines/color-wells",
      "kind": "article",
-     "topic": "color",
-     "abstract": "A color well lets people adjust the color of text, shapes, guides, and other onscreen elements."
+     "topic": "color"
     },
     {
      "title": "Combo boxes",
      "url": "https://developer.apple.com/design/human-interface-guidelines/combo-boxes",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A combo box combines a text field with a pull-down button in a single control."
+     "topic": "general"
     },
     {
      "title": "Digit entry views",
      "url": "https://developer.apple.com/design/human-interface-guidelines/digit-entry-views",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A digit entry view fills the entire screen and prompts people to enter a series of digits, like a PIN, using a digit-specific keyboard."
+     "topic": "general"
     },
     {
      "title": "Image wells",
      "url": "https://developer.apple.com/design/human-interface-guidelines/image-wells",
      "kind": "article",
-     "topic": "general",
-     "abstract": "An image well is an editable version of an image view."
+     "topic": "general"
     },
     {
      "title": "Pickers",
      "url": "https://developer.apple.com/design/human-interface-guidelines/pickers",
      "kind": "article",
-     "topic": "forms",
-     "abstract": "A picker displays one or more scrollable lists of distinct values that people can choose from."
+     "topic": "forms"
     },
     {
      "title": "Segmented controls",
      "url": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A segmented control is a linear set of two or more segments, each of which functions as a button."
+     "topic": "general"
     },
     {
      "title": "Sliders",
      "url": "https://developer.apple.com/design/human-interface-guidelines/sliders",
      "kind": "article",
-     "topic": "forms",
-     "abstract": "A slider is a horizontal track with a control, called a thumb, that people can adjust between a minimum and maximum value."
+     "topic": "forms"
     },
     {
      "title": "Steppers",
      "url": "https://developer.apple.com/design/human-interface-guidelines/steppers",
      "kind": "article",
-     "topic": "navigation",
-     "abstract": "A stepper is a two-segment control that people use to increase or decrease an incremental value."
+     "topic": "navigation"
     },
     {
      "title": "Text fields",
      "url": "https://developer.apple.com/design/human-interface-guidelines/text-fields",
      "kind": "article",
-     "topic": "forms",
-     "abstract": "A text field is a rectangular area in which people enter or edit small, specific pieces of text."
+     "topic": "forms"
     },
     {
      "title": "Toggles",
      "url": "https://developer.apple.com/design/human-interface-guidelines/toggles",
      "kind": "article",
-     "topic": "forms",
-     "abstract": "A toggle lets people choose between a pair of opposing states, like on and off, using a different appearance to indicate each state."
+     "topic": "forms"
     },
     {
      "title": "Virtual keyboards",
      "url": "https://developer.apple.com/design/human-interface-guidelines/virtual-keyboards",
      "kind": "article",
-     "topic": "accessibility",
-     "abstract": "On devices without physical keyboards, the system offers various types of virtual keyboards people can use to enter data."
+     "topic": "accessibility"
     },
     {
      "title": "Status",
      "url": "https://developer.apple.com/design/human-interface-guidelines/status",
      "kind": "collectionGroup",
-     "topic": "general",
-     "abstract": ""
+     "topic": "general"
     },
     {
      "title": "Activity rings",
      "url": "https://developer.apple.com/design/human-interface-guidelines/activity-rings",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Activity rings show an individual’s daily progress toward Move, Exercise, and Stand goals."
+     "topic": "general"
     },
     {
      "title": "Gauges",
      "url": "https://developer.apple.com/design/human-interface-guidelines/gauges",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A gauge displays a specific numerical value within a range of values."
+     "topic": "general"
     },
     {
      "title": "Progress indicators",
      "url": "https://developer.apple.com/design/human-interface-guidelines/progress-indicators",
      "kind": "article",
-     "topic": "states",
-     "abstract": "Progress indicators let people know that your app isn’t stalled while it loads content or performs lengthy operations."
+     "topic": "states"
     },
     {
      "title": "Rating indicators",
      "url": "https://developer.apple.com/design/human-interface-guidelines/rating-indicators",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A rating indicator uses a series of horizontally arranged graphical symbols — by default, stars — to communicate a ranking level."
+     "topic": "general"
     },
     {
      "title": "System experiences",
      "url": "https://developer.apple.com/design/human-interface-guidelines/system-experiences",
      "kind": "collectionGroup",
-     "topic": "general",
-     "abstract": ""
+     "topic": "general"
     },
     {
      "title": "App Shortcuts",
      "url": "https://developer.apple.com/design/human-interface-guidelines/app-shortcuts",
      "kind": "article",
-     "topic": "general",
-     "abstract": "An App Shortcut gives people access to your app’s key functions or content throughout the system."
+     "topic": "general"
     },
     {
      "title": "Complications",
      "url": "https://developer.apple.com/design/human-interface-guidelines/complications",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A complication displays timely, relevant information on the watch face, where people can view it each time they raise their wrist."
+     "topic": "general"
     },
     {
      "title": "Controls",
      "url": "https://developer.apple.com/design/human-interface-guidelines/controls",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A control provides quick access to a feature of your app from Control Center, the Lock Screen, or the Action button."
+     "topic": "general"
     },
     {
      "title": "Live Activities",
      "url": "https://developer.apple.com/design/human-interface-guidelines/live-activities",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A Live Activity lets people track the progress of an activity, event, or task at a glance."
+     "topic": "general"
     },
     {
      "title": "Notifications",
      "url": "https://developer.apple.com/design/human-interface-guidelines/notifications",
      "kind": "article",
-     "topic": "states",
-     "abstract": "A notification gives people timely, high-value information they can understand at a glance."
+     "topic": "states"
     },
     {
      "title": "Snippets",
      "url": "https://developer.apple.com/design/human-interface-guidelines/snippets",
      "kind": "article",
-     "topic": "general",
-     "abstract": "When someone performs a task with Siri or an App Shortcut, a snippet shows the result or asks for confirmation."
+     "topic": "general"
     },
     {
      "title": "Status bars",
      "url": "https://developer.apple.com/design/human-interface-guidelines/status-bars",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A status bar appears along the upper edge of the screen and displays information about the device’s current state, like the time, cellular carrier, and battery level."
+     "topic": "general"
     },
     {
      "title": "Top Shelf",
      "url": "https://developer.apple.com/design/human-interface-guidelines/top-shelf",
      "kind": "article",
-     "topic": "general",
-     "abstract": "The Apple TV Home Screen provides an area called Top Shelf, which showcases your content in a rich, engaging way while also giving people access to their favorite apps in the Dock."
+     "topic": "general"
     },
     {
      "title": "Watch faces",
      "url": "https://developer.apple.com/design/human-interface-guidelines/watch-faces",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A watch face is a view that people choose as their primary view in watchOS."
+     "topic": "general"
     },
     {
      "title": "Widgets",
      "url": "https://developer.apple.com/design/human-interface-guidelines/widgets",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A widget provides quick access to essential information and focused interactions from your app or game in additional contexts."
+     "topic": "general"
     },
     {
      "title": "Inputs",
      "url": "https://developer.apple.com/design/human-interface-guidelines/inputs",
      "kind": "collectionGroup",
-     "topic": "forms",
-     "abstract": "Learn about the various methods people use to control your app or game and enter data."
+     "topic": "forms"
     },
     {
      "title": "Action button",
      "url": "https://developer.apple.com/design/human-interface-guidelines/action-button",
      "kind": "article",
-     "topic": "button",
-     "abstract": "The Action button gives people quick access to their favorite features on supported iPhone and Apple Watch models."
+     "topic": "button"
     },
     {
      "title": "Apple Pencil and Scribble",
      "url": "https://developer.apple.com/design/human-interface-guidelines/apple-pencil-and-scribble",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Apple Pencil helps make drawing, handwriting, and marking effortless and natural, in addition to performing well as a pointer and UI interaction tool."
+     "topic": "general"
     },
     {
      "title": "Camera Control",
      "url": "https://developer.apple.com/design/human-interface-guidelines/camera-control",
      "kind": "article",
-     "topic": "general",
-     "abstract": "The Camera Control provides direct access to your app’s camera experience."
+     "topic": "general"
     },
     {
      "title": "Digital Crown",
      "url": "https://developer.apple.com/design/human-interface-guidelines/digital-crown",
      "kind": "article",
-     "topic": "general",
-     "abstract": "The Digital Crown is an important hardware input for Apple Vision Pro and Apple Watch."
+     "topic": "general"
     },
     {
      "title": "Eyes",
      "url": "https://developer.apple.com/design/human-interface-guidelines/eyes",
      "kind": "article",
-     "topic": "general",
-     "abstract": "In visionOS, people look at a virtual object to identify it as a target they can interact with."
+     "topic": "general"
     },
     {
      "title": "Focus and selection",
      "url": "https://developer.apple.com/design/human-interface-guidelines/focus-and-selection",
      "kind": "article",
-     "topic": "accessibility",
-     "abstract": "Focus helps people visually confirm the object that their interaction targets."
+     "topic": "accessibility"
     },
     {
      "title": "Game controls",
      "url": "https://developer.apple.com/design/human-interface-guidelines/game-controls",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Precise, intuitive game controls enhance gameplay and can increase a player’s immersion in the game."
+     "topic": "general"
     },
     {
      "title": "Gestures",
      "url": "https://developer.apple.com/design/human-interface-guidelines/gestures",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A gesture is a physical motion that a person uses to directly affect an object in an app or game on their device."
+     "topic": "general"
     },
     {
      "title": "Gyroscope and accelerometer",
      "url": "https://developer.apple.com/design/human-interface-guidelines/gyro-and-accelerometer",
      "kind": "article",
-     "topic": "general",
-     "abstract": "On-device gyroscopes and accelerometers can supply data about a device’s movement in the physical world."
+     "topic": "general"
     },
     {
      "title": "Keyboards",
      "url": "https://developer.apple.com/design/human-interface-guidelines/keyboards",
      "kind": "article",
-     "topic": "accessibility",
-     "abstract": "A physical keyboard can be an essential input device for entering text, playing games, controlling apps, and more."
+     "topic": "accessibility"
     },
     {
      "title": "Nearby interactions",
      "url": "https://developer.apple.com/design/human-interface-guidelines/nearby-interactions",
      "kind": "article",
-     "topic": "button",
-     "abstract": "Nearby interactions support on-device experiences that integrate the presence of people and objects in the nearby environment."
+     "topic": "button"
     },
     {
      "title": "Pointing devices",
      "url": "https://developer.apple.com/design/human-interface-guidelines/pointing-devices",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People can use a pointing device like a trackpad or mouse to navigate the interface and initiate actions."
+     "topic": "general"
     },
     {
      "title": "Remotes",
      "url": "https://developer.apple.com/design/human-interface-guidelines/remotes",
      "kind": "article",
-     "topic": "general",
-     "abstract": "The Siri Remote is the primary input method for Apple TV, helping people feel connected to onscreen content from across the room."
+     "topic": "general"
     },
     {
      "title": "Technologies",
      "url": "https://developer.apple.com/design/human-interface-guidelines/technologies",
      "kind": "collectionGroup",
-     "topic": "general",
-     "abstract": "Discover the Apple technologies, features, and services you can integrate into your app or game."
+     "topic": "general"
     },
     {
      "title": "AirPlay",
      "url": "https://developer.apple.com/design/human-interface-guidelines/airplay",
      "kind": "article",
-     "topic": "general",
-     "abstract": "AirPlay lets people stream media content wirelessly from iOS, iPadOS, macOS, and tvOS devices to Apple TV, HomePod, and TVs and speakers that support AirPlay."
+     "topic": "general"
     },
     {
      "title": "Always On",
      "url": "https://developer.apple.com/design/human-interface-guidelines/always-on",
      "kind": "article",
-     "topic": "general",
-     "abstract": "On devices that include the Always On display, the system can continue to display an app’s interface when people suspend their interactions with the device."
+     "topic": "general"
     },
     {
      "title": "App Clips",
      "url": "https://developer.apple.com/design/human-interface-guidelines/app-clips",
      "kind": "article",
-     "topic": "general",
-     "abstract": "An App Clip is a lightweight version of your app or game that provides an on-the-go or demo experience that’s instantly available."
+     "topic": "general"
     },
     {
      "title": "Apple In-App Purchase",
      "url": "https://developer.apple.com/design/human-interface-guidelines/apple-in-app-purchase",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People can use Apple In-App Purchase to pay for digital goods and services, like premium content and subscriptions, securely within your app."
+     "topic": "general"
     },
     {
      "title": "Apple Pay",
      "url": "https://developer.apple.com/design/human-interface-guidelines/apple-pay",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Apple Pay is a secure, easy way to make payments for physical goods and services, donations, and subscriptions in apps and in any browser."
+     "topic": "general"
     },
     {
      "title": "Augmented reality",
      "url": "https://developer.apple.com/design/human-interface-guidelines/augmented-reality",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Augmented reality (or AR) lets you deliver immersive, engaging experiences that seamlessly blend virtual objects with the real world."
+     "topic": "general"
     },
     {
      "title": "CareKit",
      "url": "https://developer.apple.com/design/human-interface-guidelines/carekit",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People can use CareKit apps to manage care plans related to a chronic illness like diabetes, recover from an injury or surgery, or achieve health and wellness goals."
+     "topic": "general"
     },
     {
      "title": "CarPlay",
      "url": "https://developer.apple.com/design/human-interface-guidelines/carplay",
      "kind": "article",
-     "topic": "general",
-     "abstract": "CarPlay lets people get directions, make calls, send and receive messages, listen to music, and more from their car’s built-in display, all while staying focused on the road."
+     "topic": "general"
     },
     {
      "title": "Game Center",
      "url": "https://developer.apple.com/design/human-interface-guidelines/game-center",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Game Center is Apple’s social gaming network, which lets players track their progress and connect with friends across Apple platforms, and boosts the discovery of your game across players’ devices."
+     "topic": "general"
     },
     {
      "title": "Generative AI",
      "url": "https://developer.apple.com/design/human-interface-guidelines/generative-ai",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Generative AI empowers you to enhance your app or game with dynamic content and offer intelligent features that unlock new levels of creativity, connection, and productivity."
+     "topic": "general"
     },
     {
      "title": "HealthKit",
      "url": "https://developer.apple.com/design/human-interface-guidelines/healthkit",
      "kind": "article",
-     "topic": "general",
-     "abstract": "HealthKit is the central repository for health and fitness data in iOS, iPadOS, and watchOS."
+     "topic": "general"
     },
     {
      "title": "HomeKit",
      "url": "https://developer.apple.com/design/human-interface-guidelines/homekit",
      "kind": "article",
-     "topic": "general",
-     "abstract": "HomeKit lets people securely control connected accessories in their homes using Siri or the Home app on iPhone, iPad, Apple Watch, and Mac."
+     "topic": "general"
     },
     {
      "title": "iCloud",
      "url": "https://developer.apple.com/design/human-interface-guidelines/icloud",
      "kind": "article",
-     "topic": "general",
-     "abstract": "iCloud is a service that lets people seamlessly access the content they care about — photos, videos, documents, and more — from any device, without performing explicit synchronization."
+     "topic": "general"
     },
     {
      "title": "ID Verifier",
      "url": "https://developer.apple.com/design/human-interface-guidelines/id-verifier",
      "kind": "article",
-     "topic": "general",
-     "abstract": "ID Verifier lets your iPhone app read mobile IDs in person without requiring external hardware."
+     "topic": "general"
     },
     {
      "title": "iMessage apps and stickers",
      "url": "https://developer.apple.com/design/human-interface-guidelines/imessage-apps-and-stickers",
      "kind": "article",
-     "topic": "general",
-     "abstract": "An iMessage app can help people share content, collaborate, and even play games with others in a conversation; stickers are images that people can use to decorate a conversation."
+     "topic": "general"
     },
     {
      "title": "Live Photos",
      "url": "https://developer.apple.com/design/human-interface-guidelines/live-photos",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Live Photos lets people capture favorite memories in a sound- and motion-rich interactive experience that adds vitality to traditional still photos."
+     "topic": "general"
     },
     {
      "title": "Mac Catalyst",
      "url": "https://developer.apple.com/design/human-interface-guidelines/mac-catalyst",
      "kind": "article",
-     "topic": "general",
-     "abstract": "When you use Mac Catalyst to create a Mac version of your iPad app, you give people the opportunity to enjoy the experience in a new environment."
+     "topic": "general"
     },
     {
      "title": "Machine learning",
      "url": "https://developer.apple.com/design/human-interface-guidelines/machine-learning",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Machine learning enables apps and games to learn from data and usage patterns, letting you improve existing experiences and create engaging new ones."
+     "topic": "general"
     },
     {
      "title": "Maps",
      "url": "https://developer.apple.com/design/human-interface-guidelines/maps",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A map displays outdoor or indoor geographical data in your app or on your website."
+     "topic": "general"
     },
     {
      "title": "NFC",
      "url": "https://developer.apple.com/design/human-interface-guidelines/nfc",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Near-field communication (NFC) allows devices within a few centimeters of each other to exchange information wirelessly."
+     "topic": "general"
     },
     {
      "title": "Photo editing",
      "url": "https://developer.apple.com/design/human-interface-guidelines/photo-editing",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Photo-editing extensions let people modify photos and videos within the Photos app by applying filters or making other changes."
+     "topic": "general"
     },
     {
      "title": "ResearchKit",
      "url": "https://developer.apple.com/design/human-interface-guidelines/researchkit",
      "kind": "article",
-     "topic": "general",
-     "abstract": "A research app lets people everywhere participate in important medical research studies."
+     "topic": "general"
     },
     {
      "title": "SharePlay",
      "url": "https://developer.apple.com/design/human-interface-guidelines/shareplay",
      "kind": "article",
-     "topic": "general",
-     "abstract": "SharePlay lets people experience activities together from anywhere, whether they’re watching a movie, playing a game, or sketching on a whiteboard."
+     "topic": "general"
     },
     {
      "title": "ShazamKit",
      "url": "https://developer.apple.com/design/human-interface-guidelines/shazamkit",
      "kind": "article",
-     "topic": "general",
-     "abstract": "ShazamKit supports audio recognition by matching an audio sample against the ShazamKit catalog or a custom audio catalog."
+     "topic": "general"
     },
     {
      "title": "Sign in with Apple",
      "url": "https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Sign in with Apple provides a fast, private way to sign into apps and websites, giving people a consistent experience they can trust and the convenience of not having to remember multiple accounts and passwords."
+     "topic": "general"
     },
     {
      "title": "Siri",
      "url": "https://developer.apple.com/design/human-interface-guidelines/siri",
      "kind": "article",
-     "topic": "general",
-     "abstract": "People use Siri to help them with the things they need to find, know, or do every day."
+     "topic": "general"
     },
     {
      "title": "Tap to Pay on iPhone",
      "url": "https://developer.apple.com/design/human-interface-guidelines/tap-to-pay-on-iphone",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Tap to Pay on iPhone lets merchants accept contactless payments using an app on their iPhone, without having to connect external hardware."
+     "topic": "general"
     },
     {
      "title": "VoiceOver",
      "url": "https://developer.apple.com/design/human-interface-guidelines/voiceover",
      "kind": "article",
-     "topic": "general",
-     "abstract": "VoiceOver is a screen reader that lets people experience your app’s interface without needing to see the screen."
+     "topic": "general"
     },
     {
      "title": "Wallet",
      "url": "https://developer.apple.com/design/human-interface-guidelines/wallet",
      "kind": "article",
-     "topic": "general",
-     "abstract": "Wallet helps people securely store their credit and debit cards, driver’s license or state ID, transit cards, event tickets, keys, and more on iPhone and Apple Watch."
+     "topic": "general"
     }
    ]
   },

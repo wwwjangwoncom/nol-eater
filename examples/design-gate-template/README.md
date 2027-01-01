@@ -1,0 +1,1 @@
+Incomplete scaffold: replace observed UI flags only after actual inspection, add actual mobile.png (375px width) and desktop.png (1440px width), include project source files and run the gate. No fabricated screenshots or PASS receipts are included.

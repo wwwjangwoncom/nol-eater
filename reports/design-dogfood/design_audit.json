@@ -1,0 +1,108 @@
+{
+  "schema": "nol.design-dogfood-receipt.v1",
+  "status": "HOLD",
+  "base_commit": "7db4de6bb21df52cb623bd064dd82685f019be15",
+  "baseSystem": "ibm-carbon",
+  "scope": "Landing dual-theme; shared UI header/control shell on all 16 surfaces; 5 viewport widths each. Not full legacy theme/compliance.",
+  "before": {
+    "routes": 80,
+    "overflow": 8,
+    "controls_under24": 44,
+    "controls_under44": 600,
+    "page_errors": 5
+  },
+  "after": {
+    "routes": 80,
+    "overflow": 0,
+    "controls_under24": 0,
+    "controls_under44": 549,
+    "page_errors": 5
+  },
+  "actual_visible_opaque_text_AA": {
+    "unique_pairs": 75,
+    "measured_occurrences": 2038,
+    "passAA_occurrences": 2038,
+    "failAA_occurrences": 0,
+    "unknown_background_samples": 358
+  },
+  "first_tab_focus_visible": 80,
+  "limitations": [
+    "358 opaque-pair-unresolved text samples; gradient/alpha/canvas and nonvisible dynamic states not certified",
+    "Native desktop browser shell lacks real API host (/api/universe and /api/selfhost/status), 5 routes HOLD; actual workflow CLI server was used",
+    "Standalone preview optional local model/resource manifests intentionally absent; fallback used, no user data loaded",
+    "Mobile viewport emulation, no physical device",
+    "Carbon 2x grid conformance is not claimed for legacy flex/graph layouts",
+    "549 sampled controls below preferred 44px; zero below mandatory 24px",
+    "Existing legacy styles are not globally tokenized; full-source gate remains HOLD",
+    "Deployment not performed; no main or protected history changed"
+  ],
+  "browser_receipts": "reports/design-dogfood/after/browser_receipts.json",
+  "actual_contrast_receipt": "reports/design-dogfood/actual_contrast.json",
+  "offline_cli_receipts": "reports/design-dogfood/offline_cli_receipts.json",
+  "existing_regression": {
+    "test_browser_demo.py": {
+      "exit": 0,
+      "browser_runs": 6,
+      "cli_parity_runs": 5,
+      "invalid_blocked": true,
+      "tamper_blocked": true
+    },
+    "test_live_demo_acceptance.py": {
+      "exit": 0,
+      "passed": 12,
+      "failed": 0,
+      "determinism_runs": 100,
+      "unique_result_hashes": 1,
+      "physical_mobile": false
+    }
+  },
+  "shared_css_sha256": "a6b6a07bf4fa78dc350bbd6b4cebf398af8bf63af8bfba1912d0b13f1380b1fe",
+  "embedded_copy_sha_match": 5,
+  "nav_followup": {
+    "base_commit": "6c381ca2865137afe4abe572fcafe2f93dc89f2f",
+    "before": {
+      "rows": 65,
+      "surfaces": 13,
+      "nav_overflow_rows": 10,
+      "document_overflow_rows": 0,
+      "controls_under24": 0,
+      "controls_under44": 451
+    },
+    "after": {
+      "rows": 65,
+      "surfaces": 13,
+      "nav_overflow_rows": 0,
+      "document_overflow_rows": 0,
+      "controls_under24": 0,
+      "controls_under44": 451
+    },
+    "actual_visible_opaque_text_AA": {
+      "unique_pairs": 52,
+      "measured_occurrences": 1572,
+      "passAA_occurrences": 1572,
+      "failAA_occurrences": 0,
+      "unknown_background_samples": 332
+    },
+    "regression": {
+      "test_live_demo_acceptance.py": {
+        "exit": 0,
+        "passed": 12,
+        "failed": 0,
+        "100_run_hashes": 1,
+        "mobile_touch": true
+      }
+    },
+    "before_receipts": "reports/design-dogfood/nav-before/browser_receipts.json",
+    "after_receipts": "reports/design-dogfood/nav-after/browser_receipts.json",
+    "contrast_receipt": "reports/design-dogfood/nav_contrast.json",
+    "tradeoff": "All nav links visible at 390px; taller mobile header may place graph below first viewport. Graph pan is unaffected."
+  },
+  "integrated_gate": {
+    "status": "HOLD",
+    "exit": 1,
+    "reason": "external_or_dynamic_asset",
+    "command": "python -B tools/design_gate.py audit --project . --require-browser",
+    "scope": "full legacy NOL UI; not release certified"
+  },
+  "integrated_manifest_sha256": "4eaa96fb1b3b91deda118f77fcaeef79aaca55979697e525bcf7f6a3371369bb"
+}

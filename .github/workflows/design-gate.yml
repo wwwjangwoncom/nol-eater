@@ -1,0 +1,42 @@
+name: design-gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  design-gate:
+    name: design gate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned browser test dependency
+        run: python -m pip install playwright==1.66.1
+      - name: Install Chromium and Linux dependencies
+        if: runner.os == 'Linux'
+        run: python -m playwright install --with-deps chromium
+      - name: Install Chromium
+        if: runner.os != 'Linux'
+        run: python -m playwright install chromium
+      - run: python -B tests/test_design_gate.py
+      - run: python -B tests/test_design_gate_browser.py
+      - name: Strict replay of registered static demo (legacy UI remains HOLD)
+        shell: bash
+        run: |
+          python -c 'import json; r=json.load(open("design_gate_projects.json")); assert r["schema"]=="nol.design-gate-projects.v1" and isinstance(r["projects"],list)'
+          if python -c 'import json,sys; sys.exit(0 if json.load(open("design_gate_projects.json"))["projects"] else 1)'; then
+            python -B tools/design_gate.py check-projects --project . --require-browser
+          else
+            echo "NO_PROJECT_REGISTERED - no product pass"
+            exit 1
+          fi

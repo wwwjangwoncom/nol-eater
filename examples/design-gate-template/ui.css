@@ -1,0 +1,2 @@
+:root{--nol-color-text:#161616;--nol-color-bg:#ffffff;--nol-spacing-md:1rem}
+body{color:var(--nol-color-text);background:var(--nol-color-bg);padding:var(--nol-spacing-md);border-radius:0}

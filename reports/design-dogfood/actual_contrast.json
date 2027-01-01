@@ -1,0 +1,3922 @@
+{
+  "unique_pairs": 75,
+  "measured_occurrences": 2038,
+  "passAA_occurrences": 2038,
+  "failAA_occurrences": 0,
+  "unknown_background_samples": 358,
+  "results": [
+    {
+      "pair": [
+        "#081723",
+        "#60efce",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 12.734016,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Play"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Play"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Play"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Play"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Play"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#0c1c16",
+        "#c2fa62",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 14.367047,
+      "occurrences": 14,
+      "examples": [
+        {
+          "surface": "src/ui/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\u25b6 Send"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\u25b6 Send"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "+ Node"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "\u25b6 Send"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "+ Node"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "\u25b6 Send"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "+ Node"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "\u25b6 Run simulation"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#0f62fe",
+        "#f4f4f4",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 4.547591,
+      "occurrences": 8,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "MEASURED SPEEDUP"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "22.91s vs 0.40s (5,580% faster)"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "CROSS-LANGUAGE PARITY"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "4 languages (Python/JS/Rust/C++) 72/72 identical SHA"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "BATCH THROUGHPUT"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "201 real jobs in 22.9ms"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "1-LINE INSTALL"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "MCP CONFIG (1-BLOCK COPY)"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#0f62fe",
+        "#ffffff",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 5.001743,
+      "occurrences": 10,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Demo v3"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Guide"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "nol-hub"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Replay"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "ROI"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Benchmarks"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Deck"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "DETERMINISTIC EXECUTION GRAPH FOR AI AGENTS"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#161616",
+        "#78a9ff",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 7.684686,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Launch Interactive Demo v3"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Launch Interactive Demo v3"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Launch Interactive Demo v3"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Launch Interactive Demo v3"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Launch Interactive Demo v3"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#161616",
+        "#f1f1f1",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 16.021566,
+      "occurrences": 11,
+      "examples": [
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "01 \u00b7 Universe"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "02 \u00b7 AI Models"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "03 \u00b7 Connect & Run"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "04 \u00b7 Agent Domain"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "05 \u00b7 Resources"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Live Wire Lab"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Before vs After"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "100K LOD"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#161616",
+        "#f2f2f2",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 16.164624,
+      "occurrences": 13,
+      "examples": [
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "\ud83d\udcc1 Choose folder"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Import folder"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "New universe"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Open"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Node lab"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Save"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Import"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "\ud83c\udf10 Open source"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#161616",
+        "#f4f4f4",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 16.453096,
+      "occurrences": 12,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Toggle language EN / KR"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Toggle high contrast accessibility mode"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Star on GitHub"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Light theme"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "3-Min Challenge"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Star on GitHub \u2197"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Copy"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Copy"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#161616",
+        "#ffffff",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 18.096212,
+      "occurrences": 7,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "NOL-EATER home"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "/"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Let AI click once too."
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "10 Deterministic Pipelines You Can Click & Verify Now"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "NOL-EATER home"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "/"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "\ubc18\ubcf5 \uc791\uc5c5 \uc2e4\ud5d8\uc2e4"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#161616",
+        "#ffffff",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 18.096212,
+      "occurrences": 2,
+      "examples": [
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "NOL-EATER"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "\uac80\uc99d\ub41c \ubd80\ud488\uc744 \uc870\ub9bd\ud558\uace0 \uc2e4\ud589\ud558\uc138\uc694. \uc131\uacf5\ud55c \ub3d9\uc77c \uad6c\uc870\ub9cc \uae30\uc5b5\ud569\ub2c8\ub2e4."
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#525252",
+        "#f4f4f4",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 7.104391,
+      "occurrences": 6,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Standard AI"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "NOL-EATER"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Bit-identical receipts across all four runtimes \u00b7 runtime LL"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "135 nodes \u00b7 38 constellations \u00b7 0.348ms 100K coarse p95"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Workspace: default"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Tokens 0 \u00b7 calls 0"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#525252",
+        "#ffffff",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 7.813883,
+      "occurrences": 3,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Your agent rewrites the same code every run. NOL-EATER wires"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Click any card to run its deterministic node graph locally a"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "135-NODE RADIAL UNIVERSE \u00b7 INTERACTIVE DEMO V3"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#60efce",
+        "#111a28",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 12.25654,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "94.75 ms"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "94.75 ms"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "94.75 ms"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "94.75 ms"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "94.75 ms"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#60efce",
+        "#111a28",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 12.25654,
+      "occurrences": 10,
+      "examples": [
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "CHECK / Compare progress"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "SEARCH / Cursor checkpoints"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "CHECK / Compare progress"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "SEARCH / Cursor checkpoints"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "CHECK / Compare progress"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "SEARCH / Cursor checkpoints"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "CHECK / Compare progress"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "SEARCH / Cursor checkpoints"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#6ee7b7",
+        "#09201a",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 11.172442,
+      "occurrences": 21,
+      "examples": [
+        {
+          "surface": "docs/hub/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "SHA f6e414d54b2a074b\u2026"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "SHA f6e414d54b2a074b\u2026"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "SHA 9b4c201e7f8a3d10\u2026"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "SHA 3e8a91c40d2b7f55\u2026"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "SHA c72f44b819e60a21\u2026"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "SHA f6e414d54b2a074b\u2026"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "SHA 9b4c201e7f8a3d10\u2026"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "SHA 3e8a91c40d2b7f55\u2026"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#6ee7b7",
+        "#0c192b",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 11.581633,
+      "occurrences": 8,
+      "examples": [
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "99.8%"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "99.8%"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "99.8%"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "99.8%"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "99.8%"
+        },
+        {
+          "surface": "docs/roi/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "$64,800"
+        },
+        {
+          "surface": "docs/roi/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "$64,800"
+        },
+        {
+          "surface": "docs/roi/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "$64,800"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#6ee7b7",
+        "#0c261d",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 10.511933,
+      "occurrences": 11,
+      "examples": [
+        {
+          "surface": "docs/replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\u25cf Identical / Reused SHA"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\u25cf Identical / Reused SHA"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "\u25cf Identical / Reused SHA"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "\u25cf Identical / Reused SHA"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "MATCH"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "MATCH"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "MATCH"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "\u25cf Identical / Reused SHA"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#70e7c7",
+        "#0b1725",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 11.984522,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Single-node replay \u2014 VERIFIED PATCH"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Single-node replay \u2014 VERIFIED PATCH"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Single-node replay \u2014 VERIFIED PATCH"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Single-node replay \u2014 VERIFIED PATCH"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Single-node replay \u2014 VERIFIED PATCH"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#78a9ff",
+        "#161616",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 7.684686,
+      "occurrences": 283,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Demo v3"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Guide"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "nol-hub"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Replay"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "ROI"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Benchmarks"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "DETERMINISTIC EXECUTION GRAPH FOR AI AGENTS"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Demo v3"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#78a9ff",
+        "#262626",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 6.426562,
+      "occurrences": 34,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "MEASURED SPEEDUP"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "22.91s vs 0.40s (5,580% faster)"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "CROSS-LANGUAGE PARITY"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "4 languages (Python/JS/Rust/C++) 72/72 identical SHA"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "MEASURED SPEEDUP"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "22.91s vs 0.40s (5,580% faster)"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "CROSS-LANGUAGE PARITY"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "4 languages (Python/JS/Rust/C++) 72/72 identical SHA"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#80e3cf",
+        "#162334",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 10.426951,
+      "occurrences": 12,
+      "examples": [
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Node 1"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Node 2"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Node 1"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Node 2"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Node 1"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Node 2"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Node 1"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Node 2"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#82f5e8",
+        "#060e1a",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 14.901649,
+      "occurrences": 6,
+      "examples": [
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "0"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "CHAINED SHA-256 RECEIPT"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "202262416298f523611b9f42613c968bdb3c377dc6633fb0706c16ff61bb"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "0"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "CHAINED SHA-256 RECEIPT"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "202262416298f523611b9f42613c968bdb3c377dc6633fb0706c16ff61bb"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#82f5e8",
+        "#07121f",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 14.502601,
+      "occurrences": 12,
+      "examples": [
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "1.20 ms"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "0"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "135"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "constellations"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "1.10 ms"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "0"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "135"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "constellations"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#82f5e8",
+        "#0c192b",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 13.597677,
+      "occurrences": 10,
+      "examples": [
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "5,580%"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "5,580%"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "5,580%"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "5,580%"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "5,580%"
+        },
+        {
+          "surface": "docs/roi/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "$5,400"
+        },
+        {
+          "surface": "docs/roi/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "$5,400"
+        },
+        {
+          "surface": "docs/roi/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "$5,400"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#82f5e8",
+        "#0c192b",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 13.597677,
+      "occurrences": 116,
+      "examples": [
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "END-TO-END SPEEDUP"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "INCREMENTAL DAG REUSE"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "4-LANGUAGE PARITY"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "END-TO-END SPEEDUP"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "INCREMENTAL DAG REUSE"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "4-LANGUAGE PARITY"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "INPUT RECEIPT SHA"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "END-TO-END SPEEDUP"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#82f5e8",
+        "#0d2236",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 12.450324,
+      "occurrences": 36,
+      "examples": [
+        {
+          "surface": "docs/deck/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "SLIDE 01 \u00b7 VISION"
+        },
+        {
+          "surface": "docs/deck/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "SLIDE 01 \u00b7 VISION"
+        },
+        {
+          "surface": "docs/deck/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "SLIDE 01 \u00b7 VISION"
+        },
+        {
+          "surface": "docs/deck/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "SLIDE 01 \u00b7 VISION"
+        },
+        {
+          "surface": "docs/deck/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "SLIDE 01 \u00b7 VISION"
+        },
+        {
+          "surface": "docs/guide/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "5 MIN"
+        },
+        {
+          "surface": "docs/guide/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "5 MIN"
+        },
+        {
+          "surface": "docs/guide/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "5 MIN"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#8bdfeb",
+        "#132537",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 10.28027,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\u2190 Interactive universe"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\u2190 Interactive universe"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "\u2190 Interactive universe"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "\u2190 Interactive universe"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "\u2190 Interactive universe"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#8ea99f",
+        "#0b1512",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 7.366627,
+      "occurrences": 21,
+      "examples": [
+        {
+          "surface": "src/ui/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "1. Describe it"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "2. Connect nodes"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "3. Export an .exe"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "1. Describe it"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "2. Connect nodes"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "3. Export an .exe"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "1. Describe it"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "2. Connect nodes"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#8ea99f",
+        "#162822",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 6.118763,
+      "occurrences": 12,
+      "examples": [
+        {
+          "surface": "src/ui/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Target: new node"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Target: new node"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Target: new node"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Target: new node"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Nodes 0 \u00b7 connections 0"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Mode: \u2014"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Target: new node"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Nodes 0 \u00b7 connections 0"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#9bdded",
+        "#122b3b",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 9.731558,
+      "occurrences": 6,
+      "examples": [
+        {
+          "surface": "docs/demo/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Try pinned arithmetic (two nodes)"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Try pinned arithmetic (two nodes)"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Try pinned arithmetic (two nodes)"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Try pinned arithmetic (two nodes)"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Try pinned arithmetic (two nodes)"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Try pinned arithmetic (two nodes)"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#9cdeeb",
+        "#122b3b",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 9.803049,
+      "occurrences": 6,
+      "examples": [
+        {
+          "surface": "docs/demo/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "1 Inspect \u00b7 2 Repair \u00b7 3 Reuse"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "1 Inspect \u00b7 2 Repair \u00b7 3 Reuse"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "1 Inspect \u00b7 2 Repair \u00b7 3 Reuse"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "1 Inspect \u00b7 2 Repair \u00b7 3 Reuse"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "1 Inspect \u00b7 2 Repair \u00b7 3 Reuse"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "1 Inspect \u00b7 2 Repair \u00b7 3 Reuse"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#9eb7ce",
+        "#07121f",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 9.072066,
+      "occurrences": 12,
+      "examples": [
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Query / Exec Time"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Runtime LLM"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Visible Members"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Node Role"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Query / Exec Time"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Runtime LLM"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Visible Members"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Node Role"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#9eb8cf",
+        "#060e1a",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 9.406955,
+      "occurrences": 6,
+      "examples": [
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Nodes wired"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Est. warm latency"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Runtime LLM calls"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Nodes wired"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Est. warm latency"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Runtime LLM calls"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#9eb8cf",
+        "#0b1829",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 8.67618,
+      "occurrences": 6,
+      "examples": [
+        {
+          "surface": "docs/guide/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "30-Second Quickstart (Public CLI: nol.py / nol.mjs)"
+        },
+        {
+          "surface": "docs/guide/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "30-Second Quickstart (Public CLI: nol.py / nol.mjs)"
+        },
+        {
+          "surface": "docs/guide/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "30-Second Quickstart (Public CLI: nol.py / nol.mjs)"
+        },
+        {
+          "surface": "docs/guide/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "V2 Offline Archive (nol.pyz) \u00b7 Directory Indexing"
+        },
+        {
+          "surface": "docs/guide/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "30-Second Quickstart (Public CLI: nol.py / nol.mjs)"
+        },
+        {
+          "surface": "docs/guide/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "V2 Offline Archive (nol.pyz) \u00b7 Directory Indexing"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#9eb8cf",
+        "#0c192b",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 8.583798,
+      "occurrences": 159,
+      "examples": [
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "22.91s vs 0.40s \u00b7 runtime LLM 0"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "998 / 1,000 nodes reused on 1-root edit"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "+ 5,000 fuzz cases (seed 120015), 0 diffs"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "22.91s vs 0.40s \u00b7 runtime LLM 0"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "998 / 1,000 nodes reused on 1-root edit"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "+ 5,000 fuzz cases (seed 120015), 0 diffs"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "bench_v2_rc.json \u00b7 30 pairs \u00d7 4 langs"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "22.91s vs 0.40s \u00b7 runtime LLM 0"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#aab8d2",
+        "#080d15",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 9.730056,
+      "occurrences": 10,
+      "examples": [
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "00 / 30 s"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Recorded results \u00b7 illustrative timing \u00b7 trusted in-memory J"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "00 / 30 s"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Recorded results \u00b7 illustrative timing \u00b7 trusted in-memory J"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "00 / 30 s"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Recorded results \u00b7 illustrative timing \u00b7 trusted in-memory J"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "00 / 30 s"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Recorded results \u00b7 illustrative timing \u00b7 trusted in-memory J"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#b0cad8",
+        "#122b3b",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 8.564977,
+      "occurrences": 6,
+      "examples": [
+        {
+          "surface": "docs/demo/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Run a real local deterministic graph. Repair one node, then "
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Run a real local deterministic graph. Repair one node, then "
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Run a real local deterministic graph. Repair one node, then "
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Run a real local deterministic graph. Repair one node, then "
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Run a real local deterministic graph. Repair one node, then "
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Run a real local deterministic graph. Repair one node, then "
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#c2fa62",
+        "#1e352d",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 10.699668,
+      "occurrences": 3,
+      "examples": [
+        {
+          "surface": "src/ui/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "No selection"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "No selection"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "No selection"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#c6c6c6",
+        "#161616",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 10.594238,
+      "occurrences": 22,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Your agent rewrites the same code every run. NOL-EATER wires"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Your agent rewrites the same code every run. NOL-EATER wires"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Your agent rewrites the same code every run. NOL-EATER wires"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Your agent rewrites the same code every run. NOL-EATER wires"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Click any card to run its deterministic node graph locally a"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Your agent rewrites the same code every run. NOL-EATER wires"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Click any card to run its deterministic node graph locally a"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "135-NODE RADIAL UNIVERSE \u00b7 INTERACTIVE DEMO V3"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#c6c6c6",
+        "#262626",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 8.859766,
+      "occurrences": 29,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Standard AI"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "NOL-EATER"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Bit-identical receipts across all four runtimes \u00b7 runtime LL"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Standard AI"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "NOL-EATER"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Bit-identical receipts across all four runtimes \u00b7 runtime LL"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "135 nodes \u00b7 38 constellations \u00b7 0.348ms 100K coarse p95"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Standard AI"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#d8f5ff",
+        "#06101c",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 16.770688,
+      "occurrences": 3,
+      "examples": [
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "b94428c2687ab989ddbe26f6333bad02e1dabfa5e5d38404d9908f069898"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "b94428c2687ab989ddbe26f6333bad02e1dabfa5e5d38404d9908f069898"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "b94428c2687ab989ddbe26f6333bad02e1dabfa5e5d38404d9908f069898"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#d9edf6",
+        "#132537",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 12.909085,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Run a pinned node"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Run a pinned node"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Run a pinned node"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Run a pinned node"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Run a pinned node"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#d9edf6",
+        "#132537",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 12.909085,
+      "occurrences": 25,
+      "examples": [
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Real local JavaScript. No model, no login, no API."
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Choose node"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Finite value (\u00b11,000,000)"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Verified registry. Ready."
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Only these two arithmetic contracts are executed by this pla"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Real local JavaScript. No model, no login, no API."
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Choose node"
+        },
+        {
+          "surface": "docs/demo/quick-arithmetic.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Finite value (\u00b11,000,000)"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#e8f4ef",
+        "#142822",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 13.726323,
+      "occurrences": 18,
+      "examples": [
+        {
+          "surface": "src/ui/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\ud83d\udcca Analyze average and highest scores"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\ud83d\udcca Analyze average and highest scores"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#e8f4ef",
+        "#162822",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 13.682239,
+      "occurrences": 100,
+      "examples": [
+        {
+          "surface": "src/ui/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "+ New node"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "+ New node"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Connect"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Disconnect"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Detach"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Replace"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Group"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Create value node"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#e9f5ff",
+        "#0b1725",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 16.303957,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Actual synthetic Notion malformed KST offset. Two original a"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Actual synthetic Notion malformed KST offset. Two original a"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Actual synthetic Notion malformed KST offset. Two original a"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Actual synthetic Notion malformed KST offset. Two original a"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Actual synthetic Notion malformed KST offset. Two original a"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#e9f5ff",
+        "#13283a",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 13.624678,
+      "occurrences": 9,
+      "examples": [
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "PYTHON \u2014 VERIFIED_PATCH"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "PYTHON \u2014 VERIFIED_PATCH"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Expected vs original observed"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "PYTHON \u2014 VERIFIED_PATCH"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Expected vs original observed"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "PYTHON \u2014 VERIFIED_PATCH"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Expected vs original observed"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "PYTHON \u2014 VERIFIED_PATCH"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#e9f5ff",
+        "#13283a",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 13.624678,
+      "occurrences": 81,
+      "examples": [
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Result SHA-256: e7aa9e800152e487f36eda5b1e8a0c4ea59ac6666ae4"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "binding \u2014 passReceipt{\n  \"node_id\": \"notion.poll_diff.v1\",\n "
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "binding"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "oracle \u2014 passReceipt{\n  \"expected_sha256\": \"d11823a413a12e40"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "oracle"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "pre_replay_1 \u2014 passReceipt{\n  \"outcome_sha256\": \"bbcf160d22e"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "pre_replay_1"
+        },
+        {
+          "surface": "docs/debug-node-replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "pre_replay_2 \u2014 passReceipt{\n  \"outcome_sha256\": \"bbcf160d22e"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#eaf6ff",
+        "#12283a",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 13.755537,
+      "occurrences": 21,
+      "examples": [
+        {
+          "surface": "docs/demo/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "1 \u00b7 Diagnose broken chain"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Repair & run sample"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Build your own"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "1 \u00b7 Diagnose broken chain"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Repair & run sample"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Build your own"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "1 \u00b7 Diagnose broken chain"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Repair & run sample"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#eaf6ff",
+        "#122b3b",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 13.332735,
+      "occurrences": 6,
+      "examples": [
+        {
+          "surface": "docs/demo/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Start with a broken workflow"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Start with a broken workflow"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Start with a broken workflow"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Start with a broken workflow"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Start with a broken workflow"
+        },
+        {
+          "surface": "docs/demo/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Start with a broken workflow"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ebf3f8",
+        "#162334",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 14.128793,
+      "occurrences": 6,
+      "examples": [
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\ub178\ub4dc \uc870\ub9bd"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\ub178\ub4dc \uc870\ub9bd"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "\ub178\ub4dc \uc870\ub9bd"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "\ub178\ub4dc \uc870\ub9bd"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "\ub178\ub4dc \uc870\ub9bd"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "\ub178\ub4dc \uc870\ub9bd"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ebf3f8",
+        "#162334",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 14.128793,
+      "occurrences": 34,
+      "examples": [
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\uac80\uc99d \ub178\ub4dcdemo.add_one.v1demo.double.v1agent.bridge.v1agent.catal"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\uc774\uc804 \uc22b\uc790 \uacb0\uacfc \uc5f0\uacb0 (demo \uc804\uc6a9)"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\uc785\ub825 JSON"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\uac80\uc99d \ub178\ub4dcdemo.add_one.v1demo.double.v1agent.bridge.v1agent.catal"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\uc774\uc804 \uc22b\uc790 \uacb0\uacfc \uc5f0\uacb0 (demo \uc804\uc6a9)"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\uac80\uc99d \ub178\ub4dcdemo.add_one.v1demo.double.v1agent.bridge.v1agent.catal"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\uc774\uc804 \uc22b\uc790 \uacb0\uacfc \uc5f0\uacb0 (demo \uc804\uc6a9)"
+        },
+        {
+          "surface": "src/ui/workflow.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\uc785\ub825 JSON"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ecf7ff",
+        "#060e1a",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 17.793941,
+      "occurrences": 4,
+      "examples": [
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "2"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "1.13 ms"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "2"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "1.13 ms"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ecf7ff",
+        "#071220",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 17.300828,
+      "occurrences": 6,
+      "examples": [
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "1. Ingest (n1_ingest)"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "3. Policy Guard (n3_policy)"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "5. P-256 Verify (n5_verify)"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "1. Ingest (n1_ingest)"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "3. Policy Guard (n3_policy)"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "5. P-256 Verify (n5_verify)"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ecf7ff",
+        "#081322",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 17.144819,
+      "occurrences": 4,
+      "examples": [
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "1. repo.file_sha_index.v1"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "2. graph.trace_localize.v1"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "1. repo.file_sha_index.v1"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "2. graph.trace_localize.v1"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ecf7ff",
+        "#0c192b",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 16.236879,
+      "occurrences": 19,
+      "examples": [
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "p50 / p95 / p99 Distribution Boxplot (ms)"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "p50 / p95 / p99 Distribution Boxplot (ms)"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "p50 / p95 / p99 Distribution Boxplot (ms)"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "4-Language 1-File Warm Reuse Latency (ms)"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Incremental Reuse Breakdown (1,000-Node DAG)"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "p50 / p95 / p99 Distribution Boxplot (ms)"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "4-Language 1-File Warm Reuse Latency (ms)"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Incremental Reuse Breakdown (1,000-Node DAG)"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ecf7ff",
+        "#0c192b",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 16.236879,
+      "occurrences": 52,
+      "examples": [
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "c8304e6e5283\u2026"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "c8304e6e5283\u2026"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "c8304e6e5283\u2026"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "c8304e6e5283\u2026"
+        },
+        {
+          "surface": "docs/investor/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "PITCH_1PAGE.md"
+        },
+        {
+          "surface": "docs/investor/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "COMPETITOR_MATRIX.md"
+        },
+        {
+          "surface": "docs/investor/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "DEMO_3MIN_SCRIPT.md"
+        },
+        {
+          "surface": "docs/investor/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "PITCH_1PAGE.md"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ecf7ff",
+        "#12283a",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 13.892258,
+      "occurrences": 84,
+      "examples": [
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Cold"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Cold"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Cold"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Cold"
+        },
+        {
+          "surface": "docs/deck/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Previous slide"
+        },
+        {
+          "surface": "docs/deck/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Previous slide"
+        },
+        {
+          "surface": "docs/guide/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Copy"
+        },
+        {
+          "surface": "docs/guide/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Copy"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ecf7ff",
+        "#1d0c12",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 17.345078,
+      "occurrences": 4,
+      "examples": [
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "2. Parse AST (n2_parse)"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "4. Reduce SHA (n4_reduce)"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "2. Parse AST (n2_parse)"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "4. Reduce SHA (n4_reduce)"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ecf7ff",
+        "#1d4458",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 9.561787,
+      "occurrences": 14,
+      "examples": [
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Warm"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Warm"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Warm"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Warm"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "All (12)"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\u2713 Connected (Detach)"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "All (12)"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\u2713 Connected (Detach)"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#eff4ff",
+        "#080d15",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 17.663867,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "One chart edit. Same output proofs."
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "One chart edit. Same output proofs."
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "One chart edit. Same output proofs."
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "One chart edit. Same output proofs."
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "One chart edit. Same output proofs."
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#eff4ff",
+        "#111a28",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 15.8492,
+      "occurrences": 30,
+      "examples": [
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Rerun every example after the chart edit."
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Does the score prove the run finished?"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Which step first lost progress?"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Only affected examples run \u00b7 2.60\u00d7 speedup"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Match the final cursor to the request."
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "No source diff during diagnosis."
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Rerun every example after the chart edit."
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Does the score prove the run finished?"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#f4f4f4",
+        "#161616",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 16.453096,
+      "occurrences": 37,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "NOL-EATER home"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "/"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Let AI click once too."
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "NOL-EATER home"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "/"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Let AI click once too."
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "NOL-EATER home"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "/"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#f4f4f4",
+        "#161616",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 16.453096,
+      "occurrences": 90,
+      "examples": [
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "NOL-EATER home"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "/"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "NOL-EATER home"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "/"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "NOL-EATER home"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "/"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "NOL-EATER home"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "/"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#f4f4f4",
+        "#262626",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 13.759422,
+      "occurrences": 327,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Toggle language EN / KR"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Toggle high contrast accessibility mode"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Star on GitHub"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Light theme"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "3-Min Challenge"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Star on GitHub \u2197"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Toggle language EN / KR"
+        },
+        {
+          "surface": "docs/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Toggle high contrast accessibility mode"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ff7b89",
+        "#081322",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 7.497443,
+      "occurrences": 4,
+      "examples": [
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Remove repo.file_sha_index.v1"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Remove graph.trace_localize.v1"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Remove repo.file_sha_index.v1"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Remove graph.trace_localize.v1"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ff7b89",
+        "#260d14",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 7.344165,
+      "occurrences": 9,
+      "examples": [
+        {
+          "surface": "docs/replay/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "\u25cf Diverging / Fault Branch"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "\u25cf Diverging / Fault Branch"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "\u25cf Diverging / Fault Branch"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "\u25cf Diverging / Fault Branch"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "DIVERGED"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "DIVERGED"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "\u25cf Diverging / Fault Branch"
+        },
+        {
+          "surface": "docs/replay/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "DIVERGED"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ff7c7c",
+        "#162822",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 6.192344,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "src/ui/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Delete"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Delete"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Delete"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "Delete"
+        },
+        {
+          "surface": "src/ui/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Delete"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ffb477",
+        "#080d15",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 11.167729,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "01 / Replay"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "01 / Replay"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "01 / Replay"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "01 / Replay"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "01 / Replay"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ffb477",
+        "#111a28",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 10.020432,
+      "occurrences": 5,
+      "examples": [
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "246.29 ms"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "246.29 ms"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "246.29 ms"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "246.29 ms"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "246.29 ms"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ffb477",
+        "#111a28",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 10.020432,
+      "occurrences": 10,
+      "examples": [
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "TEST / Tick coverage"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "TRACE / Linear chain"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "TEST / Tick coverage"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "TRACE / Linear chain"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "TEST / Tick coverage"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "TRACE / Linear chain"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "TEST / Tick coverage"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "TRACE / Linear chain"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ffd28b",
+        "#0c192b",
+        "large"
+      ],
+      "passAA": true,
+      "ratio": 12.478016,
+      "occurrences": 7,
+      "examples": [
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "72 / 72"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "72 / 72"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "72 / 72"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "72 / 72"
+        },
+        {
+          "surface": "docs/benchmarks/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "72 / 72"
+        },
+        {
+          "surface": "docs/roi/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "8.3 days"
+        },
+        {
+          "surface": "docs/roi/index.html",
+          "width": 1440,
+          "theme": "dark",
+          "label": "8.3 days"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ffd28b",
+        "#221c0d",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 11.971208,
+      "occurrences": 25,
+      "examples": [
+        {
+          "surface": "docs/hub/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "0.94ms \u00b7 4/4"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "0.94ms \u00b7 4/4"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "0.42ms \u00b7 4/4"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "0.68ms \u00b7 4/4"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "1.15ms \u00b7 4/4"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "0.94ms \u00b7 4/4"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "0.42ms \u00b7 4/4"
+        },
+        {
+          "surface": "docs/hub/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "0.68ms \u00b7 4/4"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ffffff",
+        "#0f62fe",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 5.001743,
+      "occurrences": 1,
+      "examples": [
+        {
+          "surface": "docs/index.html",
+          "width": 1440,
+          "theme": "light",
+          "label": "Launch Interactive Demo v3"
+        }
+      ]
+    },
+    {
+      "pair": [
+        "#ffffff",
+        "#1a2a40",
+        "normal"
+      ],
+      "passAA": true,
+      "ratio": 14.491341,
+      "occurrences": 10,
+      "examples": [
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Pause"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 390,
+          "theme": "dark",
+          "label": "Reset"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Pause"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 768,
+          "theme": "dark",
+          "label": "Reset"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Pause"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 800,
+          "theme": "dark",
+          "label": "Reset"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Pause"
+        },
+        {
+          "surface": "demo-split/index.html",
+          "width": 1280,
+          "theme": "dark",
+          "label": "Reset"
+        }
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "result_sha256": "96bc13618799ff20b7b77b3a1f9af779fdd33e11ee1a4716b898f2158a8ea59e",
+      "exit": 0,
+      "checks": 75
+    }
+  ]
+}

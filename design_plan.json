@@ -1,0 +1,709 @@
+{
+  "schema": "nol.design-plan.v1",
+  "baseSystem": "ibm-carbon",
+  "sourceRoots": [
+    "docs",
+    "src/ui",
+    "src/universe/preview",
+    "demo-split"
+  ],
+  "sourceFiles": [
+    "demo-split/index.html",
+    "docs/benchmarks/benchmarks.css",
+    "docs/benchmarks/benchmarks.mjs",
+    "docs/benchmarks/index.html",
+    "docs/debug-node-replay/index.html",
+    "docs/deck/deck.css",
+    "docs/deck/deck.mjs",
+    "docs/deck/index.html",
+    "docs/demo/command_palette.mjs",
+    "docs/demo/compare_sim.mjs",
+    "docs/demo/demo.css",
+    "docs/demo/demo_v2.mjs",
+    "docs/demo/index.html",
+    "docs/demo/live_runner.mjs",
+    "docs/demo/lod-ux.css",
+    "docs/demo/lod_100k_canvas.mjs",
+    "docs/demo/quick-arithmetic.css",
+    "docs/demo/quick-arithmetic.html",
+    "docs/demo/quick-arithmetic.mjs",
+    "docs/demo/test_live_runner_engine.mjs",
+    "docs/demo/vendor/model_geometric_projection.mjs",
+    "docs/demo/vendor/radial_unified_layout.mjs",
+    "docs/demo/vendor/registry_lod_sync.mjs",
+    "docs/demo/vendor/sha256_preview.mjs",
+    "docs/demo/workspace_editor.mjs",
+    "docs/demo/workspace_intro.mjs",
+    "docs/demo/workspace_schema.mjs",
+    "docs/design-system.css",
+    "docs/examples_gallery.mjs",
+    "docs/guide/guide.css",
+    "docs/guide/guide.mjs",
+    "docs/guide/index.html",
+    "docs/hub/hub.css",
+    "docs/hub/hub.mjs",
+    "docs/hub/index.html",
+    "docs/i18n.mjs",
+    "docs/index.html",
+    "docs/investor/index.html",
+    "docs/landing.css",
+    "docs/landing.mjs",
+    "docs/press/index.html",
+    "docs/replay/index.html",
+    "docs/replay/replay.css",
+    "docs/replay/replay.mjs",
+    "docs/roi/index.html",
+    "docs/roi/roi.css",
+    "docs/roi/roi.mjs",
+    "docs/specs/reference/canonical.mjs",
+    "docs/specs/reference/capability.mjs",
+    "docs/specs/reference/seal.mjs",
+    "docs/specs/reference/signed-registry.mjs",
+    "docs/specs/reference/trace.mjs",
+    "docs/specs/tests/SPEC-001.test.mjs",
+    "docs/specs/tests/SPEC-002.test.mjs",
+    "docs/specs/tests/SPEC-003.test.mjs",
+    "docs/specs/tests/SPEC-004.test.mjs",
+    "docs/specs/tests/SPEC-005.test.mjs",
+    "docs/specs/tests/SPEC-006.test.mjs",
+    "docs/studio_shared.css",
+    "docs/tour.css",
+    "docs/tour.mjs",
+    "src/ui/app.js",
+    "src/ui/bundle_lab.js",
+    "src/ui/i18n.js",
+    "src/ui/impact_lab.js",
+    "src/ui/index.html",
+    "src/ui/star_lab.js",
+    "src/ui/styles.css",
+    "src/ui/workflow.css",
+    "src/ui/workflow.html",
+    "src/ui/workflow.js",
+    "src/universe/preview/model_geometric_projection.mjs",
+    "src/universe/preview/preview.html",
+    "src/universe/preview/preview_app.mjs",
+    "src/universe/preview/radial_unified_layout.mjs",
+    "src/universe/preview/registry_lod_sync.mjs",
+    "src/universe/preview/sha256_preview.mjs"
+  ],
+  "tokens": {
+    "--nol-color-g100-background": {
+      "kind": "color",
+      "name": "background",
+      "theme": "g100"
+    },
+    "--nol-color-g100-layer-01": {
+      "kind": "color",
+      "name": "layer-01",
+      "theme": "g100"
+    },
+    "--nol-color-g100-layer-hover-01": {
+      "kind": "color",
+      "name": "layer-hover-01",
+      "theme": "g100"
+    },
+    "--nol-color-g100-text-primary": {
+      "kind": "color",
+      "name": "text-primary",
+      "theme": "g100"
+    },
+    "--nol-color-g100-text-secondary": {
+      "kind": "color",
+      "name": "text-secondary",
+      "theme": "g100"
+    },
+    "--nol-color-g100-link-primary": {
+      "kind": "color",
+      "name": "link-primary",
+      "theme": "g100"
+    },
+    "--nol-color-g100-border-subtle-01": {
+      "kind": "color",
+      "name": "border-subtle-01",
+      "theme": "g100"
+    },
+    "--nol-color-g100-border-strong-01": {
+      "kind": "color",
+      "name": "border-strong-01",
+      "theme": "g100"
+    },
+    "--nol-color-g100-focus": {
+      "kind": "color",
+      "name": "focus",
+      "theme": "g100"
+    },
+    "--nol-color-white-background": {
+      "kind": "color",
+      "name": "background",
+      "theme": "white"
+    },
+    "--nol-color-white-layer-01": {
+      "kind": "color",
+      "name": "layer-01",
+      "theme": "white"
+    },
+    "--nol-color-white-layer-hover-01": {
+      "kind": "color",
+      "name": "layer-hover-01",
+      "theme": "white"
+    },
+    "--nol-color-white-text-primary": {
+      "kind": "color",
+      "name": "text-primary",
+      "theme": "white"
+    },
+    "--nol-color-white-text-secondary": {
+      "kind": "color",
+      "name": "text-secondary",
+      "theme": "white"
+    },
+    "--nol-color-white-link-primary": {
+      "kind": "color",
+      "name": "link-primary",
+      "theme": "white"
+    },
+    "--nol-color-white-border-subtle-01": {
+      "kind": "color",
+      "name": "border-subtle-01",
+      "theme": "white"
+    },
+    "--nol-color-white-border-strong-01": {
+      "kind": "color",
+      "name": "border-strong-01",
+      "theme": "white"
+    },
+    "--nol-color-white-focus": {
+      "kind": "color",
+      "name": "focus",
+      "theme": "white"
+    },
+    "--nol-spacing-01": {
+      "kind": "spacing",
+      "name": "spacing.spacing-01"
+    },
+    "--nol-spacing-02": {
+      "kind": "spacing",
+      "name": "spacing.spacing-02"
+    },
+    "--nol-spacing-03": {
+      "kind": "spacing",
+      "name": "spacing.spacing-03"
+    },
+    "--nol-spacing-04": {
+      "kind": "spacing",
+      "name": "spacing.spacing-04"
+    },
+    "--nol-spacing-05": {
+      "kind": "spacing",
+      "name": "spacing.spacing-05"
+    },
+    "--nol-spacing-06": {
+      "kind": "spacing",
+      "name": "spacing.spacing-06"
+    },
+    "--nol-spacing-07": {
+      "kind": "spacing",
+      "name": "spacing.spacing-07"
+    },
+    "--nol-size-md": {
+      "kind": "spacing",
+      "name": "size.size-md"
+    },
+    "--nol-size-lg": {
+      "kind": "spacing",
+      "name": "size.size-lg"
+    },
+    "--nol-radius-square": {
+      "kind": "radius",
+      "name": "border-radius.border-radius-00"
+    },
+    "--nol-typography-body": {
+      "kind": "typography",
+      "name": "styles.bodyLong01.fontSizeRem"
+    },
+    "--nol-typography-line": {
+      "kind": "typography",
+      "name": "styles.bodyLong01.lineHeightRatio"
+    }
+  },
+  "screens": [
+    {
+      "id": "landing-390",
+      "viewportWidth": 390,
+      "layout": {
+        "touchTargetPx": 31
+      }
+    },
+    {
+      "id": "landing-1440",
+      "viewportWidth": 1440,
+      "layout": {
+        "touchTargetPx": 31
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "actual-0",
+      "foreground": "#081723",
+      "background": "#60efce",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-1",
+      "foreground": "#0c1c16",
+      "background": "#c2fa62",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-2",
+      "foreground": "#0f62fe",
+      "background": "#f4f4f4",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-3",
+      "foreground": "#0f62fe",
+      "background": "#ffffff",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-4",
+      "foreground": "#161616",
+      "background": "#78a9ff",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-5",
+      "foreground": "#161616",
+      "background": "#f1f1f1",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-6",
+      "foreground": "#161616",
+      "background": "#f2f2f2",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-7",
+      "foreground": "#161616",
+      "background": "#f4f4f4",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-8",
+      "foreground": "#161616",
+      "background": "#ffffff",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-9",
+      "foreground": "#161616",
+      "background": "#ffffff",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-10",
+      "foreground": "#525252",
+      "background": "#f4f4f4",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-11",
+      "foreground": "#525252",
+      "background": "#ffffff",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-12",
+      "foreground": "#60efce",
+      "background": "#111a28",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-13",
+      "foreground": "#60efce",
+      "background": "#111a28",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-14",
+      "foreground": "#6ee7b7",
+      "background": "#09201a",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-15",
+      "foreground": "#6ee7b7",
+      "background": "#0c192b",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-16",
+      "foreground": "#6ee7b7",
+      "background": "#0c261d",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-17",
+      "foreground": "#70e7c7",
+      "background": "#0b1725",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-18",
+      "foreground": "#78a9ff",
+      "background": "#161616",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-19",
+      "foreground": "#78a9ff",
+      "background": "#262626",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-20",
+      "foreground": "#80e3cf",
+      "background": "#162334",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-21",
+      "foreground": "#82f5e8",
+      "background": "#060e1a",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-22",
+      "foreground": "#82f5e8",
+      "background": "#07121f",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-23",
+      "foreground": "#82f5e8",
+      "background": "#0c192b",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-24",
+      "foreground": "#82f5e8",
+      "background": "#0c192b",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-25",
+      "foreground": "#82f5e8",
+      "background": "#0d2236",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-26",
+      "foreground": "#8bdfeb",
+      "background": "#132537",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-27",
+      "foreground": "#8ea99f",
+      "background": "#0b1512",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-28",
+      "foreground": "#8ea99f",
+      "background": "#162822",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-29",
+      "foreground": "#9bdded",
+      "background": "#122b3b",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-30",
+      "foreground": "#9cdeeb",
+      "background": "#122b3b",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-31",
+      "foreground": "#9eb7ce",
+      "background": "#07121f",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-32",
+      "foreground": "#9eb8cf",
+      "background": "#060e1a",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-33",
+      "foreground": "#9eb8cf",
+      "background": "#0b1829",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-34",
+      "foreground": "#9eb8cf",
+      "background": "#0c192b",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-35",
+      "foreground": "#aab8d2",
+      "background": "#080d15",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-36",
+      "foreground": "#b0cad8",
+      "background": "#122b3b",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-37",
+      "foreground": "#c2fa62",
+      "background": "#1e352d",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-38",
+      "foreground": "#c6c6c6",
+      "background": "#161616",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-39",
+      "foreground": "#c6c6c6",
+      "background": "#262626",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-40",
+      "foreground": "#d8f5ff",
+      "background": "#06101c",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-41",
+      "foreground": "#d9edf6",
+      "background": "#132537",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-42",
+      "foreground": "#d9edf6",
+      "background": "#132537",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-43",
+      "foreground": "#e8f4ef",
+      "background": "#142822",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-44",
+      "foreground": "#e8f4ef",
+      "background": "#162822",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-45",
+      "foreground": "#e9f5ff",
+      "background": "#0b1725",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-46",
+      "foreground": "#e9f5ff",
+      "background": "#13283a",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-47",
+      "foreground": "#e9f5ff",
+      "background": "#13283a",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-48",
+      "foreground": "#eaf6ff",
+      "background": "#12283a",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-49",
+      "foreground": "#eaf6ff",
+      "background": "#122b3b",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-50",
+      "foreground": "#ebf3f8",
+      "background": "#162334",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-51",
+      "foreground": "#ebf3f8",
+      "background": "#162334",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-52",
+      "foreground": "#ecf7ff",
+      "background": "#060e1a",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-53",
+      "foreground": "#ecf7ff",
+      "background": "#071220",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-54",
+      "foreground": "#ecf7ff",
+      "background": "#081322",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-55",
+      "foreground": "#ecf7ff",
+      "background": "#0c192b",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-56",
+      "foreground": "#ecf7ff",
+      "background": "#0c192b",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-57",
+      "foreground": "#ecf7ff",
+      "background": "#12283a",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-58",
+      "foreground": "#ecf7ff",
+      "background": "#1d0c12",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-59",
+      "foreground": "#ecf7ff",
+      "background": "#1d4458",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-60",
+      "foreground": "#eff4ff",
+      "background": "#080d15",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-61",
+      "foreground": "#eff4ff",
+      "background": "#111a28",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-62",
+      "foreground": "#f4f4f4",
+      "background": "#161616",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-63",
+      "foreground": "#f4f4f4",
+      "background": "#161616",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-64",
+      "foreground": "#f4f4f4",
+      "background": "#262626",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-65",
+      "foreground": "#ff7b89",
+      "background": "#081322",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-66",
+      "foreground": "#ff7b89",
+      "background": "#260d14",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-67",
+      "foreground": "#ff7c7c",
+      "background": "#162822",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-68",
+      "foreground": "#ffb477",
+      "background": "#080d15",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-69",
+      "foreground": "#ffb477",
+      "background": "#111a28",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-70",
+      "foreground": "#ffb477",
+      "background": "#111a28",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-71",
+      "foreground": "#ffd28b",
+      "background": "#0c192b",
+      "textSize": "large"
+    },
+    {
+      "id": "actual-72",
+      "foreground": "#ffd28b",
+      "background": "#221c0d",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-73",
+      "foreground": "#ffffff",
+      "background": "#0f62fe",
+      "textSize": "normal"
+    },
+    {
+      "id": "actual-74",
+      "foreground": "#ffffff",
+      "background": "#1a2a40",
+      "textSize": "normal"
+    }
+  ],
+  "ui": {
+    "focusVisible": true,
+    "keyboardReachable": true,
+    "ariaLabel": true,
+    "touchTargetPx": 31,
+    "platform": "carbon"
+  },
+  "evidenceScope": "declared-css-and-screens",
+  "evidenceFiles": [
+    "reports/design-dogfood/nav-after/docs-index-390.png",
+    "reports/design-dogfood/nav-after/docs-index-1440.png"
+  ]
+}

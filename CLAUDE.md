@@ -1,0 +1,1 @@
+For a registered or scaffolded UI project, run `python -B tools/design_gate.py check --project <project>` and resolve every HOLD before asserting scoped design conformance; preserve the explicit base system and actual NOL evidence. Full UI release requires check --require-browser (HOLD until independent browser certification).

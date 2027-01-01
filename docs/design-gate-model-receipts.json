@@ -1,0 +1,58 @@
+{
+  "schema": "nol.design-gate-model-receipts.v1",
+  "model_resolution": "CLI omitted resolved actual model identity; requested IDs only",
+  "runtime_llm_calls": 0,
+  "implementation_sessions": [
+    {
+      "provider": "Antigravity official CLI",
+      "requested_model": "claude-opus-5-5-high",
+      "resolved_model": null,
+      "task": "architecture acceptance invariants",
+      "status": "SUCCESS",
+      "finished_reason": null,
+      "duration_seconds": 26.188413,
+      "usage": {
+        "input_tokens": 7510,
+        "output_tokens": 2426,
+        "thinking_tokens": 0,
+        "cache_read_tokens": 9843,
+        "total_tokens": 9936
+      },
+      "response_sha256": "77ec5bf704f8aeaa5a694b3f72dd954f9296f354f7cd2e8503fd88344bc856c4"
+    },
+    {
+      "provider": "Antigravity official CLI",
+      "requested_model": "claude-sonnet-5-5-medium",
+      "resolved_model": null,
+      "task": "static scanner implementation (returned code integrated and refined)",
+      "status": "SUCCESS",
+      "finished_reason": null,
+      "duration_seconds": 22.586661499999998,
+      "usage": {
+        "input_tokens": 7584,
+        "output_tokens": 3468,
+        "thinking_tokens": 0,
+        "cache_read_tokens": 9843,
+        "total_tokens": 11052
+      },
+      "response_sha256": "7c402144739736c2038e814f263294de58131c8603fc911005a1c0950051639d"
+    },
+    {
+      "provider": "Antigravity official CLI",
+      "requested_model": "gemini-4-carbon-low",
+      "resolved_model": null,
+      "task": "static scanner timed out; incomplete response not integrated",
+      "status": "ERROR",
+      "finished_reason": "print_timeout",
+      "duration_seconds": 52.0715314,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "thinking_tokens": 0,
+        "cache_read_tokens": 0,
+        "total_tokens": 0
+      },
+      "response_sha256": "81dcc5616c41435010560ecafc1dd9f458c2c860e86fe6066f509ccc2573dd75"
+    }
+  ]
+}
