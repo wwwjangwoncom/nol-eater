@@ -37,6 +37,10 @@ jobs:
         run: python -B -X utf8 tools/design_gate.py check-dynamic --project . --out verification/hardening-dynamic-ui --soak-seconds 30 --measure-only
       - name: Require exact scoped behavior and explicit product HOLD
         run: python -c "import json,pathlib; d=json.loads(pathlib.Path('verification/hardening-dynamic-ui/dynamic_replay.json').read_text(encoding='utf8')); assert d['replay_status']=='PASS_REPLAY_SCOPE' and d['status']=='HOLD' and d['physical_mobile']=='HOLD_EXTERNAL' and d['runtime_llm_calls']==0 and d['unexpected_external_attempts']==0 and len(d['states'])==45"
+      - name: Require zero unmeasured or failing visible contrast and overflow
+        run: python -c "import json,pathlib; d=json.loads(pathlib.Path('verification/hardening-dynamic-ui/dynamic_replay.json').read_text(encoding='utf8')); v=d['visual']; c=v['contrast']; assert c['measured_occurrences']>0 and c['failed_occurrences']==0 and c['unknown_background_samples']==0 and v['document_overflows']==0 and v['nav_overflows']==0"
+      - name: Verify explicit same-page native equivalent targets (raw strict warning retained)
+        run: python -B -X utf8 tests/test_svg_target_equivalence_browser.py --project . --expected-source-commit f299a4fc063df1528c74f26899b68a56e2303182 --out verification/hardening-dynamic-ui/equivalent-targets
       - name: Reproduce original real repair click regression
         run: python -c "import os,subprocess,sys; from playwright.sync_api import sync_playwright; p=sync_playwright().start(); env=dict(os.environ,NOL_CHROMIUM=p.chromium.executable_path); p.stop(); subprocess.run([sys.executable,'-B','tests/test_v31_repair_capture.py'],env=env,check=True)"
       - uses: actions/upload-artifact@v4
