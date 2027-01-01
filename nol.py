@@ -764,6 +764,9 @@ def room_invocation(args):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["ide"]:
+        import subprocess
+        raise SystemExit(subprocess.run([sys.executable, "-B", "-X", "utf8", str(ROOT / "src/ide/server.py"), *sys.argv[2:]], check=False).returncode)
     if sys.argv[1:3] == ["list", "--t15"] or (
         len(sys.argv) >= 3 and sys.argv[1] in ("run", "inspect") and
         sys.argv[2] in ["qa.require_4lang_parity.v1","reply.check_nol_offer.v1","launch.channel_media_caps.v1","launch.media_upload_pack.v1","launch.publish_api.v1"]
