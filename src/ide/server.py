@@ -113,6 +113,8 @@ class Server(ThreadingHTTPServer):
         self.workspace=Workspace(root);self.root=pathlib.Path(root).resolve()
         self.token=secrets.token_urlsafe(32);self.origin=f"http://127.0.0.1:{self.server_port}"
         self.terminal=Terminal(self.root,allow_shell)
+        from debugger import DebuggerService
+        self.debugger=DebuggerService(self.root);self.debugger_enabled=allow_shell
         self.innovation=None;self.innovation_lock=threading.RLock();self.state=tempfile.TemporaryDirectory(prefix="nol-ide-state-")
         self.session_recovery=None;self.session_recovery_lock=threading.RLock()
         self.project_search=None;self.project_tests=None;self.project_tools_lock=threading.RLock()
@@ -210,6 +212,10 @@ class Handler(BaseHTTPRequestHandler):
                             from project_search import ProjectSearch
                             if self.server.project_search is None:self.server.project_search=ProjectSearch(w)
                             result=self.server.project_search.dispatch(path.rsplit("/",1)[-1],b)
+                elif path in {"/api/debugger/describe","/api/debugger/launch","/api/debugger/poll","/api/debugger/command"}:
+                    action=path.rsplit("/",1)[-1]
+                    if action=="launch" and not self.server.debugger_enabled:raise PermissionError("Debugger launch requires --allow-shell and explicit trusted-script approval")
+                    result=self.server.debugger.dispatch(action,b)
                 elif path in {"/api/innovation/ai-capture","/api/innovation/ai-reuse","/api/innovation/design","/api/innovation/impact","/api/ai-capture","/api/ai-reuse"}:
                     from innovations import InnovationService
                     with self.server.innovation_lock:
@@ -242,5 +248,5 @@ def main():
     print(json.dumps(launch),flush=True)
     try:s.serve_forever()
     except KeyboardInterrupt:pass
-    finally:s.terminal.close();s.server_close();s.state.cleanup()
+    finally:s.debugger.close();s.terminal.close();s.server_close();s.state.cleanup()
 if __name__=="__main__":main()

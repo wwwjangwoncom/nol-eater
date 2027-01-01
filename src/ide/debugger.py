@@ -3,16 +3,18 @@ from collections import deque
 from pathlib import Path
 from types import SimpleNamespace
 
-from .workspace import Workspace
-
-if os.name == 'nt':
-    from .win_job import Job
+if __package__:
+    from .workspace import Workspace
+    if os.name=='nt':from .win_job import Job
+else:
+    from workspace import Workspace
+    if os.name=='nt':from win_job import Job
 
 LIMIT = 128 * 1024
 TIMEOUT = 120
 WARNING = ('UNSANDBOXED execution under your user account with full filesystem and network permissions. '
            'Process containment is not a sandbox (POSIX processes that leave the group can escape cleanup). Malicious code can subvert the debug event stream. '
-           'Debugger events are not security proof. Only run trusted code. Locals may contain sensitive data.')
+           'Debugger events are not security proof. Only the saved entry-script bytes are pinned; unsaved editor changes, imports and other files are not pinned. Only run trusted code. Locals may contain sensitive data.')
 PRIVATE = {'.git', '.hg', '.svn', '.env', '.venv', 'venv', 'secrets', 'credentials', 'private',
            '__pycache__', 'node_modules', 'site-packages', 'appdata', 'keys', 'certs'}
 SENSITIVE = re.compile(r'pass|secret|token|credential|cookie|auth|api_?key|private|session|bearer|access_?key', re.I)
@@ -88,32 +90,33 @@ class DebuggerService:
                     return self._launch(path, source, digest, sorted(set(points)), lines)
             with self.lock:
                 s = self.session
-                if not s or payload.get('session_id') != s.id:
+                if not s or type(payload.get('session_id')) is not str or not secrets.compare_digest(payload['session_id'],s.id):
                     return {'ok': False, 'status':'REJECT','error': 'unknown_session'}
                 if action == 'poll':
                     events = list(s.events)
                     s.events.clear()
-                    return {'ok': True, 'session_id': s.id, 'status': s.state, 'events': events, 'dropped': s.dropped}
+                    dropped=s.dropped;s.dropped=0
+                    return {'ok': True, 'session_id': s.id, 'status': s.state, 'events': events, 'dropped': dropped}
                 if action != 'command':
                     raise ValueError
                 cmd = payload.get('command')
-                if cmd == 'stop':
-                    self._finish(s, 'stopped')
+                if cmd == 'stop':pass
                 elif cmd in ('continue', 'step_in', 'step_over') and s.state == 'paused':
                     s.commands.put_nowait({'command': cmd})
                     s.state = 'running'
                 else:
                     return {'ok': False, 'status':'REJECT','error': 'invalid_command_or_state'}
-                return {'ok': True, 'status': s.state, 'session_id': s.id}
+            if cmd=='stop':self._finish(s,'stopped')
+            with self.lock:return {'ok':True,'status':s.state,'session_id':s.id}
         except Exception:
             return {'ok': False, 'status':'REJECT','error': 'invalid_request_or_unavailable_source'}
 
     def _launch(self, path, source, digest, points, lines):
-        if self.closed or (self.session and not self.session.done):
+        if self.closed or (self.session and (not self.session.done or self.session.state in {'HOLD','stopping'})):
             return {'ok': False, 'status':'REJECT','error': 'closed_or_busy'}
         s = SimpleNamespace(id=secrets.token_hex(16), state='running', done=False, events=deque(maxlen=64),
-                            dropped=0, commands=queue.Queue(4), proc=None, job=None, timer=None,
-                            path=path.relative_to(self.root).as_posix(), lines=lines,threads=[])
+                            dropped=0, sequence=0, commands=queue.Queue(4), proc=None, job=None, timer=None,
+                            path=path.relative_to(self.root).as_posix(), lines=lines,threads=[],ended=threading.Event())
         self.session = s
         try:
             worker = Path(__file__).resolve().with_name('debugger_worker.py')
@@ -128,7 +131,7 @@ class DebuggerService:
             s.timer = threading.Timer(self.timeout_seconds, self._finish, (s, 'timed_out'))
             s.timer.daemon = True
             s.timer.start()
-            s.commands.put_nowait({'filename': str(path), 'source': source, 'sha256': digest, 'breakpoints': points})
+            s.commands.put_nowait({'filename': str(path), 'source': source, 'sha256': digest, 'breakpoints': points,'timeout_seconds':self.timeout_seconds+2})
             for target in (self._read, self._write):
                 t=threading.Thread(target=target,args=(s,),daemon=True);s.threads.append(t);t.start()
             return {'ok': True, 'session_id': s.id, 'status': s.state, 'warning': WARNING}
@@ -151,43 +154,35 @@ class DebuggerService:
     def _event(self, s, event):
         if len(s.events) == s.events.maxlen:
             s.dropped += 1
-        s.events.append(event)
+        s.sequence+=1;s.events.append(dict(event,seq=s.sequence))
 
     def _read(self, s):
+        terminal='failed'
         try:
             with s.proc.stdout as pipe:
                 while not s.done:
-                    raw = pipe.readline(65537)
-                    if not raw or len(raw) > 65536 or not raw.endswith(b'\n'):
-                        break
-                    msg = json.loads(raw.decode('ascii'))
+                    raw=pipe.readline(65537)
+                    if not raw or len(raw)>65536 or not raw.endswith(b'\n'):break
+                    msg=json.loads(raw.decode('ascii'))
                     with self.lock:
-                        if s.done:
-                            return
-                        kind = msg['event']
-                        if kind == 'finished':
-                            return self._finish(s, 'finished')
-                        if kind == 'error':
-                            line, cls = msg.get('line'), msg.get('class')
-                            self._event(s, {'type': 'error', 'error': cls if safe_name(cls) else 'Error',
-                                'line': line if type(line) is int and 1 <= line <= s.lines else None, 'path': s.path})
-                            return self._finish(s, 'failed')
-                        if kind != 'paused' or s.state != 'running' or type(msg['stack']) is not list:
+                        if s.done:return
+                        kind=msg['event']
+                        if kind=='finished':terminal='finished';break
+                        if kind=='error':
+                            line,cls=msg.get('line'),msg.get('class')
+                            self._event(s,{'type':'error','error':cls if safe_name(cls) else 'Error','line':line if type(line) is int and 1<=line<=s.lines else None,'path':s.path})
                             break
-                        stack = []
+                        if kind!='paused' or s.state!='running' or type(msg['stack']) is not list:break
+                        stack=[]
                         for frame in msg['stack'][:16]:
-                            line, name = frame['line'], frame['function']
-                            if type(line) is not int or not 1 <= line <= s.lines:
-                                raise ValueError
-                            stack.append({'path': s.path, 'line': line, 'function': name if safe_name(name) else '?',
-                                          'locals': clean_locals(frame.get('locals'))})
-                        if not stack:
-                            break
-                        s.state = 'paused'
-                        self._event(s, {'type': 'paused', 'line': stack[0]['line'], 'path': s.path, 'stack': stack, 'locals':stack[0]['locals']})
-        except Exception:
-            pass
-        self._finish(s, 'failed')
+                            line,name=frame['line'],frame['function']
+                            if type(line) is not int or not 1<=line<=s.lines:raise ValueError
+                            stack.append({'path':s.path,'line':line,'function':name if safe_name(name) else '?','locals':clean_locals(frame.get('locals'))})
+                        if not stack:break
+                        s.state='paused'
+                        self._event(s,{'type':'paused','line':stack[0]['line'],'path':s.path,'stack':stack,'locals':stack[0]['locals']})
+        except Exception:pass
+        self._finish(s,terminal)
 
     @staticmethod
     def _windows_job_empty(job, timeout=3):
@@ -209,46 +204,48 @@ class DebuggerService:
             time.sleep(.02)
         return False
 
+    @staticmethod
+    def _posix_group_empty(pid, timeout=3):
+        deadline=time.monotonic()+timeout
+        while time.monotonic()<deadline:
+            try:os.killpg(pid,0)
+            except ProcessLookupError:return True
+            except PermissionError:return False
+            time.sleep(.02)
+        return False
+
     def _finish(self, s, state):
         with self.lock:
-            if s.done:
-                return
-            s.done, s.state = True, state
-            if s.timer:
-                s.timer.cancel()
-            try:
-                s.commands.put_nowait(None)
-            except queue.Full:
-                pass
-            confirmed=True
+            if s.done:return
+            s.done,s.state=True,'stopping'
+            if s.timer:s.timer.cancel()
+            try:s.commands.put_nowait(None)
+            except queue.Full:pass
+        confirmed=True
+        try:
             if s.proc:
                 try:
                     if os.name=='nt':
-                        s.job.terminate()
-                        confirmed=self._windows_job_empty(s.job)
-                    else:
-                        os.killpg(s.proc.pid,signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                except Exception:
-                    confirmed=False
-                try:
-                    s.proc.kill()
-                except OSError:
-                    pass
+                        s.job.terminate();confirmed=self._windows_job_empty(s.job)
+                    else:os.killpg(s.proc.pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+                except Exception:confirmed=False
+                try:s.proc.kill()
+                except OSError:pass
                 try:s.proc.wait(timeout=3)
                 except subprocess.TimeoutExpired:confirmed=False
+                if os.name!='nt':confirmed=self._posix_group_empty(s.proc.pid) and confirmed
             if s.job:
                 try:s.job.close()
                 except Exception:confirmed=False
-            if not confirmed:s.state=state='HOLD'
-            self._event(s, {'type':state,'cleanup_confirmed':confirmed})
-
+        finally:
+            with self.lock:
+                if not confirmed:state='HOLD'
+                s.state=state;self._event(s,{'type':state,'cleanup_confirmed':confirmed,'cleanup_scope':'Windows Job active process count' if os.name=='nt' else 'POSIX process group only; escaped processes excluded'});s.ended.set()
 
     def close(self):
-        with self.lock:
-            self.closed=True;s=self.session
-            if s:self._finish(s,'stopped')
+        with self.lock:self.closed=True;s=self.session
         if s:
+            self._finish(s,'stopped');s.ended.wait(7)
             for thread in s.threads:
                 if thread is not threading.current_thread():thread.join(timeout=3)

@@ -1,4 +1,4 @@
-import bdb, hashlib, json, linecache, math, os, re, sys
+import bdb, hashlib, io, json, linecache, math, os, re, sys, signal, threading
 
 # Preserve private protocol descriptors and disconnect ordinary script I/O.
 reader = os.fdopen(os.dup(0), 'rb')
@@ -95,20 +95,30 @@ def main():
     filename = None
     try:
         config = receive(1024 * 1024)
+        # Backup watchdog if the host disappears; expected normal timeout is host-owned.
+        def emergency_stop():
+            if os.name!='nt':os.killpg(os.getpgrp(),signal.SIGKILL)
+            else:os._exit(124)
+        watchdog=threading.Timer(config['timeout_seconds'],emergency_stop);watchdog.daemon=True;watchdog.start()
         filename, source = config['filename'], config['source']
         raw = source.encode('utf-8', 'strict')
         if len(raw) > 128 * 1024 or hashlib.sha256(raw).hexdigest() != config['sha256']:
             raise ValueError
         source = source.removeprefix('\ufeff').replace('\r\n', '\n').replace('\r', '\n')
         code = compile(source, filename, 'exec', dont_inherit=True)
-        entry=(len(raw),None,source.splitlines(True),filename)
+        entry=(len(raw),None,io.StringIO(source).readlines(),filename)
         linecache.cache[filename]=entry
         linecache.cache[os.path.normcase(os.path.abspath(filename))]=entry
         debugger = Debugger(filename, config['breakpoints'])
         sys.argv = [filename]
         sys.path.insert(0, os.path.dirname(filename))
         namespace = {'__name__': '__main__', '__file__': filename, '__package__': None, '__spec__': None}
-        debugger.run(code, namespace, namespace)
+        debugger.reset();sys.settrace(debugger.trace_dispatch)
+        try:exec(code,namespace,namespace)
+        finally:sys.settrace(None)
+    except SystemExit as exc:
+        if exc.code is None or (type(exc.code) is int and exc.code==0):send("finished")
+        else:send("error",**{"class":"SystemExit","line":None})
     except BaseException as exc:
         line = exc.lineno if isinstance(exc, SyntaxError) and exc.filename == filename else None
         tb = exc.__traceback__

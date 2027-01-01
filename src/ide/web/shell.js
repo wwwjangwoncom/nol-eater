@@ -571,6 +571,7 @@ const COMMANDS = [
   ["Toggle source control", () => togglePanel("git-toggle")],
   ["Toggle terminal", () => togglePanel("terminal-toggle")],
   ["Toggle innovations", () => togglePanel("innovations-toggle")],
+  ["Open Python debugger", () => openDebugger()],
   ["Git: refresh status and diff", () => gitRefresh()],
   ["Refresh explorer", () => loadDir("", $("file-tree"))],
 ];
@@ -645,6 +646,11 @@ function choosePalette(index) {
 function togglePanel(btnId) {
   const btn = $(btnId); const panel = $(btn.getAttribute("aria-controls"));
   if (btnId === "innovations-toggle" && panel.hidden && !state.innovations) { notify("Innovations module unavailable", "warn"); return; }
+  if(btnId==="innovations-toggle"){
+    const dbg=$("debugger-panel"),inno=$("innovations-panel").querySelector(".nol-innovations:not(#debugger-panel)");
+    if(dbg&&!dbg.hidden&&!panel.hidden){dbg.hidden=true;if(inno)inno.hidden=false;$("debugger-open").setAttribute("aria-expanded","false");btn.setAttribute("aria-expanded","true");return;}
+    if(dbg)dbg.hidden=true;if(inno)inno.hidden=false;$("debugger-open").setAttribute("aria-expanded","false");
+  }
   const show = panel.hidden; panel.hidden = !show; btn.setAttribute("aria-expanded", String(show));
   if (btnId === "terminal-toggle" && show) $("terminal-command").focus();
   const sidebar=document.querySelector(".sidebar");
@@ -685,6 +691,17 @@ async function mountProjectTools() {
   catch(_e){host.textContent="Project tools unavailable";}
 }
 
+async function openDebugger() {
+  await mountInnovations();
+  const panel=$("debugger-panel");
+  if(!panel){notify("Debugger unavailable","warn");return;}
+  const host=$("innovations-panel"),inno=host.querySelector(".nol-innovations:not(#debugger-panel)");
+  if(!host.hidden&&!panel.hidden){host.hidden=true;panel.hidden=true;if(inno)inno.hidden=false;$("debugger-open").setAttribute("aria-expanded","false");return;}
+  host.hidden=false;panel.hidden=false;if(inno)inno.hidden=true;
+  $("innovations-toggle").setAttribute("aria-expanded","false");$("debugger-open").setAttribute("aria-expanded","true");
+  host.scrollTop=0;panel.querySelector("input")?.focus();
+}
+
 async function mountInnovations() {
   if (state.innovationsMounted) return; state.innovationsMounted = true;
   try {
@@ -692,6 +709,9 @@ async function mountInnovations() {
     if (typeof mod.mountInnovations !== "function") throw new Error("no mountInnovations");
     state.innovations = mod;
     await mod.mountInnovations($("innovations-panel"), api);
+    try {
+      const dbg=await import("./debugger.js");const el=document.createElement("div");el.id="debugger-panel";el.className="nol-innovations";el.hidden=true;$("innovations-panel").append(el);dbg.mountDebugger(el,api);$("debugger-open").disabled=false;
+    } catch(_err) { $("debugger-open").disabled=true; }
     if(state.openInnovationsRequested&&$("innovations-panel").hidden)togglePanel("innovations-toggle");
   } catch (_e) {
     state.innovations = null; $("innovations-toggle").disabled = true;
@@ -842,6 +862,7 @@ function wire() {
   $("open-workspace").addEventListener("click", () => startWorkspace(false));
   $("open-workflow").addEventListener("click", () => startWorkspace(true));
 
+  $("debugger-open").addEventListener("click",()=>openDebugger());
   ["explorer-toggle", "git-toggle", "terminal-toggle", "innovations-toggle"].forEach((id) => $(id).addEventListener("click", () => togglePanel(id)));
   $("sidebar-size").addEventListener("change", (e) => setSize("side", e.target.value));
   $("terminal-size").addEventListener("change", (e) => setSize("term", e.target.value));

@@ -9,6 +9,7 @@ function prim(v){if(v===null)return 'null';const t=typeof v;if(t==='string')retu
 const posInt=v=>Number.isSafeInteger(v)&&v>0;
 const post=(api,path,body)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 function parseBps(s){const out=[];for(const p of s.split(',')){const t=p.trim();if(!t)continue;const n=Number(t);if(!posInt(n)||String(n)!==t)return null;if(!out.includes(n))out.push(n);}return out.length>MAX_BP?null:out;}
+function strScope(v){return typeof v==='string'?v:'';}
 function msgOf(e){return e&&e.message?String(e.message):String(e);}
 
 export function mountDebugger(container,api){
@@ -33,7 +34,8 @@ export function mountDebugger(container,api){
   const list=attrs(el('ol','nol-list'),{'aria-label':'Debugger events'});
   const cmdBtns=new Map();
   for(const [cmd,label] of CMDS){const b=attrs(el('button','nol-btn',label),{type:'button'});b.addEventListener('click',()=>sendCommand(cmd));cmdBtns.set(cmd,b);cmdBar.append(b);}
-  root.append(pathLabel,pathInput,describeBtn,pin,trust,trustLabel,bpLabel,bpInput,launchBtn,cmdBar,statusEl,errEl,heading,list);
+  const consent=el('div','nol-check');consent.append(trust,trustLabel);
+  root.append(el('h2','','Python debugger'),pathLabel,pathInput,describeBtn,pin,consent,bpLabel,bpInput,launchBtn,cmdBar,statusEl,errEl,heading,list);
   container.replaceChildren(root);
 
   const active=()=>!!session&&!TERMINAL.has(status);
@@ -53,8 +55,10 @@ export function mountDebugger(container,api){
   function renderPin(){
     pin.replaceChildren();
     if(!desc){pin.append(el('p','nol-muted','No source pinned. Describe the script first.'));return;}
-    const rows=[['Path',desc.path],['SHA-256',desc.sha],['Status',desc.status]];
+    const rows=[['Entry script',desc.path],['SHA-256',desc.sha],['Status',desc.status]];
     for(const [k,v] of rows){const row=el('div','nol-pin-row');row.append(el('span','nol-muted',k+': '),el('code','nol-code',v));pin.append(row);}
+    pin.append(el('p','nol-note','Only saved entry script bytes are pinned. Unsaved edits, imports and other files are not pinned.'));
+    if(desc.warning){const det=el('details');det.append(el('summary','','Execution safety'),el('p','nol-note',desc.warning));pin.append(det);}
   }
   function locBtn(path,line){
     const b=attrs(el('button','nol-btn nol-link',path+':'+line),{type:'button','aria-label':'Open '+path+' at line '+line});
@@ -68,6 +72,7 @@ export function mountDebugger(container,api){
     const p=typeof ev.path==='string'&&ev.path?ev.path:(desc&&desc.path);
     if(p&&posInt(ev.line))head.append(' ',locBtn(p,ev.line));
     li.append(head);
+    if(typeof ev.cleanup_confirmed==='boolean')li.append(el('p','nol-note',(ev.cleanup_confirmed?'Cleanup confirmed: ':'Cleanup HOLD: ')+strScope(ev.cleanup_scope)));
     if(ev.error!=null&&ev.error!==''){li.append(el('p','nol-error',prim(ev.error&&typeof ev.error==='object'?ev.error.message:ev.error)));}
     if(Array.isArray(ev.stack)&&ev.stack.length){
       const ul=attrs(el('ul','nol-list'),{'aria-label':'Stack'});
@@ -96,7 +101,7 @@ export function mountDebugger(container,api){
   }
   function renderEvents(){
     list.replaceChildren();
-    for(const ev of events)list.append(renderEvent(ev));
+    for(const ev of events.slice().reverse())list.append(renderEvent(ev));
   }
 
   pathInput.addEventListener('input',()=>{desc=null;trust.checked=false;renderPin();setError('');update();});
@@ -111,7 +116,8 @@ export function mountDebugger(container,api){
       if(!mounted)return;
       if(pathInput.value.trim()!==path)return;
       if(!r||typeof r.source_sha256!=='string'||!r.source_sha256||typeof r.path!=='string'||!r.path)throw new Error('Invalid describe response.');
-      desc={req:path,path:r.path,sha:r.source_sha256,status:String(r.status==null?'unknown':r.status)};
+      desc={req:path,path:r.path,sha:r.source_sha256,status:String(r.status==null?'unknown':r.status),warning:String(r.warning||'')};
+      await api.openFile(r.path,{line:1,column:1});
       setStatus('Source pinned. Review it, confirm trust, then launch.');
     }catch(e){if(!mounted)return;desc=null;setError('Describe failed: '+msgOf(e));setStatus('');}
     finally{if(mounted){busy=false;renderPin();update();}}
@@ -126,10 +132,11 @@ export function mountDebugger(container,api){
     try{
       const r=await post(api,'/api/debugger/launch',{path:d.path,source_sha256:d.sha,approved:true,breakpoints:bps});
       if(!mounted)return;
+      if(r&&r.ok===false)throw new Error(String(r.error||'Launch rejected'));
       if(!r||r.session_id==null||r.session_id==='')throw new Error('Launch returned no session.');
       session=r.session_id;status=String(r.status||'running').toLowerCase();
       events=[];polls=0;errors=0;trust.checked=false;
-      renderEvents();setStatus('Session '+String(session)+': '+status);
+      renderEvents();setStatus('Debugger: '+status);
       busy=false;update();
       if(!TERMINAL.has(status))startPolling();
     }catch(e){if(!mounted)return;setError('Launch failed: '+msgOf(e));setStatus('');}
@@ -145,19 +152,22 @@ export function mountDebugger(container,api){
     if(g!==gen||!mounted||!session)return;
     timer=null;
     polls++;
-    let failed=false;
+    const sid=session;let failed=false;
     try{
-      const r=await post(api,'/api/debugger/poll',{session_id:session});
-      if(g!==gen||!mounted)return;
-      errors=0;
+      const r=await post(api,'/api/debugger/poll',{session_id:sid});
+      if(!mounted||session!==sid)return;
       if(r&&r.ok===false)throw new Error(String(r.error||'Debugger request rejected'));
-      if(r&&r.status!=null)status=String(r.status).toLowerCase();
+      if(g===gen){errors=0;if(r&&r.status!=null)status=String(r.status).toLowerCase();}
       if(r&&Array.isArray(r.events)){
         for(const ev of r.events)if(ev&&typeof ev==='object')events.push(ev);
+        const paused=r.events.filter(e=>e?.type==='paused'&&typeof e.path==='string'&&posInt(e.line)).at(-1);
+        if(paused&&g===gen&&!busy)Promise.resolve(api.openFile(paused.path,{line:paused.line,column:1})).catch(e=>setError(msgOf(e)));
+        events.sort((a,b)=>(a.seq||0)-(b.seq||0));
         if(events.length>MAX_EVENTS)events=events.slice(events.length-MAX_EVENTS);
         renderEvents();
       }
-      setStatus('Session '+String(session)+': '+status);
+      if(g!==gen)return;
+      setStatus('Debugger: '+status);
     }catch(e){
       if(g!==gen||!mounted)return;
       errors++;failed=true;
@@ -173,14 +183,14 @@ export function mountDebugger(container,api){
   async function sendCommand(cmd){
     if(!active()||busy||(cmd!=='stop'&&status!=='paused'))return;
     busy=true;setError('');update();
-    if(cmd==='stop')stopTimers();
+    stopTimers();
     try{
       const r=await post(api,'/api/debugger/command',{session_id:session,command:cmd});
       if(!mounted)return;
       if(r&&r.ok===false)throw new Error(String(r.error||'Debugger command rejected'));
       if(cmd==='stop'){
         status=String(r&&r.status?r.status:'stopping').toLowerCase();
-        setStatus('Session '+String(session)+': '+status);
+        setStatus('Debugger: '+status);
         startPolling();
       }else{
         if(r&&r.ok===false)throw new Error(String(r.error||'Debugger request rejected'));
@@ -192,7 +202,7 @@ export function mountDebugger(container,api){
     }catch(e){
       if(!mounted)return;
       setError('Command failed: '+msgOf(e));
-      if(cmd==='stop'&&active())startPolling();
+      if(active())startPolling();
     }finally{if(mounted){busy=false;update();}}
   }
 
