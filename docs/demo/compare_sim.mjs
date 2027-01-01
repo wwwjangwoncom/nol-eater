@@ -76,6 +76,7 @@ export function createCompareSimulator(containerEl) {
       return e;
     };
     svg.replaceChildren();
+    const labels=[];
     const maxY = 32;
     const padL = 46, padR = 20, padT = 16, padB = 28;
     const W = 760 - padL - padR, H = 170 - padT - padB;
@@ -84,9 +85,9 @@ export function createCompareSimulator(containerEl) {
     for (const v of [0, 10, 20, 30]) {
       const y = padT + H - (v / maxY) * H;
       svg.append(
-        mk('line', { x1: padL, y1: y, x2: padL + W, y2: y, stroke: '#1e354b', 'stroke-width': 1 }),
-        mk('text', { x: padL - 8, y: y + 4, fill: '#9eb7ce', 'font-size': 11, 'text-anchor': 'end' }, `${v}s`)
+        mk('line', { x1: padL, y1: y, x2: padL + W, y2: y, stroke: '#1e354b', 'stroke-width': 1 })
       );
+      labels.push(mk('text', { class:'cmp-axis-text', x: padL - (v===0?18:8), y: y + 4, fill: '#9eb7ce', 'font-size': 11, 'text-anchor': 'end' }, `${v}s`));
     }
 
     const toPts = (arr) => arr.map((v, i) => {
@@ -106,18 +107,24 @@ export function createCompareSimulator(containerEl) {
     // p95 reference dashed line for Before
     const yBP95 = padT + H - (bP95 / maxY) * H;
     svg.append(
-      mk('line', { x1: padL, y1: yBP95, x2: padL + W, y2: yBP95, stroke: '#f28b82', 'stroke-dasharray': '4 5', opacity: 0.55 }),
-      mk('text', { x: padL + W - 4, y: yBP95 - 5, fill: '#f28b82', 'font-size': 10, 'text-anchor': 'end' }, `Before p95 = ${bP95.toFixed(2)}s`)
+      mk('line', { x1: padL, y1: yBP95, x2: padL + W, y2: yBP95, stroke: '#f28b82', 'stroke-dasharray': '4 5', opacity: 0.55 })
     );
+    labels.push(mk('text', { x: padL + W - 4, y: yBP95 - 5, fill: '#f28b82', 'font-size': 10, 'text-anchor': 'end' }, `Before p95 = ${bP95.toFixed(2)}s`));
 
     bPts.forEach(([x, y], i) => {
       svg.append(mk('circle', { cx: x, cy: y, r: 3.5, fill: '#f28b82' }));
-      svg.append(mk('text', { x, y: padT + H + 16, fill: '#9eb7ce', 'font-size': 10, 'text-anchor': 'middle' }, `R${i + 1}`));
+      labels.push(mk('text', { class:'cmp-run-text', x, y: padT + H + 16, fill: '#9eb7ce', 'font-size': 10, 'text-anchor': 'middle' }, `R${i + 1}`));
     });
     aPts.forEach(([x, y]) => svg.append(mk('circle', { cx: x, cy: y, r: 3.5, fill: '#82f5e8' })));
+    for(const text of labels){
+      const group=mk('g',{class:'cmp-label'}),plate=mk('rect',{class:'cmp-label-plate'});
+      group.append(plate,text);svg.append(group);const b=text.getBBox();
+      for(const [key,value] of Object.entries({x:b.x-1,y:b.y-1,width:b.width+2,height:b.height+2}))plate.setAttribute(key,String(value));
+    }
   }
 
   function play() {
+    drawChart();
     if (running) cancelAnimationFrame(rafId);
     running = true;
     const t0 = performance.now();

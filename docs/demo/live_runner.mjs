@@ -545,10 +545,16 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
       });
 
       const rect = el('rect', { x: -92, y: -34, width: 184, height: 68, rx: 12 });
-      const title = el('text', { class: 'wn-title', x: 0, y: -7 }, def.short);
-      const sub = el('text', { class: 'wn-sub', x: 0, y: 12 }, def.id);
+      const title = el('text', { class: 'wn-title', x: 0, y: -17 }, def.short);
+      const sub = el('text', { class: 'wn-sub', x: 0, y: 6 }, def.id);
       const badgeText = st === 'dormant' ? 'DORMANT' : st === 'skipped' ? 'SKIPPED' : st === 'fault' ? 'FAULT · TRACE' : st === 'ok' ? 'VERIFIED · 0 LLM' : def.role.toUpperCase();
       const badge = el('text', { class: 'wn-badge', x: 0, y: 27 }, badgeText);
+      // Each label has an opaque, local rectangle behind its exact glyphs.
+      // Keep the original text and node geometry; the plates drag like the node.
+      const labelParts=[title,sub,badge].map(text=>{
+        const host=el('g',{class:'wire-label'}),plate=el('rect',{class:'wire-label-plate'});
+        host.append(plate,text);return {host,plate,text};
+      });
 
       const ports=portsOf(def);
       const inPorts=ports.map((p,i)=>el('circle',{
@@ -562,7 +568,7 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
       });
       // Detach/remove mini button
       const delBtn = el('g', { class: 'wn-del', transform: 'translate(78 -24)', role: 'button', tabindex: 0, 'aria-label': `Remove ${def.id}` });
-      delBtn.append(el('circle', { r: 9 }), el('text', { x: 0, y: 3.5 }, '×'));
+      delBtn.append(el('rect', { x:-10, y:-13, width:20, height:24, rx:0 }), el('text', { x: 0, y: 3.5 }, '×'));
       const removeByAction=ev=>{ev.stopPropagation();removeNode(n.uid);if(ev.type==='keydown')svgEl.querySelector('.wn-del, .wire-port')?.focus()};
       delBtn.addEventListener('click',removeByAction);
       delBtn.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();removeByAction(ev)}});
@@ -572,14 +578,20 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
       outPort.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onOut(ev);}});
       inPorts.forEach((port,i)=>{function onIn(ev){ev.stopPropagation();if(pendingFrom){const from=pendingFrom;pendingFrom=null;pendingTarget=null;connect(from,n.uid,ports[i].name);}else{pendingTarget=pendingTarget?.uid===n.uid&&pendingTarget.port===ports[i].name?null:{uid:n.uid,port:ports[i].name};showToast(pendingTarget?`Input ${def.id}.${ports[i].name} armed · choose output`:'Wiring cancelled','info');}draw();}port.addEventListener('click',onIn);port.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onIn(ev);}});});
       // Drag to move node
-      rect.addEventListener('pointerdown', ev => {
+      const startDrag=ev=>{
         const pt = svgPoint(ev);
         dragging = { uid: n.uid, ox: pt.x - n.x, oy: pt.y - n.y };
         svgEl.setPointerCapture?.(ev.pointerId);
-      });
-
-      g.append(rect, title, sub, badge, ...inPorts, outPort, delBtn);
+      };
+      rect.addEventListener('pointerdown', startDrag);
+      for(const part of labelParts)part.plate.addEventListener('pointerdown',startDrag);
+      g.append(rect, ...labelParts.map(x=>x.host), ...inPorts, outPort, delBtn);
       nodeLayer.append(g);
+      for(const {plate,text} of labelParts){
+        if(typeof text.getBBox!=='function')continue;
+        const b=text.getBBox();
+        for(const [key,value] of Object.entries({x:b.x-1,y:b.y-1,width:b.width+2,height:b.height+2}))plate.setAttribute(key,String(value));
+      }
     }
 
     // Auto-frame viewBox with generous padding so 0 clipped on desktop & mobile
