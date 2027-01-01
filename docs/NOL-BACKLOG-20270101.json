@@ -1,0 +1,318 @@
+{
+  "schema_version": "1.0",
+  "date": "2027-01-01",
+  "base_commit": "a355e8b915415ba6acd40da5164457359ad659d1",
+  "scope": "backlog registration only; no fixes, public push, deployment or external communication",
+  "rules": [
+    "one node one role; supernode graph reference preserves identity",
+    "reuse existing nodes first; verified current model roster only",
+    "no additional paid API, private data or credentials; approved local synthetic targets only",
+    "PASS only independent observed evidence; no fabricated results, preserve originals"
+  ],
+  "items": [
+    {
+      "id": "NOL-B01",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P0",
+      "title": "UI 전체 동적 디자인 게이트",
+      "evidence": "현재 정적 예제만 strict PASS; 실제 제품 root audit HOLD",
+      "acceptance": "실제 제품 경로에서 동적 DOM·상태·키보드·반응형을 독립 실측; 지원 불가 부분 HOLD 유지",
+      "depends_on": [],
+      "track": "ui"
+    },
+    {
+      "id": "NOL-B02",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P0",
+      "title": "프로젝트 등록 누락 차단",
+      "evidence": "등록 프로젝트 및 opt-in hook만 강제",
+      "acceptance": "새 프로젝트 생성→등록→빌드/CI 테스트에서 게이트 누락·변조·혼용 모두 실패; 적용 범위 명시",
+      "depends_on": [
+        "NOL-B01"
+      ],
+      "track": "ui"
+    },
+    {
+      "id": "NOL-B03",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P1",
+      "title": "비공개 역사 검증",
+      "evidence": "두 과거 ref 미확보; 공개 CI와 별도 HOLD",
+      "acceptance": "실제 원본 또는 신뢰 가능한 공개 가능 영수증 확보; 없다면 명시적 HOLD",
+      "depends_on": [],
+      "track": "quality"
+    },
+    {
+      "id": "NOL-B04",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P0",
+      "title": "전체 회귀",
+      "evidence": "최근 전수 기록 91/98 exit0, 6 HOLD, 1 FAIL; 최신 main 재실행 아님",
+      "acceptance": "정확한 최신 SHA에서 98개 및 신규 진입점 재실행, 내부 skip/HOLD도 집계; 이전 검사와 동등 범위",
+      "depends_on": [],
+      "track": "quality"
+    },
+    {
+      "id": "NOL-B05",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P1",
+      "title": "Rust 전체 실행 성능",
+      "evidence": "V3.3 N=30 Python median 46.9997ms vs Rust 47.6004ms, 미채택",
+      "acceptance": "동일 머신·데이터·검증 범위 cold/warm p50/p95/p99 및 4언어 SHA; 느리면 그대로 기록",
+      "depends_on": [
+        "NOL-B04"
+      ],
+      "track": "performance"
+    },
+    {
+      "id": "NOL-B06",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P0",
+      "title": "드리프트 사람 개입·경제성",
+      "evidence": "합성 복구 및 묶음 추정은 있으나 실제 사람 시간 미측정",
+      "acceptance": "블라인드 데이터·동의한 실사용 평가, 실제 사람 시간과 복구오류 및 비용 분리; 비용 추정 명시",
+      "depends_on": [
+        "NOL-B04"
+      ],
+      "track": "proof"
+    },
+    {
+      "id": "NOL-B07",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P0",
+      "title": "실제 AI 작업 자동 노드화",
+      "evidence": "T14 오프라인 명시적 scan/record 구현; 자동 hooks·네트워크 없음",
+      "acceptance": "동의한 합성 실제 CLI 작업→성공 증거→노드 후보→검증·버전 고정→다른 작업 재사용; 부작용과 승인 분리",
+      "depends_on": [
+        "NOL-B04"
+      ],
+      "track": "capture"
+    },
+    {
+      "id": "NOL-B08",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P0",
+      "title": "프로젝트 간 슈퍼노드 연결",
+      "evidence": "브라우저 workspace 참조 범위",
+      "acceptance": "서로 독립 프로젝트에서 버전 고정 그래프 참조 연결/해제·공유 의존성 유지; 내부 ID·주소 그대로",
+      "depends_on": [
+        "NOL-B07"
+      ],
+      "track": "capture"
+    },
+    {
+      "id": "NOL-B09",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P1",
+      "title": "원격 자원 제자리 실행",
+      "evidence": "원격 파일 참조와 실행 호스트 구분; 범용 실행 미실증",
+      "acceptance": "허용된 독립 원격 호스트 2개에서 참조/실행/해제와 장애 영수증; 복사 없는 실행 증명, 권한 없으면 HOLD",
+      "depends_on": [
+        "NOL-B08"
+      ],
+      "track": "capture"
+    },
+    {
+      "id": "NOL-B10",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P1",
+      "title": "100K 실작업 규모",
+      "evidence": "135 실제 등록 노드와 100K 합성 시각화 구분",
+      "acceptance": "합성 실행 그래프 실제 100K 연산, 메모리/latency/캐시·중단·오류; 시각화와 수치 분리",
+      "depends_on": [
+        "NOL-B04"
+      ],
+      "track": "performance"
+    },
+    {
+      "id": "NOL-B11",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P1",
+      "title": "실제 모바일·접근성 장시간 검증",
+      "evidence": "에뮬레이션 일부 PASS, 물리 기기 및 장시간 미검증",
+      "acceptance": "허용된 물리 테스트 기기에서 pinch/keyboard/reader/오류 및 memory/battery 실측; 미지원 HOLD",
+      "depends_on": [
+        "NOL-B01"
+      ],
+      "track": "ui"
+    },
+    {
+      "id": "NOL-B12",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P1",
+      "title": "지연 조건 분기",
+      "evidence": "eager select; lazy branch elimination HOLD",
+      "acceptance": "선택되지 않은 branch 실행 0, 부작용 0, 조건 계약 및 캐시 무효화 검증",
+      "depends_on": [
+        "NOL-B04"
+      ],
+      "track": "performance"
+    },
+    {
+      "id": "NOL-B13",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P0",
+      "title": "독립 재현·실제 수익",
+      "evidence": "유료 고객·돈 절감 실제 증거 미확보",
+      "acceptance": "제3자 재현과 자발적 검토·유료 파일럿 합의/실제 수익 분리; 외부 연락 별도 승인",
+      "depends_on": [
+        "NOL-B06"
+      ],
+      "track": "proof"
+    },
+    {
+      "id": "NOL-B14",
+      "kind": "known_gap",
+      "status": "OPEN",
+      "priority": "P1",
+      "title": "상태/인계 문서 일관성",
+      "evidence": "STATUS와 HANDOFF에 오래된 기준 및 현재 상태 혼재",
+      "acceptance": "최신 정확 SHA/CI/배포/적용 범위와 과거 기록 분리; 자동 문서 정합성 검사",
+      "depends_on": [],
+      "track": "quality"
+    },
+    {
+      "id": "NOL-B15",
+      "kind": "hypothesis",
+      "status": "UNVERIFIED",
+      "priority": "P0",
+      "title": "숨은 환경 상태",
+      "evidence": "가설: 파일/환경/시간/권한 변경 시 캐시 오판",
+      "acceptance": "환경 의존성 변경 주입; 결정론 계약·키·비결정성/권한 분리",
+      "depends_on": [
+        "NOL-B04"
+      ],
+      "track": "quality"
+    },
+    {
+      "id": "NOL-B16",
+      "kind": "hypothesis",
+      "status": "UNVERIFIED",
+      "priority": "P0",
+      "title": "연결 의미 변형",
+      "evidence": "가설: 포트/단위/자료형 의미 불일치",
+      "acceptance": "포트 순열·단위·형·버전 mismatch와 잘못 연결한 그래프 음성 테스트",
+      "depends_on": [
+        "NOL-B04"
+      ],
+      "track": "quality"
+    },
+    {
+      "id": "NOL-B17",
+      "kind": "hypothesis",
+      "status": "UNVERIFIED",
+      "priority": "P0",
+      "title": "캐시 노후화",
+      "evidence": "가설: 의존성/버전 변경 후 오래된 결과",
+      "acceptance": "경계·외부 변경·공유 의존성 단독 변형으로 영향 범위만 invalidate; stale 0",
+      "depends_on": [
+        "NOL-B15",
+        "NOL-B16"
+      ],
+      "track": "quality"
+    },
+    {
+      "id": "NOL-B18",
+      "kind": "hypothesis",
+      "status": "UNVERIFIED",
+      "priority": "P0",
+      "title": "병렬 AI 수정 충돌",
+      "evidence": "가설: 복수 작업자가 동일 상태/파일 갱신",
+      "acceptance": "동시 계획/커밋 conflict·crash·재시작; 충돌 감지·검증 후 병합 및 롤백",
+      "depends_on": [
+        "NOL-B04"
+      ],
+      "track": "capture"
+    },
+    {
+      "id": "NOL-B19",
+      "kind": "hypothesis",
+      "status": "UNVERIFIED",
+      "priority": "P1",
+      "title": "의미상 중복 노드",
+      "evidence": "가설: 기존 의미와 동일한 노드를 새 ID로 생성",
+      "acceptance": "정확 해시 중복과 의미 유사 후보 분리; 인간 확인 없이 의미 병합 금지",
+      "depends_on": [
+        "NOL-B07"
+      ],
+      "track": "capture"
+    },
+    {
+      "id": "NOL-B20",
+      "kind": "hypothesis",
+      "status": "UNVERIFIED",
+      "priority": "P1",
+      "title": "발견 비용 증가",
+      "evidence": "가설: 10K 인덱스 실측을 넘어 규모 커질 때 검색 비용",
+      "acceptance": "10K/100K/1M 합성 노드 탐색·메모리 p95 비교, 정답 검색 및 업데이트 검증",
+      "depends_on": [
+        "NOL-B10"
+      ],
+      "track": "performance"
+    },
+    {
+      "id": "NOL-B21",
+      "kind": "hypothesis",
+      "status": "UNVERIFIED",
+      "priority": "P0",
+      "title": "CLI 모델/인증/잔량 변동",
+      "evidence": "가설: 갱신·인증 만료·공유 quota·모델 사라짐; 현재 Claude/Codex smoke 정상",
+      "acceptance": "공식 목록 갱신, quota 공유 인식, 실패 주입·대체 라우팅·실제 모델 영수증; 과금/권한 초과 금지",
+      "depends_on": [],
+      "track": "capture"
+    },
+    {
+      "id": "NOL-B22",
+      "kind": "hypothesis",
+      "status": "UNVERIFIED",
+      "priority": "P0",
+      "title": "악성 플러그인",
+      "evidence": "가설: 해시만 일치하는 악성 코드/권한 오남용",
+      "acceptance": "격리된 합성 fixture로 경로 탈출·권한·서명·네트워크 정책 거부 테스트; 실제 비밀 접근 금지",
+      "depends_on": [
+        "NOL-B04"
+      ],
+      "track": "quality"
+    },
+    {
+      "id": "NOL-B23",
+      "kind": "hypothesis",
+      "status": "UNVERIFIED",
+      "priority": "P0",
+      "title": "원격 부작용 중복",
+      "evidence": "가설: 요청 성공 후 응답 분실/네트워크 단절",
+      "acceptance": "로컬 HTTP stub에서 idempotency·UNKNOWN·재조정·audit failure; 중복 효과 0",
+      "depends_on": [
+        "NOL-B09",
+        "NOL-B18"
+      ],
+      "track": "quality"
+    },
+    {
+      "id": "NOL-B24",
+      "kind": "hypothesis",
+      "status": "UNVERIFIED",
+      "priority": "P0",
+      "title": "검증 자체 사각지대",
+      "evidence": "가설: CI가 가짜 PASS 또는 누락 fixture를 허용",
+      "acceptance": "독립 oracle, negative controls, mutation/fault tests, raw receipts; 실패/HOLD 숨김 금지",
+      "depends_on": [
+        "NOL-B04"
+      ],
+      "track": "quality"
+    }
+  ]
+}
