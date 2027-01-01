@@ -22,8 +22,8 @@
       "sha256": "8499984412763688a9c888b065588e2fca418afa72aeee11e532fe92ae2363e5"
     },
     "docs/demo/demo.css": {
-      "bytes": 21302,
-      "sha256": "7b457e395b7a838ac3876f053c84aa2ae5211498f23ec395f4ab875e9031a0e9"
+      "bytes": 22061,
+      "sha256": "c13e6ffea03610a06abfedbcb5aa32a2fa1d2deca7cce8e522fd2d18c0aa422d"
     },
     "docs/demo/demo_v2.mjs": {
       "bytes": 30809,
@@ -34,16 +34,16 @@
       "sha256": "536f71976bda6bfed1c7ae5374db1765fcd777345361054bf46216030fda7453"
     },
     "docs/demo/live_runner.mjs": {
-      "bytes": 37388,
-      "sha256": "a9a52979bfa7e08cd59653025aa4c1b433e85a464e5f225fa95fccd2f773e078"
+      "bytes": 39761,
+      "sha256": "ea0bae4ec22b484ae912f8aa81989c43b4e0b42da08eac21770f825718e332ad"
     },
     "docs/demo/lod-ux.css": {
-      "bytes": 3477,
-      "sha256": "1f227b46b7b1c852dd7f09fb4b2e234a1fafd34356517e4bf3b00abadc5bf882"
+      "bytes": 4147,
+      "sha256": "a03cbe3c7d22ff683c677f6b43f0d8afc6c366d005a3a7a8ec728779f8db6c05"
     },
     "docs/demo/lod_100k_canvas.mjs": {
-      "bytes": 31657,
-      "sha256": "b4f04318af3c2016977b92330d47c6610be90035eaaaf96753ab4e8ea41abbab"
+      "bytes": 34315,
+      "sha256": "66671c9bce4c1055d272e68441d8a8ff053def970cd581bfa08eb31ff2b4d2a1"
     },
     "docs/demo/vendor/model_geometric_projection.mjs": {
       "bytes": 6133,
@@ -83,5 +83,5 @@
     }
   },
   "schema": "nol.dynamic-reviewed-profile.v1",
-  "source_commit": "a355e8b915415ba6acd40da5164457359ad659d1"
+  "source_commit": "1948806c49f9be82d00aa228add549e8723a0bf4"
 }

@@ -231,12 +231,12 @@ export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,
   while(q.size){const u=q.pop();order.push(u);for(const e of outgoing.get(u)){if(!active.has(e.to))continue;const n=degree.get(e.to)-1;degree.set(e.to,n);if(n===0)q.push(e.to);}}
   for(const uid of [...active].sort(cmp))if(degree.get(uid)>0)bad(uid,'CYCLE_OR_CYCLE_DEPENDENT','DAG',null);
   const skipped=(u,ins,reason)=>{node_status[u]='skipped';for(const e of ins)if(edge_status[e.id]!=='fault')edge_status[e.id]='skipped';trace.push({uid:u,node_id:map.get(u).defId,status:'SKIPPED',reason,elapsed_ms:0});};
-  for(const uid of order){
-    const n=map.get(uid),d=defs.get(n.defId),ins=incoming.get(uid).filter(e=>active.has(e.from)).sort((a,b)=>cmp(a.toPort||'',b.toPort||'')||sortEdge(a,b));
-    if(invalid.has(uid)){node_status[uid]='fault';for(const e of ins)edge_status[e.id]='fault';trace.push({uid,node_id:n.defId,status:'FAULT',error:firstFaultByUid.get(uid)?.error_code||'INVALID_GRAPH',elapsed_ms:0});continue;}
+  function runOne(uid,ins){
+    const n=map.get(uid),d=defs.get(n.defId);
+    if(invalid.has(uid)){node_status[uid]='fault';for(const e of ins)edge_status[e.id]='fault';trace.push({uid,node_id:n.defId,status:'FAULT',error:firstFaultByUid.get(uid)?.error_code||'INVALID_GRAPH',elapsed_ms:0});return;}
     const missing=ins.filter(e=>!outHashes.has(e.from));
     const recovery=d.recoverMissing===true&&missing.length===1&&ins.length===2&&missing.every(e=>e.toPort==='primary'&&node_status[e.from]==='fault'&&!invalid.has(e.from));
-    if(missing.length&&!recovery){skipped(uid,ins,'UPSTREAM_UNAVAILABLE');continue;}
+    if(missing.length&&!recovery){skipped(uid,ins,'UPSTREAM_UNAVAILABLE');return;}
     const p=portsOf(d);const provenance=ins.map(e=>({from:e.from,node_id:map.get(e.from).defId,port:e.toPort,input_sha256:outHashes.get(e.from)??null}));
     const values=Object.create(null);for(const e of ins)if(outHashes.has(e.from))values[e.toPort]=copy(outputs[e.from]);
     const input=p.length===0?undefined:p.length===1?values[p[0].name]:Object.fromEntries(Object.entries(values));
@@ -257,7 +257,53 @@ export function executeGraph({nodes=[],edges=[],catalog=NODE_CATALOG,cache=null,
       trace.push({uid,node_id:n.defId,status:'FAULT',error:info.error_code,provenance,attempt_count:err?.attempt_count??1,elapsed_ms:+(performance.now()-nt).toFixed(3)});
     }
   }
+
   const ordered=new Set(order);
+  const sortInputs=uid=>incoming.get(uid).filter(e=>active.has(e.from)).sort((a,b)=>cmp(a.toPort||'',b.toPort||'')||sortEdge(a,b));
+  const lazy=uid=>map.get(uid)?.defId==='condition.select.v1';
+  if(!order.some(lazy)){
+    for(const uid of order)runOne(uid,sortInputs(uid));
+  }else{
+    // Static validation above still sees every edge. Pull only demanded values:
+    // a condition is resolved before selecting its one data port.
+    const done=new Set(),lazyComponents=new Set();
+    for(const component of components)if(component.nodes.some(lazy))for(const u of component.nodes)lazyComponents.add(u);
+    const targetSet=targets!==null?new Set(targets):null;
+    // Keep independent eager components in the original Kahn order.
+    // In a lazy component, a valid ancestor leading only to a cycle is also a
+    // root, preserving execution of unaffected acyclic work and fault evidence.
+    const roots=new Set(order.filter(u=>targetSet?targetSet.has(u):
+      !outgoing.get(u).some(e=>active.has(e.to)&&ordered.has(e.to))));
+    for(const root of order){
+      if(!lazyComponents.has(root)){runOne(root,sortInputs(root));done.add(root);continue;}
+      if(!roots.has(root))continue;
+      const stack=[{uid:root,phase:0}];
+      while(stack.length){
+        const f=stack.pop(),u=f.uid;
+        if(done.has(u)||!ordered.has(u))continue;
+        const all=sortInputs(u);
+        if(invalid.has(u)){runOne(u,all);done.add(u);continue;}
+        if(f.phase===0){
+          const ins=lazy(u)?all.filter(e=>e.toPort==='condition'):all;
+          stack.push({uid:u,phase:lazy(u)?1:2,ins});
+          for(let i=ins.length-1;i>=0;i--)stack.push({uid:ins[i].from,phase:0});
+        }else if(f.phase===1){
+          const condition=all.find(e=>e.toPort==='condition');
+          const val=condition&&outputs[condition.from];
+          // Faulting condition blocks both data arms (neither is evaluated).
+          const selected=typeof val==='boolean'?(val?'whenTrue':'whenFalse'):null;
+          const arm=all.filter(e=>e.toPort===selected);
+          const ins=all.filter(e=>e.toPort==='condition'||e.toPort===selected);
+          stack.push({uid:u,phase:2,ins});
+          for(let i=arm.length-1;i>=0;i--)stack.push({uid:arm[i].from,phase:0});
+        }else{
+          runOne(u,f.ins);done.add(u);
+        }
+      }
+    }
+    // Invalid dormant subgraphs must remain fault evidence, without execution.
+    for(const u of order)if(invalid.has(u)&&!done.has(u))runOne(u,sortInputs(u));
+  }
   for(const uid of [...active].sort(cmp))if(!ordered.has(uid)){node_status[uid]='fault';trace.push({uid,node_id:map.get(uid).defId,status:'FAULT',error:'CYCLE_OR_CYCLE_DEPENDENT',elapsed_ms:0});}
   for(const c of components)c.status=c.nodes.some(u=>node_status[u]==='fault')?'FAULT':c.nodes.some(u=>node_status[u]==='skipped')?'HOLD':'PASS';
   const status=structural?'INVALID_GRAPH':faults.length?'FAULT_LOCALIZED':active.size?'PASS':'NO_ACTIVE_PIPELINE';

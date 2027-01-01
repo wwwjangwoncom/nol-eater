@@ -44,6 +44,46 @@ function normKey(v) {
   return String(v ?? '').trim().toLowerCase();
 }
 
+// Index code units, not synthetic geometry points; normalization matches legacy search.
+export function createHierarchySearchIndex() {
+  const entries=new Map(), postings=new Map(), groups=new Map();
+  let next=0, updates=0;
+  const key=(kind,id)=>kind+'\0'+id;
+  function grams(s){const set=new Set();for(let n=1;n<=3;n++)for(let i=0;i+n<=s.length;i++)set.add(s.slice(i,i+n));return set;}
+  function remove(kind,id){const k=key(kind,id),old=entries.get(k);if(!old)return false;
+    for(const g of old.grams){const set=postings.get(g);set.delete(k);if(!set.size)postings.delete(g);}
+    const members=groups.get(old.domainId);members.delete(k);if(!members.size)groups.delete(old.domainId);entries.delete(k);updates++;return true;
+  }
+  function upsert(row){const kind=row.kind,id=String(row.id),label=String(row.label??id),domainId=String(row.domainId??id);
+    const k=key(kind,id),old=entries.get(k);
+    if(old&&old.label===label&&old.domainId===domainId)return false;
+    const order=old?.order??next++;if(old)remove(kind,id);
+    const a=normKey(id),b=normKey(label),gs=new Set([...grams(a),...grams(b)]);
+    entries.set(k,{kind,id,label,domainId,order,a,b,grams:gs});
+    for(const g of gs){if(!postings.has(g))postings.set(g,new Set());postings.get(g).add(k);}
+    if(!groups.has(domainId))groups.set(domainId,new Set());groups.get(domainId).add(k);updates++;return true;
+  }
+  function search(q,{limit=12,domainId=null,preferExact=false}={}){
+    q=normKey(q);limit=Math.max(0,Math.min(Number.isInteger(limit)?limit:12,entries.size));if(!q||!limit)return {hits:[],candidates:0,visited:0};
+    const n=Math.min(q.length,3),gs=new Set();for(let i=0;i+n<=q.length;i++)gs.add(q.slice(i,i+n));
+    const lists=[...gs].map(g=>postings.get(g)||new Set()).sort((a,b)=>a.size-b.size);
+    if(domainId!==null)lists.push(groups.get(String(domainId))||new Set());
+    lists.sort((a,b)=>a.size-b.size);let visited=0;const hits=[];
+    const exact=e=>e.a===q||e.b===q;
+    const compare=(a,b)=>(a.kind==='domain'?0:1)-(b.kind==='domain'?0:1)||(preferExact?(Number(exact(b))-Number(exact(a))):0)||a.order-b.order;
+    // Maintain only the requested top-k (UI: 12, focus: 1), never sort all common matches.
+    for(const k of lists[0]){
+      visited++;if(!lists.every(set=>set.has(k)))continue;const e=entries.get(k);
+      if(!e.a.includes(q)&&!e.b.includes(q))continue;
+      if(hits.length===limit&&compare(e,hits[hits.length-1])>=0)continue;
+      let lo=0,hi=hits.length;while(lo<hi){const mid=(lo+hi)>>1;if(compare(e,hits[mid])<0)hi=mid;else lo=mid+1;}
+      hits.splice(lo,0,e);if(hits.length>limit)hits.pop();
+    }
+    return {hits:hits.map(({kind,id,label,domainId})=>({kind,id,label,domainId})),candidates:lists[0].size,visited};
+  }
+  return {upsert,remove,search,stats:()=>({entries:entries.size,groups:groups.size,updates,postings:postings.size})};
+}
+
 function boxesOverlap(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
@@ -239,8 +279,9 @@ export function createLod100kViewer(canvasEl, hudEl, options = {}) {
   function focus(query) {
     const q = normKey(query);
     if (!q) { reset(); return true; }
-    let c = clusters.find(d => normKey(d.id) === q || normKey(d.label) === q) || clusters.find(d => normKey(d.id).includes(q) || normKey(d.label).includes(q));
-    let n = !c ? (realNodes.find(rn => normKey(rn.id) === q || normKey(rn.label) === q) || realNodes.find(rn => normKey(rn.id).includes(q) || normKey(rn.label).includes(q))) : null;
+    const hit=searchIndex.search(q,{limit:1,preferExact:true}).hits[0];
+    let c=hit?.kind==='domain'?clusterById.get(hit.id):null;
+    let n=hit?.kind==='node'?nodeById.get(hit.id):null;
     if (!c && !n) return false;
     zoomAnchor = null;
     if (c) {
@@ -261,6 +302,9 @@ export function createLod100kViewer(canvasEl, hudEl, options = {}) {
   const parent = canvasEl.parentElement;
   let toolbarEl = null, minimapEl = null, mctx = null, searchEl = null, resultsEl = null, breadEl = null, clearBtn = null, recoveryEl = null;
   let searchMatches = [];
+  const searchIndex=createHierarchySearchIndex();
+  for(const c of clusters)searchIndex.upsert({id:c.id,kind:'domain',label:c.label,domainId:c.id});
+  for(const n of realNodes)searchIndex.upsert({id:n.id,kind:'node',label:n.label,domainId:n.domainId});
 
   function updateBreadcrumb() {
     if (!breadEl) return;
@@ -275,10 +319,7 @@ export function createLod100kViewer(canvasEl, hudEl, options = {}) {
     const nq = normKey(q);
     if (clearBtn) clearBtn.hidden = !nq;
     if (!nq) { resultsEl.innerHTML = ''; resultsEl.hidden = true; searchMatches = []; return; }
-    const hits = [];
-    for (const c of clusters) if (normKey(c.id).includes(nq) || normKey(c.label).includes(nq)) hits.push({ id: c.id, kind: 'domain', label: c.label });
-    for (const n of realNodes) if (normKey(n.id).includes(nq) || normKey(n.label).includes(nq)) hits.push({ id: n.id, kind: 'node', label: n.label });
-    searchMatches = hits.slice(0, 12);
+    searchMatches = searchIndex.search(nq,{limit:12}).hits;
     resultsEl.replaceChildren();
     searchMatches.forEach((h,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='nol-lod-result';btn.dataset.idx=String(i);btn.setAttribute('role','option');const label=document.createElement('span');label.textContent=h.label;const small=document.createElement('small');small.textContent=h.kind;btn.append(label,small);resultsEl.append(btn);});
     if (!searchMatches.length) {const empty=document.createElement('div');empty.className='nol-lod-empty';empty.textContent='No matching domain or real node';resultsEl.append(empty);}
