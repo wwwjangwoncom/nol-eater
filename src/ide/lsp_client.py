@@ -84,6 +84,16 @@ def _resolve_node(node_exe: str | Path, workspace: Path) -> tuple[Path, str]:
     return resolved, _sha512_b64(resolved, MAX_TAR_BYTES)
 
 
+def _trusted_node_for_launch(node_path: Path, expected: str) -> Path:
+    # The explicitly provisioned Node binary is an installer-managed trusted runtime,
+    # not a workspace plugin. Recheck it immediately before spawning. Copying a
+    # Windows native image into a short-lived directory leaves antivirus/image
+    # handles that can prevent deterministic cleanup. All provider JS remains
+    # copied and pinned in the private session; Node must stay owner-controlled.
+    if _sha512_b64(node_path)!=expected:raise HoldError("Node executable changed")
+    return node_path
+
+
 def _sanitized_env(private: Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k.upper() in ENV_ALLOW and k.upper() not in {"PATH","COMSPEC"}}
     home=private/"provider-home";home.mkdir(mode=0o700,exist_ok=True)
@@ -112,7 +122,7 @@ class LSPService:
         if self.pyright_tarball is None or self.node_exe is None or not self.pyright_tarball.is_absolute():raise HoldError("explicit pinned Python tools required")
         node_path,self._node_hash=_resolve_node(self.node_exe,self.root)
         entry=_safe_extract_pyright(self.pyright_tarball,private/"pinned-pyright")
-        if _sha512_b64(node_path)!=self._node_hash:raise HoldError("Node executable changed")
+        node_path=_trusted_node_for_launch(node_path,self._node_hash)
         analysis={"autoSearchPaths":False,"useLibraryCodeForTypes":False,"diagnosticMode":"openFilesOnly",
                   "autoImportCompletions":False,"typeCheckingMode":"basic"}
         py={"pythonPath":sys.executable,"analysis":analysis}
@@ -122,12 +132,13 @@ class LSPService:
         if self._failed:raise HoldError("LSP session failed; explicit refresh required")
         if self._transport is not None:return self._transport
         if sys.version_info<(3,12):raise HoldError("Python 3.12+ required for safe isolated LSP")
-        self._private=tempfile.TemporaryDirectory(prefix="nol-lsp-session-",dir=self.state_dir)
-        private=Path(self._private.name)
-        self.mirror=Mirror(self.workspace,private,self.language_ids);self.mirror.snapshot()
-        spec=self._prepare(private)
-        tr=LSPTransport(spec["argv"],str(self.mirror.root),_sanitized_env(private),spec["settings"])
+        tr=None
         try:
+            self._private=tempfile.TemporaryDirectory(prefix="nol-lsp-session-",dir=self.state_dir)
+            private=Path(self._private.name)
+            self.mirror=Mirror(self.workspace,private,self.language_ids);self.mirror.snapshot()
+            spec=self._prepare(private)
+            tr=LSPTransport(spec["argv"],str(self.mirror.root),_sanitized_env(private),spec.get("configuration",spec["settings"]))
             root_uri=self.mirror.root.as_uri()
             result=tr.request("initialize",{"processId":os.getpid(),"rootUri":root_uri,
                         "workspaceFolders":[{"uri":root_uri,"name":"NOL source snapshot"}],
@@ -136,9 +147,12 @@ class LSPService:
             if type(result) is not dict or type(result.get("capabilities")) is not dict:raise HoldError("invalid initialize")
             self._capabilities=result["capabilities"]
             tr.notify("initialized",{})
-            tr.notify("workspace/didChangeConfiguration",{"settings":spec["settings"]})
+            if spec["settings"]:tr.notify("workspace/didChangeConfiguration",{"settings":spec["settings"]})
             self._transport=tr;return tr
-        except Exception:tr.close();raise
+        except Exception:
+            if tr is not None:tr.close()
+            self._failed=True;self.close()
+            raise HoldError("provider initialization rejected") from None
     def _sync(self,tr,path,text=None):
         uri=self.mirror.uri(path)
         old=self.mirror.text(path)
@@ -212,7 +226,7 @@ class LSPService:
                     while not any(x["path"]!=path for x in self._locations(result)) and time.monotonic()<deadline:
                         time.sleep(min(.15,max(0,deadline-time.monotonic())))
                         remaining=deadline-time.monotonic()
-                        if remaining<.05:break
+                        if remaining<.8:break
                         result=tr.request(LSP_METHODS[action],params,timeout=remaining)
                 if action=="rename_preview":
                     if type(result) is not dict:return {"status":"HOLD","reason":"no verified workspace edit"}
@@ -222,8 +236,8 @@ class LSPService:
                     items=result.get("items",[]) if type(result) is dict else result or []
                     return {"status":"OK","items":[{k:x[k] for k in ("label","kind","detail") if k in x} for x in items[:200] if type(x) is dict],"preview_only":True}
                 return {"status":"OK","locations":self._locations(result)}
-            except (HoldError,ValueError,KeyError,TypeError,PermissionError,OSError,LSPResponseError):
-                if self._transport is None:
+            except (HoldError,ValueError,KeyError,TypeError,PermissionError,OSError,LSPResponseError,ImportError,EOFError):
+                if self._transport is None or getattr(self._transport,"_failed",False):
                     self._failed=True
                     self.close()
                 return {"status":"HOLD","reason":"LSP request or trust/snapshot validation failed"}
@@ -232,7 +246,15 @@ class LSPService:
             if self._transport:
                 self._transport.close();self._transport=None
             self._versions.clear();self.mirror=None
-            if self._private is not None:self._private.cleanup();self._private=None
+            if self._private is not None:
+                # Windows process-tree termination and antivirus image handles can lag briefly.
+                # Never claim cleanup complete until private bytes are removed.
+                deadline=time.monotonic()+5
+                while True:
+                    try:self._private.cleanup();self._private=None;break
+                    except PermissionError:
+                        if time.monotonic()>=deadline:raise HoldError("provider cleanup pending") from None
+                        time.sleep(.1)
 
 
 class ExternalLSPService(LSPService):
@@ -257,8 +279,8 @@ class ExternalLSPService(LSPService):
         else:from lsp_web_tools import verify_tools
         node_path,self._node_hash=_resolve_node(self.node_exe,self.root)
         pins=Path(__file__).resolve().parent/"lsp_data"/"web-tools"
-        nm=verify_tools(self.web_tools,self.root,pins/"manifest.json",pins/"package-lock.json")
-        if _sha512_b64(node_path)!=self._node_hash:raise HoldError("Node executable changed")
+        nm=verify_tools(self.web_tools,self.root,pins/"manifest.json",pins/"package-lock.json",private/"pinned-web")
+        node_path=_trusted_node_for_launch(node_path,self._node_hash)
         if self.engine=="typescript":
             if __package__:from .lsp_ts_provider import build_ts_provider_spec
             else:from lsp_ts_provider import build_ts_provider_spec
@@ -275,8 +297,10 @@ class MultiLanguageLSP:
         if action=="status":return {"status":"OK","enabled":True,"providers":{
             "python":bool(self.node and self.pyright),"javascript_typescript":bool(self.node and self.web),
             "html_css":bool(self.node and self.web),"rust":bool(self.rust)},
-            "started":sorted(self.services)}
-        if action=="refresh":self.close();return {"status":"OK","started":False}
+            "started":sorted(k for k,v in self.services.items() if v._transport is not None)}
+        if action=="refresh":
+            try:self.close();return {"status":"OK","started":False}
+            except HoldError:return {"status":"HOLD","reason":"provider cleanup pending"}
         if type(payload) is not dict or type(payload.get("path")) is not str:return {"status":"HOLD","reason":"invalid path"}
         ext=Path(payload["path"]).suffix.lower()
         if ext in {".py",".pyi"}:engine="pyright";enabled=bool(self.node and self.pyright)
@@ -290,5 +314,5 @@ class MultiLanguageLSP:
             self.services[engine]=LSPService(self.workspace,self.state_dir,self.node,self.pyright) if engine=="pyright" else ExternalLSPService(self.workspace,self.state_dir,engine,self.node,self.web,self.rust)
         return self.services[engine].dispatch(action,payload)
     def close(self):
-        for service in self.services.values():service.close()
-        self.services.clear()
+        for k,service in list(self.services.items()):
+            service.close();del self.services[k]

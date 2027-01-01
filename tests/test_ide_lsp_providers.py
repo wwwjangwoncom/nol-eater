@@ -4,7 +4,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src/ide"))
 from workspace import Workspace
 from lsp_client import MultiLanguageLSP
-from lsp_web_tools import verify_tools
+from lsp_web_tools import verify_tools,build_manifest
 from lsp_rust_provider import rust_spec
 
 class ProviderSafety(unittest.TestCase):
@@ -23,6 +23,17 @@ class ProviderSafety(unittest.TestCase):
             with self.assertRaises(ValueError):verify_tools(tools,root,manifest/'manifest.json',manifest/'package-lock.json')
             exe=tools/'rust-analyzer.exe';exe.write_bytes(b'fake');(tools/'lib.rs').write_text('fn main() {}')
             with self.assertRaises(ValueError):rust_spec(exe,tools,root)
+    def test_verified_private_copy_isolated(self):
+        with tempfile.TemporaryDirectory() as w,tempfile.TemporaryDirectory() as p:
+            workspace=pathlib.Path(w).resolve();base=pathlib.Path(p).resolve()
+            tools=base/'tools';package=tools/'node_modules'/'tiny';package.mkdir(parents=True)
+            (package/'entry.js').write_text('exports.value=1',encoding='utf8')
+            lock=tools/'package-lock.json';lock.write_text(json.dumps({'packages':{'':{},'node_modules/tiny':{}}}),encoding='utf8')
+            manifest=base/'manifest.json';manifest.write_text(json.dumps(build_manifest(tools)),encoding='utf8')
+            copy=verify_tools(tools,workspace,manifest,lock,base/'private')
+            (package/'entry.js').write_text('exports.value=2',encoding='utf8')
+            self.assertEqual((copy/'tiny'/'entry.js').read_text(encoding='utf8'),'exports.value=1')
+            with self.assertRaises(ValueError):verify_tools(tools,workspace,manifest,lock,base/'rejected')
 
 def live(node,web,rust):
     fixtures={

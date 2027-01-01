@@ -18,16 +18,37 @@ def _is_link(path: Path) -> bool:
     return stat.S_ISLNK(st.st_mode) or bool(getattr(st, "st_file_attributes", 0) & _REPARSE)
 
 
-def _sha256_file(path: Path) -> tuple[str, int]:
-    if _is_link(path) or not path.is_file():
-        raise ValueError(f"Symlink/reparse rejected: {path}")
-    h, size = hashlib.sha256(), 0
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-            size += len(chunk)
+def _copy_and_hash(path: Path, destination: Path | None = None) -> tuple[str, int]:
+    before=os.lstat(path)
+    if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or getattr(before,"st_file_attributes",0)&_REPARSE:
+        raise ValueError("non-regular or linked tool file")
+    flags=os.O_RDONLY|getattr(os,"O_BINARY",0)|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0)
+    fd=os.open(path,flags)
+    out=None
+    try:
+        opened=os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode) or (before.st_dev,before.st_ino)!=(opened.st_dev,opened.st_ino):
+            raise ValueError("tool file identity changed")
+        if destination is not None:
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            out=destination.open("xb")
+        h,size=hashlib.sha256(),0
+        while chunk:=os.read(fd,65536):
+            size+=len(chunk)
             if size>MAX_BYTES:raise ValueError("file cap")
-    return h.hexdigest(), size
+            h.update(chunk)
+            if out is not None:out.write(chunk)
+        after=os.fstat(fd)
+        if (opened.st_size,opened.st_mtime_ns,opened.st_nlink)!=(after.st_size,after.st_mtime_ns,after.st_nlink):
+            raise ValueError("tool file changed")
+        return h.hexdigest(),size
+    finally:
+        os.close(fd)
+        if out is not None:out.close()
+
+
+def _sha256_file(path: Path) -> tuple[str,int]:
+    return _copy_and_hash(path)
 
 
 def _safe_rel(raw: str) -> str:
@@ -39,7 +60,7 @@ def _safe_rel(raw: str) -> str:
     return "/".join(parts)
 
 
-def _pkg_digest(pkg_dir: Path, state: list[int]) -> str:
+def _pkg_digest(pkg_dir: Path, state: list[int], destination: Path | None = None) -> str:
     if _is_link(pkg_dir) or not pkg_dir.is_dir():
         raise ValueError(f"Invalid package dir: {pkg_dir}")
     h = hashlib.sha256()
@@ -52,7 +73,7 @@ def _pkg_digest(pkg_dir: Path, state: list[int]) -> str:
                 raise ValueError(f"Symlink dir rejected: {rpath / d}")
         for name in sorted(files):
             fp = rpath / name
-            digest, size = _sha256_file(fp)
+            digest, size = _copy_and_hash(fp,destination/fp.relative_to(pkg_dir) if destination else None)
             state[0] += 1
             state[1] += size
             if state[0] > MAX_FILES or state[1] > MAX_BYTES:
@@ -96,7 +117,7 @@ def build_manifest(tool_dir: str | Path) -> dict[str, object]:
     return {"lock_sha256": lock_sha, "packages": packages}
 
 
-def verify_tools(tool_dir: str | Path, workspace_root: str | Path, expected_manifest_path: str | Path, expected_lock_path: str | Path) -> Path:
+def verify_tools(tool_dir: str | Path, workspace_root: str | Path, expected_manifest_path: str | Path, expected_lock_path: str | Path, private_copy: Path | None=None) -> Path:
     raw=Path(tool_dir)
     if not raw.is_absolute() or _is_link(raw):raise ValueError("explicit trusted tool root required")
     tdir, wroot = raw.resolve(), Path(workspace_root).resolve()
@@ -109,4 +130,12 @@ def verify_tools(tool_dir: str | Path, workspace_root: str | Path, expected_mani
     actual = build_manifest(tdir)
     if actual != exp_manifest:
         raise ValueError("Tool directory manifest verification failed")
-    return tdir / "node_modules"
+    if private_copy is None:return tdir/"node_modules"
+    dest=Path(private_copy);dest.mkdir(mode=0o700,parents=True,exist_ok=False)
+    _copy_and_hash(tdir/"package-lock.json",dest/"package-lock.json")
+    state=[0,0]
+    for rel,expected in exp_manifest["packages"].items():
+        if _pkg_digest(tdir/_safe_rel(rel),state,dest/_safe_rel(rel))!=expected:
+            raise ValueError("tool package changed while copying")
+    if build_manifest(dest)!=exp_manifest:raise ValueError("private tool copy mismatch")
+    return dest/"node_modules"

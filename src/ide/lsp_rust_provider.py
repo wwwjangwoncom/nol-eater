@@ -28,7 +28,13 @@ def _read_pinned(raw,workspace):
     if not stat.S_ISREG(st.st_mode) or getattr(st,"st_file_attributes",0)&0x400 or raw.is_symlink():
         raise ValueError("Rust artifact must be a regular file")
     if raw.resolve().is_relative_to(Path(workspace).resolve()):raise ValueError("Rust tool must be outside workspace")
-    with raw.open("rb") as f:data=f.read(MAX_BYTES+1)
+    fd=os.open(raw,os.O_RDONLY|getattr(os,"O_BINARY",0)|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0))
+    try:
+        observed=os.fstat(fd)
+        if not stat.S_ISREG(observed.st_mode) or (st.st_dev,st.st_ino)!=(observed.st_dev,observed.st_ino):
+            raise ValueError("Rust artifact identity changed")
+        with os.fdopen(fd,"rb",closefd=False) as f:data=f.read(MAX_BYTES+1)
+    finally:os.close(fd)
     if len(data)>MAX_BYTES:raise ValueError("Rust artifact size cap")
     return data
 def rust_executable(artifact,workspace,private):
@@ -67,14 +73,13 @@ def rust_spec(executable,mirror,workspace_root,private=None):
     exe=rust_executable(executable,workspace_root,private or mir.parent/"rust-tools")
     proj=mir/"rust-project.json"
     proj.write_text(json.dumps({"crates":[{"root_module":str(root_mod),"edition":"2021","deps":[],"is_workspace_member":True}]},indent=2),encoding="utf8")
-    return {
-        "argv":[str(exe)],"settings":{},
-        "init_options":{
-            "linkedProjects":[str(proj)],
-            "cargo":{"buildScripts":{"enable":False},"offline":True,"autoreload":False},
-            "procMacro":{"enable":False},"checkOnSave":False,
-            "check":{"enable":False,"allTargets":False},
-            "diagnostics":{"enable":True},
-        },
-        "language_ids":{".rs":"rust"},
+    config={
+        "linkedProjects":[str(proj)],
+        "cargo":{"buildScripts":{"enable":False},"offline":True,"autoreload":False},
+        "procMacro":{"enable":False},"checkOnSave":False,
+        "check":{"enable":False,"allTargets":False},
+        "diagnostics":{"enable":True},
     }
+    def configuration(items):
+        return [config if isinstance(item,dict) and item.get("section") in {None,"","rust-analyzer"} else {} for item in items]
+    return {"argv":[str(exe)],"settings":{},"configuration":configuration,"init_options":config,"language_ids":{".rs":"rust"}}
