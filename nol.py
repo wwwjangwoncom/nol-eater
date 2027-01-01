@@ -468,7 +468,8 @@ def _patec_batch_envelope(node_id, values, receipt, start):
     # The cache lives for one verified batch; pins, schema, and rechecks remain unchanged.
     label_receipts = {}
     for value in values:
-        label = value.get("label") if type(value) is dict and len(value) == 1 else None
+        label = value.get("label") if (type(value) is dict and len(value) == 1 and
+            type(next(iter(value))) is str) else None
         cacheable = type(label) is str
         hit = label_receipts.get(label) if cacheable else None
         if hit is None:

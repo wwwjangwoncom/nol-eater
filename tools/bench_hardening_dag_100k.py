@@ -21,9 +21,11 @@ def digest(values):
     return hashlib.sha256(json.dumps(values,sort_keys=True,separators=(",",":")).encode()).hexdigest()
 def stat(x):
     return {"p50_ms":statistics.median(x),"p95_ms":sorted(x)[math.ceil(len(x)*.95)-1],"samples_ms":x}
+def require(condition, message):
+    if not condition: raise RuntimeError(message)
 def main():
     p=argparse.ArgumentParser();p.add_argument("--rounds",type=int,default=5);p.add_argument("--output",type=pathlib.Path,required=True);a=p.parse_args()
-    assert 1<=a.rounds<=30
+    require(1<=a.rounds<=30,"round bounds")
     if a.output.exists(): raise FileExistsError(a.output)
     os.environ["NOL_BACKEND"]="python"
     pre=oracle();post=oracle(10)
@@ -32,12 +34,12 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         for _ in range(a.rounds):
             t=time.perf_counter_ns();g=Graph(doc(),pathlib.Path(d));done=g.execute();cold.append((time.perf_counter_ns()-t)/1e6)
-            assert len(done)==N and len(set(done))==N and dict(g.values)==pre
+            require(len(done)==N and len(set(done))==N and dict(g.values)==pre,"full oracle mismatch")
             rss.append(psutil.Process().memory_info().rss)
-            t=time.perf_counter_ns();noop=g.execute([]);warm.append((time.perf_counter_ns()-t)/1e6);assert noop==[]
+            t=time.perf_counter_ns();noop=g.execute([]);warm.append((time.perf_counter_ns()-t)/1e6);require(noop==[],"noop executed nodes")
             g.nodes["n000010"]["value"]="changed"
             t=time.perf_counter_ns();done=g.execute(["n000010"]);replay.append((time.perf_counter_ns()-t)/1e6)
-            assert set(done)==affected and len(done)==len(affected) and dict(g.values)==post
+            require(set(done)==affected and len(done)==len(affected) and dict(g.values)==post,"incremental oracle mismatch")
             proof.append({"cold_executed":N,"noop_executed":len(noop),"dirty_executed":len(done),"unaffected_reused":N-len(done),"before_sha256":digest(pre),"after_sha256":digest(g.values)})
             del g
     r={"status":"PASS","nodes":N,"edges":N-N//WIDTH,"backend":"v3.engine.Graph/python","rounds":a.rounds,"cold":stat(cold),"warm_noop":stat(warm),"warm_affected":stat(replay),"rss_sample_after_cold_bytes":max(rss),"rss_samples_bytes":rss,"memory_scope":"RSS samples after full execution; not process peak","proof":proof,"llm_calls":0}
