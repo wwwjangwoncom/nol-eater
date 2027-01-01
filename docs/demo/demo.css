@@ -417,3 +417,14 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; pointer-events: none; }
 #onboardingHost{padding:8px 14px 0}#onboardingHost .workspace-intro{margin:0;padding:10px 13px}#onboardingHost .workspace-intro button{max-width:270px}#onboardingHost .workspace-intro button:disabled{opacity:.45;cursor:not-allowed}#onboardingHost .workspace-intro p{margin:3px 0}#onboardingHost .workspace-intro small{margin-bottom:5px}
 
 #onboardingProof{display:block;margin:5px 0;color:#a7f3d0;font:11px/1.35 Consolas,monospace;overflow-wrap:anywhere}#onboardingProof[hidden]{display:none}body[data-guided-repair=true] .proof-strip{display:none}body[data-guided-repair=true] #wirePalette,body[data-guided-repair=true] .workspace-editor-toolbar,body[data-guided-repair=true] .workspace-editor-help,body[data-guided-repair=true] .workspace-editor-notice{display:none}body[data-guided-repair=true] #onboardingHost .workspace-intro small{display:none}body[data-guided-repair=true] #wireSvg{min-height:140px}#onboardingHost a{color:#9bdded;font-size:12px}
+
+/* Carbon controls: preserve all graph functions and allow the mobile wire
+   canvas to occupy usable height independently of the wrapping toolbar. */
+html body .nol-theme-toggle input { inline-size: var(--nol-spacing-07); block-size: var(--nol-spacing-07); }
+#onboardingHost a { display: inline-flex; align-items: center; min-block-size: var(--nol-spacing-07); }
+#wireView .wire-toolbar, #wireView .wire-toast { background: var(--nol-color-g100-layer-01); color: var(--nol-color-g100-text-primary); }
+#wireView .wire-toast[data-kind="fault"] { border-color: var(--danger); }
+@media (max-width: 800px) {
+  #stage:has(#wireView:not([hidden])) { height: calc(var(--nol-size-lg) * 18); }
+  #wireView #wireSvg { min-block-size: calc(var(--nol-size-lg) * 5); }
+}
