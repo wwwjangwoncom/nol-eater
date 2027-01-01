@@ -47,7 +47,7 @@ def report():
 
 
 def visual(assets,commit):
-    r={"status":"PASS_SCOPED_DYNAMIC_UI","physical_mobile":"HOLD_EXTERNAL","runtime_llm_calls":0,"assets":assets,"source_sha256":dyn._digest(assets),"reference_commit":commit,"expected_states":80,"actual_states":80,"rows":[{"theme_request":t,"viewport":w,"state":s} for t in ("light","dark") for w in (390,768,800,1280,1440) for s in ("welcome","palette","file_open","terminal","git","innovations","design","ai")],"errors":[],"external_requests":0,"theme_body_colors":{"light":"white","dark":"black"},"contrast":{"measured_occurrences":100,"failed_occurrences":0,"unknown_background_samples":0},"overflow_states":0,"below24_states":0,"unnamed_states":0}
+    r={"status":"PASS_SCOPED_DYNAMIC_UI","physical_mobile":"HOLD_EXTERNAL","runtime_llm_calls":0,"assets":assets,"source_sha256":dyn._digest(assets),"reference_commit":commit,"expected_states":80,"actual_states":80,"rows":[{"theme_request":t,"viewport":w,"state":s,"contrastPairs":[{}],"unknownTextBackgrounds":0,"scrollWidth":w,"width":w,"below24":0,"unnamedControls":0} for t in ("light","dark") for w in (390,768,800,1280,1440) for s in ("welcome","palette","file_open","terminal","git","innovations","design","ai")],"errors":[],"external_requests":0,"theme_body_colors":{"light":"white","dark":"black"},"contrast":{"measured_occurrences":80,"failed_occurrences":0,"unknown_background_samples":0},"overflow_states":0,"below24_states":0,"unnamed_states":0}
     r["proof_sha256"]=dyn._digest(r);return r
 
 

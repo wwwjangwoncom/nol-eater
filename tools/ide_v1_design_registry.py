@@ -148,6 +148,10 @@ def validate_visual(report, expected_assets, reference_commit):
     c=report.get("contrast",{});need(type(c.get("measured_occurrences")) is int and c["measured_occurrences"]>0,"visual_nothing_measured")
     for k in ("failed_occurrences","unknown_background_samples"):need(type(c.get(k)) is int and c[k]==0,"visual_contrast:"+k)
     for k in ("overflow_states","below24_states","unnamed_states"):need(type(report.get(k)) is int and report[k]==0,"visual_control:"+k)
+    rows=report["rows"]
+    need(all(type(r.get("contrastPairs")) is list and type(r.get("unknownTextBackgrounds")) is int and type(r.get("scrollWidth")) is int and type(r.get("width")) is int and type(r.get("below24")) is int and type(r.get("unnamedControls")) is int for r in rows),"visual_raw_measurement_shape")
+    need(sum(len(r["contrastPairs"]) for r in rows)==c["measured_occurrences"] and sum(r["unknownTextBackgrounds"] for r in rows)==c["unknown_background_samples"],"visual_raw_contrast_mismatch")
+    need(sum(r["scrollWidth"]>r["width"] for r in rows)==report["overflow_states"] and sum(r["below24"]>0 for r in rows)==report["below24_states"] and sum(r["unnamedControls"]>0 for r in rows)==report["unnamed_states"],"visual_raw_controls_mismatch")
     return {"status":report["status"],"proof_sha256":report["proof_sha256"],"state_count":80,"measured_occurrences":c["measured_occurrences"],"physical_mobile":"HOLD_EXTERNAL"}
 
 
