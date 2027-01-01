@@ -580,7 +580,7 @@ function showWorkspace() {
   if (state.startedWorkspace) return;
   state.startedWorkspace = true;
   $("welcome-screen").hidden = true; $("workspace").hidden = false;
-  $("workspace-name").textContent = state.workspace || "Workspace";
+  $("workspace-name").textContent = state.workspace.split(/[\\/]/).filter(Boolean).pop() || "Workspace";
   loadDir("", $("file-tree")); gitRefresh(); mountInnovations(); terminalCapabilities();
   refreshToolbar(); renderDiagnostics();
 }
@@ -615,7 +615,7 @@ function gitPaths(fallbackToActive = true) {
 }
 async function git(action, extra = {}) {
   try {
-    const d = await api("/api/git", { method: "POST", body: JSON.stringify({ action, paths: [], message: "", branch: "", ...extra }) });
+    const d = await api("/api/git", { method: "POST", body: JSON.stringify({ action, ...extra }) });
     if (d.exit_code) notify(`git ${action} exited ${d.exit_code}`, "warn");
     return d;
   } catch (e) { notify(`git ${action} failed: ${e.message}`, "error"); return null; }

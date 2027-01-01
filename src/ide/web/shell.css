@@ -321,3 +321,5 @@ select.field { inline-size: auto; }
 .cm-host { padding: 0; color: var(--nol-shell-text-primary); -webkit-text-fill-color: currentColor; background: var(--nol-shell-background); }
 .cm-host .cm-editor { height:100%; }
 .cm-host .cm-content, .cm-host .cm-line { -webkit-text-fill-color: currentColor; }
+
+.btn-primary:disabled { background: var(--nol-shell-layer-hover-01); color: var(--nol-shell-text-secondary); border-color: var(--nol-shell-border-strong-01); }
