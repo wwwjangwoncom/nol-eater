@@ -18,7 +18,8 @@ class HTTPProof(unittest.TestCase):
                     try:
                         with urllib.request.urlopen(r,timeout=15) as x:return x.status,json.loads(x.read())
                     except urllib.error.HTTPError as x:return x.code,json.loads(x.read())
-                code,s=call("/api/session");self.assertEqual(code,200);token=s["token"]
+                self.assertEqual(call("/api/session")[0],403)
+                token=launch["token"];code,s=call("/api/session",token=token);self.assertEqual(code,200)
                 self.assertGreaterEqual(call("/api/tree")[0],400)
                 self.assertEqual(call("/api/tree",token=token)[0],200)
                 c,f=call("/api/file?path=a.py",token=token);self.assertEqual(c,200)
@@ -27,13 +28,17 @@ class HTTPProof(unittest.TestCase):
                 self.assertEqual(call("/api/file",body,token)[0],200)
                 self.assertGreaterEqual(call("/api/file",body,token)[0],400)
                 self.assertGreaterEqual(call("/api/file?path=../x",token=token)[0],400)
+                self.assertGreaterEqual(call("/api/file?path=GIT~1/config",token=token)[0],400)
                 self.assertEqual((w/"a.py").read_text(),"print(2)\n")
                 self.assertEqual(call("/api/search?q=a.py",token=token)[0],200)
                 def g(action,**kw):
                     c,x=call("/api/git",dict(action=action,**kw),token);self.assertEqual(c,200,x);self.assertEqual(x["exit_code"],0,x);return x
                 self.assertIn("+print(2)",g("diff",paths=["a.py"])["output"])
                 g("stage",paths=["a.py"]);self.assertIn("+print(2)",g("staged_diff",paths=["a.py"])["output"])
-                g("unstage",paths=["a.py"]);g("stage",paths=["a.py"]);g("commit",message="synthetic edit")
+                g("unstage",paths=["a.py"]);g("stage",paths=["a.py"]);self.assertGreaterEqual(call("/api/git",{"action":"commit","message":"no selected paths"},token)[0],400)
+                (w/"b.py").write_text("pass",encoding="utf8");g("stage",paths=["b.py"])
+                self.assertGreaterEqual(call("/api/git",{"action":"commit","message":"wrong staged set","paths":["a.py"]},token)[0],400)
+                g("unstage",paths=["b.py"]);g("commit",message="synthetic edit",paths=["a.py"])
                 self.assertEqual(git("show","HEAD:a.py").stdout.strip(),"print(2)")
                 g("branch",branch="synthetic-branch");g("switch",branch="synthetic-branch")
                 self.assertEqual(git("branch","--show-current").stdout.strip(),"synthetic-branch")
@@ -47,6 +52,18 @@ class HTTPProof(unittest.TestCase):
                     if r["done"]:break
                     time.sleep(.05)
                 self.assertTrue(r["done"]);self.assertNotEqual(r["exit_code"],0);self.assertIn("SyntaxError",output);self.assertEqual(r["diagnostics"][0]["path"],"bad.py")
+                c,cap=call("/api/terminal/capabilities",token=token);self.assertEqual(c,200);self.assertIn(cap["default"],cap["shells"])
+                self.assertGreaterEqual(call("/api/terminal/start",{"command":"echo unsafe","shell":"unavailable"},token)[0],400)
+                c,job=call("/api/terminal/start",{"command":f'"{sys.executable}" -c "import time;time.sleep(20)"'},token);self.assertEqual(c,200,job)
+                c,cancel=call("/api/terminal/cancel",{"id":job["id"]},token);self.assertEqual(c,200,cancel)
+                for i in range(100):
+                    c,r=call("/api/terminal/poll?id="+job["id"]+"&cursor=0",token=token)
+                    if r["done"]:break
+                    time.sleep(.05)
+                self.assertTrue(r["done"],r)
+                git("config","filter.untrusted.clean","synthetic-fake-command")
+                self.assertEqual(call("/api/git",{"action":"diff","paths":["a.py"]},token)[0],403)
+                git("config","--unset","filter.untrusted.clean")
                 (w/"new.py").write_text("pass",encoding="utf8");self.assertTrue(any(x["path"]=="new.py" for x in call("/api/search?q=new.py",token=token)[1]["results"]))
             finally:
                 p.terminate();p.wait(timeout=10);p.stdout.close();p.stderr.close()

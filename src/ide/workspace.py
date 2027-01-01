@@ -63,6 +63,7 @@ class Workspace:
         return (name not in ("", ".", "..") and not name.endswith((" ", "."))
                 and not re.search(r'[\x00-\x1f<>:"/\\|?*]', name)
                 and not _SECRET.fullmatch(name) and not _DEVICE.fullmatch(name)
+                and not re.search(r"~[0-9]",name)
                 and not name.startswith(".workspace-tmp-"))
 
     def _path(self, path, missing=False):
@@ -135,6 +136,7 @@ class Workspace:
                     os.fsync(f.fileno())
                 if expected_sha256 is None:
                     os.link(tmp, p)
+                    Path(tmp).unlink()
                 else:
                     os.chmod(tmp, stat.S_IMODE(p.stat().st_mode) & 0o777)
                     os.replace(tmp, p)
@@ -181,10 +183,21 @@ class Workspace:
                 "indexed": len(index),"truncated":self._truncated}
 
     def language(self, path):
+        try:
+            from languages import analyze
+            result=analyze(path,self.read(path)["text"])
+            return {**result,"backend":result["engine"]}
+        except ImportError:pass
         lang = _LANG.get(self._path(path).suffix.lower(), "plaintext")
         return {"language": lang, "backend": "ast.parse" if lang == "python" else "HOLD"}
 
     def diagnostics(self, path):
+        try:
+            from languages import analyze
+            result=analyze(path,self.read(path)["text"])
+            result["diagnostics"]=[{"path":path,**r} for r in result.get("diagnostics",[])]
+            return result
+        except ImportError:pass
         if self.language(path)["backend"] == "HOLD":
             return {"diagnostics": [], "status": "HOLD"}
         try:
@@ -195,6 +208,9 @@ class Workspace:
         return {"diagnostics": []}
 
     def git(self, action, paths=None, message=None, branch=None):
+        with self._lock:return self._git(action,paths,message,branch)
+
+    def _git(self, action, paths=None, message=None, branch=None):
         commands = {"status": ["status", "--short"], "diff": ["diff", "--no-ext-diff", "--no-textconv"],
                     "staged_diff": ["diff", "--cached", "--no-ext-diff", "--no-textconv"],
                     "stage": ["add"], "switch":["switch"], "unstage": ["restore", "--staged"], "branch": ["branch", "--list"],
@@ -204,7 +220,7 @@ class Workspace:
         args = commands[action]
         if paths is not None and (not isinstance(paths, list) or len(paths) > 256):
             raise ValueError("Invalid paths")
-        if action in ("stage", "unstage") and not paths:
+        if action in ("stage", "unstage","commit") and not paths:
             raise ValueError("Explicit paths required")
         for p in paths or []:
             if not p or p.startswith("-") or self._path(p, True).is_dir():
@@ -219,9 +235,9 @@ class Workspace:
                 raise ValueError("Invalid branch")
             args = ["branch", "--no-track", branch] if action=="branch" else ["switch",branch]
         if paths:
-            if action in ("branch","switch","commit"):
+            if action in ("branch","switch"):
                 raise ValueError("Unexpected paths")
-            args += ["--", *paths]
+            if action!="commit":args += ["--", *paths]
         env = {k: os.environ[k] for k in ("PATH", "SystemRoot", "TEMP", "TMP") if k in os.environ}
         env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT="0",
                    GIT_LITERAL_PATHSPECS="1", GIT_OPTIONAL_LOCKS="0", LC_ALL="C")
@@ -231,8 +247,12 @@ class Workspace:
             # Local repo config may itself register executable filters or commands.
             # Refuse unsafe config rather than invoking external clean/smudge helpers.
             conf=subprocess.run(cmd+["config","--local","--no-includes","--name-only","--list"],cwd=self.root,env=env,capture_output=True,timeout=GIT_TIMEOUT)
-            if conf.returncode or any(re.match(r"(?i)(filter\.|include\.|includeif\.|diff\.|core\.sshcommand|core\.worktree|core\.fsmonitor|credential\.|remote\..*\.uploadpack)",k) for k in conf.stdout.decode("utf8","replace").splitlines()):
+            if conf.returncode or any(re.match(r"(?i)(filter\.|include\.|includeif\.|diff\.|core\.sshcommand|core\.worktree|core\.fsmonitor|extensions\.worktreeconfig|credential\.|remote\..*\.uploadpack)",k) for k in conf.stdout.decode("utf8","replace").splitlines()):
                 raise PermissionError("Unsafe Git configuration")
+            if action=="commit":
+                staged=subprocess.run(cmd+["diff","--cached","--name-only","-z","--no-ext-diff","--no-textconv"],cwd=self.root,env=env,capture_output=True,timeout=GIT_TIMEOUT,check=True)
+                actual={k for k in staged.stdout.decode("utf8","strict").split("\x00") if k}
+                if actual!=set(paths):raise ValueError("Staged set differs from explicitly selected commit files")
             if action in ("diff","staged_diff") and not paths:
                 listed=subprocess.run(cmd+["ls-files","-z"],cwd=self.root,env=env,capture_output=True,timeout=GIT_TIMEOUT,check=True)
                 safe=[k for k in listed.stdout.decode("utf8","replace").split("\x00") if k and all(self._valid(x) for x in k.split("/"))]

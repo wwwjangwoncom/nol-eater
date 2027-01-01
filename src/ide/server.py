@@ -1,5 +1,5 @@
 """Local authenticated IDE HTTP host. Loopback only; shell needs explicit launch opt-in."""
-import argparse, json, os, pathlib, re, secrets, subprocess, sys, threading, time, mimetypes, hmac, tempfile
+import argparse, json, os, pathlib, re, secrets, subprocess, sys, threading, time, mimetypes, hmac, tempfile, signal
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlsplit, parse_qs, unquote
 from workspace import Workspace
@@ -11,7 +11,18 @@ def env():
 class Terminal:
     def __init__(self,root,enabled):
         self.root=root;self.enabled=enabled;self.jobs={};self.lock=threading.Lock()
-    def start(self,command):
+        if os.name=="nt":
+            sysroot=pathlib.Path(os.environ.get("SystemRoot",r"C:\Windows"))
+            self.shells={"cmd":sysroot/"System32/cmd.exe","powershell":sysroot/"System32/WindowsPowerShell/v1.0/powershell.exe","pwsh":pathlib.Path(r"C:\Program Files\PowerShell\7\pwsh.exe"),"bash":pathlib.Path(r"C:\Program Files\Git\bin\bash.exe")}
+        else:self.shells={"sh":pathlib.Path("/bin/sh"),"bash":pathlib.Path("/bin/bash"),"zsh":pathlib.Path("/bin/zsh")}
+        self.shells={k:v for k,v in self.shells.items() if v.is_file()};self.default="cmd" if os.name=="nt" else "sh"
+    def capabilities(self):return {"shells":sorted(self.shells),"default":self.default,"enabled":self.enabled}
+    def cancel(self,key):
+        with self.lock:job=self.jobs.get(key)
+        if not job:raise ValueError("Unknown terminal")
+        if not job["done"]:self._kill(job["process"])
+        return {"id":key,"cancel_requested":True}
+    def start(self,command,shell=None):
         if not self.enabled:raise PermissionError("Launch with --allow-shell to enable local commands")
         if type(command)is not str or not command.strip() or len(command)>4096 or "\x00" in command:raise ValueError("Invalid command")
         with self.lock:
@@ -21,19 +32,33 @@ class Terminal:
                     if self.jobs[k]["done"]:del self.jobs[k];break
                 else:raise ValueError("Terminal full")
             child_env=env();child_env.update(PYTHONUTF8="1",PYTHONIOENCODING="utf-8")
-            if os.name=="nt":
-                exe=os.path.join(os.environ.get("SystemRoot",r"C:\Windows"),"System32","cmd.exe")
-                argv=f'"{exe}" /d /s /c "{command}"'
-            else:exe="/bin/sh";argv=[exe,"-c",command]
-            p=subprocess.Popen(argv,executable=exe,cwd=self.root,env=child_env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,shell=False)
-            key=secrets.token_hex(16);job={"text":"","done":False,"exit_code":None,"diagnostics":[]}
+            shell=shell or self.default
+            if shell not in self.shells:raise ValueError("Requested shell unavailable")
+            exe=str(self.shells[shell])
+            if shell=="cmd":argv=f'"{exe}" /d /s /c "{command}"'
+            elif shell in {"powershell","pwsh"}:argv=[exe,"-NoProfile","-NonInteractive","-Command",command]
+            else:argv=[exe,"-c",command]
+            p=subprocess.Popen(argv,executable=exe,cwd=self.root,env=child_env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,shell=False,start_new_session=(os.name!="nt"),creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name=="nt" else 0)
+            key=secrets.token_hex(16);job={"text":"","done":False,"exit_code":None,"diagnostics":[],"process":p}
             self.jobs[key]=job
             threading.Thread(target=self._read,args=(p,job),daemon=True).start()
             threading.Thread(target=self._timeout,args=(p,),daemon=True).start()
             return {"id":key}
+    def _kill(self,p):
+        try:
+            if os.name!="nt":os.killpg(p.pid,signal.SIGKILL)
+            elif p.poll() is None:
+                exe=os.path.join(os.environ.get("SystemRoot",r"C:\Windows"),"System32","taskkill.exe")
+                subprocess.run([exe,"/PID",str(p.pid),"/T","/F"],env=env(),capture_output=True,timeout=5,check=False)
+                if p.poll() is None:p.kill()
+        except (OSError,subprocess.TimeoutExpired):
+            if p.poll() is None:p.kill()
     def _timeout(self,p):
         try:p.wait(timeout=120)
-        except subprocess.TimeoutExpired:p.kill()
+        except subprocess.TimeoutExpired:self._kill(p)
+    def close(self):
+        with self.lock:processes=[j["process"] for j in self.jobs.values() if not j["done"]]
+        for p in processes:self._kill(p)
     def _read(self,p,job):
         import codecs
         decoder=codecs.getincrementaldecoder("utf-8")("replace")
@@ -41,6 +66,7 @@ class Terminal:
             for b in iter(lambda:p.stdout.read1(4096),b""):
                 with self.lock:
                     if len(job["text"])<MAX:job["text"]+=decoder.decode(b)[:MAX-len(job["text"])]
+            rc=p.wait()
             with self.lock:
                 job["text"]+=decoder.decode(b"",final=True)
                 for line in job["text"].splitlines():
@@ -48,7 +74,7 @@ class Terminal:
                     if m:
                         q=pathlib.Path(m[1]);q=(self.root/q).resolve()
                         if q.is_relative_to(self.root):job["diagnostics"].append({"path":q.relative_to(self.root).as_posix(),"line":int(m[2]),"column":1,"message":line[:500]})
-                job["exit_code"]=p.wait();job["done"]=True
+                job["exit_code"]=rc;job["done"]=True
         finally:p.stdout.close()
     def poll(self,key,cursor):
         with self.lock:
@@ -63,6 +89,11 @@ class Server(ThreadingHTTPServer):
         self.token=secrets.token_urlsafe(32);self.origin=f"http://127.0.0.1:{self.server_port}"
         self.terminal=Terminal(self.root,allow_shell)
         self.innovation=None;self.innovation_lock=threading.RLock();self.state=tempfile.TemporaryDirectory(prefix="nol-ide-state-")
+        self.indexing=True
+        threading.Thread(target=self._build_index,daemon=True).start()
+    def _build_index(self):
+        try:self.workspace.rescan()
+        finally:self.indexing=False
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def respond(self,code,data,content_type="application/json",nonce=None):
@@ -96,20 +127,29 @@ class Handler(BaseHTTPRequestHandler):
                     nonce=secrets.token_urlsafe(18);data=data.replace(b"NOL_CSP_NONCE",nonce.encode("ascii"))
                 return self.respond(200,data,mimetypes.guess_type(str(p))[0] or "application/octet-stream",nonce)
             bootstrap=path=="/api/session" and not post
-            self.guard(post,bootstrap);w=self.server.workspace
+            self.guard(post,False);w=self.server.workspace
             if bootstrap:return self.respond(200,{"token":self.server.token,"workspace":str(self.server.root)})
             if not post:
                 if path=="/api/tree":result=w.tree(q("path"))
                 elif path=="/api/file":result=w.read(q("path"))
-                elif path=="/api/search":result=w.search(q("q"))
+                elif path=="/api/search":result={"results":[],"indexed":0,"indexing":True} if self.server.indexing else w.search(q("q"))
                 elif path=="/api/language":result=w.language(q("path"))
                 elif path=="/api/diagnostics":result=w.diagnostics(q("path"))
                 elif path=="/api/terminal/poll":result=self.server.terminal.poll(q("id"),int(q("cursor","0")))
+                elif path=="/api/terminal/capabilities":result=self.server.terminal.capabilities()
                 else:return self.respond(404,{"error":"Unknown API"})
             else:
                 b=self.json_body()
                 if path=="/api/file":result=w.write(b["path"],b["text"],b["expected_sha256"])
-                elif path=="/api/terminal/start":result=self.server.terminal.start(b["command"])
+                elif path=="/api/terminal/start":result=self.server.terminal.start(b["command"],b.get("shell"))
+                elif path=="/api/terminal/cancel":result=self.server.terminal.cancel(b["id"])
+                elif path=="/api/language":
+                    from languages import format_text, definition
+                    w.read(b["path"]); txt=b["text"]
+                    if type(txt) is not str or len(txt)>MAX:raise ValueError("Invalid text")
+                    if b["action"]=="format":result=format_text(b["path"],txt)
+                    elif b["action"]=="definition":result=definition(b["path"],txt,b["line"],b["column"])
+                    else:raise ValueError("Unknown language action")
                 elif path=="/api/git":result=w.git(b["action"],b.get("paths"),b.get("message"),b.get("branch"))
                 elif path in {"/api/innovation/ai-capture","/api/innovation/ai-reuse","/api/innovation/design","/api/innovation/impact","/api/ai-capture","/api/ai-reuse"}:
                     from innovations import InnovationService
@@ -124,11 +164,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):self.run(False)
     def do_POST(self):self.run(True)
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument("--workspace",required=True);ap.add_argument("--port",type=int,default=0);ap.add_argument("--allow-shell",action="store_true")
-    a=ap.parse_args();root=pathlib.Path(a.workspace)
+    ap=argparse.ArgumentParser();ap.add_argument("workspace_pos",nargs="?");ap.add_argument("--workspace");ap.add_argument("--port",type=int,default=0);ap.add_argument("--allow-shell",action="store_true")
+    a=ap.parse_args();target=a.workspace or a.workspace_pos
+    if not target or (a.workspace and a.workspace_pos):ap.error("Supply one workspace path")
+    root=pathlib.Path(target)
     if not root.is_absolute() or not root.is_dir() or root.is_symlink():raise SystemExit("Workspace must be an existing absolute directory")
-    s=Server(root,a.port,a.allow_shell);print(json.dumps({"url":s.origin,"workspace":str(s.root)}),flush=True)
+    s=Server(root,a.port,a.allow_shell);print(json.dumps({"url":s.origin,"launch_url":s.origin+"/#session="+s.token,"token":s.token,"workspace":str(s.root)}),flush=True)
     try:s.serve_forever()
     except KeyboardInterrupt:pass
-    finally:s.server_close();s.state.cleanup()
+    finally:s.terminal.close();s.server_close();s.state.cleanup()
 if __name__=="__main__":main()
