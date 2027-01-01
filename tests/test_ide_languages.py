@@ -52,3 +52,16 @@ assert analyze('big.js','('*1048577)['status']=='HOLD'
 assert len(analyze('deep.js','('*10000)['diagnostics'])<=2000
 assert len(analyze('many.js','function a(){}\n'*10000)['symbols'])<=2000
 print('PASS: lexical shielding, exact unique definition, CRLF/string preservation, and caps')
+
+# Exact source review: ambiguity is HOLD, formatting is bounded, HTML caps are pre-append.
+assert analyze('x.js','if (ok) /}/g.test(s)')['status']=='HOLD'
+assert analyze('x.js','(a.return / b) / c')['status']=='HOLD'
+assert len(analyze('x.html','<br>'*40000)['symbols'])<=2000
+assert analyze('x.html','<div>'*3000)['status']=='HOLD'
+assert not definition('x.py','😀'*300000,1,1)['definitions']
+assert not definition(None,'def f(): pass',1,1)['definitions']
+import time
+start=time.perf_counter()
+f=format_text('x.py','if True:\n'+' '*100000+'pass\n')
+assert time.perf_counter()-start<3
+print('PASS: independent source review regression guards')

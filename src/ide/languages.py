@@ -33,7 +33,7 @@ def _mask(text, lang):
     if not (is_js or is_rs or is_css): return text, None, None
     n, i, buf = len(text), 0, list(text)
     prev_tok, kw_expr = "", {"return", "throw", "case", "delete", "void", "typeof", "in", "of", "instanceof", "new", "yield", "await", "else", "do"}
-    div_prev = {"id", "num", ")", "]", "str", "++", "--"}
+    div_prev = {"id", "num", "]", "str", "++", "--"}
     while i < n:
         c, nx = text[i], text[i + 1] if i + 1 < n else ""
         if c.isspace(): i += 1; continue
@@ -105,7 +105,7 @@ def _mask(text, lang):
         if c.isalpha() or c in ("_", "$"):
             j = i + 1
             while j < n and (text[j].isalnum() or text[j] in ("_", "$")): j += 1
-            w = text[i:j]; prev_tok = "kw_expr" if (is_js and w in kw_expr) else "id"; i = j; continue
+            w = text[i:j]; prev_tok = "kw_expr" if (is_js and w in kw_expr and prev_tok != ".") else "id"; i = j; continue
         if c.isdigit():
             j = i + 1
             while j < n and (text[j].isalnum() or text[j] in (".", "_")): j += 1
@@ -120,15 +120,19 @@ class _HTML(HTMLParser):
     def __init__(self, path):
         super().__init__(convert_charrefs=True); self.path, self.stack, self.diags, self.syms = path, [], [], []
     def handle_starttag(self, tag, attrs):
-        l, c = self.getpos(); self.syms.append({"name": tag, "kind": "element", "line": l, "column": c + 1})
-        if tag.lower() not in VOID: self.stack.append((tag.lower(), l, c + 1))
+        l, c = self.getpos()
+        if len(self.syms) < MAX_ITEMS: self.syms.append({"name": tag, "kind": "element", "line": l, "column": c + 1})
+        if tag.lower() not in VOID:
+            if len(self.stack) >= MAX_ITEMS: raise ValueError("HTML depth exceeds bound")
+            self.stack.append((tag.lower(), l, c + 1))
     def handle_startendtag(self, tag, attrs):
-        l, c = self.getpos(); self.syms.append({"name": tag, "kind": "element", "line": l, "column": c + 1})
+        l, c = self.getpos()
+        if len(self.syms) < MAX_ITEMS: self.syms.append({"name": tag, "kind": "element", "line": l, "column": c + 1})
     def handle_endtag(self, tag):
         t = tag.lower(); l, c = self.getpos()
         if t in VOID: return
         if not self.stack or self.stack[-1][0] != t:
-            self.diags.append(_diag(self.path, l, c + 1, "error", f"mismatched </{tag}>"))
+            if len(self.diags) < MAX_ITEMS: self.diags.append(_diag(self.path, l, c + 1, "error", f"mismatched </{tag}>"))
         else: self.stack.pop()
 
 def analyze(path, text):
@@ -200,9 +204,11 @@ def format_text(path, text):
     if ext not in EXT or (isinstance(EXT, dict) and EXT[ext] != "python"):
         return _hold(text, "unsupported_language")
     try:
-        orig_ast = ast.dump(ast.parse(text))
+        orig_tree = ast.parse(text)
+        if sum(1 for _ in ast.walk(orig_tree)) > 100000: return _hold(text, "AST node cap", "py_tokenize")
+        orig_ast = ast.dump(orig_tree)
         spans, orig_vals = _scan(text)
-    except (SyntaxError, tokenize.TokenError, IndentationError, ValueError, UnicodeError):
+    except (SyntaxError, tokenize.TokenError, IndentationError, ValueError, UnicodeError, RecursionError):
         return _hold(text, "syntax_or_token_error", "py_tokenize")
     parts = re.split(r"(\r\n|\r|\n)", text)
     locked, end_col = set(), {}
@@ -213,8 +219,8 @@ def format_text(path, text):
     out = []
     for idx in range(0, len(parts), 2):
         line, ln = parts[idx], idx // 2 + 1
-        m = None if ln in locked else re.search(r"[ \t]+$", line)
-        out.append(line[:m.start()] if m and m.start() >= end_col.get(ln, 0) else line)
+        trimmed = line.rstrip(" \t")
+        out.append(trimmed if ln not in locked and len(trimmed) >= end_col.get(ln, 0) else line)
         if idx + 1 < len(parts):
             out.append(parts[idx + 1])
     new_text = "".join(out)
@@ -223,7 +229,7 @@ def format_text(path, text):
     try:
         if ast.dump(ast.parse(new_text)) != orig_ast or _scan(new_text)[1] != orig_vals:
             return _hold(text, "verification_failed", "py_tokenize")
-    except (SyntaxError, tokenize.TokenError, IndentationError, ValueError, UnicodeError):
+    except (SyntaxError, tokenize.TokenError, IndentationError, ValueError, UnicodeError, RecursionError):
         return _hold(text, "verification_error", "py_tokenize")
     return {"status": "OK", "text": new_text, "changed": True, "engine": "py_tokenize", "reason": "trimmed_trailing_ws"}
 
@@ -303,7 +309,7 @@ def _ident_at(text, lang, line, column):
         except (tokenize.TokenError, SyntaxError, ValueError):
             return None, "HOLD"
         return None, "no identifier at cursor"
-    masked, err, _ = _mask(text, lang)
+    masked, _, err = _mask(text, lang)
     if err is not None:
         return None, "HOLD"
     starts = _starts(masked)
@@ -321,11 +327,15 @@ def _ident_at(text, lang, line, column):
 
 
 def definition(path, text, line, column):
+    if not isinstance(path, str): return {"status": "HOLD", "definitions": [], "reason": "invalid path"}
     lang = EXT.get(PurePosixPath(path.replace(chr(92), "/")).suffix.lower(), "unknown")
     if lang == "html" or lang not in ("python", "javascript", "typescript", "rust", "css"):
         return {"status": "HOLD", "definitions": [], "reason": "unsupported"}
-    if not isinstance(text, str) or len(text)>MAX_BYTES:
-        return {"status": "HOLD", "definitions": [], "reason": "invalid/oversize buffer"}
+    try:
+        if not isinstance(text, str) or len(text)>MAX_BYTES or len(text.encode("utf-8"))>MAX_BYTES:
+            return {"status": "HOLD", "definitions": [], "reason": "invalid/oversize buffer"}
+    except UnicodeError:
+        return {"status": "HOLD", "definitions": [], "reason": "invalid Unicode"}
     name, err = _ident_at(text, lang, line, column)
     if err:
         status = "HOLD" if err == "HOLD" else "ERROR"
