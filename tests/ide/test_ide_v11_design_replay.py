@@ -15,7 +15,7 @@ STATES=("welcome","palette","file_open","terminal","git","innovations","design",
         "ts_definition","ts_diagnostics","js_definition","js_references","css_diagnostics","html_completion","rust_definition",
         "js_debugger_describe","js_debugger_paused","js_debugger_step","js_debugger_stopped","nol_format","nol_diagnostic","rust_debugger_describe","rust_debugger_paused","rust_debugger_step","rust_debugger_finished","editor_keyboard_exit",
         "snapshot_built","snapshot_candidates","snapshot_stale_hold","snapshot_refreshed","snapshot_navigate","snapshot_cleared",
-        "lsp_format_preview","lsp_format_applied","lsp_completion_preview")
+        "lsp_format_preview","lsp_format_applied","lsp_completion_preview","fabric_inspector","fabric_connections","fabric_registry")
 sys.path.insert(0,str(ROOT/"tools"))
 from design_dynamic_replay import measurement_script,contrast
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -214,7 +214,7 @@ def main():
                                 build_snapshot=project.get_by_role("button",name="Build snapshot",exact=True)
                                 warm_snapshot=project.get_by_role("button",name="Search snapshot candidates",exact=True)
                                 page.once("dialog",lambda d:d.accept());build_snapshot.click()
-                                expect(project).to_contain_text("Snapshot v1",timeout=30000);expect(project).to_contain_text("freshness unknown")
+                                expect(project).to_contain_text("Snapshot v1",timeout=30000);expect(project).to_contain_text("freshness unknown");expect(project).to_contain_text("search.snapshot_query.v1")
                                 grab("snapshot_built",project.get_by_text("Snapshot built",exact=True))
                                 query.fill("snapshot_alpha");warm_snapshot.click()
                                 hits=project.get_by_label("Snapshot candidates");hit=hits.get_by_role("button",name="snapshot-note.txt:1:1",exact=True);expect(hit).to_be_visible(timeout=30000)
@@ -236,6 +236,23 @@ def main():
                                 grab("snapshot_cleared",project.get_by_text("Snapshot cleared",exact=True))
                                 # Clear the synthetic stale fixture for the next exact viewport; the next build is explicit.
                                 snap_file.write_bytes(snap_original)
+                                # Actual typed fabric UI, on the same session after successful live snapshot verification.
+                                page.locator("#innovations-toggle").click();fabric=page.locator("#node-fabric-panel")
+                                expect(fabric).to_be_visible(timeout=15000)
+                                with page.expect_response(lambda r:r.url.endswith("/api/fabric") and r.ok,timeout=15000) as refreshed_fabric:page.locator("#node-fabric-refresh").click()
+                                fabric_data=refreshed_fabric.value.json();counts=fabric_data["counts"]
+                                assert counts["registered"]==len(fabric_data["nodes"]) and counts["registered"]>=61 and counts["edges"]==len(fabric_data["edges"])
+                                expect(page.locator("#node-fabric-status")).to_have_attribute("data-state","loaded")
+                                grab("fabric_inspector",page.locator("#node-fabric-status"))
+                                connections=page.locator("#node-fabric-connections")
+                                for role in ("snapshot_hit.v1","verified_source_position.v1"):
+                                    assert any(c.get("type")==role and c.get("status")=="VERIFIED" for c in fabric_data["connections"]),(role,"missing live verified edge")
+                                    expect(connections.get_by_text(re.compile(re.escape(role)+".*VERIFIED")).last).to_be_visible()
+                                grab("fabric_connections",connections.get_by_text(re.compile("verified_source_position\\.v1.*VERIFIED")).last)
+                                fabric.locator("details summary").click();registry=page.locator("#node-fabric-registry");expect(registry.locator("li")).to_have_count(counts["registered"])
+                                expect(registry).to_contain_text("Inputs:");expect(registry).to_contain_text("Outputs:");expect(registry).to_contain_text("Invoked in this session")
+                                grab("fabric_registry",registry.locator("li").first)
+                                page.locator("#innovations-toggle").click()
                                 project.get_by_role("button",name="Discover tests").click()
                                 run_test=project.get_by_role("button",name=re.compile("Run .*VisualTest.*test_ok",re.I))
                                 expect(run_test).to_be_visible(timeout=15000)
