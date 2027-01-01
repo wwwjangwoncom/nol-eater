@@ -7,6 +7,7 @@ import stat
 import subprocess
 import tempfile
 import threading
+from contextlib import contextmanager
 from pathlib import Path
 
 MAX_BYTES = 2 * 1024 * 1024
@@ -104,16 +105,42 @@ class Workspace:
         entries.sort(key=lambda e: (e["type"], e["name"].casefold(), e["name"]))
         return {"path": path, "entries": entries}
 
+    @contextmanager
+    def _parent_fd(self,path):
+        """POSIX component-wise no-follow; Windows uses identity checks separately."""
+        if os.name=="nt":
+            yield None;return
+        parts=path.split("/")
+        if not parts or any(not self._valid(x) for x in parts):raise PermissionError("Forbidden path")
+        # Start at filesystem root and walk workspace + relative parent components.
+        fd=os.open(self.root.anchor,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+        try:
+            for component in (*self.root.parts[1:],*parts[:-1]):
+                nxt=os.open(component,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=fd)
+                os.close(fd);fd=nxt
+            yield fd
+        finally:os.close(fd)
+
+    @staticmethod
+    def _identity(s):return (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_nlink)
+
     def read(self, path):
         p = self._path(path)
-        if self._kind(p) != "file":
-            raise IsADirectoryError(path)
-        with p.open("rb") as f:
-            data = f.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES:
-            raise ValueError("File too large")
-        return {"path": path, "text": data.decode("utf-8"),
-                "sha256": hashlib.sha256(data).hexdigest()}
+        if self._kind(p) != "file":raise IsADirectoryError(path)
+        before=p.lstat()
+        with self._parent_fd(path) as parent:
+            if parent is None:
+                fd=os.open(p,os.O_RDONLY|getattr(os,"O_BINARY",0))
+            else:fd=os.open(p.name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=parent)
+            try:
+                observed=os.fstat(fd)
+                if not stat.S_ISREG(observed.st_mode) or self._identity(before)!=self._identity(observed) or observed.st_nlink!=1:raise PermissionError("File identity changed")
+                if self._identity(self._path(path).lstat())!=self._identity(observed):raise PermissionError("File path changed")
+                with os.fdopen(fd,"rb",closefd=False) as f:data=f.read(MAX_BYTES+1)
+                if self._identity(os.fstat(fd))!=self._identity(observed):raise PermissionError("File changed during read")
+            finally:os.close(fd)
+        if len(data)>MAX_BYTES:raise ValueError("File too large")
+        return {"path":path,"text":data.decode("utf-8"),"sha256":hashlib.sha256(data).hexdigest()}
 
     def write(self, path, text, expected_sha256):
         if not isinstance(text, str) or len(text) > MAX_BYTES:
@@ -128,18 +155,25 @@ class Workspace:
                     raise FileExistsError(path)
             elif self.read(path)["sha256"] != expected_sha256:
                 raise ValueError("SHA256 conflict")
+            parent_before=p.parent.lstat()
             fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=".workspace-tmp-")
             try:
                 with os.fdopen(fd, "wb") as f:
                     f.write(data)
                     f.flush()
                     os.fsync(f.fileno())
-                if expected_sha256 is None:
-                    os.link(tmp, p)
-                    Path(tmp).unlink()
-                else:
-                    os.chmod(tmp, stat.S_IMODE(p.stat().st_mode) & 0o777)
-                    os.replace(tmp, p)
+                if self._identity(parent_before)[:2]!=self._identity(self._path(path,missing=True).parent.lstat())[:2]:raise PermissionError("Parent path changed")
+                if expected_sha256 is not None and self.read(path)["sha256"]!=expected_sha256:raise ValueError("SHA256 conflict")
+                with self._parent_fd(path) as parent:
+                    if parent is not None and self._identity(os.fstat(parent))[:2]!=self._identity(parent_before)[:2]:raise PermissionError("Parent identity changed")
+                    if expected_sha256 is None:
+                        if parent is None:os.link(tmp,p)
+                        else:os.link(Path(tmp).name,p.name,src_dir_fd=parent,dst_dir_fd=parent,follow_symlinks=False)
+                        Path(tmp).unlink()
+                    else:
+                        os.chmod(tmp, stat.S_IMODE(p.stat().st_mode) & 0o777)
+                        if parent is None:os.replace(tmp,p)
+                        else:os.replace(Path(tmp).name,p.name,src_dir_fd=parent,dst_dir_fd=parent)
                 if self._index is not None and path not in self._index and len(self._index)<INDEX_CAP:self._index.append(path)
             finally:
                 Path(tmp).unlink(missing_ok=True)

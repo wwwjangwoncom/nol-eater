@@ -6,11 +6,13 @@ from workspace import Workspace
 
 WEB=pathlib.Path(__file__).resolve().parent/"web"
 MAX=2_000_000
+# Trusted isolated wrapper will not spawn the user command before the Job assignment gate.
+WIN_GATE="import json,subprocess,sys; d=json.loads(sys.stdin.readline()); sys.exit(subprocess.call(d[0],executable=d[1],stdin=subprocess.DEVNULL,shell=False))"
 def env():
     return {k:os.environ[k] for k in ("PATH","SystemRoot","WINDIR","COMSPEC","PATHEXT","TEMP","TMP","LANG","LC_ALL") if k in os.environ}
 class Terminal:
-    def __init__(self,root,enabled):
-        self.root=root;self.enabled=enabled;self.jobs={};self.lock=threading.Lock()
+    def __init__(self,root,enabled,timeout_s=120):
+        self.root=root;self.enabled=enabled;self.timeout_s=timeout_s;self.jobs={};self.lock=threading.Lock()
         if os.name=="nt":
             sysroot=pathlib.Path(os.environ.get("SystemRoot",r"C:\Windows"))
             self.shells={"cmd":sysroot/"System32/cmd.exe","powershell":sysroot/"System32/WindowsPowerShell/v1.0/powershell.exe","pwsh":pathlib.Path(r"C:\Program Files\PowerShell\7\pwsh.exe"),"bash":pathlib.Path(r"C:\Program Files\Git\bin\bash.exe")}
@@ -20,8 +22,8 @@ class Terminal:
     def cancel(self,key):
         with self.lock:job=self.jobs.get(key)
         if not job:raise ValueError("Unknown terminal")
-        if not job["done"]:self._kill(job["process"])
-        return {"id":key,"cancel_requested":True}
+        if not job["done"]:self._kill(job)
+        return {"id":key,"cancel_requested":True,"done":job["done"]}
     def start(self,command,shell=None):
         if not self.enabled:raise PermissionError("Launch with --allow-shell to enable local commands")
         if type(command)is not str or not command.strip() or len(command)>4096 or "\x00" in command:raise ValueError("Invalid command")
@@ -38,27 +40,42 @@ class Terminal:
             if shell=="cmd":argv=f'"{exe}" /d /s /c "{command}"'
             elif shell in {"powershell","pwsh"}:argv=[exe,"-NoProfile","-NonInteractive","-Command",command]
             else:argv=[exe,"-c",command]
-            p=subprocess.Popen(argv,executable=exe,cwd=self.root,env=child_env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,shell=False,start_new_session=(os.name!="nt"),creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name=="nt" else 0)
-            key=secrets.token_hex(16);job={"text":"","done":False,"exit_code":None,"diagnostics":[],"process":p}
+            container=None
+            if os.name=="nt":
+                from win_job import Job
+                container=Job()
+                # Child is blocked on stdin; no user shell starts until assignment succeeds.
+                try:
+                    p=subprocess.Popen([sys.executable,"-I","-S","-B","-c",WIN_GATE],cwd=self.root,env=child_env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.PIPE,shell=False)
+                    try:container.assign(p)
+                    except BaseException:p.kill();p.wait();p.stdin.close();p.stdout.close();raise
+                    p.stdin.write((json.dumps([argv,exe])+"\n").encode("ascii"));p.stdin.close()
+                except BaseException:container.close();raise
+            else:
+                p=subprocess.Popen(argv,executable=exe,cwd=self.root,env=child_env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,shell=False,start_new_session=True)
+            key=secrets.token_hex(16);job={"text":"","done":False,"exit_code":None,"diagnostics":[],"process":p,"container":container,"finished":threading.Event(),"kill_lock":threading.Lock()}
             self.jobs[key]=job
             threading.Thread(target=self._read,args=(p,job),daemon=True).start()
-            threading.Thread(target=self._timeout,args=(p,),daemon=True).start()
+            threading.Thread(target=self._timeout,args=(job,),daemon=True).start()
             return {"id":key}
-    def _kill(self,p):
-        try:
-            if os.name!="nt":os.killpg(p.pid,signal.SIGKILL)
-            elif p.poll() is None:
-                exe=os.path.join(os.environ.get("SystemRoot",r"C:\Windows"),"System32","taskkill.exe")
-                subprocess.run([exe,"/PID",str(p.pid),"/T","/F"],env=env(),capture_output=True,timeout=5,check=False)
-                if p.poll() is None:p.kill()
-        except (OSError,subprocess.TimeoutExpired):
-            if p.poll() is None:p.kill()
-    def _timeout(self,p):
-        try:p.wait(timeout=120)
-        except subprocess.TimeoutExpired:self._kill(p)
+    def _kill(self,job):
+        p=job["process"]
+        with job["kill_lock"]:
+            if job["finished"].is_set():return
+            if job["container"] is not None:
+                job["container"].terminate()
+            else:
+                try:os.killpg(p.pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+    def _timeout(self,job):
+        if not job["finished"].wait(self.timeout_s):
+            try:self._kill(job)
+            except OSError:pass # poll remains not-done; never falsely report cancellation
     def close(self):
-        with self.lock:processes=[j["process"] for j in self.jobs.values() if not j["done"]]
-        for p in processes:self._kill(p)
+        with self.lock:jobs=[j for j in self.jobs.values() if not j["done"]]
+        for job in jobs:
+            try:self._kill(job)
+            except OSError:pass
     def _read(self,p,job):
         import codecs
         decoder=codecs.getincrementaldecoder("utf-8")("replace")
@@ -74,8 +91,16 @@ class Terminal:
                     if m:
                         q=pathlib.Path(m[1]);q=(self.root/q).resolve()
                         if q.is_relative_to(self.root):job["diagnostics"].append({"path":q.relative_to(self.root).as_posix(),"line":int(m[2]),"column":1,"message":line[:500]})
-                job["exit_code"]=rc;job["done"]=True
-        finally:p.stdout.close()
+                job["exit_code"]=rc
+        finally:
+            with job["kill_lock"]:
+                if job["container"] is not None:job["container"].close()
+                else:
+                    try:os.killpg(p.pid,signal.SIGKILL)
+                    except ProcessLookupError:pass
+                job["finished"].set()
+            with self.lock:job["done"]=True
+            p.stdout.close()
     def poll(self,key,cursor):
         with self.lock:
             j=self.jobs.get(key)
@@ -95,6 +120,8 @@ class Server(ThreadingHTTPServer):
         try:self.workspace.rescan()
         finally:self.indexing=False
 class Handler(BaseHTTPRequestHandler):
+    def setup(self):
+        self.request.settimeout(15);super().setup()
     def log_message(self,*args):pass
     def respond(self,code,data,content_type="application/json",nonce=None):
         if not isinstance(data,bytes):data=json.dumps(data,ensure_ascii=False,allow_nan=False).encode("utf8")
@@ -112,7 +139,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Content-Type","").split(";")[0]!="application/json":raise ValueError("JSON required")
         n=int(self.headers.get("Content-Length","0"))
         if not 0<n<=MAX:raise ValueError("Invalid request size")
-        return json.loads(self.rfile.read(n))
+        def unique(rows):
+            d={}
+            for k,v in rows:
+                if k in d:raise ValueError("Duplicate JSON field")
+                d[k]=v
+            return d
+        return json.loads(self.rfile.read(n),object_pairs_hook=unique,parse_constant=lambda _:(_ for _ in ()).throw(ValueError("Non-finite JSON")))
     def run(self,post):
         try:
             u=urlsplit(self.path);path=u.path;qs=parse_qs(u.query,keep_blank_values=True)
@@ -154,6 +187,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif path in {"/api/innovation/ai-capture","/api/innovation/ai-reuse","/api/innovation/design","/api/innovation/impact","/api/ai-capture","/api/ai-reuse"}:
                     from innovations import InnovationService
                     with self.server.innovation_lock:
+                        if pathlib.Path(self.server.state.name).resolve().is_relative_to(self.server.root):raise PermissionError("Private state cannot be inside workspace")
                         if self.server.innovation is None:self.server.innovation=InnovationService(self.server.root,pathlib.Path(self.server.state.name))
                         result=self.server.innovation.dispatch(path.rsplit("/",1)[-1],b)
                 else:return self.respond(404,{"error":"Unknown API"})
