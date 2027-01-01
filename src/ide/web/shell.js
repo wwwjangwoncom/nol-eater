@@ -109,6 +109,8 @@ function makeCodeMirrorFacade(mod, host) {
     },
     capture(tab) { if (cur === tab && tab) tab.cm = ed.state; },
     text: () => ed.getText(),
+    selection: () => ed.selectionInfo(),
+    replaceText: text => ed.view.dispatch({changes:{from:0,to:ed.view.state.doc.length,insert:text}}),
     sameAs(text) { const d = ed.state.doc; return d.length === text.length && d.toString() === text; },
     focus: () => ed.focus(), undo: () => ed.undo(), redo: () => ed.redo(),
     goTo: (l, c) => ed.goTo(l, c),
@@ -178,6 +180,8 @@ function makeTextareaFacade(ta) {
     load(tab) { ta.readOnly = false; ta.value = tab.text; cur = tab; ta.setSelectionRange(tab.sel || 0, tab.sel || 0); ta.scrollTop = 0; schedule(); },
     capture(tab) { if (cur === tab && tab) { tab.text = ta.value; tab.sel = ta.selectionStart; } },
     text: () => ta.value,
+    selection: info,
+    replaceText(text) { ta.setRangeText(text,0,ta.value.length,"end"); ta.dispatchEvent(new Event("input")); },
     sameAs: (t) => ta.value === t,
     focus: () => ta.focus(),
     // Native textarea undo is shared by all tabs: cannot give per-buffer history.
@@ -384,7 +388,7 @@ async function loadDiagnostics(path) {
   try {
     const d = await api(`/api/diagnostics?path=${q(path)}`);
     state.diags.file.set(path, (d.diagnostics || []).map((x) => ({ ...x, path: x.path || path })));
-  } catch (_e) { state.diags.file.set(path, []); }
+  } catch (e) { state.diags.file.set(path, [{path,line:1,column:1,message:"Diagnostics unavailable: "+e.message}]); }
   renderDiagnostics();
 }
 
@@ -447,9 +451,32 @@ async function toggleDir(btn) {
   if (!sub.dataset.loaded) await loadDir(btn.dataset.path, sub);
 }
 
+/* ---------- language services (saved-file symbols, buffer formatting/definition) ---------- */
+async function formatDocument() {
+  const t=activeTab(); if(!t)return notify("Open a file to format","warn");
+  const text=state.ed.text();
+  try { const r=await api("/api/language",{method:"POST",body:{action:"format",path:t.path,text}});
+    if(activeTab()!==t || state.ed.text()!==text)return notify("Buffer changed; format result not applied","warn");
+    if(r.status!=="PASS" && r.status!=="OK" && !r.changed)return notify(r.reason||"Formatter did not return a verified change","warn");
+    if(r.changed && typeof r.text==="string"){state.ed.replaceText(r.text);notify("Format applied to buffer, not saved");}
+    else notify(r.reason||"No formatting change");
+  }catch(e){notify("Format: "+e.message,"error");}
+}
+async function goDefinition(){
+  const t=activeTab();if(!t)return notify("Open a file to find a definition","warn");
+  const text=state.ed.text(), pos=state.ed.selection();
+  try{const r=await api("/api/language",{method:"POST",body:{action:"definition",path:t.path,text,line:pos.line,column:pos.column}});
+    if(activeTab()!==t||state.ed.text()!==text)return notify("Buffer changed; definition not applied","warn");
+    const d=r.definitions||[]; if(d.length!==1)return notify(d.length? "Multiple definitions: use saved-file symbol search":"No verified local definition","warn");
+    await openFile(d[0].path||t.path,{line:d[0].line,column:d[0].column});
+  }catch(e){notify("Definition: "+e.message,"error");}
+}
 /* ---------- palette ---------- */
 const COMMANDS = [
   ["Save file", () => saveActive()],
+  ["Format document", () => formatDocument()],
+  ["Go to definition", () => goDefinition()],
+  ["Search symbols (saved file)", () => openPalette("symbols")],
   ["Close tab", () => { if (state.active) closeTab(state.active); }],
   ["Toggle find and replace", () => toggleFind()],
   ["Undo", () => state.ed.undo()], ["Redo", () => state.ed.redo()],
@@ -468,7 +495,7 @@ function openPalette(mode) {
 }
 function setPaletteMode(mode) {
   const input = $("palette-query");
-  state.palette.mode = mode; input.value = mode === "commands" ? ">" : "";
+  state.palette.mode = mode; input.value = mode === "commands" ? ">" : mode==="symbols"?"@":"";
   input.focus(); updatePalette();
 }
 function closePalette() {
@@ -485,6 +512,7 @@ function updatePalette() {
     renderPalette(COMMANDS.filter(([n]) => n.toLowerCase().includes(term)).map(([n], i) => ({ label: n, command: COMMANDS.findIndex((c) => c[0] === n) })));
     return;
   }
+  if(raw.startsWith("@")) { const t=activeTab(); if(!t){renderPalette([]);return;} state.palette.timer=setTimeout(async()=>{try{const d=await api(`/api/language?path=${q(t.path)}`); if(seq!==state.palette.seq||$("palette").hidden)return; const term=raw.slice(1).toLowerCase(); renderPalette((d.symbols||[]).filter(x=>x.name.toLowerCase().includes(term)).map(x=>({label:`${x.name} (${x.kind}) · line ${x.line}`,path:t.path,pos:{line:x.line,column:x.column}}))); if(t.dirty)notify("Symbols reflect saved file, not unsaved buffer","warn");}catch(e){notify(e.message,"error");}},150);return;}
   const local = [...state.tabs.keys()].filter((p) => p.toLowerCase().includes(raw.trim().toLowerCase())).map((p) => ({ label: p, path: p }));
   if (!raw.trim()) { renderPalette(local); return; }
   renderPalette(local);
@@ -495,7 +523,7 @@ function updatePalette() {
       const seen = new Set(local.map((x) => x.path));
       const more = (d.results || []).filter((r) => !seen.has(r.path)).map((r) => ({ label: r.path, path: r.path }));
       renderPalette([...local, ...more]);
-      if (d.indexed === false) notify("Search index not ready; results may be incomplete.", "warn");
+      if (d.indexing || d.indexed === false) { notify("Search indexing in background…","warn"); state.palette.timer=setTimeout(()=>{if(seq===state.palette.seq&&!$("palette").hidden)updatePalette();},250); }
     } catch (e) { if (seq === state.palette.seq) notify(`Search failed: ${e.message}`, "error"); }
   }, 150);
 }
@@ -523,7 +551,7 @@ function highlightPalette() {
 function choosePalette(index) {
   const it = state.palette.items[index]; if (!it) return;
   closePalette();
-  if (it.path) openFile(it.path); else COMMANDS[it.command][1]();
+  if (it.path) openFile(it.path,it.pos); else COMMANDS[it.command][1]();
 }
 
 /* ---------- panels / layout ---------- */
@@ -559,7 +587,7 @@ function showWorkspace() {
 async function startWorkspace(openInnovations) {
   try { await ensureSession(); } catch (e) { notify(`Cannot start: ${e.message}`, "error"); return; }
   showWorkspace();
-  if (openInnovations && state.innovations && $("innovations-panel").hidden) togglePanel("innovations-toggle");
+  if (openInnovations) {state.openInnovationsRequested=true; if(state.innovations&&$("innovations-panel").hidden) togglePanel("innovations-toggle");}
   $("explorer-toggle").focus();
 }
 
@@ -570,6 +598,7 @@ async function mountInnovations() {
     if (typeof mod.mountInnovations !== "function") throw new Error("no mountInnovations");
     state.innovations = mod;
     await mod.mountInnovations($("innovations-panel"), api);
+    if(state.openInnovationsRequested&&$("innovations-panel").hidden)togglePanel("innovations-toggle");
   } catch (_e) {
     state.innovations = null; $("innovations-toggle").disabled = true;
     $("innovations-toggle").title = "innovations.js unavailable";
@@ -755,6 +784,7 @@ async function init() {
   await mountEditor();
   $("workspace").dataset.editor = state.ed.kind;
   refreshToolbar();
+  $("open-workspace").disabled=false; $("open-workflow").disabled=false;
   window.nolIde = Object.freeze({ api, editorKind: state.ed.kind });
 }
 init();
