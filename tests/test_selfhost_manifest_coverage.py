@@ -9,7 +9,8 @@ class Manifest(unittest.TestCase):
   g=load_graph();cases={r['case_id']:r['dependency_paths'] for r in g['tests']}
   self.assertEqual(set(cases),set(CASES))
   for case,args in CASES.items():
-   self.assertIn(args[0],cases[case]);self.assertTrue((ROOT/args[0]).is_file());self.assertNotIn('--live-ai',args)
+   entry='tests/'+args[args.index('-p')+1] if args[0]=='-m' else args[0]
+   self.assertIn(entry,cases[case]);self.assertTrue((ROOT/entry).is_file());self.assertNotIn('--live-ai',args)
    for p in cases[case]:self.assertTrue((ROOT/p).is_file(),(case,p))
   self.assertIn('--hosted',CASES['ide_e2e_hosted'])
   for r in g['node_references']:self.assertEqual(nol.automation_registry()[r['node_id']][1],r['source_sha256'])

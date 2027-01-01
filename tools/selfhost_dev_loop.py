@@ -125,6 +125,9 @@ CASES={
   'git_transport':['tests/test_git_push_transport_preflight.py'],
   'design_registry':['tests/test_ide_v1_design_registry.py'],
   'manifest_coverage':['tests/test_selfhost_manifest_coverage.py'],
+  'dap_service':['-m','unittest','discover','-s','tests','-p','test_ide_multi_dap.py','-v'],
+  'dap_node_bridge':['-m','unittest','discover','-s','tests','-p','test_ide_node_dap_bridge.py','-v'],
+  'dap_browser':['tests/test_ide_multilang_debugger_browser.py'],
 
 }
 def owned_test_command(args,repo,timeout=300):
