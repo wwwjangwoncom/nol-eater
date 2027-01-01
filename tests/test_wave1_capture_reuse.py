@@ -69,4 +69,33 @@ class Proof(unittest.TestCase):
             state_file.write_bytes(good);run(state,"reuse",plans[0])
             print(json.dumps({"remote":remote,"remote_wall_ms":round(ms,3),"detach":[d1,d2],"negative_cases":8,"fixture_unchanged":True,"graph_retained":True},sort_keys=True))
 
+    def test_explicit_version_upgrade(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);host=root/"mock-host";host.mkdir();(host/"fixture.txt").write_text("synthetic",encoding="utf8")
+            g={"group":"shared","nodes":["demo.add_one.v1","demo.double.v1"],"edges":[["demo.add_one.v1","demo.double.v1"]]}
+            a,_=run(root,"link",dict(g,project="A"));b,_=run(root,"link",dict(g,project="B"))
+            old=a["version_sha256"];self.assertEqual(old,b["version_sha256"])
+            update=dict(g,project="B",edges=[["demo.double.v1","demo.add_one.v1"]],expected_version_sha256=old)
+            up,_=run(root,"upgrade",update);new=up["version_sha256"]
+            self.assertNotEqual(old,new);self.assertEqual((up["previous_refcount"],up["refcount"]),(1,1))
+            initial,_=run(root,"status")
+            self.assertEqual([x["refcount"] for x in initial["member_refcounts"].values()],[2,2])
+            run(root,"upgrade",update,ok=False)
+            plan={"node_id":"demo.add_one.v1","input":{"version":"1.0.0","value":41},"expected":42}
+            req={"project":"A","group":"shared","plan":plan,"approved":True,"version_sha256":old}
+            ar,_=run(root,"remote",req);br,_=run(root,"remote",dict(req,project="B",version_sha256=new))
+            self.assertEqual(ar["result_sha256"],br["result_sha256"])
+            run(root,"remote",dict(req,project="B"),ok=False)
+            d1,_=run(root,"detach",{"project":"B","group":"shared"});self.assertEqual(d1["refcount"],0)
+            status,_=run(root,"status")
+            self.assertEqual(status["graph_refcounts"],{old:1,new:0})
+            self.assertEqual([x["refcount"] for x in status["member_refcounts"].values()],[1,1])
+            self.assertEqual(ar["result_sha256"],run(root,"remote",req)[0]["result_sha256"])
+            d2,_=run(root,"detach",{"project":"A","group":"shared"});self.assertEqual(d2["refcount"],0)
+            final,_=run(root,"status")
+            self.assertEqual([x["refcount"] for x in final["member_refcounts"].values()],[0,0])
+            state=json.loads((root/"state.json").read_bytes())["body"]
+            self.assertEqual(set(state["graphs"]),{old,new})
+            self.assertEqual({n["node_id"]:n for n in state["graphs"][old]["nodes"]},{n["node_id"]:n for n in state["graphs"][new]["nodes"]})
+            print(json.dumps({"upgrade":up,"old_ref_before":2,"old_and_new_results_match":True,"final_refcounts":{old:0,new:0},"member_identity_preserved":True,"member_refcount_sequence":[2,1,0],"negative_cases":2}))
 if __name__=='__main__':unittest.main()

@@ -171,8 +171,9 @@ def reuse(sd, plan):
             "extra_llm_calls": 0}
 
 
-def link(sd, p):
-    if not isinstance(p, dict) or set(p) != {"project", "group", "nodes", "edges"}:
+def link(sd, p, upgrading=False):
+    required={"project","group","nodes","edges"} | ({"expected_version_sha256"} if upgrading else set())
+    if not isinstance(p, dict) or set(p) != required:
         raise Fail("bad link schema")
     pr, gr, nodes, edges = p["project"], p["group"], p["nodes"], p["edges"]
     if not (isinstance(pr, str) and NAME.match(pr) and isinstance(gr, str) and NAME.match(gr)):
@@ -204,12 +205,21 @@ def link(sd, p):
     h = sha(canon(g))
     with locked(sd):
         b, key = load(sd), pr + "/" + gr
-        if key in b["links"] and b["links"][key]["version_sha256"] != h:
+        previous=b["links"].get(key)
+        if upgrading:
+            if not previous or not previous["attached"] or previous["version_sha256"]!=p["expected_version_sha256"] or h==previous["version_sha256"]:
+                raise Fail("upgrade requires attached exact old version and distinct new graph")
+        elif previous and previous["version_sha256"] != h:
             raise Fail("graph changed for existing project/group")
         b["graphs"].setdefault(h, g)
         b["links"][key] = {"version_sha256": h, "attached": True}
         save(sd, b)
-        return {"status": "LINKED", "version_sha256": h, "refcount": refs(b, h)}
+        out={"status":"UPGRADED" if upgrading else "LINKED","version_sha256":h,"refcount":refs(b,h)}
+        if upgrading:out.update(previous_version_sha256=previous["version_sha256"],previous_refcount=refs(b,previous["version_sha256"]))
+        return out
+
+def upgrade(sd,p):
+    return link(sd,p,True)
 
 
 def detach(sd, p):
@@ -259,12 +269,19 @@ def remote(sd, p):
 
 def status(sd, _=None):
     b = load(sd)
+    member_counts={}
+    for h,g in b["graphs"].items():
+        for n in g["nodes"]:
+            member=sha(canon(n))
+            row=member_counts.setdefault(member,{"node":n,"refcount":0})
+            row["refcount"]+=refs(b,h)
     return {"status": "OK", "receipts": sorted(b["receipts"]),
             "links": {k: dict(v) for k, v in sorted(b["links"].items())},
-            "graph_refcounts": {h: refs(b, h) for h in sorted(b["graphs"])}}
+            "graph_refcounts": {h: refs(b, h) for h in sorted(b["graphs"])},
+            "member_refcounts":member_counts}
 
 
-CMDS = {"capture": capture, "reuse": reuse, "link": link, "detach": detach, "remote": remote, "status": status}
+CMDS = {"capture": capture, "reuse": reuse, "link": link, "upgrade": upgrade, "detach": detach, "remote": remote, "status": status}
 
 
 def main(argv=None):
