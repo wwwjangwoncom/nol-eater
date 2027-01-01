@@ -25,6 +25,9 @@ LIMIT = 100000
 MAX_DEPTH = 32
 STATIC_FIXTURE = 'examples/design-gate-static-demo'
 _REPARSE_ATTR = 0x400
+# Reviewed legacy debt, not a product pass; never expand automatically.
+KNOWN_PRODUCT_HOLD = frozenset({'{"code": "UNREGISTERED_UI_SOURCE", "path": "demo-split/index.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "src/ui/index.html"}', '{"code": "PROJECT_AUDIT_HOLD", "project": "."}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/demo/index.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/benchmarks/index.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/replay/index.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/guide/index.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/hub/index.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/investor/index.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "src/ui/workflow.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/press/index.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "src/universe/preview/preview.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/index.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/deck/index.html"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/demo/quick-arithmetic.html"}', '{"code": "UNREGISTERED_PLAN", "project": "."}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/debug-node-replay/index.html"}', '{"code": "NO_PRODUCT_PROJECT_REGISTERED"}', '{"code": "UNREGISTERED_UI_SOURCE", "path": "docs/roi/index.html"}'})
+
 
 
 def require(ok, error):
@@ -178,16 +181,20 @@ def discover(root):
             "runtime_llm_calls": 0}
 
 
+def new_debt(result):
+    return [x for x in result["problems"] if json.dumps(x,sort_keys=True) not in KNOWN_PRODUCT_HOLD]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("discover", "check"))
+    parser.add_argument("command", choices=("discover", "check", "check-new"))
     parser.add_argument("--project", required=True)
     args = parser.parse_args(argv)
     try:
         root = Path(args.project).absolute()
         result = discover(root)
         root = root.resolve(strict=True)
-        if result["problems"]:
+        if result["problems"] and (args.command != "check-new" or new_debt(result)):
             print(json.dumps(result, ensure_ascii=True))
             return 1
         if args.command == "discover":
@@ -207,7 +214,8 @@ def main(argv=None):
                              "browser_proof_sha256": proof["browser_proof"]["browser_proof_sha256"]})
         # Check newly added files or changed registry/coverage after replay too.
         require(discover(root) == result, "workspace_discovery_changed")
-        result["status"] = "PASS_REGISTERED_WORKSPACE_STATIC_BROWSER"
+        result["status"] = "HOLD_KNOWN_PRODUCT_DEBT_NO_NEW_OMISSIONS" if result["problems"] else "PASS_REGISTERED_WORKSPACE_STATIC_BROWSER"
+        result["product_release_status"] = "HOLD" if result["problems"] else "PASS_REGISTERED_STATIC_SCOPE"
         result["verified"] = verified
         print(json.dumps(result, ensure_ascii=True))
         return 0

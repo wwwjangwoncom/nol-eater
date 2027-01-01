@@ -65,6 +65,12 @@ class WorkspaceGuardTests(unittest.TestCase):
             paths={p.get("path") for p in result["problems"]}
             self.assertTrue({"new/Panel.tsx","dist/unregistered.html"}<=paths)
 
+    def test_known_product_debt_does_not_exempt_new_paths(self):
+        legacy={"code":"UNREGISTERED_UI_SOURCE","path":"docs/demo/index.html"}
+        new={"code":"UNREGISTERED_UI_SOURCE","path":"docs/new/index.html"}
+        self.assertEqual(ws.new_debt({"problems":[legacy,new]}),[new])
+        self.assertEqual(ws.new_debt({"problems":[legacy]}),[])
+
     def test_content_changes_bound(self):
         with tempfile.TemporaryDirectory() as tmp:
             r=Path(tmp); registry(r,["."]); ui(r,"web/index.html"); plan(r,".",["web"],["web/index.html"])
