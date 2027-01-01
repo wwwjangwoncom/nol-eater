@@ -421,5 +421,3 @@ class Acceptance(unittest.TestCase):
         self.witnessed("POST innovation/design","POST innovation/impact")
 
 if __name__=="__main__":unittest.main(verbosity=2)
-
-
