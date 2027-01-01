@@ -13,7 +13,9 @@ STATES=("welcome","palette","file_open","terminal","git","innovations","design",
         "extensions_catalog","extensions_consent_hold","extensions_run_result","extensions_detached",
         "lsp_commands","lsp_diagnostics","lsp_definition","lsp_references","lsp_completion","lsp_rename_preview",
         "ts_definition","ts_diagnostics","js_definition","js_references","css_diagnostics","html_completion","rust_definition",
-        "js_debugger_describe","js_debugger_paused","js_debugger_step","js_debugger_stopped","nol_format","nol_diagnostic","rust_debugger_describe","rust_debugger_paused","rust_debugger_step","rust_debugger_finished","editor_keyboard_exit")
+        "js_debugger_describe","js_debugger_paused","js_debugger_step","js_debugger_stopped","nol_format","nol_diagnostic","rust_debugger_describe","rust_debugger_paused","rust_debugger_step","rust_debugger_finished","editor_keyboard_exit",
+        "snapshot_built","snapshot_candidates","snapshot_stale_hold","snapshot_refreshed","snapshot_navigate","snapshot_cleared",
+        "lsp_format_preview","lsp_format_applied","lsp_completion_preview")
 sys.path.insert(0,str(ROOT/"tools"))
 from design_dynamic_replay import measurement_script,contrast
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -40,11 +42,14 @@ def main():
     p.add_argument("--lsp-pyright-tarball",default=os.environ.get("NOL_LSP_PYRIGHT_TARBALL") or str(pathlib.Path.home()/"nol-lsp-tools-pyright-1.1.414"/"pyright-1.1.414.tgz"))
     p.add_argument("--lsp-web-tools",default=os.environ.get("NOL_LSP_WEB_TOOLS") or str(pathlib.Path.home()/"nol-lsp-tools-web-20270102"))
     p.add_argument("--lsp-rust-analyzer",default=os.environ.get("NOL_LSP_RUST_ANALYZER") or str(pathlib.Path.home()/"nol-lsp-tools-rust-analyzer-20261228"/"rust-analyzer.exe"))
+    p.add_argument("--lsp-rustfmt",default=os.environ.get("NOL_LSP_RUSTFMT"))
     p.add_argument("--dap-adapter",default=os.environ.get("NOL_DAP_EXTERNAL_ADAPTER"))
     p.add_argument("--dap-adapter-sha256",default=os.environ.get("NOL_DAP_EXTERNAL_ADAPTER_SHA256"))
     args=p.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
     if not args.lsp_node or not pathlib.Path(args.lsp_node).is_file() or not pathlib.Path(args.lsp_pyright_tarball).is_file() or not (pathlib.Path(args.lsp_web_tools)/"package-lock.json").is_file() or not pathlib.Path(args.lsp_rust_analyzer).is_file():
         (out/"receipt.json").write_text(json.dumps({"status":"HOLD_EXTERNAL","reason":"Verified local Node/Pyright/web-language tools and Rust Analyzer required for actual LSP states; no state skipped or fabricated","expected_states":len(STATES)*10}),encoding="utf-8");return 2
+    if not args.lsp_rustfmt or not pathlib.Path(args.lsp_rustfmt).is_file():
+        (out/"receipt.json").write_text(json.dumps({"status":"HOLD_EXTERNAL","reason":"Explicit local Rustfmt required for full reviewed provider set","expected_states":len(STATES)*10}),encoding="utf-8");return 2
     if not args.dap_adapter or not pathlib.Path(args.dap_adapter).is_file() or not args.dap_adapter_sha256 or sha(pathlib.Path(args.dap_adapter).read_bytes())!=args.dap_adapter_sha256 or not shutil.which("rustc"):
         (out/"receipt.json").write_text(json.dumps({"status":"HOLD_EXTERNAL","reason":"Explicit SHA-pinned CodeLLDB adapter and local Rust compiler required for real debugger states; no state skipped or fabricated","expected_states":len(STATES)*10}),encoding="utf-8");return 2
     result={"lsp_node_sha256":sha(pathlib.Path(args.lsp_node).read_bytes()),"lsp_pyright_tarball_sha256":sha(pathlib.Path(args.lsp_pyright_tarball).read_bytes()),"lsp_web_tools_lock_sha256":sha((pathlib.Path(args.lsp_web_tools)/"package-lock.json").read_bytes()),"lsp_rust_analyzer_sha256":sha(pathlib.Path(args.lsp_rust_analyzer).read_bytes()),"scope":"fixed actual IDE next-wave shell, session/project/debugger/extensions/multi-provider LSP states, two themes, five emulated viewports, observed states only","rows":[],"errors":[]}
@@ -80,16 +85,18 @@ def main():
         nol_original=(ROOT/"examples/nol-ref/selfhost.nol").read_bytes()
         nol_bad=nol_original.decode("utf-8").splitlines();nol_i=next(i for i,x in enumerate(nol_bad) if x.startswith("node "));nol_bad[nol_i]=nol_bad[nol_i][:-64]+"0"*64
         (ws/"selfhost.nol").write_bytes(nol_original);(ws/"broken.nol").write_bytes(("\n".join(nol_bad)+"\n").encode())
+        snap_original=b"snapshot_alpha\n";snap_changed=b"prefix\nsnapshot_alpha\n";snap_file=ws/"snapshot-note.txt";snap_file.write_bytes(snap_original)
+        fmt_original=b"const datum={a:1,b:2};\n";fmt_file=ws/"format-fixture.ts";fmt_file.write_bytes(fmt_original)
         calc_original=(ws/"calc.py").read_bytes()
         rust_main=ws/"main.rs";rust_bin=ws/("main.exe" if os.name=="nt" else "main")
         rust_main.write_bytes(b"fn main() {\n    let mut n = 41i32;\n    n += 1;\n    std::hint::black_box(n);\n}\n")
         build=subprocess.run(["rustc","-g","-C","opt-level=0",str(rust_main),"-o",str(rust_bin)],cwd=ws,capture_output=True,timeout=60)
         if build.returncode!=0:
             (out/"receipt.json").write_text(json.dumps({"status":"HOLD_EXTERNAL","reason":"Local synthetic Rust debug binary build failed","compiler_exit":build.returncode,"expected_states":len(STATES)*10}),encoding="utf-8");return 2
-        result["dap_adapter_sha256"]=args.dap_adapter_sha256;result["dap_program_sha256"]=sha(rust_bin.read_bytes());result["dap_source_sha256"]=sha(rust_main.read_bytes())
+        result["lsp_rustfmt_sha256"]=sha(pathlib.Path(args.lsp_rustfmt).read_bytes());result["dap_adapter_sha256"]=args.dap_adapter_sha256;result["dap_program_sha256"]=sha(rust_bin.read_bytes());result["dap_source_sha256"]=sha(rust_main.read_bytes())
         env=dict(os.environ,NOL_DAP_EXTERNAL_TRANSPORT="codelldb-reverse",NOL_DAP_EXTERNAL_ADAPTER=args.dap_adapter,NOL_DAP_EXTERNAL_ADAPTER_SHA256=args.dap_adapter_sha256,NOL_DAP_EXTERNAL_PROGRAM=str(rust_bin),NOL_DAP_EXTERNAL_PROGRAM_SHA256=result["dap_program_sha256"])
         q=queue.Queue();stderr_path=pathlib.Path(td)/"server.stderr";err=stderr_path.open("wb");secret=""
-        host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--allow-lsp","--lsp-node",args.lsp_node,"--lsp-pyright-tarball",args.lsp_pyright_tarball,"--lsp-web-tools",args.lsp_web_tools,"--lsp-rust-analyzer",args.lsp_rust_analyzer,"--no-browser"],env=env,stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
+        host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--allow-lsp","--lsp-node",args.lsp_node,"--lsp-pyright-tarball",args.lsp_pyright_tarball,"--lsp-web-tools",args.lsp_web_tools,"--lsp-rust-analyzer",args.lsp_rust_analyzer,"--lsp-rustfmt",args.lsp_rustfmt,"--no-browser"],env=env,stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
         def reader():
             for line in host.stdout:
                 try:
@@ -201,6 +208,34 @@ def main():
                                 expect(project.get_by_role("button",name="Apply preview")).to_be_enabled(timeout=15000)
                                 grab("project_preview",project.get_by_label("Proposed changes"))
                                 assert (ws/"calc.py").read_bytes()==calc_original
+                                # Actual approved immutable candidate snapshot, stale verification, refresh and navigation.
+                                snap_file.write_bytes(snap_original)
+                                initial_file=page.locator("#active-file").inner_text()
+                                build_snapshot=project.get_by_role("button",name="Build snapshot",exact=True)
+                                warm_snapshot=project.get_by_role("button",name="Search snapshot candidates",exact=True)
+                                page.once("dialog",lambda d:d.accept());build_snapshot.click()
+                                expect(project).to_contain_text("Snapshot v1",timeout=30000);expect(project).to_contain_text("freshness unknown")
+                                grab("snapshot_built",project.get_by_text("Snapshot built",exact=True))
+                                query.fill("snapshot_alpha");warm_snapshot.click()
+                                hits=project.get_by_label("Snapshot candidates");hit=hits.get_by_role("button",name="snapshot-note.txt:1:1",exact=True);expect(hit).to_be_visible(timeout=30000)
+                                grab("snapshot_candidates",hit)
+                                snap_file.write_bytes(snap_changed);hit.click()
+                                expect(project).to_contain_text("source_changed",timeout=30000);expect(page.locator("#active-file")).to_have_text(initial_file)
+                                grab("snapshot_stale_hold",project.get_by_text(re.compile("HOLD.*source_changed")))
+                                project.get_by_label("Changed files (comma separated)").fill("snapshot-note.txt")
+                                project.get_by_role("button",name="Refresh changed files",exact=True).click()
+                                expect(project).to_contain_text("Snapshot refreshed",timeout=30000)
+                                grab("snapshot_refreshed",project.get_by_text("Snapshot refreshed",exact=True))
+                                warm_snapshot.click();hits.get_by_role("button",name="snapshot-note.txt:2:1",exact=True).click(timeout=30000)
+                                expect(page.locator("#active-file")).to_contain_text("snapshot-note.txt",timeout=15000)
+                                expect(page.locator(".cm-activeLine")).to_have_text("snapshot_alpha")
+                                assert snap_file.read_bytes()==snap_changed
+                                grab("snapshot_navigate",page.locator(".cm-content"))
+                                project.get_by_role("button",name="Clear snapshot",exact=True).click()
+                                expect(project).to_contain_text("Snapshot cleared");expect(warm_snapshot).to_be_disabled();expect(hits.get_by_role("button")).to_have_count(0)
+                                grab("snapshot_cleared",project.get_by_text("Snapshot cleared",exact=True))
+                                # Clear the synthetic stale fixture for the next exact viewport; the next build is explicit.
+                                snap_file.write_bytes(snap_original)
                                 project.get_by_role("button",name="Discover tests").click()
                                 run_test=project.get_by_role("button",name=re.compile("Run .*VisualTest.*test_ok",re.I))
                                 expect(run_test).to_be_visible(timeout=15000)
@@ -304,7 +339,7 @@ def main():
                                     d=event.value.json();assert event.value.ok and d["status"]=="OK",(action,d.get("status"))
                                     return d
                                 lsp_position(2,10);page.locator("#open-palette").click();page.locator("#palette-query").fill(">Language server:")
-                                expect(page.locator("#palette-results button")).to_have_count(6)
+                                expect(page.locator("#palette-results button")).to_have_count(7)
                                 grab("lsp_commands",page.locator("#palette-results").get_by_role("option",name="Language server: diagnostics",exact=True))
                                 page.keyboard.press("Escape")
                                 d=lsp_command("diagnostics","diagnostics");assert d.get("diagnostics")
@@ -319,7 +354,7 @@ def main():
                                 expect(page.locator("#palette-results button").first).to_be_visible(timeout=15000)
                                 grab("lsp_references",page.locator("#palette-results button").first);page.keyboard.press("Escape")
                                 lsp_position(3,4);d=lsp_command("completion","completion");assert any(i.get("label")=="greet" for i in d.get("items",[]))
-                                greet_completion=page.locator("#palette-results").get_by_role("option",name="greet",exact=True);expect(greet_completion).to_be_visible(timeout=15000)
+                                greet_item=next(i for i in d["items"] if i.get("label")=="greet");greet_completion=page.locator("#palette-results").get_by_role("option",name="greet"+("" if greet_item.get("safe_edit") else " (preview only)"),exact=True);expect(greet_completion).to_be_visible(timeout=15000)
                                 grab("lsp_completion",greet_completion);page.keyboard.press("Escape")
                                 lsp_position(2,10);lsp_command("rename preview");page.locator("#palette-query").fill("welcome")
                                 with page.expect_response(lambda r:r.url.endswith("/api/lsp") and r.request.post_data_json.get("action")=="rename_preview",timeout=30000) as renamed:page.locator("#palette-results").get_by_role("option",name="Preview rename to welcome",exact=True).click()
@@ -359,11 +394,25 @@ def main():
                                 provider_file("lsp_sample.html",1,7)
                                 d=lsp_command("completion","completion");assert d.get("items")
                                 expect(page.locator("#palette-results button").first).to_be_visible(timeout=15000)
-                                grab("html_completion",page.locator("#palette-results button").first);page.keyboard.press("Escape")
+                                grab("html_completion",page.locator("#palette-results button").first)
+                                unsupported=next(i for i in d["items"] if not i.get("safe_edit") and isinstance(i.get("label"),str))
+                                no_edit_before=lsp_editor.inner_text();page.locator("#palette-results").get_by_role("option",name=unsupported["label"]+" (preview only)",exact=True).first.click()
+                                expect(page.locator("#status-message")).to_contain_text(unsupported.get("hold") or "preview only",timeout=10000)
+                                assert lsp_editor.inner_text()==no_edit_before and (ws/"lsp_sample.html").read_bytes()==lsp_original["lsp_sample.html"]
+                                grab("lsp_completion_preview",page.locator("#status-message"))
                                 provider_file("src/lib.rs",2,28)
                                 d=lsp_command("cross-file definition","definition");assert any(i["path"]=="src/util.rs" for i in d.get("locations",[]))
                                 expect(page.locator("#active-file")).to_contain_text("src/util.rs",timeout=20000)
                                 grab("rust_definition",lsp_editor)
+                                provider_file("format-fixture.ts",1,1)
+                                d=lsp_command("format preview","format_preview");assert d["preview_only"] and d["text"].encode()!=fmt_original and d["source_sha256"]==sha(fmt_original)
+                                expect(page.locator("#git-diff")).to_contain_text("Language formatting preview (no write)")
+                                assert fmt_file.read_bytes()==fmt_original
+                                grab("lsp_format_preview",page.locator("#git-diff"))
+                                page.locator("#palette-results").get_by_role("option",name="Apply formatting to current buffer (not saved)",exact=True).click()
+                                expect(page.locator("#status-message")).to_contain_text("Formatting applied to buffer, not saved")
+                                assert lsp_editor.inner_text().strip()==d["text"].strip() and fmt_file.read_bytes()==fmt_original
+                                grab("lsp_format_applied",lsp_editor)
                                 provider_file("selfhost.nol",1,1)
                                 expect(page.locator("#language-status")).to_contain_text("nol:locked-reference",timeout=10000)
                                 assert page.evaluate("async()=> (await import('/vendor/editor.bundle.js')).languageNameFor('selfhost.nol')")=="NOL locked references"
