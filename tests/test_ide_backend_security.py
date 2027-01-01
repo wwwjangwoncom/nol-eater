@@ -45,7 +45,11 @@ class OwnedTempState(unittest.TestCase):
             real=base/"real-temp";real.mkdir(mode=0o700);alias=base/"temp-alias"
             try:alias.symlink_to(real,target_is_directory=True);aliased=True
             except (OSError,NotImplementedError):alias=real;aliased=False
-            if os.name!="nt":self.assertTrue(aliased,"POSIX temp symlink fixture required")
+            if os.name!="nt":
+                self.assertTrue(aliased,"POSIX temp symlink fixture required")
+                unsafe=base/"unsafe-temp";unsafe.mkdir();unsafe.chmod(0o770)
+                with patch.object(tempfile,"gettempdir",return_value=str(unsafe)):
+                    with self.assertRaises(PermissionError):Server(workspace,0,False)
             with patch.object(tempfile,"gettempdir",return_value=str(alias)):srv=Server(workspace,0,False)
             self.assertEqual(srv.state_root.parent,real);self.assertFalse(srv.state_root.is_relative_to(workspace))
             worker=threading.Thread(target=srv.serve_forever,daemon=True);worker.start()

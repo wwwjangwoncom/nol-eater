@@ -127,7 +127,7 @@ class Server(ThreadingHTTPServer):
             if not temp_parent.is_dir():raise PermissionError("Invalid state parent")
             if os.name!="nt":
                 st=temp_parent.stat()
-                if st.st_uid not in (os.getuid(),0) or (st.st_mode & stat.S_IWOTH and not st.st_mode & stat.S_ISVTX):raise PermissionError("Unsafe state parent")
+                if st.st_uid not in (os.getuid(),0) or (st.st_mode & (stat.S_IWGRP|stat.S_IWOTH) and not st.st_mode & stat.S_ISVTX):raise PermissionError("Unsafe state parent")
             self.state=tempfile.TemporaryDirectory(prefix="nol-ide-state-",dir=temp_parent)
             self.state_root=pathlib.Path(self.state.name)
             if os.name!="nt":
