@@ -1,2 +1,1 @@
-body { background: #fff; color: #161616; font: 16px sans-serif; }
-#problem { color: #eee; background: #fff; font-size: 9px; }
+:root{--nol-color-text:#161616;--nol-color-bg:#ffffff;--nol-spacing-md:1rem;--nol-size-lg:3rem} body{color:var(--nol-color-text);background:var(--nol-color-bg);padding:var(--nol-spacing-md);border-radius:0} button{color:var(--nol-color-bg);background:var(--nol-color-text);border:0;padding:var(--nol-spacing-md);min-height:var(--nol-size-lg);min-width:var(--nol-size-lg);appearance:none} button:focus-visible{outline-style:solid;outline-width:2px;outline-color:var(--nol-color-text);outline-offset:2px}

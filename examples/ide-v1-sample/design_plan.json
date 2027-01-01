@@ -1,0 +1,70 @@
+{
+  "schema": "nol.design-plan.v1",
+  "baseSystem": "ibm-carbon",
+  "sourceFiles": [
+    "styles.css",
+    "index.html"
+  ],
+  "tokens": {
+    "--nol-color-text": {
+      "kind": "color",
+      "name": "text-primary",
+      "theme": "white"
+    },
+    "--nol-color-bg": {
+      "kind": "color",
+      "name": "background",
+      "theme": "white"
+    },
+    "--nol-spacing-md": {
+      "kind": "spacing",
+      "name": "spacing-05"
+    },
+    "--nol-size-lg": {
+      "kind": "spacing",
+      "name": "size.size-lg"
+    }
+  },
+  "screens": [
+    {
+      "id": "mobile",
+      "viewportWidth": 375,
+      "layout": {
+        "columns": 4,
+        "gutterPx": 16,
+        "marginPx": 0,
+        "touchTargetPx": 48
+      }
+    },
+    {
+      "id": "desktop",
+      "viewportWidth": 1440,
+      "layout": {
+        "columns": 16,
+        "gutterPx": 32,
+        "marginPx": 16,
+        "touchTargetPx": 48
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "text",
+      "foreground": "#161616",
+      "background": "#ffffff",
+      "textSize": "normal"
+    }
+  ],
+  "ui": {
+    "focusVisible": false,
+    "keyboardReachable": false,
+    "ariaLabel": false,
+    "touchTargetPx": 0,
+    "platform": "wcag-aa"
+  },
+  "evidenceScope": "declared-css-and-screens",
+  "evidenceFiles": [
+    "mobile.png",
+    "desktop.png"
+  ]
+}

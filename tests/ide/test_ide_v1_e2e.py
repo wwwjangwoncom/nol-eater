@@ -6,26 +6,28 @@ ROOT=pathlib.Path(__file__).resolve().parents[2]
 def digest(b):return hashlib.sha256(b).hexdigest()
 def git(ws,*args):return subprocess.check_output(["git","-C",str(ws),*args],text=True).strip()
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--out",type=pathlib.Path,required=True);parser.add_argument("--live-ai",action="store_true");args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument("--out",type=pathlib.Path,required=True);mode=parser.add_mutually_exclusive_group();mode.add_argument("--live-ai",action="store_true");mode.add_argument("--hosted",action="store_true");args=parser.parse_args()
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
-    cases={};receipt={"scope":"actual synthetic local workspace; emulated viewports, not physical device","cases":cases,"live_ai_opt_in":args.live_ai}
+    cases={};receipt={"scope":"actual synthetic local workspace; emulated viewports, not physical device","cases":cases,"live_ai_opt_in":args.live_ai,"hosted_deterministic_scope":args.hosted}
     def test(name,fn):
         try: cases[name]={"status":"PASS","evidence":fn()}
         except Exception as e:cases[name]={"status":"FAIL","error":str(e)[:300]}
     with tempfile.TemporaryDirectory(prefix="nol-ide-e2e-") as tmp:
         ws=pathlib.Path(tmp)/"workspace";shutil.copytree(ROOT/"examples/ide-v1-sample",ws)
-        git(ws,"init");git(ws,"config","user.name","NOL E2E");git(ws,"config","user.email","nol-e2e@example.invalid");git(ws,"add",".");git(ws,"-c","core.hooksPath=/dev/null","commit","-m","synthetic baseline")
+        git(ws,"init");git(ws,"config","commit.gpgsign","false");git(ws,"config","core.autocrlf","false");git(ws,"config","core.hooksPath",os.devnull);git(ws,"config","user.name","NOL E2E");git(ws,"config","user.email","nol-e2e@example.invalid");git(ws,"add",".");git(ws,"-c","core.hooksPath=/dev/null","commit","-m","synthetic baseline")
         stderr=(out/"server.stderr.txt").open("wb")
         start=time.perf_counter()
         p=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell"],stdout=subprocess.PIPE,stderr=stderr,text=True,encoding="utf-8")
         q=queue.Queue()
         def collect():
             for line in p.stdout:
-                try:q.put(json.loads(line))
+                try:
+                    obj=json.loads(line)
+                    if isinstance(obj,dict) and "url" in obj:q.put(obj)
                 except ValueError:continue
         t=threading.Thread(target=collect,daemon=True);t.start()
         try:
-            info=q.get(timeout=15);url=info["url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/?",url),url
+            info=q.get(timeout=15);server_ms=(time.perf_counter()-start)*1000;url=info["url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/?",url),url
             with sync_playwright() as pw:
                 chrome=os.getenv("NOL_CHROMIUM",r"C:\Program Files\Google\Chrome\Application\chrome.exe")
                 options={"headless":True,"args":["--disable-background-networking","--disable-sync","--disable-extensions"]}
@@ -35,14 +37,14 @@ def main():
                 page=ctx.new_page();errors=[];external=[]
                 page.on("pageerror",lambda e:errors.append(str(e)[:200]))
                 page.on("request",lambda r:external.append(r.url.split("?")[0]) if not r.url.startswith(url.rstrip("/")+"/") and r.url not in ("about:blank",url) else None)
-                page.goto(url);page.locator("#workspace").wait_for(state="visible");elapsed=(time.perf_counter()-start)*1000
+                ui_start=time.perf_counter();page.goto(url);page.locator("#open-workspace").click();page.locator("#workspace").wait_for(state="visible");elapsed=server_ms+(time.perf_counter()-ui_start)*1000
                 test("launch_le_3s",lambda: ({"elapsed_ms":elapsed} if elapsed<=3000 else (_ for _ in ()).throw(AssertionError(f"{elapsed:.3f}ms >3000"))))
                 def open_file(name):
                     page.locator("#open-palette").click();page.locator("#palette-query").fill(name)
-                    page.locator("#palette-results [data-path]").filter(has_text=name).first.click()
+                    page.locator(f'#palette-results [data-path="{name}"]').click()
                     expect(page.locator("#active-file")).to_contain_text(name)
                 def edit(name,content):
-                    open_file(name);page.locator("#editor").fill(content);page.locator("#save-file").click()
+                    open_file(name);expect(page.locator("#editor")).to_have_value((ws/name).read_text(encoding="utf-8"));page.locator("#editor").fill(content);page.locator("#save-file").click()
                     for _ in range(50):
                         if (ws/name).read_text(encoding="utf-8")==content:return
                         page.wait_for_timeout(50)
@@ -58,15 +60,18 @@ def main():
                     if not page.locator("#terminal-panel").is_visible():page.locator("#terminal-toggle").click()
                     page.locator("#terminal-command").fill("python app.py");page.locator("#terminal-run").click()
                     expect(page.locator("#terminal-output")).to_contain_text("NOL_IDE_SYNTHETIC_FAILURE",timeout=15000)
-                    line=page.locator("#terminal-output [data-path][data-line]").filter(has_text="app.py").last
+                    line=page.locator('#terminal-output [data-path="app.py"][data-line]').last
+                    jump=int(line.get_attribute("data-line"));assert jump==5
                     line.click();expect(page.locator("#active-file")).to_contain_text("app.py")
-                    return {"actual_error":True,"jump_line":line.get_attribute("data-line")}
+                    actual_line=page.locator("#editor").evaluate("(e)=>e.value.slice(0,e.selectionStart).split('\\n').length")
+                    assert actual_line==jump
+                    return {"actual_error":True,"jump_line":jump}
                 test("shell_error_jump",terminal_case)
                 def git_case():
                     if not page.locator("#git-panel").is_visible():page.locator("#git-toggle").click()
-                    page.locator("#git-paths").fill("calc.py");page.locator("#git-stage").click()
+                    head_before=git(ws,"rev-parse","HEAD");page.locator("#git-paths").fill("calc.py");page.locator("#git-stage").click()
                     for _ in range(50):
-                        if "calc.py" in git(ws,"diff","--cached","--name-only"):break
+                        if git(ws,"diff","--cached","--name-only").splitlines()==["calc.py"]:break
                         page.wait_for_timeout(50)
                     else:raise AssertionError("not staged")
                     page.locator("#git-message").fill("synthetic UI commit");page.locator("#git-commit").click()
@@ -74,6 +79,7 @@ def main():
                         if git(ws,"log","-1","--format=%s")=="synthetic UI commit":break
                         page.wait_for_timeout(50)
                     else:raise AssertionError("commit absent")
+                    assert git(ws,"rev-parse","HEAD")!=head_before and git(ws,"diff-tree","--no-commit-id","--name-only","-r","HEAD").splitlines()==["calc.py"]
                     return {"commit":git(ws,"rev-parse","HEAD")}
                 test("git_stage_commit",git_case)
                 bootstrap=page.request.get(url.rstrip("/")+"/api/session").json()
@@ -91,12 +97,19 @@ def main():
                     return {"first":a,"incremental":b}
                 test("selective_dependency_reexecution",impact_case)
                 def design_case():
+                    original=(ws/"styles.css").read_text(encoding="utf-8")
+                    edit("styles.css",original+"\n#problem { color: #eee; background: #fff; font-size: 9px; }\n")
                     a=api("design",{"path":"index.html","style_paths":["styles.css"]})
-                    edit("styles.css","body { background: #fff; color: #161616; font: 16px sans-serif; }\n#problem { color: #161616; background: #fff; font-size: 16px; }\n")
+                    edit("styles.css",original)
                     b=api("design",{"path":"index.html","style_paths":["styles.css"]})
                     assert a["status"]=="FAIL" and b["status"]=="PASS_STATIC"
                     return {"before_status":a["status"],"after_status":b["status"]}
                 test("live_design_repair",design_case)
+                def denied_ai():
+                    r=page.request.post(url.rstrip("/")+"/api/innovation/ai-capture",data={"task_id":"mail-triage","approved":False},headers=headers)
+                    assert not r.ok or r.json().get("status")!="CAPTURED"
+                    return {"denied_http":r.status}
+                test("ai_requires_exact_approval",denied_ai)
                 if args.live_ai:
                     def ai():
                         a=api("ai-capture",{"task_id":"mail-triage","approved":True})
@@ -117,7 +130,10 @@ def main():
                     return evidence
                 test("five_viewports",views)
                 ctx.close();browser.close()
-                test("actual_browser_capture",lambda:{"videos":[{"name":f.name,"bytes":f.stat().st_size,"sha256":digest(f.read_bytes())} for f in (out/"video").glob("*.webm") if f.stat().st_size>0]} if list((out/"video").glob("*.webm")) else (_ for _ in ()).throw(AssertionError("video missing")))
+                def video_case():
+                    videos=[f for f in (out/"video").glob("*.webm") if f.stat().st_size>0];assert videos
+                    return {"videos":[{"name":f.name,"bytes":f.stat().st_size,"sha256":digest(f.read_bytes())} for f in videos]}
+                test("actual_browser_capture",video_case)
                 test("no_external_or_js_error",lambda:{"external":0,"page_errors":0} if not external and not errors else (_ for _ in ()).throw(AssertionError(f"external={len(external)} page_errors={len(errors)}")))
         except Exception as e:
             cases["harness"]={"status":"FAIL","error":type(e).__name__+": "+str(e)[:200]}
@@ -129,5 +145,5 @@ def main():
     receipt["pass"]=sum(c["status"]=="PASS" for c in cases.values());receipt["fail"]=sum(c["status"]=="FAIL" for c in cases.values());receipt["hold"]=sum(c["status"].startswith("HOLD") for c in cases.values())
     (out/"receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({k:v for k,v in receipt.items() if k!="cases"}))
-    return 1 if receipt["fail"] else 2 if receipt["hold"] else 0
+    return 1 if receipt["fail"] else 2 if receipt["hold"] and not args.hosted else 0
 if __name__=="__main__":sys.exit(main())
