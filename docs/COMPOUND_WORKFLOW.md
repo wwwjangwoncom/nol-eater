@@ -52,3 +52,28 @@ node nol-workflow-ui.mjs
 ```
 
 The workflow GUI is a real local loopback-only standalone interface using the actual pinned node registry/execution. It is not the original 3D desktop GUI (whose public service runtime remains absent). MCP preserves the existing three tools: use nol_run with arguments node_id=compound, input={}, compound=<plan>. Browser E2E test uses actual installed Chromium in a fresh isolated profile: node src/tests/test_workflow_gui.mjs screenshot.png. The test must use an untouched checkout without prior history. No paid runtime calls.
+
+## NOL-B19: semantic duplicate review before first-time build (opt-in, model-free)
+
+`resolve_workflow(meta, verified_ids, requested_id, candidate=None, catalog=None)` (Python) and `resolveWorkflow(meta, verifiedIds, requestedId, candidate, catalog)` (JS) accept two optional arguments. With `candidate` absent the output is byte-for-byte the original shape; exact verified-ID and exact-signature reuse are resolved first and never gain a `semantic_review` key.
+
+- **candidate** (untrusted, strict): `name` (required, ≤128 chars), `tags` (≤16 strings, ≤64 chars), `description` (≤1024 chars), `input_signature`, `output_signature` (bounded lowercase identifiers). Unknown keys fail `WORKFLOW_SCHEMA`.
+- **catalog** (trusted caller input only, ≤256 entries): the same fields plus `id`. Every `id` must be unique and already in the caller's integrity-checked `verified_ids`. It is never inferred from workflow metadata (`verified_ids` in metadata is still rejected).
+
+### Score (no model calls, integer arithmetic for JS/Python parity)
+
+Text is NFKC-normalized, uppercased then lowercased and split into Unicode letter/number tokens. Per field, overlap is Jaccard in basis points (`shared*10000 // union`). `score_bp = (45*name + 25*tags + 30*description) // 100`. A field missing on either side scores 0 and is listed in `missing_evidence`.
+
+A catalog entry is a **clear duplicate** only if all hold: input and output signatures both present and exactly equal; name, tags and description all present on both sides; `score_bp >= 7500`; at least two fields `>= 5000`. Incompatible or missing signatures, or missing evidence, can never be clear.
+
+### Result
+
+If a clear duplicate exists and no exact reuse matched, the route is `SEMANTIC_REVIEW_REQUIRED` (instead of `FIRST_TIME_BUILD_REQUIRED`), `node_id` is null, `node_suggestion` is null, and `semantic_review` lists `candidate_ids`, up to 5 `matches` (score ≥ 4000) ordered by `score_bp` descending then `id` ascending, each with per-field scores and shared-token evidence. Otherwise the original route is kept and `semantic_review.status` is `NO_CLEAR_DUPLICATE`.
+
+This is lexical overlap, not a claim of semantic equivalence. Nothing is executed or merged. To proceed, the caller explicitly requests one existing verified ID (`explicit_verified_id`), or makes its own explicit build decision outside this function.
+
+Tests: `node src/tests/test_workflow_semantic_dedup.mjs` (JS/Python parity: renamed duplicate, incompatible/missing signatures, missing evidence, stable ties, Unicode/Korean, malformed/oversized, non-duplicate).
+
+B19 normalization uses NFKC, uppercase-then-lowercase (not full Unicode casefold) and removes English articles a/an/the. Fixed small lexical aliases maker→generator and builds→build are matched identically in both runtimes. These are heuristics, not semantic proof.
+
+CLI/MCP integration: place the descriptor under `workflow.candidate`; the runtime builds the catalog exclusively from its existing pinned verified registry and rejects caller `catalog` or `verified_ids`. For explicit string port contracts, signatures are `sha256:` followed by SHA-256 of exact UTF-8 port text (for example `scalar@^1.0.0`). When an output/input contract is absent from pinned metadata, it is not invented: incomplete records cannot be a clear duplicate, only advisory candidates. Python/JS registry coverage can differ. `run --workflow` returns `SEMANTIC_REVIEW_REQUIRED`, no result or result hash, for clear duplicates. Explicit verified ID reuse remains possible; review is never consent to execute.

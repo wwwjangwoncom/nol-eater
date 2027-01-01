@@ -19,7 +19,7 @@ UNIVERSE = "NOL-EATER CLI verified examples"
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
 WORKFLOW_FILE = ROOT / "src/cli/workflow_reuse.py"
-WORKFLOW_PIN = "cff7920c98c1dafaac137fb6376bd42c60079873ff6a058fd1346f5c94e2b492"
+WORKFLOW_PIN = "bd6ee07c8c1fe909533b1f1568ef591b3693f3956a246348a333fcb85bf98c97"
 QA_FILE = ROOT / "src/cli/qa_nodes.py"
 QA_PIN = "703b6a5cae4a13d12d957f20496f791bf60e14508457a564d64b1e9ab75b0b99"
 CPP_AUTOMATION_FILE = ROOT / "src/cli/automation_native_cpp.py"
@@ -636,9 +636,29 @@ def workflow_resolve(meta, requested_id="auto"):
     exec(compile(source,str(WORKFLOW_FILE),"exec"),module.__dict__)
     # Existing registry and QA source pins must both verify before resolution.
     # Integration may add new verified registry IDs here only after source pin validation.
-    verified_ids={node["id"] for node in registry()} | set(qa_registry().IDS) | set(automation_registry())
+    demos=registry(); qa=qa_registry(); automation=automation_registry()
+    verified_ids={node["id"] for node in demos} | set(qa.IDS) | set(automation)
+    candidate=meta.get("candidate") if isinstance(meta,dict) else None
+    if isinstance(meta,dict) and "candidate" in meta:
+        meta={k:v for k,v in meta.items() if k!="candidate"}
+        if candidate is None: fail("WORKFLOW_SCHEMA","Semantic candidate must be an object")
+    catalog=[]
+    if candidate is not None:
+        descriptions={n["id"]:n for n in demos}
+        descriptions.update({i:qa.describe(i) for i in qa.IDS})
+        descriptions.update({i:describe_automation(i,e) for i,e in automation.items()})
+        for i in sorted(verified_ids):
+            n=descriptions[i]; ports=n.get("ports",{})
+            descriptor={"id":i,"name":str(n.get("name") or i.rsplit(".",1)[0])[:128],
+                        "tags":[t for t in i.split(".")[:-1]][:16],
+                        "description":str(n.get("description") or n.get("role") or "")[:1024]}
+            for direction in ("input","output"):
+                contract=ports.get(direction) if isinstance(ports,dict) else None
+                if isinstance(contract,str) and contract:
+                    descriptor[direction+"_signature"]="sha256:"+sha(contract)
+            catalog.append(descriptor)
     try:
-        return module.resolve_workflow(meta,verified_ids,requested_id)
+        return module.resolve_workflow(meta,verified_ids,requested_id,candidate,catalog)
     except module.WorkflowError as exc:
         fail(exc.code,str(exc))
 
@@ -648,7 +668,7 @@ def run_with_workflow(node_id,data,backend,workflow):
         fail("UNSUPPORTED","Unknown backend")
     resolution=workflow_resolve(workflow,node_id)
     if resolution["node_id"] is None:
-        return dict(status="BUILD_REQUIRED",result=None,node_suggestion=resolution["node_suggestion"],
+        return dict(status="SEMANTIC_REVIEW_REQUIRED" if resolution["route"]=="SEMANTIC_REVIEW_REQUIRED" else "BUILD_REQUIRED",result=None,node_suggestion=resolution["node_suggestion"],
                     workflow_resolution=resolution,extra_llm_calls=0)
     result=run(resolution["node_id"],data,backend)
     return {**result,"node_suggestion":None,"workflow_resolution":resolution}
