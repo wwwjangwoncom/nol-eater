@@ -13,6 +13,10 @@ NAME = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 class Fail(Exception):
     pass
 
+class Hold(Fail):
+    """Finite child did not yield a verified result; never retry automatically."""
+    pass
+
 
 def canon(o):
     return json.dumps(o, sort_keys=True, separators=(",", ":"))
@@ -36,14 +40,20 @@ def regular_ledger(path):
     if path.exists() and (not path.is_file() or getattr(path.lstat(),"st_file_attributes",0)&1024):raise Fail("ledger reparse or nonregular rejected")
     return path
 
-def cli(args, data=None, env=None, cwd=ROOT):
+def cli(args, data=None, env=None, cwd=ROOT, *, _timeout=60):
     # Explicit fixed environment even when caller omits env; reject arbitrary keys.
     allowed=local_env()
     if env is not None: allowed={k:v for k,v in allowed.items() if k in env or k.startswith("PYTHON")}
-    r = subprocess.run([sys.executable, "-B", str(ROOT / "nol.py"), *args], input=data,
-                       capture_output=True, text=True, encoding="utf8", timeout=60, cwd=cwd, env=allowed, check=False)
+    if not isinstance(_timeout,(int,float)) or not 0<_timeout<=60:raise Fail("invalid internal timeout")
+    try:
+        # subprocess.run kills and waits for the fixed direct child on expiry;
+        # this local mock has no external transport or spawned descendants.
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "nol.py"), *args], input=data,
+                           capture_output=True, text=True, encoding="utf8", timeout=_timeout, cwd=cwd, env=allowed, check=False)
+    except subprocess.TimeoutExpired:
+        raise Hold("CHILD_TIMEOUT") from None
     if r.returncode != 0:
-        raise Fail("nol.py %s failed rc=%d" % (args[0], r.returncode))
+        raise Hold("CHILD_FAILED_EXIT")
     try:
         return json.loads(r.stdout) if r.stdout.strip() else {}
     except ValueError:
@@ -320,7 +330,10 @@ def main(argv=None):
             data = json.loads(raw)
         print(json.dumps(CMDS[a.cmd](sd, data), sort_keys=True))
         return 0
-    except (Fail, ValueError, KeyError, TypeError, OSError, subprocess.TimeoutExpired) as x:
+    except Hold as x:
+        print(json.dumps({"status":"HOLD","error":str(x),"retry_safe":False,"external_remote":"HOLD_EXTERNAL"}))
+        return 1
+    except (Fail, ValueError, KeyError, TypeError, OSError) as x:
         print(json.dumps({"status": "REJECT", "error": str(x)[:200]}))
         return 1
 
