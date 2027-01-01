@@ -1,6 +1,7 @@
 """Registered universe discovery, source-pin-bound adapters and fresh non-template composition."""
 import hashlib,json,subprocess,sys,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import nol
@@ -88,6 +89,26 @@ class UniverseCatalogDiscovery(unittest.TestCase):
         self.assertEqual(session("compose-run",req)["status"],"HOLD")
         req["values"]["current"]={**new,"observed_at_ms":1}
         self.assertEqual(session("compose-run",req)["status"],"HOLD")
+    def test_selective_import_preserves_full_pin_checks_and_fallback(self):
+        session=nol.ref_compose_session();out=session("compose-run",search_request())
+        self.assertEqual(out["registry_load"],"selective_verified_manifest")
+        original=Path.read_bytes
+        def tamper(path):
+            result=original(path)
+            return result+b"\n# tamper" if path.name=="lod_media_nodes.py" else result
+        with patch.object(Path,"read_bytes",tamper):
+            with self.assertRaises(nol.CLIError):nol.ref_compose_session()
+        def tamper_eta_dep(path):
+            result=original(path)
+            return result+b"\n# tamper" if path.name=="launch_phase2a.py" else result
+        with patch.object(Path,"read_bytes",tamper_eta_dep):
+            with self.assertRaises(nol.CLIError):session("compose-run",search_request())
+        changed=dict(nol.AUTOMATION_PINS);del changed["lod_media_nodes.py"]
+        with patch.object(nol,"AUTOMATION_PINS",changed):
+            fallback=nol.ref_compose_session();cat=fallback("compose-catalog",{})
+            self.assertEqual(cat["registry_load"],"full_dynamic_registry")
+            self.assertLess(cat["inventory"]["discovered"],82)
+            self.assertEqual(fallback("compose-run",search_request())["status"],"EXECUTED")
     def test_missing_role_is_proposed_not_guessed(self):
         req={k:v for k,v in eta_request("task.eta.unregistered").items() if k!="values"}
         code,out=cli("compose","--input","-",data=canonical(req))

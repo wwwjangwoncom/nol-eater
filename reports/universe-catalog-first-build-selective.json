@@ -1,0 +1,166 @@
+{
+  "actual_execute": {
+    "p50_ms": 3.5351000260561705,
+    "p95_ms": 5.804900079965591,
+    "samples_ms": [
+      3.633400076068938,
+      3.526100073941052,
+      3.544099978171289,
+      2.9019000940024853,
+      2.6660000439733267,
+      4.078499972820282,
+      2.9835000168532133,
+      5.804900079965591,
+      2.826399984769523,
+      3.906100057065487,
+      3.0740000074729323,
+      3.6868000170215964
+    ]
+  },
+  "artifact_baseline_source_bytes": 8591,
+  "artifact_new_graph_bytes": [
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241,
+    241
+  ],
+  "baseline_authoring_ms": 32414.5012,
+  "baseline_model": "gemini-4-carbon-low",
+  "baseline_provider_seconds": 28.8372919,
+  "baseline_run_ms": 0.14749995898455381,
+  "baseline_source_sha256": "880d92feaf9c1a5456e99a23fc3a470c8c50ffd47b2b3981bf354bb859792c48",
+  "baseline_usage": {
+    "cache_read_tokens": 0,
+    "input_tokens": 13603,
+    "output_tokens": 2785,
+    "thinking_tokens": 0
+  },
+  "cold_cli_first_build": {
+    "p50_ms": 231.4904499799013,
+    "p95_ms": 271.1671000579372,
+    "samples_ms": [
+      250.12639991473407,
+      247.15589999686927,
+      259.1719999909401,
+      247.2305999835953,
+      212.73460006341338,
+      227.29820001404732,
+      232.140599982813,
+      221.09020000789315,
+      209.2191999545321,
+      216.75000002142042,
+      271.1671000579372,
+      230.84029997698963
+    ]
+  },
+  "compose_compile": {
+    "p50_ms": 0.8651000098325312,
+    "p95_ms": 1.3640000252053142,
+    "samples_ms": [
+      1.0818000882863998,
+      0.6858000997453928,
+      0.6305000279098749,
+      0.7742999587208033,
+      0.6383000873029232,
+      0.9559000609442592,
+      0.7053000153973699,
+      1.3640000252053142,
+      1.1140999849885702,
+      1.105399918742478,
+      0.6949999369680882,
+      1.3307000044733286
+    ]
+  },
+  "differential": {
+    "bad_digest": {
+      "baseline": "HOLD",
+      "nol": "HOLD",
+      "same": true
+    },
+    "bare_cr": {
+      "baseline": "EXECUTED",
+      "nol": "EXECUTED",
+      "same": false
+    },
+    "duplicate_case": {
+      "baseline": "HOLD",
+      "nol": "HOLD",
+      "same": true
+    },
+    "empty_query": {
+      "baseline": "HOLD",
+      "nol": "HOLD",
+      "same": true
+    },
+    "secret": {
+      "baseline": "HOLD",
+      "nol": "HOLD",
+      "same": true
+    },
+    "traversal": {
+      "baseline": "HOLD",
+      "nol": "HOLD",
+      "same": true
+    },
+    "uppercase_digest": {
+      "baseline": "EXECUTED",
+      "nol": "HOLD",
+      "same": false
+    }
+  },
+  "discovered": 82,
+  "equivalent_all_tested": false,
+  "fixture_sha256": "2114c9870f00625a7c096ed63f72e03e644067f9fa20d5495a4325e9224d86b4",
+  "fresh_graph_count": 24,
+  "inventory_counts": {
+    "ELIGIBLE": 9,
+    "HOLD": 68,
+    "UNSUPPORTED": 5
+  },
+  "one_graph_source": "@R 1 fresh_warm_11\nin files:array\nin query:string\nnode n01=search.snapshot_query.v1@1.0.0#ab715d20823873535e70e5ddf6c6a280f9cbea28d76f91076a60651d2e9fa5bc\n$files>n01.files\n$query>n01.query\nemit hits=n01.matches\nemit snapshot=n01.snapshot_id\n",
+  "original_fixed_catalog_task_status": "PROPOSED",
+  "output_sha256": "592fa13a97c031d54fb39394d05933af64ec0dceb05ae22722eb5f8728eec9e2",
+  "runtime_llm_calls": 0,
+  "same_fixture_output": true,
+  "schema": "nol.first-build.comparison.v1",
+  "scope": "first NEW graph per trial, same explicit typed task, already supplied contract and pinned source nodes, no result cache or graph reuse; excludes prior leaf authoring, human intent formalization, and general AI task equivalence. Model baseline one sample only, provider wall as recorded; current NOL timings machine-dependent; not universal speed claim.",
+  "setup_ms": 102.69100009463727,
+  "warm_first_build": {
+    "p50_ms": 9.726250020321459,
+    "p95_ms": 16.271900036372244,
+    "samples_ms": [
+      11.417899979278445,
+      8.94600001629442,
+      8.897899999283254,
+      8.087499998509884,
+      6.817599991336465,
+      10.643799905665219,
+      7.546799955889583,
+      16.271900036372244,
+      10.506500024348497,
+      10.950800031423569,
+      8.391199982725084,
+      10.565200005657971
+    ]
+  }
+}

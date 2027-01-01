@@ -71,6 +71,9 @@ AUTOMATION_PINS = {
 }
 
 def automation_registry():
+    return _automation_registry()
+
+def _automation_registry(only_files=None):
     import types
     nodes={}; verified=[]
     # Verify every registered source before executing any module. Explicitly
@@ -88,6 +91,7 @@ def automation_registry():
     saved={}
     try:
         for name,pin,file,source in verified:
+            if only_files is not None and name not in only_files:continue
             module=types.ModuleType(name.removesuffix(".py"))
             module.__file__=str(file)
             key=module.__name__
@@ -805,21 +809,36 @@ def ref_compose_session():
         if sha(text)!=pin:fail("INTEGRITY","First-build composer source changed")
         module=types.ModuleType("_nol_verified_composer."+name);module.__file__=str(path)
         exec(compile(text,str(path),"exec"),module.__dict__);loaded_composer[name]=module
-    loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded)
+    # The exact pin manifest below was fully inventoried (82 distinct IDs), so
+    # only reviewed eligible sources + their audited dependency need importing.
+    # Every source byte is still checked before any execution. Changed manifests
+    # use full registration (including duplicate-ID validation), not stale metadata.
+    pin_manifest_sha=sha(json.dumps(AUTOMATION_PINS,sort_keys=True,separators=(",",":")))
+    certified_manifest="4f600c1d7222215a94da879884b54929cf4a54b5994ba74b0ffca47200bfb519"
+    catalog_module=modules["nol_ref_catalog"]
+    selected_files={v[0]+".py" for v in (*catalog_module.BASE_PINS.values(),*catalog_module.ADAPTERS.values())}|{"launch_phase2a.py"}
+    selective=pin_manifest_sha==certified_manifest
+    loaded=_automation_registry(selected_files) if selective else automation_registry();cat=catalog_module.catalog(loaded)
     runner,verify=ref_session_runner(loaded,cat)
+    def verify_dependency():
+        if sha(json.dumps(AUTOMATION_PINS,sort_keys=True,separators=(",",":")))!=pin_manifest_sha:fail("INTEGRITY","Composer automation pin manifest changed")
+        f=ROOT/"src/cli/launch_phase2a.py"
+        if f.is_symlink() or not f.is_file() or sha(f.read_bytes().decode("utf8").replace("\r\n","\n"))!=AUTOMATION_PINS["launch_phase2a.py"]:fail("INTEGRITY","Composer leaf dependency source SHA mismatch")
+    verify_dependency()
     roles=loaded_composer["nol_ref_composer"].ROLE_BINDINGS
     contract_sha=sha(json.dumps([cat,roles],sort_keys=True,separators=(",",":")))
     def execute(action,request):
         try:
-            ref_modules();verify_composer();verify()
+            ref_modules();verify_composer();verify();verify_dependency()
             if sha(json.dumps([cat,roles],sort_keys=True,separators=(",",":")))!=contract_sha:fail("INTEGRITY","Composer session contract changed")
             raw=modules["nol_ref_runtime"]._encode(request)
             if len(raw)>2_000_000:return {"status":"HOLD","reason":"composer input exceeded bound","runtime_llm_calls":0,"external_actions":0}
             request=modules["nol_ref_runtime"]._decode(raw)
             if action=="compose-catalog":
-                return {"status":"READY","schema":"nol.first-build.catalog.v1","catalog":json.loads(json.dumps(cat)),"port_roles":json.loads(json.dumps(roles)),"inventory":modules["nol_ref_catalog"].inventory(loaded),"runtime_llm_calls":0,"external_actions":0,"composer_source_sha256":sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))}
+                return {"status":"READY","schema":"nol.first-build.catalog.v1","catalog":json.loads(json.dumps(cat)),"port_roles":json.loads(json.dumps(roles)),"inventory":modules["nol_ref_catalog"].inventory(automation_registry() if selective else loaded),"registry_load":"selective_verified_manifest" if selective else "full_dynamic_registry","runtime_llm_calls":0,"external_actions":0,"composer_source_sha256":sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))}
             result=loaded_composer["nol_ref_composer_host"].execute(action,request,loaded_composer["nol_ref_composer"],loaded_composer["nol_composer_selected_count"],NOL_COMPOSER_PINS["nol_composer_selected_count"],modules,cat,runner,verify,verify_composer,ROOT)
             result["composer_source_sha256"]=sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))
+            result["registry_load"]="selective_verified_manifest" if selective else "full_dynamic_registry"
             return result
         except parser.NolDiagnostic as e:
             return {"status":"HOLD","reason":e.code,"runtime_llm_calls":0,"external_actions":0}

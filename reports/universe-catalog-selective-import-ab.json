@@ -1,0 +1,46 @@
+{
+  "N": 12,
+  "full": {
+    "p50_ms": 371.36824999470264,
+    "p95_ms": 439.6929999347776,
+    "samples_ms": [
+      362.18009993899614,
+      354.83979992568493,
+      350.51639995072037,
+      365.0699999416247,
+      439.6929999347776,
+      361.5535000571981,
+      382.97989999409765,
+      389.0541000291705,
+      407.83709997776896,
+      377.6665000477806,
+      323.50169995334,
+      400.7334999041632
+    ]
+  },
+  "full_source_sha256": "0c4da0757eccc2fa8ee18fc5e9111c3ca65c2458c25f17ef2e85e3485555f6c3",
+  "output_sha256": "592fa13a97c031d54fb39394d05933af64ec0dceb05ae22722eb5f8728eec9e2",
+  "runtime_llm_calls": 0,
+  "schema": "nol.first-build.selective-import-ab.v1",
+  "scope": "cold subprocess; same explicit task, same filename graph IDs in paired arms, alternating order; all raw automation source pins still checked; changed manifest full registration; strict Carbon authoring equivalence remains HOLD; no universal speed claim",
+  "selective": {
+    "p50_ms": 233.57404995476827,
+    "p95_ms": 255.94679999630898,
+    "samples_ms": [
+      248.9988999441266,
+      244.12350007332861,
+      237.91499994695187,
+      233.2579999929294,
+      196.77209993824363,
+      255.7892999611795,
+      230.18070007674396,
+      255.94679999630898,
+      219.0156999276951,
+      233.89009991660714,
+      216.16549999453127,
+      222.751299967058
+    ]
+  },
+  "selective_source_sha256": "03e53baccf5db185fd391dfa64fe88cd230fb3a88f42b2d4577713c4dfebd960",
+  "unique_graphs": 12
+}
