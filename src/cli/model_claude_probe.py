@@ -82,23 +82,31 @@ def run_approved_claude_probe(cfg,model,catalog,approval,consume_approval,*,veri
     if not (ver.returncode==0 and auth.returncode==0 and version and version[1]==approval.cli_version
             and claude_account_binding(x)==approval.account_binding_sha256):
         return _fail("HOLD","auth_or_version_changed")
-    if clock()>=approval.expires_epoch or not _catalog_current(catalog,clock(),approval.cli_version) or not _check_provider(cfg) or ident!=_path_identity(cwd,directory=True):
-        return _fail("HOLD","metadata_or_workspace_changed")
+    def still_bound(t):
+        return (approval.issued_epoch<=t<approval.expires_epoch
+                and _catalog_current(catalog,t,approval.cli_version)
+                and catalog["source_sha256"]==approval.source_sha256
+                and model in {c["model"] for c in catalog["candidates"]}
+                and cfg.account_binding_sha256==approval.account_binding_sha256
+                and cfg.executable_sha256==approval.executable_sha256
+                and cfg.workspace_paths_exclusively_controlled is True
+                and cfg.workspaces.get(approval.workspace)==cwd
+                and _check_provider(cfg) and ident==_path_identity(cwd,directory=True))
+    if not still_bound(clock()):return _fail("HOLD","metadata_or_workspace_changed")
     binding={"requested_model":model,"cli_version":approval.cli_version,"account_binding_sha256":approval.account_binding_sha256,
              "executable_sha256":approval.executable_sha256,"source_sha256":approval.source_sha256,"approval_nonce":approval.nonce}
     try:
         if verify_host_approval(approval,binding) is not True:return _fail("HOLD","live_host_attestation_unverified")
         if consume_approval(approval) is not True:return _fail("HOLD","approval_consumption_failed")
     except Exception:return _fail("HOLD","approval_consumption_failed")
-    if not approval.issued_epoch<=clock()<approval.expires_epoch or not _catalog_current(catalog,clock(),approval.cli_version) or not _check_provider(cfg) or ident!=_path_identity(cwd,directory=True):
-        return _fail("HOLD","expired_or_changed_after_consumption")
+    if not still_bound(clock()):return _fail("HOLD","expired_or_changed_after_consumption")
     args=[str(exe),"--print","--model",model,"--tools","","--output-format","json",
           "--no-session-persistence","--strict-mcp-config","--disable-slash-commands",
           "--setting-sources","","--max-turns","1","Reply NOL_MODEL_PROBE_OK exactly."]
     try:
         res=invoke(args,env=env,cwd=cwd,timeout=60,check=False,stdin=subprocess.DEVNULL)
     except Exception:return _fail("UNKNOWN","probe_interrupted",model_calls="unknown_no_retry")
-    if res.returncode!=0 and (_unrecognized(res.stdout,model) or _unrecognized(res.stderr,model)):
+    if type(res.returncode) is int and res.returncode!=0 and (_unrecognized(res.stdout,model) or _unrecognized(res.stderr,model)):
         reject=RejectedClaudeProbe(model,approval.cli_version,clock(),approval.account_binding_sha256,
                                   approval.executable_sha256,approval.source_sha256,approval.nonce)
         return _fail("PROBE_REJECTED","unrecognized_model",model_calls="unknown_no_retry",proof=reject)

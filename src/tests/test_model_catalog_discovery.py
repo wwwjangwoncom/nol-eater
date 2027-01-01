@@ -134,6 +134,20 @@ class CatalogTests(unittest.TestCase):
             out=c.merge_claude_candidates(cat,True,[valid["proof"],r["proof"]],**kw)
             self.assertEqual(out["models"],[]);self.assertEqual(out["candidates"][0]["status"],"PROBE_REJECTED")
             self.assertFalse(cp._unrecognized(warning,"claude-opus-9-2"))
+            import copy
+            for mutation in ("hash","removed"):
+                mutable=copy.deepcopy(cat)
+                def mutate(approval):
+                    if mutation=="hash":mutable["source_sha256"]="b"*64
+                    else:mutable["candidates"].clear()
+                    return True
+                count=len(seen)
+                denied=cp.run_approved_claude_probe(cfg,NEW,mutable,replace(app,nonce="synthetic-mutation-"+mutation),
+                  mutate,verify_host_approval=lambda a,b:True,now=104,run=transport)
+                self.assertEqual(denied["status"],"HOLD")
+                self.assertEqual(denied["reason"],"expired_or_changed_after_consumption")
+                self.assertEqual(len(seen),count+2) # metadata only, no inference
+
     def test_auto_scheduler_latest_verified_and_removal(self):
         from test_model_cli_checkpoint import roster,CheckpointTests
         t=CheckpointTests();t.setUp()
