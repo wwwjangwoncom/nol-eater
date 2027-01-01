@@ -23,6 +23,7 @@ jobs:
       - run: python -m pip install -r v3/requirements.txt
       - run: python -B tests/test_wave1_capture_reuse.py
       - run: python -B tests/test_wave1_task_capture.py
+      - run: python -B tests/test_wave1_review_gates.py
       - run: python -B tests/test_v33_hardening_structural.py
       - run: node --test tests/test_hardening_units.mjs
       - run: python -B src/tests/test_plugin_cluster.py
