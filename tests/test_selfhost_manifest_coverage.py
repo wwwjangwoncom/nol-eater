@@ -23,6 +23,28 @@ class Manifest(unittest.TestCase):
   inputs={'before':before,'after':after,'tests':g['tests']}
   p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'run','dev.test_selection.v1','--input','-'],input=json.dumps(inputs).encode(),capture_output=True)
   self.assertEqual(p.returncode,0,p.stderr);out=json.loads(p.stdout)['result']['value'];self.assertEqual(out['status'],'READY')
-  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'language_static','nol_ref_cli','nol_ref_browser','nol_ref_acceptance','geometry_acceptance','sealed_results'})
+  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'geometry_acceptance', 'nol_ref_acceptance', 'nol_ref_browser', 'language_static', 'nol_ref_cli', 'composer_first_build', 'sealed_results', 'sealed_acceptance'})
+  print(json.dumps({'actual_nol_selected_cases':sorted(selected),'pure_result_sha256':out['result_sha256'],'runtime_llm_calls':0}))
+ def test_real_locked_selection_fabric_source_change_scope(self):
+  g=load_graph();ps=sorted({p for t in g['tests'] for p in t['dependency_paths']})
+  before=[{'path':p,'sha256':sha((ROOT/p).read_bytes())} for p in ps]
+  after=[dict(x) for x in before]
+  # Explicit synthetic edit candidate of actual file bytes, no real source mutation.
+  target=next(x for x in after if x['path']=='src/ide/node_fabric.py');target['sha256']=sha((ROOT/target['path']).read_bytes()+b'\n')
+  inputs={'before':before,'after':after,'tests':g['tests']}
+  p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'run','dev.test_selection.v1','--input','-'],input=json.dumps(inputs).encode(),capture_output=True)
+  self.assertEqual(p.returncode,0,p.stderr);out=json.loads(p.stdout)['result']['value'];self.assertEqual(out['status'],'READY')
+  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'extension_browser', 'nol_ref_browser', 'snapshot_browser', 'design_static', 'design_registry', 'fabric_browser', 'design_dynamic', 'fabric_http', 'backend_security', 'dap_browser', 'design_v11', 'sustained_workload', 'fabric_acceptance', 'ide_e2e_hosted', 'project_browser', 'cpp_dap_browser', 'debugger_browser', 'session_browser'})
+  print(json.dumps({'actual_nol_selected_cases':sorted(selected),'pure_result_sha256':out['result_sha256'],'runtime_llm_calls':0}))
+ def test_real_locked_selection_composer_source_change_scope(self):
+  g=load_graph();ps=sorted({p for t in g['tests'] for p in t['dependency_paths']})
+  before=[{'path':p,'sha256':sha((ROOT/p).read_bytes())} for p in ps]
+  after=[dict(x) for x in before]
+  # Explicit synthetic edit candidate of actual file bytes, no real source mutation.
+  target=next(x for x in after if x['path']=='src/cli/nol_ref_composer.py');target['sha256']=sha((ROOT/target['path']).read_bytes()+b'\n')
+  inputs={'before':before,'after':after,'tests':g['tests']}
+  p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'run','dev.test_selection.v1','--input','-'],input=json.dumps(inputs).encode(),capture_output=True)
+  self.assertEqual(p.returncode,0,p.stderr);out=json.loads(p.stdout)['result']['value'];self.assertEqual(out['status'],'READY')
+  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'composer_first_build'})
   print(json.dumps({'actual_nol_selected_cases':sorted(selected),'pure_result_sha256':out['result_sha256'],'runtime_llm_calls':0}))
 if __name__=='__main__':unittest.main(verbosity=2)
