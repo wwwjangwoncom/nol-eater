@@ -420,8 +420,8 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; pointer-events: none; }
 
 /* Carbon controls: preserve all graph functions and allow the mobile wire
    canvas to occupy usable height independently of the wrapping toolbar. */
-.nol-theme-toggle input { inline-size: var(--nol-spacing-06); block-size: var(--nol-spacing-06); }
-#onboardingHost a { display: inline-flex; align-items: center; min-block-size: var(--nol-spacing-06); }
+html body .nol-theme-toggle input { inline-size: var(--nol-spacing-07); block-size: var(--nol-spacing-07); }
+#onboardingHost a { display: inline-flex; align-items: center; min-block-size: var(--nol-spacing-07); }
 #wireView .wire-toolbar, #wireView .wire-toast { background: var(--nol-color-g100-layer-01); color: var(--nol-color-g100-text-primary); }
 #wireView .wire-toast[data-kind="fault"] { border-color: var(--danger); }
 @media (max-width: 800px) {

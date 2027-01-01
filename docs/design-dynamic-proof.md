@@ -5,11 +5,13 @@ This is a bounded offline browser replay of the reviewed NOL-EATER demo, not a u
 ## Reproduction
 
 - Python 3 and `python -m pip install playwright`, `python -m playwright install chromium` (or supported local Chromium).
-- `python -B tests/test_design_gate_workspace.py` (10 cases).
+- `python -B tests/test_design_gate_workspace.py` (11 cases).
 - `python -B tests/test_design_dynamic_profile.py` (3 cases).
 - `python -B tools/design_gate_workspace.py discover --project .` detects omitted plans, HTML/HTM/JSX/TSX/Vue/Svelte in the explicit workspace and reports HOLD when scopes are incomplete. The actual repository is expected to exit 1. No automatic global enforcement. Unregistered JS/CSS-only apps cannot reliably be discovered by this scan.
 - `python -B tools/design_gate_workspace.py check --project .` requires every registered scope to pass independent strict browser replay, not caller-written receipts. The exact registry/scope/source/plan/audit/evidence bindings are rechecked after all replays. Generated VCS/dependency caches are excluded by name; dist/build are scanned. The exact known template and static fixture are not proof of a product. Run this as a mandatory release gate on the supplied workspace; a nonzero exit is not a success.
 - `python -B tools/design_dynamic_replay.py --out reports/design-dynamic-proof-run --soak-seconds 60 --measure-only` gives scoped behavioral measurements, exit 0 only when the fixed scenarios pass. Omit `--measure-only` for strict release mode: exit 2 remains HOLD for unverified visual and physical-device behavior. It is not a replacement for `design_gate.py`.
+
+The optional `check-new` CI mode checks every registered static project and fails for new omissions outside the explicitly fixed legacy-debt list; it reports `HOLD_KNOWN_PRODUCT_DEBT_NO_NEW_OMISSIONS`, with `product_release_status: HOLD`, not a product PASS. The full strict `check` remains red until product compliance is verified. The debt list is code-reviewed and must not be automatically expanded.
 
 ## Trust boundary
 
