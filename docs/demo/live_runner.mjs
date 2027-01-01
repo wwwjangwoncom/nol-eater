@@ -341,7 +341,7 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
 
   // Compact native controls are an opt-in equivalent for dense SVG actions.
   // The geometry and original direct pointer/keyboard paths remain intact.
-  const accessHost=paletteEl?.closest('.wire-toolbar');
+  const accessHost=typeof paletteEl?.closest==='function' ? paletteEl.closest('.wire-toolbar') : null;
   const makeHtml=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e};
   let access=null;
   if(accessHost){

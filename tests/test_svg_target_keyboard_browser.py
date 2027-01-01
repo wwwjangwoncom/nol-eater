@@ -2,9 +2,12 @@
 import json, os, pathlib, threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
+from urllib.parse import urlsplit
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 class Handler(SimpleHTTPRequestHandler):
+    # Do not let a Windows host registry decide JS module MIME types.
+    extensions_map={**SimpleHTTPRequestHandler.extensions_map,".mjs":"text/javascript",".js":"text/javascript",".css":"text/css",".json":"application/json",".html":"text/html"}
     def log_message(self,*args): pass
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(ROOT/'docs')))
 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -12,23 +15,39 @@ base=f'http://127.0.0.1:{server.server_address[1]}/'
 results=[]
 try:
     with sync_playwright() as pw:
-        chrome=os.environ.get('NOL_CHROMIUM',r'C:\Program Files\Google\Chrome\Application\chrome.exe')
+        explicit=os.environ.get('NOL_CHROMIUM')
+        installed=pathlib.Path(pw.chromium.executable_path)
+        system=pathlib.Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
         opts={'headless':True,'args':['--disable-background-networking','--disable-sync','--disable-extensions']}
-        if pathlib.Path(chrome).is_file():opts['executable_path']=chrome
+        if explicit:
+            assert pathlib.Path(explicit).is_file(),'explicit Chromium executable unavailable'
+            opts['executable_path']=explicit
+        elif installed.is_file():opts['executable_path']=str(installed)
+        elif system.is_file():opts['executable_path']=str(system)
         browser=pw.chromium.launch(**opts)
         for width in [390,768,800,1280,1440]:
             page=browser.new_page(viewport={'width':width,'height':844 if width<900 else 900},has_touch=width==390)
-            errors=[];external=[]
-            page.on('pageerror',lambda e:errors.append(str(e)))
+            errors=[];external=[];network=[];console=[]
+            def short(value):return str(value).replace(base,'local-fixture/').replace(str(ROOT),'project')[:300]
+            page.on('pageerror',lambda e:errors.append(short(e)))
+            page.on('console',lambda msg:console.append(short(msg.text)) if msg.type=='error' and len(console)<16 else None)
+            def response(r):
+                if not r.url.startswith(base):return
+                path=urlsplit(r.url).path
+                if r.status>=400 or path.endswith('.mjs') and 'javascript' not in (r.headers.get('content-type','').lower()):
+                    if len(network)<16:network.append({'path':path,'status':r.status,'type':r.headers.get('content-type','')[:80]})
+            page.on('response',response)
+            page.on('requestfailed',lambda req:network.append({'path':urlsplit(req.url).path,'failure':short(req.failure)}) if req.url.startswith(base) and len(network)<16 else None)
             def route(r):
                 if r.request.url.startswith(base):r.continue_()
                 else:external.append('blocked');r.abort()
             page.route('**/*',route)
-            page.goto(base+'demo/index.html')
-            for _ in range(100):
-                if page.evaluate('() => window.demoV2Ready === true'):break
-                page.wait_for_timeout(100)
-            else:raise AssertionError('app not ready')
+            try:
+                page.goto(base+'demo/index.html',wait_until='load',timeout=30000)
+                page.wait_for_function('() => window.demoV2Ready === true',timeout=30000)
+            except PlaywrightTimeout as exc:
+                raise AssertionError(json.dumps({'failure':'app_not_ready','width':width,'page_errors':errors[:16],'console_errors':console,'network':network,'blocked_external':len(external)},ensure_ascii=True)) from exc
+            assert not errors and not network,(errors[:16],network)
             if width>=1280:
                 domain=page.locator('g.domain').first
                 assert domain.get_attribute('aria-label'), 'domain must expose full action name'

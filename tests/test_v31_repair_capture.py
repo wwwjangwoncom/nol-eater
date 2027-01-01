@@ -7,6 +7,8 @@ from playwright.sync_api import sync_playwright
 R=pathlib.Path(__file__).resolve().parents[1]
 OUT=R/'reports'/'v31-browser-proof';OUT.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
+    # Portable MIME types are part of the local browser fixture, not a product bypass.
+    extensions_map={**SimpleHTTPRequestHandler.extensions_map,".mjs":"text/javascript",".js":"text/javascript",".css":"text/css",".json":"application/json",".html":"text/html"}
     def log_message(self,*_): pass
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=R/'docs'))
 threading.Thread(target=server.serve_forever,daemon=True).start()

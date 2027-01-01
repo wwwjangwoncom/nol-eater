@@ -34,7 +34,7 @@ jobs:
       - name: Block new omitted UI projects (old root debt remains HOLD)
         run: python -B -X utf8 tools/design_gate_workspace.py check-new --project .
       - name: Replay actual dynamic UI scoped behavior; not full product certification
-        run: python -B -X utf8 tools/design_gate.py check-dynamic --out verification/hardening-dynamic-ui --soak-seconds 30 --measure-only
+        run: python -B -X utf8 tools/design_gate.py check-dynamic --project . --out verification/hardening-dynamic-ui --soak-seconds 30 --measure-only
       - name: Require exact scoped behavior and explicit product HOLD
         run: python -c "import json,pathlib; d=json.loads(pathlib.Path('verification/hardening-dynamic-ui/dynamic_replay.json').read_text(encoding='utf8')); assert d['replay_status']=='PASS_REPLAY_SCOPE' and d['status']=='HOLD' and d['physical_mobile']=='HOLD_EXTERNAL' and d['runtime_llm_calls']==0 and d['unexpected_external_attempts']==0 and len(d['states'])==45"
       - name: Reproduce original real repair click regression
