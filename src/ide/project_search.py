@@ -1,9 +1,12 @@
 """Literal UTF-8 search. Writes are atomic per file only."""
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import secrets
 import threading
 
+READ_WINDOW = 4
 MAX_FILES = 1000
 MAX_DIRS = 1000
 MAX_BYTES = 16 << 20
@@ -69,12 +72,24 @@ class ProjectSearch:
         if not query:
             raise ValueError("Empty query")
         delta = len(replacement.encode()) - len(query.encode())
+        paths = self._paths()
+        with ThreadPoolExecutor(max_workers=READ_WINDOW) as pool:
+            return self._collect(paths, pool, query, replacement, preview, delta)
+
+    def _collect(self, paths, pool, query, replacement, preview, delta):
         matches, changes, preview_rows = [], [], []
         skipped = []  # At most one entry per path, bounded by MAX_FILES.
         scanned = planned = 0
-        for path in self._paths():
+        pending = deque()
+        for index, path in enumerate(paths):
+            # Reserve the worst-case charge for every preceding in-flight
+            # read. Only the last queued file may cross the scan limit.
+            while len(pending) < READ_WINDOW and index + len(pending) < len(paths):
+                if scanned + len(pending) * (self.ws.max_bytes + 1) > MAX_BYTES:
+                    break
+                pending.append(pool.submit(self.ws.read, paths[index + len(pending)]))
             try:
-                original = self.ws.read(path)
+                original = pending.popleft().result()
             except (ValueError, OSError) as exc:
                 reason = "unreadable"
                 if isinstance(exc, UnicodeDecodeError):
