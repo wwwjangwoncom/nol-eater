@@ -1,0 +1,1 @@
+For a registered or scaffolded UI project, maintain design_plan.json and regenerate design_audit.json with `python -B tools/design_gate.py audit --project <project>`; run `check` before committing; do not claim coverage beyond the declared static CSS/evidence scope. Full UI release requires check --require-browser (HOLD until independent browser certification).

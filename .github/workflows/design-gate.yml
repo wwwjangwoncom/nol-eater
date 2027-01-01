@@ -1,0 +1,27 @@
+name: design-gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  design-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -B tests/test_design_gate.py
+      - name: Check registered projects (empty registry is not a product pass)
+        shell: bash
+        run: |
+          python -c 'import json; r=json.load(open("design_gate_projects.json")); assert r["schema"]=="nol.design-gate-projects.v1" and isinstance(r["projects"],list)'
+          if python -c 'import json,sys; sys.exit(0 if json.load(open("design_gate_projects.json"))["projects"] else 1)'; then
+            python -B tools/design_gate.py check-projects --project . --require-browser
+          else
+            echo "NO_PROJECT_REGISTERED - regression tests only, no UI conformance claimed"
+          fi
