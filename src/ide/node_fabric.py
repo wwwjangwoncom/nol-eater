@@ -114,6 +114,12 @@ class NodeFabric:
                         'variant': action, 'effect': effect,
                         'inputs': {key: kind for key, kind in fields}, 'input_validation':'typed primitive boundary then existing authenticated host domain contract', 'outputs': {'body': 'json', 'http_status': 'int'},
                         'sources': {name + '.py': digests[name] for name in ('server','node_fabric', *files.split())}}
+            connection_ports={
+                'project-snapshot/search':{'outputs':{'snapshot_hit':'snapshot_hit.v1'}},
+                'project-snapshot/verify':{'inputs':{'hit':'snapshot_hit.v1'},'outputs':{'verified_source_position':'verified_source_position.v1'}},
+                'file':{'inputs':{'source_position':'verified_source_position.v1'}} if method=='GET' else {},
+            }.get(route,{})
+            if connection_ports:contract['connection_ports']=connection_ports
             address = node_id + '@1.0.0#' + _sha(_canonical(contract))
             manifest.append(dict(contract, address=address))
             routes[method, path, action] = address, fields
@@ -126,6 +132,7 @@ class NodeFabric:
         self._key, self._lock = secrets.token_bytes(32), threading.Lock()
         self._pending, self._edges, self._sequence = WeakKeyDictionary(), deque(maxlen=512), 0
         self._flow_tokens={};self._data_edges=deque(maxlen=512)
+        self._invoked_counts={address:0 for address in self._pins}
         self._flow_plan={'id':'ide.flow.snapshot_open.v1','version':'1.0.0','nodes':[
             routes[('POST','/api/project-snapshot/search',None)][0],routes[('POST','/api/project-snapshot/verify',None)][0],routes[('GET','/api/file',None)][0]],
             'ports':[{'from':'matches.snapshot_hit','to':'hit','type':'snapshot_hit.v1'},{'from':'verified_source_position','to':'path,line,column','type':'verified_source_position.v1'}]}
@@ -224,6 +231,7 @@ class NodeFabric:
         with self._lock:
             address, inputs, _ = self._pending.pop(ticket)
             self._sequence += 1
+            self._invoked_counts[address]+=1
             self._edges.append(_Edge((self._session, 'invoked', address, self._sequence, http_status, status, inputs, output)))
             return self._sequence
 
@@ -231,9 +239,9 @@ class NodeFabric:
         keys = ('session', 'relation', 'address', 'sequence', 'http_status', 'status', 'input_commitment', 'output_commitment')
         with self._lock:
             edges, total = tuple(self._edges), self._sequence
-            data_edges=tuple(self._data_edges)
+            data_edges=tuple(self._data_edges);by_node_address=dict(self._invoked_counts)
         nodes=json.loads(self._manifest);by_address={node['address']:node for node in nodes}
         events=[dict(zip(keys,edge),node_id=by_address[edge[2]]['node_id'],effect=by_address[edge[2]]['effect']) for edge in edges]
         return {'session':self._session,'nodes':nodes,'manifest':nodes,'edges':events,'connections':list(data_edges),'flow_plans':[json.loads(_canonical(self._flow_plan))],
-                'counts':{'registered':len(nodes),'invoked':total,'edges':len(edges),'retained':len(edges),'evicted':total-len(edges)},
+                'counts':{'registered':len(nodes),'invoked':total,'edges':len(edges),'retained':len(edges),'evicted':total-len(edges),'by_node_address':by_node_address},
                 'scope':'session-local authenticated host invocation graph; explicit snapshot-to-verified-file read connection only; no inferred dependencies or cached test PASS'}

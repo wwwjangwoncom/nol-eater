@@ -233,11 +233,12 @@ export async function mountNodeFabric(container, api) {
       const li = el('li', 'nf-node');
       const id = idText(node.node_id);
       let state;
-      if (!rawEdges || edgesTruncated || !id) state = 'Invocation not determined';
-      else state = invokedIds.has(id) ? 'Invoked in this session' : 'Registered, not invoked';
+      const times=count(reported.by_node_address?.[node.address]);
+      if (times===null) state = 'Invocation not determined';
+      else state = times>0 ? `Invoked in this session (${times})` : 'Registered, not invoked';
       const tags = el('div', 'nf-meta');
       const stateTag = tag(state);
-      stateTag.classList.add(invokedIds.has(id) ? 'nf-tag--invoked' : 'nf-tag--registered');
+      stateTag.classList.add(times>0 ? 'nf-tag--invoked' : 'nf-tag--registered');
       tags.append(stateTag, tag(effectLabel(node.effect)));
       li.append(
         fullId('Node ID', node.node_id),

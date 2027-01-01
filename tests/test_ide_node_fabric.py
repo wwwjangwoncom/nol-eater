@@ -36,6 +36,14 @@ class Fabric(unittest.TestCase):
   code,result=self.req('/api/innovation/ai-capture',{'task_id':'mail-triage','approved':True})
   self.assertEqual(code,200);self.assertIn(result['status'],('REJECT','HOLD'));self.assertEqual(result['runtime_llm_calls'],0)
   v=self.req('/api/fabric')[1];self.assertEqual(v['edges'][0]['node_id'],role['node_id']);self.assertEqual(v['edges'][0]['status'],'HOLD');self.assertEqual(v['counts']['invoked'],2)
+ def test_observed_role_count_survives_edge_eviction(self):
+  from collections import deque
+  self.s.fabric._edges=deque(maxlen=1) # bounded test-only ring, actual HTTP operations
+  v=self.req('/api/fabric')[1];read=next(n for n in v['nodes'] if n['node_id']=='ide.get.file.v1')
+  self.assertEqual(self.req('/api/file?path=sample.py')[0],200)
+  self.assertEqual(self.req('/api/terminal/capabilities')[0],200)
+  v=self.req('/api/fabric')[1];self.assertEqual(v['counts']['retained'],1);self.assertEqual(v['counts']['evicted'],1);self.assertEqual(v['counts']['by_node_address'][read['address']],1)
+  self.assertEqual(read['connection_ports']['inputs']['source_position'],'verified_source_position.v1')
  def candidate(self):
   code,b=self.req('/api/project-snapshot/build',{'trusted_workspace':True});self.assertEqual(code,200,b)
   code,r=self.req('/api/project-snapshot/search',{'query':self.secret,'snapshot_id':b['snapshot_id']});self.assertEqual(code,200,r);self.assertEqual(len(r['matches']),1)
