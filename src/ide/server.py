@@ -207,10 +207,10 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=="/api/lsp":
                     if not self.server.lsp_options:result={"status":"HOLD","reason":"Explicit Python LSP trust and pinned tools required at launch"}
                     else:
-                        from lsp_client import LSPService
+                        from lsp_client import MultiLanguageLSP
                         with self.server.lsp_lock:
                             if self.server.lsp is None:
-                                self.server.lsp=LSPService(w,self.server.state.name,*self.server.lsp_options)
+                                self.server.lsp=MultiLanguageLSP(w,self.server.state.name,*self.server.lsp_options)
                             action=b.get("action");payload={k:v for k,v in b.items() if k!="action"}
                             result=self.server.lsp.dispatch(action,payload)
                 elif path=="/api/language":
@@ -257,14 +257,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):self.run(True)
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("workspace_pos",nargs="?");ap.add_argument("--workspace");ap.add_argument("--port",type=int,default=0);ap.add_argument("--allow-shell",action="store_true");browser=ap.add_mutually_exclusive_group();browser.add_argument("--no-browser",action="store_true");browser.add_argument("--open-browser",action="store_true")
-    ap.add_argument("--allow-lsp",action="store_true",help="Trust Python source-only local language server snapshot")
-    ap.add_argument("--lsp-node");ap.add_argument("--lsp-pyright-tarball")
+    ap.add_argument("--allow-lsp",action="store_true",help="Trust source-only local language server snapshot (no automatic package download)")
+    ap.add_argument("--lsp-node");ap.add_argument("--lsp-pyright-tarball");ap.add_argument("--lsp-web-tools");ap.add_argument("--lsp-rust-analyzer")
     a=ap.parse_args();target=a.workspace or a.workspace_pos
-    if a.allow_lsp != bool(a.lsp_node and a.lsp_pyright_tarball) or (not a.allow_lsp and (a.lsp_node or a.lsp_pyright_tarball)):ap.error("LSP needs --allow-lsp and explicit --lsp-node and --lsp-pyright-tarball")
+    tools=(a.lsp_pyright_tarball,a.lsp_web_tools,a.lsp_rust_analyzer)
+    if (a.allow_lsp!=bool(any(tools))) or (not a.allow_lsp and a.lsp_node) or ((a.lsp_pyright_tarball or a.lsp_web_tools) and not a.lsp_node):ap.error("LSP requires explicit --allow-lsp and pinned provider tools; Node for Python/web providers")
     if not target or (a.workspace and a.workspace_pos):ap.error("Supply one workspace path")
     root=pathlib.Path(target).absolute()
     if not root.is_dir() or root.is_symlink():raise SystemExit("Workspace must be an existing directory")
-    s=Server(root,a.port,a.allow_shell,(a.lsp_node,a.lsp_pyright_tarball) if a.allow_lsp else None)
+    s=Server(root,a.port,a.allow_shell,(a.lsp_node,a.lsp_pyright_tarball,a.lsp_web_tools,a.lsp_rust_analyzer) if a.allow_lsp else None)
     launch={"url":s.origin,"workspace":str(s.root)}
     private_url=s.origin+"/#session="+s.token
     if a.no_browser:launch.update(launch_url=private_url,token=s.token)

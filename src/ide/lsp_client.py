@@ -84,8 +84,10 @@ def _resolve_node(node_exe: str | Path, workspace: Path) -> tuple[Path, str]:
     return resolved, _sha512_b64(resolved, MAX_TAR_BYTES)
 
 
-def _sanitized_env() -> dict[str, str]:
+def _sanitized_env(private: Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k.upper() in ENV_ALLOW and k.upper() not in {"PATH","COMSPEC"}}
+    home=private/"provider-home";home.mkdir(mode=0o700,exist_ok=True)
+    for key in ("HOME","USERPROFILE","TEMP","TMP"):env[key]=str(home)
     env["PATH"]=str(Path(sys.executable).resolve().parent)
     env["PYTHONSAFEPATH"] = "1"
     env["PYTHONNOUSERSITE"] = "1"
@@ -101,37 +103,40 @@ class LSPService:
         self.root=Path(workspace.root).resolve()
         self.state_dir=Path(state_dir).resolve()
         if self.state_dir.is_relative_to(self.root):raise HoldError("private state inside workspace")
-        self.node_exe=Path(node_exe)
-        self.pyright_tarball=Path(pyright_tarball)
-        if not self.pyright_tarball.is_absolute():raise HoldError("explicit absolute pinned tarball required")
+        self.node_exe=Path(node_exe) if node_exe else None
+        self.pyright_tarball=Path(pyright_tarball) if pyright_tarball else None
+        self.engine="pyright";self.version=PYRIGHT_VERSION;self.language_ids={".py":"python",".pyi":"python"}
         self.mirror=None;self._transport=None;self._versions={};self._lock=threading.RLock()
         self._node_hash=None;self._failed=False;self._capabilities={};self._private=None
-    def _ensure_started(self):
-        if self._failed:raise HoldError("LSP session failed; explicit refresh required")
-        if self._transport is not None:return self._transport
-        if sys.version_info<(3,12):raise HoldError("Python 3.12+ required for safe isolated LSP")
+    def _prepare(self,private):
+        if self.pyright_tarball is None or self.node_exe is None or not self.pyright_tarball.is_absolute():raise HoldError("explicit pinned Python tools required")
         node_path,self._node_hash=_resolve_node(self.node_exe,self.root)
-        self._private=tempfile.TemporaryDirectory(prefix="nol-lsp-session-",dir=self.state_dir)
-        private=Path(self._private.name)
-        self.mirror=Mirror(self.workspace,private);self.mirror.snapshot()
-        dest=private/"pinned-pyright"
-        entry=_safe_extract_pyright(self.pyright_tarball,dest)
+        entry=_safe_extract_pyright(self.pyright_tarball,private/"pinned-pyright")
         if _sha512_b64(node_path)!=self._node_hash:raise HoldError("Node executable changed")
         analysis={"autoSearchPaths":False,"useLibraryCodeForTypes":False,"diagnosticMode":"openFilesOnly",
                   "autoImportCompletions":False,"typeCheckingMode":"basic"}
         py={"pythonPath":sys.executable,"analysis":analysis}
-        settings={"python":py,"python.analysis":analysis,"pyright":{}}
-        tr=LSPTransport([str(node_path),str(entry),"--stdio"],str(self.mirror.root),_sanitized_env(),settings)
+        return {"argv":[str(node_path),str(entry),"--stdio"],"settings":{"python":py,"python.analysis":analysis,"pyright":{}},
+                "init_options":{}}
+    def _ensure_started(self):
+        if self._failed:raise HoldError("LSP session failed; explicit refresh required")
+        if self._transport is not None:return self._transport
+        if sys.version_info<(3,12):raise HoldError("Python 3.12+ required for safe isolated LSP")
+        self._private=tempfile.TemporaryDirectory(prefix="nol-lsp-session-",dir=self.state_dir)
+        private=Path(self._private.name)
+        self.mirror=Mirror(self.workspace,private,self.language_ids);self.mirror.snapshot()
+        spec=self._prepare(private)
+        tr=LSPTransport(spec["argv"],str(self.mirror.root),_sanitized_env(private),spec["settings"])
         try:
             root_uri=self.mirror.root.as_uri()
             result=tr.request("initialize",{"processId":os.getpid(),"rootUri":root_uri,
-                        "workspaceFolders":[{"uri":root_uri,"name":"NOL Python snapshot"}],
-                        "capabilities":{"workspace":{"configuration":True},"textDocument":{"publishDiagnostics":{"versionSupport":True}}},
-                        "initializationOptions":{}},timeout=10)
+                        "workspaceFolders":[{"uri":root_uri,"name":"NOL source snapshot"}],
+                        "capabilities":{"workspace":{"configuration":True},"textDocument":{"publishDiagnostics":{"versionSupport":True},"diagnostic":{"dynamicRegistration":False},"completion":{"completionItem":{"snippetSupport":True}}}},
+                        "initializationOptions":spec.get("init_options",{})},timeout=10)
             if type(result) is not dict or type(result.get("capabilities")) is not dict:raise HoldError("invalid initialize")
             self._capabilities=result["capabilities"]
             tr.notify("initialized",{})
-            tr.notify("workspace/didChangeConfiguration",{"settings":{"python":py}})
+            tr.notify("workspace/didChangeConfiguration",{"settings":spec["settings"]})
             self._transport=tr;return tr
         except Exception:tr.close();raise
     def _sync(self,tr,path,text=None):
@@ -141,7 +146,7 @@ class LSPService:
         else:text=old
         version=self._versions.get(uri,0)
         if version==0:
-            tr.notify("textDocument/didOpen",{"textDocument":{"uri":uri,"languageId":"python","version":1,"text":text}})
+            tr.notify("textDocument/didOpen",{"textDocument":{"uri":uri,"languageId":self.language_ids[Path(path).suffix.lower()],"version":1,"text":text}})
             self._versions[uri]=1
         elif text!=old:
             tr.clear_diagnostics(uri)
@@ -159,8 +164,8 @@ class LSPService:
             except (ValueError,KeyError,HoldError):continue
         return out
     def dispatch(self,action,payload=None):
-        if action=="status":return {"status":"OK","started":self._transport is not None,"engine":"pyright","version":PYRIGHT_VERSION,
-             "scope":"trusted source-only Python snapshot; no workspace code execution","node_sha512":self._node_hash}
+        if action=="status":return {"status":"OK","started":self._transport is not None,"engine":self.engine,"version":self.version,
+             "scope":"trusted source-only snapshot; workspace code execution not requested; no OS network sandbox","node_sha512":self._node_hash}
         if action=="refresh":
             self.close();self._failed=False
             return {"status":"OK","started":False}
@@ -168,19 +173,22 @@ class LSPService:
         d=payload
         if type(d) is not dict or set(d)-{"path","text","line","column","new_name"}:return {"status":"HOLD","reason":"invalid request"}
         path=d.get("path");text=d.get("text")
-        if type(path) is not str or Path(path).suffix.lower() not in {".py",".pyi"} or (text is not None and type(text) is not str):
-            return {"status":"HOLD","reason":"Python source only"}
-        if action=="rename_preview" and (type(d.get("new_name")) is not str or not d["new_name"].isidentifier()):return {"status":"HOLD","reason":"invalid identifier"}
+        if type(path) is not str or Path(path).suffix.lower() not in self.language_ids or (text is not None and type(text) is not str):
+            return {"status":"HOLD","reason":"language not supported by this provider"}
+        if action=="rename_preview" and (type(d.get("new_name")) is not str or not (d["new_name"].isidentifier() or re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$-]{0,120}",d["new_name"]))):return {"status":"HOLD","reason":"invalid identifier"}
         with self._lock:
             try:
+                fresh=self._transport is None
                 tr=self._ensure_started();uri=self._sync(tr,path,text)
+                cap={"definition":"definitionProvider","references":"referencesProvider","completion":"completionProvider","rename_preview":"renameProvider"}.get(action)
+                if cap and not self._capabilities.get(cap):return {"status":"HOLD","reason":"provider does not advertise "+cap}
                 if action=="diagnostics":
                     # Prefer real diagnostic pull where negotiated; otherwise wait for actual publication.
                     if self._capabilities.get("diagnosticProvider"):
                         report=tr.request("textDocument/diagnostic",{"textDocument":{"uri":uri}})
                         raw=report.get("items") if type(report) is dict else None
                     else:
-                        tr.request("textDocument/documentSymbol",{"textDocument":{"uri":uri}})
+                        if self._capabilities.get("documentSymbolProvider"):tr.request("textDocument/documentSymbol",{"textDocument":{"uri":uri}})
                         deadline=time.monotonic()+3
                         raw=tr.diagnostics(uri,self._versions.get(uri))
                         while raw is None and time.monotonic()<deadline:
@@ -191,19 +199,28 @@ class LSPService:
                         if type(diag) is not dict:continue
                         loc=self._locations({"uri":uri,"range":diag.get("range")})
                         if loc:out.append({**loc[0],"severity":{1:"error",2:"warning",3:"info",4:"hint"}.get(diag.get("severity"),"info"),"message":str(diag.get("message",""))[:1000]})
-                    return {"status":"OK","engine":"pyright","diagnostics":out,"async_updates":True}
+                    return {"status":"OK","engine":self.engine,"diagnostics":out,"async_updates":True}
                 pos=ui_to_lsp(self.mirror.text(path),d.get("line"),d.get("column"))
                 params={"textDocument":{"uri":uri},"position":pos}
                 if action=="references":params["context"]={"includeDeclaration":True}
                 if action=="rename_preview":params["newName"]=d["new_name"]
                 result=tr.request(LSP_METHODS[action],params)
+                # New TS/Rust indexes may initially resolve only an import alias or nothing.
+                # A bounded first-request retry avoids silently treating an unbuilt index as definitive.
+                if fresh and action=="definition" and self.engine in {"typescript","rust-analyzer"}:
+                    deadline=time.monotonic()+2.5
+                    while not any(x["path"]!=path for x in self._locations(result)) and time.monotonic()<deadline:
+                        time.sleep(min(.15,max(0,deadline-time.monotonic())))
+                        remaining=deadline-time.monotonic()
+                        if remaining<.05:break
+                        result=tr.request(LSP_METHODS[action],params,timeout=remaining)
                 if action=="rename_preview":
                     if type(result) is not dict:return {"status":"HOLD","reason":"no verified workspace edit"}
                     edits=self.mirror.preview_edit(result,self._versions)
                     return {"status":"OK","edits":edits,"preview_only":True}
                 if action=="completion":
                     items=result.get("items",[]) if type(result) is dict else result or []
-                    return {"status":"OK","items":[{k:x[k] for k in ("label","kind","detail") if k in x} for x in items[:200] if type(x) is dict]}
+                    return {"status":"OK","items":[{k:x[k] for k in ("label","kind","detail") if k in x} for x in items[:200] if type(x) is dict],"preview_only":True}
                 return {"status":"OK","locations":self._locations(result)}
             except (HoldError,ValueError,KeyError,TypeError,PermissionError,OSError,LSPResponseError):
                 if self._transport is None:
@@ -216,3 +233,62 @@ class LSPService:
                 self._transport.close();self._transport=None
             self._versions.clear();self.mirror=None
             if self._private is not None:self._private.cleanup();self._private=None
+
+
+class ExternalLSPService(LSPService):
+    def __init__(self,workspace,state_dir,engine,node_exe=None,web_tools=None,rust_executable=None):
+        super().__init__(workspace,state_dir,node_exe,None)
+        self.engine=engine;self.web_tools=web_tools;self.rust_executable=rust_executable
+        if engine=="typescript":
+            self.version="6.1.0 / TypeScript 5.9.3"
+            self.language_ids={".js":"javascript",".jsx":"javascriptreact",".mjs":"javascript",".cjs":"javascript",".ts":"typescript",".tsx":"typescriptreact"}
+        elif engine=="html":self.version="4.10.0";self.language_ids={".html":"html",".htm":"html"}
+        elif engine=="css":self.version="4.10.0";self.language_ids={".css":"css"}
+        elif engine=="rust-analyzer":self.version="0.3.3170";self.language_ids={".rs":"rust"}
+        else:raise HoldError("unsupported language provider")
+    def _prepare(self,private):
+        if self.engine=="rust-analyzer":
+            if __package__:from .lsp_rust_provider import rust_spec
+            else:from lsp_rust_provider import rust_spec
+            if self.rust_executable is None:raise HoldError("pinned Rust Analyzer executable required")
+            return rust_spec(self.rust_executable,self.mirror.root,self.root,private/"pinned-rust")
+        if self.node_exe is None or self.web_tools is None:raise HoldError("pinned web language tools required")
+        if __package__:from .lsp_web_tools import verify_tools
+        else:from lsp_web_tools import verify_tools
+        node_path,self._node_hash=_resolve_node(self.node_exe,self.root)
+        pins=Path(__file__).resolve().parent/"lsp_data"/"web-tools"
+        nm=verify_tools(self.web_tools,self.root,pins/"manifest.json",pins/"package-lock.json")
+        if _sha512_b64(node_path)!=self._node_hash:raise HoldError("Node executable changed")
+        if self.engine=="typescript":
+            if __package__:from .lsp_ts_provider import build_ts_provider_spec
+            else:from lsp_ts_provider import build_ts_provider_spec
+            return build_ts_provider_spec(self.mirror.root,node_path,nm)
+        if __package__:from .lsp_html_css_provider import web_spec
+        else:from lsp_html_css_provider import web_spec
+        return web_spec(self.engine,node_path,nm.parent,self.mirror.root)
+
+class MultiLanguageLSP:
+    def __init__(self,workspace,state_dir,node_exe=None,pyright_tarball=None,web_tools=None,rust_executable=None):
+        self.workspace=workspace;self.state_dir=state_dir;self.node=node_exe;self.pyright=pyright_tarball
+        self.web=web_tools;self.rust=rust_executable;self.services={}
+    def dispatch(self,action,payload=None):
+        if action=="status":return {"status":"OK","enabled":True,"providers":{
+            "python":bool(self.node and self.pyright),"javascript_typescript":bool(self.node and self.web),
+            "html_css":bool(self.node and self.web),"rust":bool(self.rust)},
+            "started":sorted(self.services)}
+        if action=="refresh":self.close();return {"status":"OK","started":False}
+        if type(payload) is not dict or type(payload.get("path")) is not str:return {"status":"HOLD","reason":"invalid path"}
+        ext=Path(payload["path"]).suffix.lower()
+        if ext in {".py",".pyi"}:engine="pyright";enabled=bool(self.node and self.pyright)
+        elif ext in {".js",".jsx",".mjs",".cjs",".ts",".tsx"}:engine="typescript";enabled=bool(self.node and self.web)
+        elif ext in {".html",".htm"}:engine="html";enabled=bool(self.node and self.web)
+        elif ext==".css":engine="css";enabled=bool(self.node and self.web)
+        elif ext==".rs":engine="rust-analyzer";enabled=bool(self.rust)
+        else:return {"status":"HOLD","reason":"no verified LSP provider for extension"}
+        if not enabled:return {"status":"HOLD","reason":"explicit pinned "+engine+" tool not configured"}
+        if engine not in self.services:
+            self.services[engine]=LSPService(self.workspace,self.state_dir,self.node,self.pyright) if engine=="pyright" else ExternalLSPService(self.workspace,self.state_dir,engine,self.node,self.web,self.rust)
+        return self.services[engine].dispatch(action,payload)
+    def close(self):
+        for service in self.services.values():service.close()
+        self.services.clear()

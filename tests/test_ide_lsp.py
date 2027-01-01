@@ -10,9 +10,9 @@ class Safety(unittest.TestCase):
   self.assertEqual(_pos_to_offset('😀x\r\ny',{'line':1,'character':1}),5)
   with self.assertRaises(HoldError):_pos_to_offset('😀x',{'line':0,'character':1})
   with tempfile.TemporaryDirectory() as w,tempfile.TemporaryDirectory() as s:
-   root=pathlib.Path(w);(root/'a.py').write_text('abc\n',encoding='utf8');(root/'b.py').write_text('q=1\n',encoding='utf8')
+   root=pathlib.Path(w).resolve(strict=True);(root/'a.py').write_text('abc\n',encoding='utf8');(root/'b.py').write_text('q=1\n',encoding='utf8')
    (root/'.git').mkdir();(root/'.git'/'ignore.py').write_text('bad',encoding='utf8')
-   m=Mirror(Workspace(root),s);m.snapshot();self.assertEqual(set(m.documents),{'a.py','b.py'})
+   m=Mirror(Workspace(root),pathlib.Path(s).resolve(strict=True));m.snapshot();self.assertEqual(set(m.documents),{'a.py','b.py'})
    change={'range':{'start':{'line':0,'character':0},'end':{'line':0,'character':3}},'newText':'xyz'}
    e=m.preview_edit({'changes':{m.uri('a.py'):[change]}})
    self.assertEqual(e[0]['text'].strip(),'xyz');self.assertEqual((root/'a.py').read_text().strip(),'abc')
@@ -27,7 +27,7 @@ class Safety(unittest.TestCase):
    with self.assertRaises(ValueError):_safe_extract_pyright(p,pathlib.Path(d)/'out')
 def live(node,tar):
  with tempfile.TemporaryDirectory(prefix='nol-lsp-proof-') as w:
-  root=pathlib.Path(w)
+  root=pathlib.Path(w).resolve(strict=True)
   a='def greet(name: str) -> str:\n    return "Hi " + name\n'
   b='from a import greet\nvalue = greet(42)\n'
   (root/'a.py').write_text(a,encoding='utf8',newline='\n')
