@@ -5,7 +5,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from v2 import host,graph,mcp
 class CacheEnvironment(unittest.TestCase):
     def call(self,root,backend,args,data=None):
-        env={k:os.environ[k] for k in ('SystemRoot','WINDIR','PATH','TEMP','TMP','HOME','USERPROFILE') if k in os.environ};env['NOL_BACKEND']=backend;env['SYNTHETIC_SECRET']='CANARY_UNLISTED_123'
+        env={k:os.environ[k] for k in ('SystemRoot','WINDIR','PATH','TEMP','TMP','HOME','USERPROFILE') if k in os.environ};env['NOL_BACKEND']=backend;env['NOL_CACHE_RECEIPT']='1';env['SYNTHETIC_SECRET']='CANARY_UNLISTED_123'
         p=subprocess.run([sys.executable,'-B',str(ROOT/'nol_v2.py'),*args],input=host.raw(data) if data is not None else b'',cwd=root,env=env,capture_output=True,timeout=40)
         self.assertEqual(p.returncode,0,p.stderr.decode(errors='replace')[-400:]);return host.parse(p.stdout)
     def test_project_persistent_same_env_change_backend_and_legacy(self):
@@ -25,6 +25,24 @@ class CacheEnvironment(unittest.TestCase):
             nodes[0]['value']='changed';c=run('js');self.assertEqual(set(c['executed']),{'a','b'});self.assertEqual(c['reused'],1)
             f=root/'.nol-v2/graph.json';old=host.read(f);old={k:old[k] for k in ('keys','values')};old['digest']=host.sha(host.enc([old['keys'],old['values']]));host.write(f,old)
             self.assertEqual(run('js')['reused'],0);self.assertEqual(run('js')['reused'],3)
+    def test_default_graph_and_mcp_stdout_parity(self):
+        nodes=[dict(id='a',op='join',value='A',deps=[])]
+        calls=[('initialize',{}),('tools/list',{})]+[('tools/call',{'name':'nol_sha','arguments':{'text':'x'}})]*2
+        payload=b''.join(host.raw(dict(jsonrpc='2.0',id=i,method=m,params=p)) for i,(m,p) in enumerate(calls))
+        outputs={}
+        with tempfile.TemporaryDirectory() as tmp:
+            for backend in ('python','js'):
+                root=pathlib.Path(tmp)/backend;root.mkdir()
+                env={**os.environ,'NOL_BACKEND':backend};env.pop('NOL_CACHE_RECEIPT',None)
+                def go(args,data):
+                    proc=subprocess.run([sys.executable,'-B',str(ROOT/'nol_v2.py'),*args],input=data,cwd=root,env=env,capture_output=True,timeout=40,check=True)
+                    return proc.stdout
+                graph_out=go(['graph','run'],host.raw(dict(nodes=nodes)))
+                mcp_out=go(['mcp','serve'],payload)
+                self.assertEqual(set(host.parse(graph_out)),{'ok','layers','values','executed','reused'})
+                self.assertNotIn(b'environment_sha256',mcp_out)
+                outputs[backend]=(graph_out,mcp_out)
+        self.assertEqual(outputs['python'],outputs['js'])
     def test_mcp_actual_backend_switch_in_one_session(self):
         output=io.BytesIO();calls=[('python','initialize',{}),('python','tools/call',{'name':'nol_sha','arguments':{'text':'x'}}),('python','tools/call',{'name':'nol_sha','arguments':{'text':'x'}}),('js','tools/call',{'name':'nol_sha','arguments':{'text':'x'}}),('js','tools/call',{'name':'nol_sha','arguments':{'text':'x'}})]
         def inputs():
@@ -32,7 +50,7 @@ class CacheEnvironment(unittest.TestCase):
                 os.environ['NOL_BACKEND']=backend;yield host.raw(dict(jsonrpc='2.0',id=i,method=method,params=params))
         class Stream:pass
         stdin=Stream();stdin.buffer=inputs();stdout=Stream();stdout.buffer=output
-        with patch.dict(os.environ,{'NOL_BACKEND':'python'}),patch.object(sys,'stdin',stdin),patch.object(sys,'stdout',stdout):mcp.serve()
+        with patch.dict(os.environ,{'NOL_BACKEND':'python','NOL_CACHE_RECEIPT':'1'}),patch.object(sys,'stdin',stdin),patch.object(sys,'stdout',stdout):mcp.serve()
         rows=[json.loads(x)['result']['content'][0]['text'] for x in output.getvalue().splitlines()[1:]];rows=list(map(json.loads,rows))
         self.assertEqual([r['cache_hit'] for r in rows],[False,True,False,True]);self.assertNotEqual(rows[0]['environment_sha256'],rows[2]['environment_sha256'])
         self.assertEqual(len({host.enc({k:v for k,v in r.items() if k not in ('cache_hit','cache_schema','environment_sha256')}) for r in rows}),1)

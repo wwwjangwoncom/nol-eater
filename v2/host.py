@@ -8,6 +8,9 @@ CACHE_SCHEMA="nol-v2-cache-env/1"
 def cache_environment():
     from v3.envfp import fingerprint
     return fingerprint()["sha256"]
+def cache_receipt(environment):
+    """Opt-in operational receipt; default stdout retains cross-backend parity."""
+    return dict(cache_schema=CACHE_SCHEMA,environment_sha256=environment) if os.getenv("NOL_CACHE_RECEIPT")=="1" else {}
 def commands(root=ROOT):
     return {'python':[sys.executable,'-I',root/'v2/core.py'],'js':['node',root/'v2/core.cjs'],
             'rust':[root/'.git/build/release/nol-v2.exe'],'cpp':[root/'.git/bin/core.exe']}
@@ -112,11 +115,11 @@ class Project:
             return values,time.perf_counter_ns()-t,False,environment
         if cmd=='run':
             values,ns,hit,environment=run()
-            return dict(results=values,cache_hit=hit,elapsed_ns=ns,environment_sha256=environment,cache_schema=CACHE_SCHEMA)
+            return dict(results=values,cache_hit=hit,elapsed_ns=ns,**cache_receipt(environment))
         a,t,_,environment=run(True)
         b,u,hit,warm_environment=run()
         check(environment==warm_environment,'ENVIRONMENT_CHANGED')
-        return dict(before_ns=t,after_ns=u,reused=len(b) if hit else 0,environment_sha256=environment,cache_schema=CACHE_SCHEMA,**call('bench',before=a,after=b))
+        return dict(before_ns=t,after_ns=u,reused=len(b) if hit else 0,**cache_receipt(environment),**call('bench',before=a,after=b))
 
 @contextlib.contextmanager
 def exclusive(project):

@@ -62,7 +62,7 @@ def execute(data,project,workers=1):
     check(cache_environment()==environment,'ENVIRONMENT_CHANGED')
     if executed or previous.keys()!=keys.keys():
         write(state,dict(keys=keys,values=values,cache_schema=CACHE_SCHEMA,environment_sha256=environment,digest=sha(enc([CACHE_SCHEMA,environment,keys,values]))))
-    return dict(ok=True,layers=layers,values=values,executed=executed,reused=len(nodes)-len(executed),cache_schema=CACHE_SCHEMA,environment_sha256=environment)
+    return dict(ok=True,layers=layers,values=values,executed=executed,reused=len(nodes)-len(executed),**cache_receipt(environment))
 
 def run(args):
     check(len(args)<=1)

@@ -10,6 +10,8 @@ def include(path,name=None):
     files[name or path.relative_to(root).as_posix()]=path.read_bytes()
 for name in ('core.py','core.cjs','host.py','capture.py','graph.py','packs.py','mcp.py','gates.py','__init__.py'):
     include(root/'v2'/name)
+for name in ('__init__.py','envfp.py'):
+    include(root/'v3'/name)
 for name in ('nol-v2','nol-capture'):
     include(root/f'.git/build/release/{name}.exe')
 for name in ('core','capture'):

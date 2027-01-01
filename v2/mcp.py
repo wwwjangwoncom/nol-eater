@@ -51,7 +51,7 @@ def serve():
                     check(cache_environment()==environment,'ENVIRONMENT_CHANGED')
                     cache[key]=candidate
                 check(cache_environment()==environment,'ENVIRONMENT_CHANGED')
-                result=dict(content=[dict(type='text',text=enc(dict(cache[key],cache_hit=hit,cache_schema=CACHE_SCHEMA,environment_sha256=environment)))],isError=False)
+                result=dict(content=[dict(type='text',text=enc(dict(cache[key],cache_hit=hit,**cache_receipt(environment))))],isError=False)
             else:raise LookupError()
             out=dict(result=result)
         except Exception as e:
