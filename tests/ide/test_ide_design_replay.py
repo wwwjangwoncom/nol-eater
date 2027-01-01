@@ -83,7 +83,9 @@ def main():
                                 shot=out/f"{theme}-{w}-{state}.png";page.screenshot(path=str(shot));m["screenshot_sha256"]=sha(shot.read_bytes())
                                 rows.append(m)
                             try:
-                                page.goto(launch);page.wait_for_function("!location.hash");page.locator("#welcome-screen").wait_for(state="visible")
+                                # Bootstrap authenticates during navigation; register before navigation, not the workspace click.
+                                with page.expect_response(lambda r:r.url.endswith("/api/session") and r.ok) as session_response:page.goto(launch)
+                                page.wait_for_function("!location.hash");page.locator("#welcome-screen").wait_for(state="visible")
                                 # Measure actual theme rather than treating a media preference as a change.
                                 assert page.locator("html").get_attribute("data-theme")==theme
                                 colors.setdefault(theme,page.locator("body").evaluate("(e)=>getComputedStyle(e).backgroundColor"))
@@ -106,7 +108,7 @@ def main():
                                 page.keyboard.press("Tab");focus=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
                                 assert focus["tag"]!="BODY" and focus["visible"] and focus["outline"]!="none" and focus["width"]>0, "welcome keyboard focus"
                                 grab("welcome")
-                                with page.expect_response(lambda r:r.url.endswith("/api/session") and r.ok) as session_response:page.locator("#open-workspace").click()
+                                page.locator("#open-workspace").click()
                                 assert session_response.value.ok and not page.request.get(base+"api/session").ok
                                 page.locator("#workspace").wait_for(state="visible")
                                 page.locator("#open-palette").click();page.locator("#palette-query").fill("calc.py");page.locator('#palette-results [data-path="calc.py"]').wait_for(state="visible");grab("palette")
