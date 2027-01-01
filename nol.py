@@ -706,7 +706,7 @@ def plugin_host_command(args):
 
 
 # Additive locked NOL @R reference language. Existing @G/VM/native and run ABI stay unchanged.
-NOL_REF_PINS = {'nol_ref_parser': '05b053795d97672958cd037a6a529ca35fbdae7a4c79dc563d0fba038bf77284', 'nol_ref_catalog': '0f0cb52a45de9d08cd29b142a429922fc751eed99fd0e573aff62bd39c1249dc', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': 'f73c67920c53a8e1f80631afd919af0d8e854bca538ecb793d67e177db715168', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': 'dfc2f3a00c767ae27cbfe6a3a47a98eba0982f7c8e9c496badac249e1ab22fba'}
+NOL_REF_PINS = {'nol_ref_parser': '05b053795d97672958cd037a6a529ca35fbdae7a4c79dc563d0fba038bf77284', 'nol_ref_catalog': 'd9ec4523b44d49fe45cba2d539271af97c3df615da549cddfe21cdb9e6711b9a', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': 'f73c67920c53a8e1f80631afd919af0d8e854bca538ecb793d67e177db715168', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': 'dfc2f3a00c767ae27cbfe6a3a47a98eba0982f7c8e9c496badac249e1ab22fba'}
 _REF_LOCK=threading.RLock()
 _REF_VERIFIED_MODULES=None
 def ref_modules():
@@ -790,40 +790,59 @@ def ref_leaf(args):
     if len(raw)>2_000_000:fail('SCHEMA','Reference leaf input too large')
     return run(args[0],runtime._decode(raw))
 
-NOL_COMPOSER_PINS = {'nol_ref_composer': '75fde8cc1fdedc0b8352012f8d6b138ca013180219e6a6fcfa66ebba6d98026c', 'nol_ref_composer_host': '3bf380977ed83e14195eb7bc62fcdd8c3cabd2576f979dce22b78c9d2632cb96', 'nol_composer_selected_count': 'af471e0e05dd37e8eaac803f0258c4e6f547e262feef3a555ce9b22819387949'}
-def ref_compose_command(action,args):
+NOL_COMPOSER_PINS = {'nol_ref_composer': '6071950fa4568921ff78b742547d0bc6fcd47bce00e8d59f4d7668e1104b5e68', 'nol_ref_composer_host': '693453c203aa08ce8622d778bafc600783d2074b9def1d8e905a063de77a388d', 'nol_composer_selected_count': 'af471e0e05dd37e8eaac803f0258c4e6f547e262feef3a555ce9b22819387949'}
+def ref_compose_session():
+    """Load the verified catalog once. Each fresh graph still verifies source boundaries."""
     import types
-    if action=="compose-catalog":
-        if args:fail("USAGE","nol ref compose-catalog")
-    elif len(args)!=2 or args[0]!="--input":fail("USAGE","nol ref compose|compose-run|compose-promote-run --input -")
     modules=ref_modules();parser=modules["nol_ref_parser"]
     def verify_composer():
         for name,pin in NOL_COMPOSER_PINS.items():
             f=ROOT/"src"/"cli"/(name+".py")
             if f.is_symlink() or not f.is_file() or sha(f.read_bytes().decode("utf8").replace("\r\n","\n"))!=pin:fail("INTEGRITY","First-build composer source SHA mismatch")
+    verify_composer();loaded_composer={}
+    for name,pin in NOL_COMPOSER_PINS.items():
+        path=ROOT/"src"/"cli"/(name+".py");text=path.read_bytes().decode("utf8").replace("\r\n","\n")
+        if sha(text)!=pin:fail("INTEGRITY","First-build composer source changed")
+        module=types.ModuleType("_nol_verified_composer."+name);module.__file__=str(path)
+        exec(compile(text,str(path),"exec"),module.__dict__);loaded_composer[name]=module
+    loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded)
+    runner,verify=ref_session_runner(loaded,cat)
+    roles=loaded_composer["nol_ref_composer"].ROLE_BINDINGS
+    contract_sha=sha(json.dumps([cat,roles],sort_keys=True,separators=(",",":")))
+    def execute(action,request):
+        try:
+            ref_modules();verify_composer();verify()
+            if sha(json.dumps([cat,roles],sort_keys=True,separators=(",",":")))!=contract_sha:fail("INTEGRITY","Composer session contract changed")
+            raw=modules["nol_ref_runtime"]._encode(request)
+            if len(raw)>2_000_000:return {"status":"HOLD","reason":"composer input exceeded bound","runtime_llm_calls":0,"external_actions":0}
+            request=modules["nol_ref_runtime"]._decode(raw)
+            if action=="compose-catalog":
+                return {"status":"READY","schema":"nol.first-build.catalog.v1","catalog":json.loads(json.dumps(cat)),"port_roles":json.loads(json.dumps(roles)),"inventory":modules["nol_ref_catalog"].inventory(loaded),"runtime_llm_calls":0,"external_actions":0,"composer_source_sha256":sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))}
+            result=loaded_composer["nol_ref_composer_host"].execute(action,request,loaded_composer["nol_ref_composer"],loaded_composer["nol_composer_selected_count"],NOL_COMPOSER_PINS["nol_composer_selected_count"],modules,cat,runner,verify,verify_composer,ROOT)
+            result["composer_source_sha256"]=sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))
+            return result
+        except parser.NolDiagnostic as e:
+            return {"status":"HOLD","reason":e.code,"runtime_llm_calls":0,"external_actions":0}
+        except (OSError,ValueError,UnicodeError,TypeError,KeyError,subprocess.SubprocessError):
+            return {"status":"HOLD","reason":"composer input or execution rejected","runtime_llm_calls":0,"external_actions":0}
+    return execute
+
+def ref_compose_command(action,args):
+    if action=="compose-catalog":
+        if args:fail("USAGE","nol ref compose-catalog")
+    elif len(args)!=2 or args[0]!="--input":fail("USAGE","nol ref compose|compose-run|compose-promote-run --input -")
+    modules=ref_modules();parser=modules["nol_ref_parser"]
     try:
-        verify_composer();loaded_composer={}
-        for name,pin in NOL_COMPOSER_PINS.items():
-            path=ROOT/"src"/"cli"/(name+".py");text=path.read_bytes().decode("utf8").replace("\r\n","\n")
-            if sha(text)!=pin:fail("INTEGRITY","First-build composer source changed")
-            module=types.ModuleType("_nol_verified_composer."+name);module.__file__=str(path)
-            exec(compile(text,str(path),"exec"),module.__dict__);loaded_composer[name]=module
         raw=b"{}" if action=="compose-catalog" else (sys.stdin.buffer.read(2_000_001) if args[1]=="-" else args[1].encode("utf8"))
         if len(raw)>2_000_000:return {"status":"HOLD","reason":"composer input exceeded bound","runtime_llm_calls":0,"external_actions":0}
         request=modules["nol_ref_runtime"]._decode(raw.decode("utf8","strict"))
-        # Existing verified registry remains the sole source of locked pure addresses.
-        loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded)
-        runner,verify=ref_session_runner(loaded,cat)
-        if action=="compose-catalog":
-            roles=loaded_composer["nol_ref_composer"].ROLE_BINDINGS
-            return {"status":"READY","schema":"nol.first-build.catalog.v1","catalog":cat,"port_roles":roles,"runtime_llm_calls":0,"external_actions":0,
-                    "composer_source_sha256":sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))}
-        result=loaded_composer["nol_ref_composer_host"].execute(action,request,loaded_composer["nol_ref_composer"],loaded_composer["nol_composer_selected_count"],NOL_COMPOSER_PINS["nol_composer_selected_count"],modules,cat,runner,verify,verify_composer,ROOT)
-        result["composer_source_sha256"]=sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))
-        return result
+        return ref_compose_session()(action,request)
     except parser.NolDiagnostic as e:
         return {"status":"HOLD","reason":e.code,"runtime_llm_calls":0,"external_actions":0}
-    except (OSError,ValueError,UnicodeError,TypeError,KeyError,subprocess.SubprocessError):
+    except ValueError as exc:
+        reason=str(exc) if str(exc) in {"reference_registry_mismatch","reference_node_unavailable"} else "composer input or execution rejected"
+        return {"status":"HOLD","reason":reason,"runtime_llm_calls":0,"external_actions":0}
+    except (OSError,UnicodeError,TypeError,KeyError,subprocess.SubprocessError):
         return {"status":"HOLD","reason":"composer input or execution rejected","runtime_llm_calls":0,"external_actions":0}
 
 NOL_PROOF_PIN = '473792abdc3a86df2635752cd0ec0e8515c9d7ad21f888bf1ddf84acc72920e9'

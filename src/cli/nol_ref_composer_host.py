@@ -78,12 +78,21 @@ def execute(action,request,composer,leaf,leaf_pin,modules,cat,runner,verify,veri
         promotion={"status":"PROMOTED_SESSION_ONLY","before":before,"identity":identity,"identity_sha256":identity_sha,"capture_ledger_sha256":captured["ledger_sha256"],"scope":"vetted synthetic role only; arbitrary generated code HOLD"}
         cat=newcat
     if result.get("status")!="COMPOSED":return result
+    scopes={}
     def checked_run(node_id,values):
         if promotion is not None and node_id==leaf.NODE_ID:return leaf.execute(node_id,values)
         receipt=runner(node_id,values)
         value=receipt["result"]["value"]
         expected={"repo.graph_index.v1":"READY","repo.snapshot_delta.v1":"READY","build.incremental_dag.v1":"PASS","dev.test_selection.v1":"READY"}
-        if node_id in expected and value.get("status")!=expected[node_id]:
+        informational={"agent.catalog_refresh_diff.v1":"supplied_advisory_catalog_diff_not_live_availability", "qa.test_result_aggregate.v1":"aggregation_not_test_pass_claim"}
+        if node_id=="search.snapshot_query.v1":
+            if value.get("candidate_snapshot") is not True or value.get("live_complete") is not False or value.get("freshness")!="unknown":
+                raise parser.NolDiagnostic("E_NODE_HOLD","snapshot candidate scope mismatch")
+            scopes[node_id]="supplied_snapshot_candidate_only_not_live_complete"
+        elif node_id in informational:scopes[node_id]=informational[node_id]
+        elif node_id not in expected and node_id not in {"task.eta_progress.v1","launch.post_monitor.v1"}:
+            raise parser.NolDiagnostic("E_NODE_HOLD","node result interpretation unavailable")
+        if ((node_id in expected and value.get("status")!=expected[node_id]) or (node_id=="task.eta_progress.v1" and value.get("status") not in {"ESTIMATED","COMPLETE"}) or (node_id=="launch.post_monitor.v1" and (value.get("status")!="READY" or value.get("observations_incomplete") is not False))):
             raise parser.NolDiagnostic("E_NODE_HOLD","upstream node status does not permit execution")
         return receipt
     def checked_verify():
@@ -92,7 +101,7 @@ def execute(action,request,composer,leaf,leaf_pin,modules,cat,runner,verify,veri
     graph=result["graph"];values={k:request["values"][k] for k in graph["inputs"]}
     tick=time.perf_counter()
     execution=registry.run(graph,values)
-    result.update(status="EXECUTED",execution=execution,execute_ms=(time.perf_counter()-tick)*1000)
+    result.update(status="EXECUTED",execution=execution,evidence_scope=dict(sorted(scopes.items())),execute_ms=(time.perf_counter()-tick)*1000)
     if promotion is not None:
         ref=registry.attach(graph)
         second_name="surviving_"+graph["graph_sha256"][:16]
