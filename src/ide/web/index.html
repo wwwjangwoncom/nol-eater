@@ -30,6 +30,14 @@
           <span class="choice-desc">Start from a NOL workflow in the same workspace.</span>
         </button>
       </div>
+      <section class="session-card" aria-labelledby="session-title">
+        <h2 id="session-title" class="sub-title">Previous session</h2>
+        <p id="session-summary" class="muted" role="status" aria-live="polite" data-session-summary>Saved session status loads once the local server connects.</p>
+        <div class="session-actions">
+          <button id="session-restore" type="button" class="btn" data-session-action="restore" disabled>Restore previous session</button>
+          <button id="session-clear" type="button" class="btn" data-session-action="clear" disabled>Clear saved session</button>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -105,6 +113,10 @@
           <span id="active-file" class="active-file" aria-live="polite">No file open</span>
           <button id="save-file" type="button" class="btn">Save</button>
           <label class="btn autosave-control"><input id="autosave-toggle" type="checkbox"> Autosave</label>
+          <label class="btn session-control"><input id="session-toggle" type="checkbox" aria-describedby="session-state"> Session recovery</label>
+          <button id="session-restore-ws" type="button" class="btn" data-session-action="restore" disabled>Restore session</button>
+          <button id="session-clear-ws" type="button" class="btn" data-session-action="clear" disabled>Clear session</button>
+          <span id="session-state" class="session-state" role="status" aria-live="polite" data-session-summary></span>
           <button id="undo" type="button" class="btn">Undo</button>
           <button id="redo" type="button" class="btn">Redo</button>
           <button id="find-toggle" type="button" class="btn" aria-expanded="false" aria-controls="find-panel">Find</button>

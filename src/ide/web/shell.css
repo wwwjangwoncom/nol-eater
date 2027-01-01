@@ -327,4 +327,12 @@ select.field { inline-size: auto; }
 
 .btn-primary:disabled { background: var(--nol-shell-layer-hover-01); color: var(--nol-shell-text-secondary); border-color: var(--nol-shell-border-strong-01); }
 
+/* Session recovery */
+.session-card { display: grid; gap: var(--nol-spacing-03); padding: var(--nol-spacing-05); background: var(--nol-shell-background); border: var(--nol-spacing-01) solid var(--nol-shell-border-subtle-01); }
+.session-actions { display: flex; flex-wrap: wrap; gap: var(--nol-spacing-03); }
+.session-state { flex: 1 1 100%; min-inline-size: 0; color: var(--nol-shell-text-secondary); }
+.session-state:empty { display: none; }
+.session-state[data-kind="error"], .session-card [data-kind="error"] { color: var(--nol-shell-text-primary); border-inline-start: var(--nol-spacing-02) solid var(--nol-shell-link-primary); padding-inline-start: var(--nol-spacing-03); }
+.session-control input { accent-color: var(--nol-shell-link-primary); inline-size: var(--nol-spacing-06); block-size: var(--nol-spacing-06); flex-shrink: 0; }
+
 .autosave-control input { accent-color: var(--nol-shell-link-primary); inline-size: var(--nol-spacing-06); block-size: var(--nol-spacing-06); flex-shrink: 0; }

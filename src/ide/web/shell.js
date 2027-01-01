@@ -1,7 +1,10 @@
 // NOL IDE shell. Real CodeMirror 6 when ./vendor/editor.bundle.js loads;
 // otherwise a plain textarea fallback (clearly not CodeMirror). No CDN, no inline style,
 // untrusted strings only via textContent, session token kept in memory only.
+import { createSessionRecovery } from "./session_restore.js";
 const $ = (id) => document.getElementById(id);
+let recovery = null; // opt-in session recovery (session_restore.js), created in init
+const sessionTouch = () => { if (recovery) recovery.touch(); };
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || "");
 const TERM_MAX_CHARS = 200000;
 const TERM_MAX_MS = 10 * 60 * 1000;
@@ -100,14 +103,23 @@ function makeCodeMirrorFacade(mod, host) {
     onSave: () => saveActive(),
   });
   ed.setState(ed.createState("", "", true));
+  host.addEventListener("scroll", sessionTouch, true); // scroll does not bubble
   return {
     kind: "codemirror6",
     blank() { ed.setState(ed.createState("", "", true)); cur = { path: "" }; },
     load(tab) {
       if (!tab.cm) tab.cm = ed.createState(tab.text, tab.path);
       ed.setState(tab.cm); cur = tab;
+      ed.setScroll(tab.scroll ? tab.scroll.top : 0, tab.scroll ? tab.scroll.left : 0);
     },
-    capture(tab) { if (cur === tab && tab) tab.cm = ed.state; },
+    capture(tab) { if (cur === tab && tab) { tab.cm = ed.state; tab.scroll = ed.scrollPos(); } },
+    // Session recovery: real EditorSelection ranges + viewport scroll of any tab.
+    snapshot(tab) {
+      const live = cur === tab; const sc = live ? ed.scrollPos() : (tab.scroll || { top: 0, left: 0 });
+      const st = live ? ed.state : tab.cm;
+      return { selection: st ? ed.rangesOf(st) : [{ anchor: 0, head: 0 }], scrollTop: sc.top, scrollLeft: sc.left };
+    },
+    prepare(tab, ranges, scroll) { tab.cm = ed.createState(tab.text, tab.path, false, ranges); tab.scroll = { top: scroll.top, left: scroll.left }; },
     text: () => ed.getText(),
     selection: () => ed.selectionInfo(),
     replaceText: text => ed.view.dispatch({changes:{from:0,to:ed.view.state.doc.length,insert:text}}),
@@ -165,7 +177,7 @@ function makeTextareaFacade(ta) {
     return { line: before.length, column: before[before.length - 1].length + 1, ranges: 1 };
   }
   ta.addEventListener("input", () => { schedule(); onEditorChange(); onSelection(info()); });
-  ta.addEventListener("scroll", sync);
+  ta.addEventListener("scroll", () => { sync(); sessionTouch(); });
   ["keyup", "click", "select"].forEach((ev) => ta.addEventListener(ev, () => onSelection(info())));
   const find = (fromEnd) => {
     if (!query) return -1;
@@ -177,8 +189,32 @@ function makeTextareaFacade(ta) {
   return {
     kind: "textarea-fallback",
     blank() { ta.value = ""; ta.readOnly = true; cur = null; schedule(); },
-    load(tab) { ta.readOnly = false; ta.value = tab.text; cur = tab; ta.setSelectionRange(tab.sel || 0, tab.sel || 0); ta.scrollTop = 0; schedule(); },
-    capture(tab) { if (cur === tab && tab) { tab.text = ta.value; tab.sel = ta.selectionStart; } },
+    load(tab) {
+      ta.readOnly = false; ta.value = tab.text; cur = tab;
+      const s = tab.sel || { start: 0, end: 0, dir: "none" }; const n = ta.value.length;
+      ta.setSelectionRange(Math.min(s.start, n), Math.min(s.end, n), s.dir || "none");
+      ta.scrollTop = tab.scroll ? tab.scroll.top : 0; ta.scrollLeft = tab.scroll ? tab.scroll.left : 0; schedule();
+    },
+    capture(tab) {
+      if (cur === tab && tab) {
+        tab.text = ta.value; tab.sel = { start: ta.selectionStart, end: ta.selectionEnd, dir: ta.selectionDirection };
+        tab.scroll = { top: ta.scrollTop, left: ta.scrollLeft };
+      }
+    },
+    // Session recovery: textarea fallback has a single range.
+    snapshot(tab) {
+      const live = cur === tab;
+      const s = live ? { start: ta.selectionStart, end: ta.selectionEnd, dir: ta.selectionDirection } : (tab.sel || { start: 0, end: 0, dir: "none" });
+      const sc = live ? { top: ta.scrollTop, left: ta.scrollLeft } : (tab.scroll || { top: 0, left: 0 });
+      const back = s.dir === "backward";
+      return { selection: [{ anchor: back ? s.end : s.start, head: back ? s.start : s.end }], scrollTop: Math.round(sc.top), scrollLeft: Math.round(sc.left) };
+    },
+    prepare(tab, ranges, scroll) {
+      const r = ranges[ranges.length-1] || { anchor: 0, head: 0 }; const n = tab.text.length;
+      const a = Math.min(r.anchor, n); const h = Math.min(r.head, n);
+      tab.sel = { start: Math.min(a, h), end: Math.max(a, h), dir: h < a ? "backward" : "forward" };
+      tab.scroll = { top: scroll.top, left: scroll.left };
+    },
     text: () => ta.value,
     selection: info,
     replaceText(text) { ta.setRangeText(text,0,ta.value.length,"end"); ta.dispatchEvent(new Event("input")); },
@@ -242,12 +278,14 @@ function activeTab() { return state.tabs.get(state.active) || null; }
 
 function onEditorChange() {
   const tab = activeTab(); if (!tab) return;
+  sessionTouch();
   const dirty = !state.ed.sameAs(tab.saved);
   if (dirty !== tab.dirty) { tab.dirty = dirty; renderTabs(); markTree(); refreshToolbar(); }
   if (dirty) scheduleAutosave(tab); else cancelAutosave(tab);
 }
 
 function onSelection(info) {
+  sessionTouch();
   const tab = activeTab();
   const ls = $("language-status");
   if (tab && info) {
@@ -296,6 +334,7 @@ function activate(path) {
   if (tab) state.ed.load(tab); else state.ed.blank();
   renderTabs(); markTree(); refreshToolbar(); renderDiagnostics();
   if (tab) { updateLanguage(tab); }
+  sessionTouch();
   return tab;
 }
 
@@ -344,7 +383,7 @@ function closeTab(path) {
     state.active = ""; activate(next && state.tabs.has(next) ? next : "");
     if (next) state.ed.focus();
   } else { renderTabs(); markTree(); }
-  renderDiagnostics();
+  renderDiagnostics(); sessionTouch();
 }
 
 /* ---------- save / conflict ---------- */
@@ -360,11 +399,11 @@ const autosaveOn = () => !!$("autosave-toggle")?.checked;
 function cancelAutosave(tab) { if (tab && tab.autoTimer) { clearTimeout(tab.autoTimer); tab.autoTimer = 0; } }
 function scheduleAutosave(tab) {
   cancelAutosave(tab);
-  if (!tab || !autosaveOn() || tab.conflict || state.tabs.get(tab.path) !== tab) return;
+  if (!tab || !autosaveOn() || tab.conflict || tab.recovered || state.tabs.get(tab.path) !== tab) return;
   tab.autoTimer = setTimeout(() => {
     tab.autoTimer = 0;
     // If a save is in flight, its completion reschedules when the buffer is still dirty.
-    if (!autosaveOn() || tab.saving || tab.conflict || state.tabs.get(tab.path) !== tab || !isDirty(tab)) return;
+    if (!autosaveOn() || tab.saving || tab.conflict || tab.recovered || state.tabs.get(tab.path) !== tab || !isDirty(tab)) return;
     saveTab(tab, true);
   }, AUTOSAVE_MS);
 }
@@ -404,16 +443,16 @@ async function saveTab(tab, auto) {
           notify(`Reload canceled: ${tab.path} disk or draft changed during review. New edits retained.`, "warn");
           return false;
         }
-        tab.text = disk.text ?? ""; tab.saved = tab.text; tab.sha = disk.sha256 || ""; tab.cm = null; tab.dirty = false; tab.conflict = false;
+        tab.text = disk.text ?? ""; tab.saved = tab.text; tab.sha = disk.sha256 || ""; tab.cm = null; tab.dirty = false; tab.conflict = false; tab.recovered = false;
         cancelAutosave(tab);
         if (tab.path === state.active) state.ed.load(tab);
-        renderTabs(); markTree(); refreshToolbar();
+        renderTabs(); markTree(); refreshToolbar(); sessionTouch();
         notify(`Reloaded ${tab.path} from disk`, "warn"); return false;
       } else { notify(`Conflict on ${tab.path}: draft kept, not saved`, "error"); return false; }
     }
     const sha = res?.sha256;
     if (!validSha(sha)) { tab.conflict=true; refreshToolbar(); throw new Error("Save receipt SHA missing or invalid; review disk before retry"); }
-    tab.sha = sha; tab.saved = text; tab.conflict = false;
+    tab.sha = sha; tab.saved = text; tab.conflict = false; tab.recovered = false;
     tab.dirty = isDirty(tab);
     ok = true;
     renderTabs(); markTree(); refreshToolbar();
@@ -726,6 +765,71 @@ async function pollTerminal(id) {
   termAppend("[polling stopped: time limit reached]\n");
 }
 
+/* ---------- session recovery adapter (logic lives in session_restore.js) ---------- */
+function sessionSnapshot() {
+  const tabs = [];
+  for (const tab of state.tabs.values()) {
+    const view = state.ed.snapshot(tab); const text = tabText(tab);
+    const item = { path: tab.path, original_sha256: tab.sha, selection: view.selection, scrollTop: view.scrollTop, scrollLeft: view.scrollLeft };
+    if (text !== tab.saved) item.draft_text = text;
+    tabs.push(item);
+  }
+  const ws = $("workspace");
+  const size = (p) => ["small", "medium", "large"].find((s) => ws.classList.contains(`${p}-${s}`)) || "medium";
+  return {
+    schema: "nol.ide-session.v1", tabs, active: state.active,
+    layout: {
+      sidebar: size("side"), terminal: size("term"),
+      explorer: !$("explorer-panel").hidden, git: !$("git-panel").hidden, terminalOpen: !$("terminal-panel").hidden,
+      innovations: !$("innovations-panel").hidden,
+      theme: document.documentElement.dataset.theme === "light" ? "light" : "dark", autosave: autosaveOn(),
+    },
+  };
+}
+function addRestoredTab(r) {
+  const tab = { path: r.path, text: r.text, saved: r.saved, sha: r.sha, dirty: r.text !== r.saved, conflict: r.conflict, recovered: r.recovered, saving: false, language: state.ed.langName(r.path) };
+  state.ed.prepare(tab, r.selection, { top: r.scrollTop, left: r.scrollLeft });
+  state.tabs.set(tab.path, tab);
+}
+function applySessionLayout(l) {
+  $("sidebar-size").value = l.sidebar; setSize("side", l.sidebar);
+  $("terminal-size").value = l.terminal; setSize("term", l.terminal);
+  for (const [want, btn, panel] of [[l.explorer, "explorer-toggle", "explorer-panel"], [l.git, "git-toggle", "git-panel"], [l.terminalOpen, "terminal-toggle", "terminal-panel"]]) {
+    if ($(panel).hidden === want) togglePanel(btn);
+  }
+  const inn = $("innovations-panel");
+  if (l.innovations) { if (inn.hidden) { if (state.innovations) togglePanel("innovations-toggle"); else state.openInnovationsRequested = true; } }
+  else { state.openInnovationsRequested = false; if (!inn.hidden) togglePanel("innovations-toggle"); }
+  const light = l.theme === "light"; const tg = $("theme-toggle");
+  if (tg.checked !== light) { tg.checked = light; tg.dispatchEvent(new Event("change", { bubbles: true })); }
+}
+function setupRecovery() {
+  recovery = createSessionRecovery(api, {
+    collect: sessionSnapshot,
+    started: () => state.startedWorkspace,
+    showWorkspace, notify,
+    confirm: (m) => window.confirm(m),
+    readFile: (path) => api(`/api/file?path=${q(path)}`),
+    hasTab: (p) => state.tabs.has(p),
+    addTab: addRestoredTab,
+    activate: (p) => {
+      if (p) { activate(p); for (const path of state.tabs.keys()) loadDiagnostics(path); }
+      else { renderTabs(); markTree(); refreshToolbar(); }
+    },
+    applyLayout: applySessionLayout,
+    // Recovery keeps autosave off so restored drafts are never saved without an explicit Save.
+    disableAutosave() {
+      const t = $("autosave-toggle"); t.checked = false; t.dispatchEvent(new Event("change")); t.disabled = true;
+    },
+    done(restored) {
+      $("autosave-toggle").disabled = false;
+      if (!restored) return;
+      if (state.active) state.ed.focus(); else $("explorer-toggle").focus();
+    },
+  });
+  recovery.refresh();
+}
+
 /* ---------- wiring ---------- */
 function wire() {
   $("open-workspace").addEventListener("click", () => startWorkspace(false));
@@ -840,6 +944,7 @@ async function init() {
   $("workspace").dataset.editor = state.ed.kind;
   refreshToolbar();
   $("open-workspace").disabled=false; $("open-workflow").disabled=false;
+  setupRecovery();
   window.nolIde = Object.freeze({ api, editorKind: state.ed.kind });
 }
 init();

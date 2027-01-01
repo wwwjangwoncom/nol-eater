@@ -2,7 +2,7 @@
 // Build: `npm run build` in this directory -> ../web/vendor/editor.bundle.js
 import { basicSetup } from "codemirror";
 import { EditorView, keymap } from "@codemirror/view";
-import { EditorState, Prec } from "@codemirror/state";
+import { EditorState, EditorSelection, Prec } from "@codemirror/state";
 import { indentWithTab } from "@codemirror/commands";
 import {
   search, SearchQuery, setSearchQuery, findNext, findPrevious,
@@ -117,6 +117,15 @@ function readNonce(explicit) {
   }
 }
 
+// Session restore: validate and clamp untrusted {anchor,head} ranges to the document.
+const MAX_RESTORE_RANGES = 256;
+function clampSelection(ranges, length) {
+  if (!Array.isArray(ranges) || !ranges.length) return null;
+  const clamp = (n) => Math.min(length, Math.max(0, Math.trunc(Number(n)) || 0));
+  const out = ranges.slice(0, MAX_RESTORE_RANGES).map((r) => EditorSelection.range(clamp(r && r.anchor), clamp(r && r.head)));
+  return EditorSelection.create(out, out.length - 1);
+}
+
 export class NolEditor {
   /**
    * @param {HTMLElement} host element CodeMirror mounts into
@@ -164,9 +173,35 @@ export class NolEditor {
   }
 
   /** Fresh EditorState (own undo history) for one buffer. */
-  createState(text, path, readOnly = false) {
+  createState(text, path, readOnly = false, ranges = null) {
     const lock = readOnly ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : [];
-    return EditorState.create({ doc: String(text ?? ""), extensions: [this.extensions(path), lock] });
+    const doc = String(text ?? "");
+    const config = { doc, extensions: [this.extensions(path), lock] };
+    const selection = clampSelection(ranges, doc.length);
+    if (selection) config.selection = selection;
+    return EditorState.create(config);
+  }
+
+  /** Real EditorSelection ranges of a state as plain {anchor, head} (multi-cursor safe). */
+  rangesOf(state = this.view.state) {
+    const main=state.selection.main;
+    const ranges=state.selection.ranges.filter(r=>r!==main).slice(0,MAX_RESTORE_RANGES-1);
+    ranges.push(main); // final portable range is the primary selection, retained on restore
+    return ranges.map(r=>({anchor:r.anchor,head:r.head}));
+  }
+  scrollPos() {
+    const s = this.view.scrollDOM;
+    return { top: Math.round(s.scrollTop), left: Math.round(s.scrollLeft) };
+  }
+  /** Restore viewport scroll; re-applied for two frames because CodeMirror measures lazily. */
+  setScroll(top, left) {
+    const token = (this._scrollToken = (this._scrollToken || 0) + 1);
+    const apply = () => {
+      if (token !== this._scrollToken) return;
+      const s = this.view.scrollDOM; s.scrollTop = Number(top) || 0; s.scrollLeft = Number(left) || 0;
+    };
+    apply();
+    requestAnimationFrame(() => { apply(); requestAnimationFrame(apply); });
   }
 
   get state() { return this.view.state; }

@@ -114,8 +114,14 @@ class Server(ThreadingHTTPServer):
         self.token=secrets.token_urlsafe(32);self.origin=f"http://127.0.0.1:{self.server_port}"
         self.terminal=Terminal(self.root,allow_shell)
         self.innovation=None;self.innovation_lock=threading.RLock();self.state=tempfile.TemporaryDirectory(prefix="nol-ide-state-")
+        self.session_recovery=None;self.session_recovery_lock=threading.RLock()
         self.indexing=True
         threading.Thread(target=self._build_index,daemon=True).start()
+    def session_store(self):
+        from session_restore import SessionStore
+        with self.session_recovery_lock:
+            if self.session_recovery is None:self.session_recovery=SessionStore(self.workspace)
+            return self.session_recovery
     def _build_index(self):
         try:self.workspace.rescan()
         finally:self.indexing=False
@@ -170,12 +176,21 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=="/api/diagnostics":result=w.diagnostics(q("path"))
                 elif path=="/api/terminal/poll":result=self.server.terminal.poll(q("id"),int(q("cursor","0")))
                 elif path=="/api/terminal/capabilities":result=self.server.terminal.capabilities()
+                elif path=="/api/session-state":result=self.server.session_store().load()
                 else:return self.respond(404,{"error":"Unknown API"})
             else:
                 b=self.json_body()
                 if path=="/api/file":result=w.write(b["path"],b["text"],b["expected_sha256"])
                 elif path=="/api/terminal/start":result=self.server.terminal.start(b["command"],b.get("shell"))
                 elif path=="/api/terminal/cancel":result=self.server.terminal.cancel(b["id"])
+                elif path=="/api/session-state":
+                    if type(b)is not dict:raise ValueError("Invalid session action")
+                    store=self.server.session_store()
+                    if b.get("action")=="save" and set(b)=={"action","expected_revision","state"}:
+                        result=store.save(b["state"],b["expected_revision"])
+                    elif b.get("action")=="clear" and set(b)=={"action","expected_revision"}:
+                        result=store.clear(b["expected_revision"])
+                    else:raise ValueError("Invalid session action")
                 elif path=="/api/language":
                     from languages import format_text, definition
                     w.read(b["path"]); txt=b["text"]
@@ -191,6 +206,7 @@ class Handler(BaseHTTPRequestHandler):
                         if self.server.innovation is None:self.server.innovation=InnovationService(self.server.root,pathlib.Path(self.server.state.name))
                         result=self.server.innovation.dispatch(path.rsplit("/",1)[-1],b)
                 else:return self.respond(404,{"error":"Unknown API"})
+            if path=="/api/session-state" and result.get("status")=="conflict":return self.respond(409,result)
             self.respond(200,result)
         except PermissionError as e:self.respond(403,{"error":str(e)})
         except (ValueError,KeyError,TypeError,OSError,RuntimeError) as e:self.respond(400,{"error":str(e)[:200]})
