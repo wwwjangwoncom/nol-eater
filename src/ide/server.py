@@ -110,6 +110,9 @@ class Terminal:
             return {"output":j["text"][cursor:],"cursor":len(j["text"]),"done":j["done"],"exit_code":j["exit_code"],"diagnostics":j["diagnostics"]}
 class Server(ThreadingHTTPServer):
     daemon_threads=True
+    # Browser module/asset and API bursts can saturate the inherited queue of five.
+    # Bound the loopback listen backlog without altering request authorization.
+    request_queue_size=128
     def server_bind(self):
         # Bind and retain the actual ephemeral port without a blocking reverse DNS lookup.
         TCPServer.server_bind(self)
