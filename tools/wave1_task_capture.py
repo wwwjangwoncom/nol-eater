@@ -1,7 +1,7 @@
 """Three explicitly scoped synthetic task families using real existing verified nodes."""
 import argparse, hashlib, json, sys, os
 from pathlib import Path
-from wave1_capture_reuse import cli, locked, Fail, NAME, regular_ledger, HEX
+from wave1_capture_reuse import cli, locked, Fail, Hold, NAME, regular_ledger, HEX
 ROOT=Path(__file__).resolve().parents[1]
 def canonical(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode("utf8")
 def digest(x):return hashlib.sha256(canonical(x)).hexdigest()
@@ -75,6 +75,8 @@ def main():
         raw=sys.stdin.read(65537);need(len(raw)<=65536,"input too large")
         v=run(sd.resolve(),a.cmd,json.loads(raw))
         print(json.dumps(v,ensure_ascii=True));return 0
+    except Hold as e:
+        print(json.dumps({"status":"HOLD","reason":str(e),"retry_safe":False}));return 1
     except (Fail,ValueError,TypeError,KeyError,OSError) as e:
         print(json.dumps({"status":"REJECT","reason":str(e)[:100]}));return 1
 if __name__=="__main__":sys.exit(main())
