@@ -764,6 +764,12 @@ def room_invocation(args):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["ide"]:
+        import runpy
+        server=ROOT / "src/ide/server.py"
+        sys.path.insert(0,str(server.parent));sys.argv=[str(server),*sys.argv[2:]]
+        runpy.run_path(str(server),run_name="__main__")
+        sys.exit(0)
     if sys.argv[1:3] == ["list", "--t15"] or (
         len(sys.argv) >= 3 and sys.argv[1] in ("run", "inspect") and
         sys.argv[2] in ["qa.require_4lang_parity.v1","reply.check_nol_offer.v1","launch.channel_media_caps.v1","launch.media_upload_pack.v1","launch.publish_api.v1"]

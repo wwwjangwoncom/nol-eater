@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'nonce-NOL_CSP_NONCE'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="nol-csp-nonce" content="NOL_CSP_NONCE">
+  <title>NOL IDE</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="innovations.css">
+  <script type="module" src="shell.js"></script>
+  <script type="module" src="theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#editor">Skip to editor</a>
+
+  <main id="welcome-screen" class="welcome" aria-labelledby="welcome-title">
+    <section class="welcome-card">
+      <p class="eyebrow">NOL IDE</p>
+      <h1 id="welcome-title">Start with your workspace</h1>
+      <p class="muted">Choose how to begin. Nothing leaves this device.</p>
+      <p id="welcome-status" role="status" class="muted"></p>
+      <div class="choices">
+        <button id="open-workspace" type="button" disabled class="btn btn-primary choice">
+          <span class="choice-title">Open workspace</span>
+          <span class="choice-desc">Browse files, edit code, review git changes.</span>
+        </button>
+        <button id="open-workflow" type="button" disabled class="btn choice">
+          <span class="choice-title">Open workflow</span>
+          <span class="choice-desc">Start from a NOL workflow in the same workspace.</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="workspace" class="workspace side-medium term-medium" hidden>
+    <header class="topbar">
+      <h1 id="workspace-name" class="ws-name">Workspace</h1>
+      <div class="bar-actions" role="toolbar" aria-label="Workspace controls">
+        <label class="btn theme-control"><input id="theme-toggle" type="checkbox"> Light theme</label>
+        <button id="explorer-toggle" type="button" class="btn" aria-expanded="true" aria-controls="explorer-panel">Explorer</button>
+        <button id="git-toggle" type="button" class="btn" aria-expanded="true" aria-controls="git-panel">Git</button>
+        <button id="terminal-toggle" type="button" class="btn" aria-expanded="true" aria-controls="terminal-panel">Terminal</button>
+        <button id="innovations-toggle" type="button" class="btn" aria-expanded="false" aria-controls="innovations-panel">Innovations</button>
+        <button id="open-palette" type="button" class="btn" aria-haspopup="dialog" aria-controls="palette">Palette <kbd>Ctrl+K</kbd></button>
+        <label for="sidebar-size" class="size-label">Sidebar
+          <select id="sidebar-size" class="field">
+            <option value="small">Small</option>
+            <option value="medium" selected>Medium</option>
+            <option value="large">Large</option>
+          </select>
+        </label>
+        <label for="terminal-size" class="size-label">Terminal
+          <select id="terminal-size" class="field">
+            <option value="small">Small</option>
+            <option value="medium" selected>Medium</option>
+            <option value="large">Large</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <div class="body">
+      <aside class="sidebar" aria-label="Sidebar">
+        <section id="explorer-panel" class="panel" aria-labelledby="explorer-title">
+          <h2 id="explorer-title" class="panel-title">Explorer</h2>
+          <ul id="file-tree" class="tree" role="tree" aria-label="Workspace files"></ul>
+        </section>
+
+        <section id="git-panel" class="panel" aria-labelledby="git-title">
+          <h2 id="git-title" class="panel-title">Source control</h2>
+          <form class="stack" aria-label="Git actions">
+            <div class="row">
+              <label for="git-branch" class="label">Branch</label>
+              <input id="git-branch" class="field" type="text" autocomplete="off" spellcheck="false">
+              <button id="git-switch" type="button" class="btn">Switch</button>
+              <button id="git-create" type="button" class="btn">New branch</button>
+            </div>
+            <label for="git-paths" class="label">Paths (one per line)</label>
+            <textarea id="git-paths" class="field area" rows="3" spellcheck="false"></textarea>
+            <div class="row">
+              <button id="git-stage" type="button" class="btn">Stage</button>
+              <button id="git-unstage" type="button" class="btn">Unstage</button>
+            </div>
+            <label for="git-message" class="label">Commit message</label>
+            <input id="git-message" class="field" type="text" autocomplete="off">
+            <button id="git-commit" type="button" class="btn btn-primary">Commit</button>
+          </form>
+          <h3 class="sub-title">Branches</h3>
+          <pre id="git-branches" class="out" tabindex="0" aria-label="Branches"></pre>
+          <h3 class="sub-title">Status</h3>
+          <pre id="git-status" class="out" tabindex="0" aria-label="Git status"></pre>
+          <h3 class="sub-title">Diff</h3>
+          <pre id="git-diff" class="out" tabindex="0" aria-label="Git diff"></pre>
+        </section>
+      </aside>
+
+      <section class="main-col" aria-label="Editor area">
+        <div class="tabbar">
+          <div id="editor-tabs" class="tabs" role="tablist" aria-label="Open files"></div>
+          <button id="close-tab" type="button" class="btn" aria-label="Close active tab">Close tab</button>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Editor toolbar">
+          <span id="active-file" class="active-file" aria-live="polite">No file open</span>
+          <button id="save-file" type="button" class="btn">Save</button>
+          <label class="btn autosave-control"><input id="autosave-toggle" type="checkbox"> Autosave</label>
+          <button id="undo" type="button" class="btn">Undo</button>
+          <button id="redo" type="button" class="btn">Redo</button>
+          <button id="find-toggle" type="button" class="btn" aria-expanded="false" aria-controls="find-panel">Find</button>
+        </div>
+
+        <form id="find-panel" class="find" role="search" aria-label="Find and replace" hidden>
+          <label for="find-query" class="label">Find</label>
+          <input id="find-query" class="field" type="search" autocomplete="off" spellcheck="false">
+          <label for="replace-query" class="label">Replace</label>
+          <input id="replace-query" class="field" type="text" autocomplete="off" spellcheck="false">
+          <button id="find-next" type="button" class="btn">Next</button>
+          <button id="replace-one" type="button" class="btn">Replace</button>
+          <button id="replace-all" type="button" class="btn">Replace all</button>
+        </form>
+
+        <div class="editor-wrap">
+          <div id="line-gutter" class="gutter" aria-hidden="true"></div>
+          <div class="code">
+            <pre id="syntax-overlay" class="overlay" aria-hidden="true"></pre>
+            <textarea id="editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Code editor"></textarea>
+          </div>
+        </div>
+
+        <section id="diagnostics-panel" class="panel" aria-labelledby="diag-title">
+          <h2 id="diag-title" class="panel-title">Diagnostics</h2>
+          <ul id="diagnostics-list" class="diag" aria-live="polite"></ul>
+        </section>
+
+        <section id="terminal-panel" class="panel terminal" aria-labelledby="term-title">
+          <h2 id="term-title" class="panel-title">Terminal</h2>
+          <pre id="terminal-output" class="out term-out" tabindex="0" role="log" aria-live="polite" aria-label="Terminal output"></pre>
+          <form class="row term-form">
+            <label for="terminal-command" class="label">Command</label>
+            <input id="terminal-command" class="field" type="text" autocomplete="off" spellcheck="false">
+            <label for="terminal-shell" class="label">Shell</label><select id="terminal-shell" class="field"></select><button id="terminal-run" type="button" class="btn btn-primary">Run</button><button id="terminal-cancel" type="button" class="btn" disabled>Stop</button>
+          </form>
+        </section>
+      </section>
+
+      <aside id="innovations-panel" class="innovations" aria-label="Innovations" hidden></aside>
+    </div>
+
+    <footer class="statusbar">
+      <span id="status-message" role="status" aria-live="polite">Ready</span>
+      <span id="language-status">Plain text</span>
+    </footer>
+  </div>
+
+  <div id="palette" class="palette" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+    <form class="palette-card">
+      <label for="palette-query" class="label">Search files and commands</label>
+      <input id="palette-query" class="field" type="text" autocomplete="off" spellcheck="false" aria-controls="palette-results">
+      <ul id="palette-results" class="palette-results" role="listbox" aria-label="Results"></ul>
+      <button id="palette-close" type="button" class="btn">Close</button>
+    </form>
+  </div>
+</body>
+</html>

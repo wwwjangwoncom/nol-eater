@@ -1,6 +1,7 @@
 {
   "schema": "nol.design-gate-projects.v1",
   "projects": [
-    "examples/design-gate-static-demo"
+    "examples/design-gate-static-demo",
+    "examples/ide-v1-sample"
   ]
 }
