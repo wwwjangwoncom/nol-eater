@@ -103,7 +103,8 @@ class ReferenceGeometryAcceptance(unittest.TestCase):
         )
         nested = combined["nested_graph_receipts"]["selfhost"]
         self.assertEqual(nested["graph_sha256"], child["graph_sha256"])
-        self.assertEqual(combined["executed_aliases"], ["selfhost"])
+        self.assertEqual(combined["executed_aliases"], [])
+        self.assertEqual(combined["cached_aliases"], ["selfhost"])
         for field in ("node_id", "version", "source_sha256"):
             self.assertEqual(combined["node_receipts"]["selfhost"][field], pin[field])
         self.assertEqual(set(nested["node_receipts"]), {"catalog", "delta", "build"})
@@ -174,6 +175,9 @@ class ReferenceGeometryAcceptance(unittest.TestCase):
             self.assertEqual(parallel[key], serial[key])
 
         intervals.clear()
+        with self.assertRaises(ValueError):
+            run_graph(graph,data,self.catalog,execute,parallel_workers=2,parallel_safe=False)
+        self.assertEqual(intervals,{})
         subset = run_graph(
             graph, data, self.catalog, execute, requested_outputs=["right_hash"], parallel_workers=2, parallel_safe=True,
         )
