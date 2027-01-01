@@ -31,6 +31,7 @@ jobs:
       - run: python -B -X utf8 tests/ide/test_innovation_service.py
       - run: python -B -X utf8 tests/test_ide_v1_design_registry.py
       - run: python -B -X utf8 tests/test_git_push_transport_preflight.py
+      - run: python -B -X utf8 tests/test_dev_test_selection.py
       - run: python -B -X utf8 tests/test_ide_session_restore.py
       - run: python -B -X utf8 tests/test_ide_project_search.py
       - run: python -B -X utf8 tests/test_ide_project_tests.py
