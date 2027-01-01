@@ -1,11 +1,29 @@
 """Actual fixed-scope IDE browser design replay; unknown/AA/target failures stay FAIL."""
 import argparse,copy,hashlib,json,os,pathlib,queue,re,shutil,subprocess,sys,tempfile,threading,time
 from urllib.parse import urlsplit
+import psutil
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"tools"))
 from design_dynamic_replay import measurement_script,contrast
 def sha(b):return hashlib.sha256(b).hexdigest()
+def stop_owned_tree(proc):
+    # Snapshot only our launcher lineage; never select user processes by name.
+    try: parent=psutil.Process(proc.pid);children=parent.children(recursive=True)
+    except psutil.NoSuchProcess:children=[]
+    for child in reversed(children):
+        try:child.terminate()
+        except psutil.NoSuchProcess:pass
+    _,alive=psutil.wait_procs(children,timeout=3)
+    for child in alive:
+        try:child.kill()
+        except psutil.NoSuchProcess:pass
+    _,alive=psutil.wait_procs(alive,timeout=3)
+    if proc.poll() is None:proc.terminate()
+    try:proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:proc.kill();proc.wait(timeout=5)
+    assert not alive,"owned child process survived teardown"
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("--out",type=pathlib.Path,required=True);args=p.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
     result={"scope":"fixed actual IDE shell, two themes, five emulated viewports, observed states only","rows":[],"errors":[]}
@@ -101,9 +119,7 @@ def main():
                 finally:browser.close()
         except Exception as e:errors.append(type(e).__name__)
         finally:
-            host.terminate()
-            try:host.wait(timeout=5)
-            except subprocess.TimeoutExpired:host.kill();host.wait(timeout=5)
+            stop_owned_tree(host)
             err.close()
             raw=stderr_path.read_text(encoding="utf-8",errors="replace")
             if secret:raw=raw.replace(secret,"[REDACTED]")

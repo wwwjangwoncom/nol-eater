@@ -1,10 +1,28 @@
 """Actual localhost IDE acceptance. Run against assembled candidate, never the original user workspace."""
 import argparse,hashlib,json,os,pathlib,queue,re,shutil,subprocess,sys,tempfile,threading,time
+import psutil
 from playwright.sync_api import sync_playwright,expect
 
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 def digest(b):return hashlib.sha256(b).hexdigest()
 def git(ws,*args):return subprocess.check_output(["git","-C",str(ws),*args],text=True).strip()
+def stop_owned_tree(proc):
+    # Snapshot only our launcher lineage; never select user processes by name.
+    try: parent=psutil.Process(proc.pid);children=parent.children(recursive=True)
+    except psutil.NoSuchProcess:children=[]
+    for child in reversed(children):
+        try:child.terminate()
+        except psutil.NoSuchProcess:pass
+    _,alive=psutil.wait_procs(children,timeout=3)
+    for child in alive:
+        try:child.kill()
+        except psutil.NoSuchProcess:pass
+    _,alive=psutil.wait_procs(alive,timeout=3)
+    if proc.poll() is None:proc.terminate()
+    try:proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:proc.kill();proc.wait(timeout=5)
+    assert not alive,"owned child process survived teardown"
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--out",type=pathlib.Path,required=True);mode=parser.add_mutually_exclusive_group();mode.add_argument("--live-ai",action="store_true");mode.add_argument("--hosted",action="store_true");args=parser.parse_args()
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
@@ -171,9 +189,7 @@ def main():
         except Exception as e:
             cases["harness"]={"status":"FAIL","error":safe_error(e)}
         finally:
-            p.terminate()
-            try:p.wait(timeout=5)
-            except subprocess.TimeoutExpired:p.kill();p.wait(timeout=5)
+            stop_owned_tree(p)
             stderr.close()
             raw=stderr_path.read_text(encoding="utf-8",errors="replace")
             if secret:raw=raw.replace(secret,"[REDACTED]")
