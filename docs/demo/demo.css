@@ -203,15 +203,16 @@ body {
 .wire-toast[data-kind="fault"] { border-color: var(--danger); background: #361018f0; color: #ffdede; }
 .wire-toast[data-kind="detach"] { border-color: var(--gold); }
 
-.wire-edge { fill: none; stroke: #4fa9b8; stroke-width: 3; cursor: pointer; transition: stroke 0.2s; }
-.wire-edge:hover { stroke: var(--gold); stroke-width: 4; }
-.wire-edge.wire-ok { stroke: var(--cyan); stroke-dasharray: 10 6; animation: wireFlow 0.8s linear infinite; }
-.wire-edge.wire-fault { stroke: var(--danger); stroke-width: 3.5; stroke-dasharray: 6 4; }
-.wire-edge.wire-skipped { stroke: #4b5d70; stroke-dasharray: 3 6; opacity: 0.55; }
+/* One semantic hit path. Its transparent solid non-scaling stroke remains
+   24 CSS px across camera scales; the adjacent visible path is decorative. */
+.wire-edge { fill:none; stroke:transparent; stroke-width:24px; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round; pointer-events:stroke; cursor:pointer; }
+.wire-edge-visible { fill:none; stroke:#4fa9b8; stroke-width:3; pointer-events:none; transition:stroke .2s; }
+.wire-edge-visible.wire-ok { stroke:var(--cyan); stroke-dasharray:10 6; animation:wireFlow .8s linear infinite; }
+.wire-edge-visible.wire-fault { stroke:var(--danger); stroke-width:3.5; stroke-dasharray:6 4; }
+.wire-edge-visible.wire-skipped { stroke:#4b5d70; stroke-dasharray:3 6; opacity:.55; }
+.wire-edge:hover + .wire-edge-visible, .wire-edge:focus-visible + .wire-edge-visible { stroke:var(--gold); stroke-width:4; }
 @keyframes wireFlow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
-
-/* Touch hit target stays solid across animation frames and zoom scales. */
-@media (pointer: coarse) { #wireSvg .wire-edge { vector-effect: non-scaling-stroke; stroke-width: 8px; stroke-dasharray: none; animation: none; pointer-events: stroke; } }
+@media (pointer: coarse) { #wireSvg .wire-edge-visible { vector-effect:non-scaling-stroke; stroke-width:4px; } }
 
 .wire-node rect { fill: #10263a; stroke: #55a8b8; stroke-width: 1.8; cursor: grab; }
 .wire-node.wire-state-ok rect { stroke: var(--ok); fill: #0e2d33; }
@@ -438,3 +439,49 @@ html body .nol-theme-toggle input { inline-size: var(--nol-spacing-07); block-si
   #stage:has(#wireView:not([hidden])) { min-block-size: calc(var(--nol-size-lg) * 16); }
   #wireView #wireSvg { min-block-size: calc(var(--nol-size-lg) * 5); }
 }
+
+/* Opaque Carbon-backed reading surfaces over the decorative space canvas.
+   Preserve semantic graph colors and chart fills; no SVG hitbox changes. */
+.proof-card, .inspector, .cmp-header, .lod-hud, #stageBadge, #stageLegend {
+  background: var(--nol-color-g100-layer-01);
+  border-color: var(--nol-color-g100-border-subtle-01);
+}
+.proof-note, .bar-row, .status-text, #stageLegend {
+  color: var(--nol-color-g100-text-secondary);
+}
+.proof-metric, .inspector h1, .cmp-title { color: var(--nol-color-g100-text-primary); }
+.zoom-controls button, :root[data-contrast="high"] .gh-star {
+  background: var(--nol-color-g100-layer-01); color: var(--nol-color-g100-text-primary);
+  border-color: var(--nol-color-g100-border-strong-01);
+}
+.zoom-controls button:hover, :root[data-contrast="high"] .gh-star:hover {
+  background: var(--nol-color-g100-layer-hover-01);
+}
+:root[data-contrast="high"] .topbar { background: var(--nol-color-g100-background); }
+#onboardingHost .workspace-intro button:disabled {
+  opacity: 1; background: var(--nol-color-g100-layer-01);
+  color: var(--nol-color-g100-text-secondary); cursor: not-allowed;
+  border-color: var(--nol-color-g100-border-strong-01);
+}
+
+/* Reserve a separate narrow-screen lane for graph zoom controls. A long
+   translated badge wraps instead of disappearing under actionable buttons. */
+@media (max-width: 640px) {
+  #stageBadge { max-inline-size: calc(100% - var(--nol-size-lg) * 4); white-space: normal; overflow-wrap: anywhere; }
+  #wireView .wire-toolbar, .scroll-mode { padding-block-start: calc(var(--nol-size-lg) * 1.5); }
+  #stage #lod100kView .nol-lod-toolbar { top: calc(var(--nol-size-lg) * 1.5); }
+}
+/* Optional native graph actions keep dense SVG targets usable without enlarging overlapping shapes. */
+.wire-access-actions { max-inline-size:100%; color:var(--nol-color-g100-text-primary,var(--ink)); background:var(--nol-color-g100-layer-01,var(--panel)); }
+.wire-access-actions summary { min-block-size:24px; cursor:pointer; }
+.wire-access-panel { display:grid; gap:var(--nol-spacing-02,4px); max-inline-size:100%; }
+.wire-access-panel label { display:grid; gap:var(--nol-spacing-02,4px); min-inline-size:0; }
+.wire-access-panel select,.wire-access-panel button { min-block-size:24px; max-inline-size:100%; color:var(--nol-color-g100-text-primary,var(--ink)); background:var(--nol-color-g100-layer-01,var(--panel)); }
+
+/* Optional native domain navigation; no change to SVG layout or camera. */
+.domain-access-actions { max-inline-size:100%; color:var(--nol-color-g100-text-primary,var(--ink)); background:var(--nol-color-g100-layer-01,var(--panel)); }
+.domain-access-actions[hidden] { display:none; }
+.domain-access-actions summary,.domain-access-actions select,.domain-access-actions button { min-block-size:24px; max-inline-size:100%; }
+.domain-access-actions summary { cursor:pointer; }
+.domain-access-actions label { display:grid; gap:var(--nol-spacing-02,4px); }
+.domain-access-actions select,.domain-access-actions button { color:var(--nol-color-g100-text-primary,var(--ink)); background:var(--nol-color-g100-layer-01,var(--panel)); }

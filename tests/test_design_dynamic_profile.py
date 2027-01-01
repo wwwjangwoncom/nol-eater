@@ -39,6 +39,14 @@ class ReviewedDynamicProfileTests(unittest.TestCase):
             with self.assertRaisesRegex(dyn.ReplayHold,"profile_asset_missing"):
                 dyn.load_snapshot(root)
 
+    def test_svg_helper_requires_exact_reviewed_bytes(self):
+        from unittest.mock import patch
+        self.assertIn("function auditSvgRectText",dyn.measurement_script())
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"probe.mjs";p.write_bytes(dyn.SVG_PROBE.read_bytes()+b" ")
+            with patch.object(dyn,"SVG_PROBE",p):
+                with self.assertRaisesRegex(dyn.ReplayHold,"svg_probe_pin_mismatch"):dyn.measurement_script()
+
     def test_no_unpinned_file_is_served(self):
         profile=json.loads(dyn.PROFILE.read_bytes())
         with tempfile.TemporaryDirectory() as tmp:

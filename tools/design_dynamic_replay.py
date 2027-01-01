@@ -14,7 +14,9 @@ import design_gate as gate
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = Path(__file__).with_name("design_dynamic_profile.json")
-PROFILE_SHA = "897f3bae65d614cbf90a6e965c4bb015f7ce97144c622ce64d6f24912cb2ab5a"
+PROFILE_SHA = "9376e4e5ba5622574c0b662dbf3c0c435da05944e8eda2c4de6b70ff33181594"
+SVG_PROBE = Path(__file__).with_name("design_svg_contrast_probe.mjs")
+SVG_PROBE_SHA = "70d0bdaa07bb8134f083b84689b082530fe600596f0376d00568e029e4487544"
 ORIGIN = "http://nol-dynamic.invalid"
 ENTRY = "docs/demo/index.html"
 WIDTHS = (390, 768, 800, 1280, 1440)
@@ -114,6 +116,8 @@ def configure_context(browser, snapshot, width, mobile=False):
 # Inspector code is fixed and reads DOM; no project-controlled assertions.
 MEASURE = r"""() => {
  const root=document.documentElement,body=document.body;
+ const svgAudit=auditSvgRectText(document,true);
+ const svgParents=new Set();
  const visible=e=>{const r=e.getBoundingClientRect(), s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility==='visible'&&s.opacity!=='0'};
  const inview=e=>{const r=e.getBoundingClientRect(); return visible(e)&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth};
  const rgba=x=>{const m=x.match(/^rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/);return m?[...m.slice(1,4).map(Number),m[4]===undefined?1:Number(m[4])]:null};
@@ -125,6 +129,11 @@ MEASURE = r"""() => {
   const range=document.createRange();range.selectNodeContents(t);
   if(![...range.getClientRects()].some(r=>r.bottom>0&&r.top<innerHeight&&r.width>0&&r.right>0&&r.left<innerWidth))continue;
   texts++;
+  if(t.parentElement instanceof SVGElement){
+   const proof=svgAudit.verified.get(t.parentElement);
+   if(proof){ pairs.push({foreground:proof.foreground,background:proof.background,textSize:proof.textSize});svgParents.add(t.parentElement);continue; }
+   unknown++;const k=t.parentElement.tagName+":"+(t.parentElement.getAttribute("class")||"");unknownKinds[k]=(unknownKinds[k]||0)+1;continue;
+  }
   const a=getComputedStyle(t.parentElement),fg=rgba(a.color);let bg=null,bad=false;
   for(let e=t.parentElement;e;e=e.parentElement){
    const s=getComputedStyle(e),c=rgba(s.backgroundColor);
@@ -153,11 +162,20 @@ MEASURE = r"""() => {
  const active=document.activeElement,s=active?getComputedStyle(active):null;
  return {width:innerWidth,height:innerHeight,scrollWidth:Math.max(root.scrollWidth,body.scrollWidth),
   domElementCount:document.querySelectorAll('*').length,visibleTextNodes:texts,unknownTextBackgrounds:unknown,unknownKinds,smallKinds,
-  contrastPairs:pairs,controls:control.length,below24,below44,unnamedControls:unnamed,negativeTabControls:negativeTab,
+  contrastPairs:pairs,svgVerifiedTextParents:svgParents.size,svgUnknownReasons:svgAudit.unknown,svgEvidenceScope:svgAudit.limitations,controls:control.length,below24,below44,unnamedControls:unnamed,negativeTabControls:negativeTab,
   nav,focus:active?{tag:active.tagName,focusVisible:active.matches(':focus-visible'),outlineWidth:s.outlineWidth}:null,
   language:document.documentElement.lang,theme:document.querySelector('.nol-theme-toggle input')?.checked?'white-shell':'g100-shell',
   graphNodeCount:document.querySelectorAll('#wireSvg .wire-node').length};
 }"""
+def measurement_script():
+    must(not linked(SVG_PROBE) and SVG_PROBE.is_file() and SVG_PROBE.stat().st_size<=16000,"svg_probe_missing_or_unsafe")
+    with SVG_PROBE.open("rb") as f: raw=f.read(16001)
+    must(len(raw)<=16000 and sha(raw)==SVG_PROBE_SHA,"svg_probe_pin_mismatch")
+    code=raw.decode("utf8")
+    must(code.count("export function auditSvgRectText")==1,"svg_probe_export_mismatch")
+    return MEASURE.replace("() => {", "() => {\n"+code.replace("export function auditSvgRectText","function auditSvgRectText",1)+"\n",1)
+
+
 STATE = """() => {
  const v=window.demoV3.liveRunner.getState(), r=v.lastRun;
  return {nodeCount:v.nodeCount,edgeCount:v.edgeCount,status:r?.status??null,
@@ -181,7 +199,7 @@ def grab(page, state, width, output, rows, scroll_stage=False):
     if scroll_stage:
         page.locator("#stage").scroll_into_view_if_needed(timeout=8000)
     page.wait_for_timeout(80)
-    m=page.evaluate(MEASURE)
+    m=page.evaluate(measurement_script())
     m["state"]=state
     m["requested_width"]=width
     # Take the actual rendered graph/controls; screenshot is evidence, not a proof override.
@@ -344,10 +362,10 @@ def run(root, output, seconds):
     result={"schema":"nol.dynamic-browser-proof.v1","status":"HOLD","replay_status":"PASS_REPLAY_SCOPE",
             "reason":"Dynamic state replay is not universal UI or physical device certification; unresolved legacy visual/keyboard conditions remain HOLD.",
             "physical_mobile":"HOLD_EXTERNAL","browser":"Chromium headless "+version,"profile_sha256":PROFILE_SHA,
-            "source_commit":profile["source_commit"],"probe_sha256":sha(Path(__file__).read_bytes()),"registry":binding,"baseSystem":"ibm-carbon","rule_sha256":rule["result_sha256"],
+            "source_commit":profile["source_commit"],"probe_sha256":sha(Path(__file__).read_bytes()),"svg_probe_sha256":SVG_PROBE_SHA,"registry":binding,"baseSystem":"ibm-carbon","rule_sha256":rule["result_sha256"],
             "widths":list(WIDTHS),"states":rows,"behavior":behaviors,"visual":visual,"soak":stability,
             "bypass_tests":bypass,"unexpected_external_attempts":0,"runtime_llm_calls":0,
-            "limitations":["actual document/DOM viewport and sampled opaque visible text only; no universal WCAG or graphical contrast proof",
+            "limitations":["actual document/DOM viewport, sampled opaque HTML and narrowly proven local SVG shape text only; no universal WCAG or arbitrary compositing proof",
               "keyboard focus samples not exhaustive, SVG/canvas geometry not certified",
               "browser routing and reviewed code pin are not an OS-wide sandbox or general untrusted JS executor",
               "physical touch hardware, long-term leak, thermal, power and memory device measurements remain external"]}

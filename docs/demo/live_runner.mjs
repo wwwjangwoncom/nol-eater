@@ -339,6 +339,35 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
   const nodeLayer = el('g', { id: 'wireNodes' });
   svgEl.replaceChildren(edgeLayer, tempLayer, nodeLayer);
 
+  // Compact native controls are an opt-in equivalent for dense SVG actions.
+  // The geometry and original direct pointer/keyboard paths remain intact.
+  const accessHost=paletteEl?.closest('.wire-toolbar');
+  const makeHtml=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e};
+  let access=null;
+  if(accessHost){
+    const details=makeHtml('details'),summary=makeHtml('summary','Graph actions / 그래프 작업');
+    details.className='wire-access-actions';details.append(summary);
+    const panel=makeHtml('div');panel.className='wire-access-panel';details.append(panel);
+    function field(label){const box=makeHtml('label',label),select=makeHtml('select');select.setAttribute('aria-label',label);box.append(select);panel.append(box);return select}
+    function action(label,fn){const button=makeHtml('button',label);button.type='button';button.addEventListener('click',fn);panel.append(button);return button}
+    const from=field('Output node / 출력 노드'),to=field('Input port / 입력 포트');
+    const attach=action('Connect / 연결',()=>{if(!from.value||!to.value)return;const [uid,port]=JSON.parse(to.value);connect(from.value,uid,port)});
+    const edge=field('Wire / 연결선');const disconnect=action('Detach / 연결 해제',()=>{if(edge.value)detach(edge.value)});
+    const node=field('Node / 노드');const remove=action('Remove / 제거',()=>{if(node.value)removeNode(node.value)});
+    access={details,from,to,attach,edge,disconnect,node,remove};
+    details.addEventListener('toggle',()=>refreshAccess());accessHost.append(details);
+  }
+  function refreshAccess(){
+    if(!access?.details.open)return;
+    function fill(select,entries){const prior=select.value;select.replaceChildren();for(const [value,label] of entries){const opt=makeHtml('option',label);opt.value=value;select.append(opt)}if(entries.some(x=>x[0]===prior))select.value=prior}
+    const listed=nodes.map(n=>[n.uid,`${n.uid}: ${n.defId}`]);
+    fill(access.from,listed);fill(access.node,listed);
+    fill(access.to,nodes.flatMap(n=>portsOf(catalogMap.get(n.defId)).map(p=>[JSON.stringify([n.uid,p.name]),`${n.uid}: ${n.defId} / ${p.name}`])));
+    fill(access.edge,edges.map(e=>[e.id,`${e.from} → ${e.to}${e.toPort?' / '+e.toPort:''}`]));
+    access.attach.disabled=!access.from.options.length||!access.to.options.length;access.remove.disabled=!listed.length;access.disconnect.disabled=!access.edge.options.length;
+  }
+
+
   function showToast(msg, kind = 'info') {
     if (!toastEl) return;
     toastEl.textContent = msg;
@@ -467,6 +496,7 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
   }
 
   function draw() {
+    refreshAccess();
     edgeLayer.replaceChildren();
     nodeLayer.replaceChildren();
     tempLayer.replaceChildren();
@@ -497,8 +527,11 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
         'aria-label': `Detach wire ${a.defId} to ${b.defId}`
       });
       path.append(el('title', {}, `Click wire to detach (${a.defId} → ${b.defId})`));
-      path.addEventListener('click', () => detach(e.id));
-      edgeLayer.append(path);
+      const detachByAction=ev=>{ev.stopPropagation();detach(e.id);if(ev.type==='keydown')svgEl.querySelector('.wire-edge, .wire-port')?.focus()};
+      path.addEventListener('click', detachByAction);
+      path.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();detachByAction(ev)}});
+      const visual=el('path',{d,class:`wire-edge-visible wire-${st}`,'aria-hidden':'true'});
+      edgeLayer.append(path,visual);
     }
 
     for (const n of nodes) {
@@ -530,7 +563,9 @@ export function createLiveRunner({ svgEl, paletteEl, toastEl, onReceipt, onTrace
       // Detach/remove mini button
       const delBtn = el('g', { class: 'wn-del', transform: 'translate(78 -24)', role: 'button', tabindex: 0, 'aria-label': `Remove ${def.id}` });
       delBtn.append(el('circle', { r: 9 }), el('text', { x: 0, y: 3.5 }, '×'));
-      delBtn.addEventListener('click', ev => { ev.stopPropagation(); removeNode(n.uid); });
+      const removeByAction=ev=>{ev.stopPropagation();removeNode(n.uid);if(ev.type==='keydown')svgEl.querySelector('.wn-del, .wire-port')?.focus()};
+      delBtn.addEventListener('click',removeByAction);
+      delBtn.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();removeByAction(ev)}});
 
       function onOut(ev){ev.stopPropagation();if(pendingTarget){const target=pendingTarget;pendingTarget=null;pendingFrom=null;connect(n.uid,target.uid,target.port);}else{pendingFrom=pendingFrom===n.uid?null:n.uid;showToast(pendingFrom?`Output ${def.id} armed · choose input`:'Wiring cancelled','info');}draw();}
       outPort.addEventListener('click',onOut);

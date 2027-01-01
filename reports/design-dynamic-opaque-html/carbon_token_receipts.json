@@ -1,0 +1,93 @@
+[
+  {
+    "exit": 0,
+    "extra_llm_calls": 0,
+    "input": {
+      "kind": "color",
+      "name": "background",
+      "system": "ibm-carbon",
+      "theme": "g100"
+    },
+    "network_calls_field": "NOT_REPORTED",
+    "result_sha256": "71216986a8bce8fdf8319a432d6824a9a45af67abafac9e0bb987569d2656b10",
+    "verified_value": "#161616"
+  },
+  {
+    "exit": 0,
+    "extra_llm_calls": 0,
+    "input": {
+      "kind": "color",
+      "name": "layer-01",
+      "system": "ibm-carbon",
+      "theme": "g100"
+    },
+    "network_calls_field": "NOT_REPORTED",
+    "result_sha256": "7fffeca4c810db86a4f8c95f5eae191d2b103059f8b91763dde663dca8b52729",
+    "verified_value": "#262626"
+  },
+  {
+    "exit": 0,
+    "extra_llm_calls": 0,
+    "input": {
+      "kind": "color",
+      "name": "layer-hover-01",
+      "system": "ibm-carbon",
+      "theme": "g100"
+    },
+    "network_calls_field": "NOT_REPORTED",
+    "result_sha256": "8942b996b993253fcbbde284c5d7f64bbe874112405e1773407b01f16fb9cb97",
+    "verified_value": "#333333"
+  },
+  {
+    "exit": 0,
+    "extra_llm_calls": 0,
+    "input": {
+      "kind": "color",
+      "name": "text-primary",
+      "system": "ibm-carbon",
+      "theme": "g100"
+    },
+    "network_calls_field": "NOT_REPORTED",
+    "result_sha256": "24cc1014b1b7ce938e18c5695eacdb9c499c10a09e0de3e38366d891e69a271d",
+    "verified_value": "#f4f4f4"
+  },
+  {
+    "exit": 0,
+    "extra_llm_calls": 0,
+    "input": {
+      "kind": "color",
+      "name": "text-secondary",
+      "system": "ibm-carbon",
+      "theme": "g100"
+    },
+    "network_calls_field": "NOT_REPORTED",
+    "result_sha256": "d273820e80bfe6b5a0b88fc304ad7212a11e5be32d61f1dbb63b3cf6167f99ef",
+    "verified_value": "#c6c6c6"
+  },
+  {
+    "exit": 0,
+    "extra_llm_calls": 0,
+    "input": {
+      "kind": "color",
+      "name": "border-subtle-01",
+      "system": "ibm-carbon",
+      "theme": "g100"
+    },
+    "network_calls_field": "NOT_REPORTED",
+    "result_sha256": "6e4d7539260c40e0160f053f39b1fe69ee9604a84cecd7ef9b6ee487d78e781a",
+    "verified_value": "#525252"
+  },
+  {
+    "exit": 0,
+    "extra_llm_calls": 0,
+    "input": {
+      "kind": "color",
+      "name": "border-strong-01",
+      "system": "ibm-carbon",
+      "theme": "g100"
+    },
+    "network_calls_field": "NOT_REPORTED",
+    "result_sha256": "77d5b0377259c678cd100c629275dee0716b4591bc4155358ef834a7b5360cc9",
+    "verified_value": "#6f6f6f"
+  }
+]
