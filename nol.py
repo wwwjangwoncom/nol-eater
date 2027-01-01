@@ -845,17 +845,38 @@ def ref_proof_module():
         exec(compile(text,str(file),'exec'),m.__dict__);_REF_PROOF_MODULE=m
         return m
 
+NOL_ARTIFACT_PINS = {'nol_ref_artifact': 'b1938d9cf0a28a9bbfba0b99a6fb09e7648e45f4bf70a03d255914b09d028238', 'nol_ref_artifact_host': '12a76cd9c9f7d76a18c7866808db2b0923f69f97172ff3bf39839385457c3340'}
+def ref_artifact_modules():
+    import types
+    def verify():
+        for name,pin in NOL_ARTIFACT_PINS.items():
+            file=ROOT/"src"/"cli"/(name+".py")
+            if file.is_symlink() or not file.is_file() or sha(file.read_bytes().decode("utf8").replace("\r\n","\n"))!=pin:
+                fail("INTEGRITY","Reference artifact codec source SHA mismatch")
+    verify();result={}
+    for name,pin in NOL_ARTIFACT_PINS.items():
+        path=ROOT/"src"/"cli"/(name+".py");text=path.read_bytes().decode("utf8").replace("\r\n","\n")
+        if sha(text)!=pin:fail("INTEGRITY","Reference artifact codec source changed")
+        module=types.ModuleType("_nol_verified_artifact."+name);module.__file__=str(path)
+        exec(compile(text,str(path),"exec"),module.__dict__);result[name]=module
+    return result,verify
+
 def ref_command(args):
     if args and args[0] in ("compose","compose-run","compose-promote-run","compose-catalog"):return ref_compose_command(args[0],args[1:])
-    if not args or args[0] not in ("compile","format","run","prove","verify"):
-        fail("USAGE","nol ref compile|format|run|prove|verify --source file.nol [--attach child.nol] [--input -]")
+    if not args or args[0] not in ("compile","format","run","prove","verify","pack","unpack","run-packed","verify-packed"):
+        fail("USAGE","nol ref compile|format|run|prove|verify --source file.nol | pack --source file.nol --artifact file.nolg | unpack|run-packed|verify-packed --artifact file.nolg [--input -] [--attach child.nol]")
     action=args[0];rest=args[1:];opts={};attached=[]
     if len(rest)%2:fail("USAGE","Reference command expects option/value pairs")
     for flag,value in zip(rest[::2],rest[1::2]):
         if flag=="--attach":attached.append(value)
-        elif flag in ("--source","--input","--workers","--property","--outputs","--certificate") and flag not in opts:opts[flag]=value
+        elif flag in ("--source","--input","--workers","--artifact","--proof-sha","--artifact-version","--expected-graph-sha","--expected-artifact-sha","--certificate","--property","--outputs") and flag not in opts:opts[flag]=value
         else:fail("USAGE","Unknown or duplicate reference option")
-    if "--source" not in opts or ("--input" in opts)!=(action in ("run","prove","verify")) or len(attached)>8 or ("--workers" in opts and action!="run") or ("--certificate" in opts)!=(action=="verify") or (any(x in opts for x in ("--property","--outputs")) and action not in ("prove","verify")):
+    required={"compile":{"--source"},"format":{"--source"},"run":{"--source","--input"},"prove":{"--source","--input"},"verify":{"--source","--input","--certificate"},
+              "pack":{"--source","--artifact"},"unpack":{"--artifact"},"run-packed":{"--artifact","--input"},"verify-packed":{"--artifact","--source","--input","--certificate"}}[action]
+    optional={"compile":set(),"format":set(),"run":{"--workers"},"prove":{"--property","--outputs"},"verify":{"--property","--outputs"},"pack":{"--proof-sha","--artifact-version"},
+              "unpack":{"--expected-graph-sha","--expected-artifact-sha"},
+              "run-packed":{"--expected-graph-sha","--expected-artifact-sha","--workers"},"verify-packed":{"--expected-graph-sha","--expected-artifact-sha","--property","--outputs"}}[action]
+    if not required<=set(opts) or set(opts)-required-optional or len(attached)>8:
         fail("USAGE","Reference command source/input mismatch")
     modules=ref_modules();parser=modules["nol_ref_parser"]
     def source(path):
@@ -868,9 +889,18 @@ def ref_command(args):
         workers=int(opts.get("--workers","1"))
         if not 1<=workers<=8:raise ValueError("invalid workers")
         loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded);runner,verify=ref_session_runner(loaded,cat);registry=modules["nol_ref_registry"].GraphRegistry(cat,ref_parallel_execute_node if workers>1 else runner,verify_sources=verify)
-        child_graphs=[]
+        attached_info={};child_graphs=[]
         for child in attached:
-            compiled=parser.compile_source(source(child),cat);registry.attach(compiled);child_graphs.append(compiled)
+            child_text=source(child);child_graph=parser.compile_source(child_text,cat)
+            child_ref=registry.attach(child_graph);child_graphs.append(child_graph);attached_info[child_ref["node_id"]]=(child_graph,len(child_text.encode("utf8")))
+        if action in ("pack","unpack","run-packed","verify-packed"):
+            artifacts,verify_artifact=ref_artifact_modules()
+            code_paths=[ROOT/"nol.py",*[ROOT/"src"/"cli"/(name+".py") for name in (*NOL_REF_PINS,*NOL_ARTIFACT_PINS)]]
+            if action=="verify-packed":code_paths.append(ROOT/"src"/"cli"/"nol_ref_proof.py")
+            result=artifacts["nol_ref_artifact_host"].execute(action,opts,source,registry,parser,modules["nol_ref_runtime"],
+                artifacts["nol_ref_artifact"],loaded,attached_info,code_paths,verify_artifact,attached)
+            result["artifact_codec_source_sha256"]=sha(json.dumps(NOL_ARTIFACT_PINS,sort_keys=True,separators=(",",":")))
+            return result
         text=source(opts["--source"]);g=parser.compile_source(text,registry.catalog())
         if action in ("compile","format"):
             result={"status":"COMPILED","graph_sha256":g["graph_sha256"],"graph":g,"runtime_llm_calls":0}
