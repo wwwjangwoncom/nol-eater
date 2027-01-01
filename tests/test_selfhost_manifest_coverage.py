@@ -23,7 +23,7 @@ class Manifest(unittest.TestCase):
   inputs={'before':before,'after':after,'tests':g['tests']}
   p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'run','dev.test_selection.v1','--input','-'],input=json.dumps(inputs).encode(),capture_output=True)
   self.assertEqual(p.returncode,0,p.stderr);out=json.loads(p.stdout)['result']['value'];self.assertEqual(out['status'],'READY')
-  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'geometry_acceptance', 'nol_ref_acceptance', 'nol_ref_browser', 'language_static', 'nol_ref_cli', 'composer_first_build', 'sealed_results', 'sealed_acceptance'})
+  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'geometry_acceptance', 'nol_ref_acceptance', 'nol_ref_browser', 'language_static', 'nol_ref_cli', 'composer_first_build', 'sealed_results', 'sealed_acceptance', 'ref_proof','ref_artifact','ref_patterns','universe_catalog_discovery'})
   print(json.dumps({'actual_nol_selected_cases':sorted(selected),'pure_result_sha256':out['result_sha256'],'runtime_llm_calls':0}))
  def test_real_locked_selection_fabric_source_change_scope(self):
   g=load_graph();ps=sorted({p for t in g['tests'] for p in t['dependency_paths']})
@@ -45,6 +45,25 @@ class Manifest(unittest.TestCase):
   inputs={'before':before,'after':after,'tests':g['tests']}
   p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'run','dev.test_selection.v1','--input','-'],input=json.dumps(inputs).encode(),capture_output=True)
   self.assertEqual(p.returncode,0,p.stderr);out=json.loads(p.stdout)['result']['value'];self.assertEqual(out['status'],'READY')
-  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'composer_first_build'})
+  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'composer_first_build','universe_catalog_discovery'})
   print(json.dumps({'actual_nol_selected_cases':sorted(selected),'pure_result_sha256':out['result_sha256'],'runtime_llm_calls':0}))
+ def test_real_locked_selection_new_language_scope_and_unknown_hold(self):
+  g=load_graph();paths=sorted({p for t in g['tests'] for p in t['dependency_paths']});before=[{'path':p,'sha256':sha((ROOT/p).read_bytes())} for p in paths]
+  cases=[('src/cli/nol_ref_proof.py',{'ref_proof','ref_artifact'}),('src/cli/nol_ref_artifact.py',{'ref_artifact','ref_patterns'}),('src/cli/nol_ref_composer_host.py',{'composer_first_build','universe_catalog_discovery'})]
+  for path,expected in cases:
+   after=[dict(x) for x in before];next(x for x in after if x['path']==path)['sha256']=sha((ROOT/path).read_bytes()+b'\n')
+   p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'run','dev.test_selection.v1','--input','-'],input=json.dumps({'before':before,'after':after,'tests':g['tests']}).encode(),capture_output=True)
+   self.assertEqual(p.returncode,0,p.stderr);out=json.loads(p.stdout)['result']['value'];self.assertEqual(out['status'],'READY');self.assertEqual({r['case_id'] for r in out['selected_cases']},expected);print(json.dumps({'actual_nol_selected_cases':sorted(expected),'pure_result_sha256':out['result_sha256'],'runtime_llm_calls':0}))
+  unknown=before+[{'path':'synthetic_unknown_scope.py','sha256':sha(b'new')}]
+  p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'run','dev.test_selection.v1','--input','-'],input=json.dumps({'before':before,'after':unknown,'tests':g['tests']}).encode(),capture_output=True)
+  self.assertEqual(p.returncode,0,p.stderr);out=json.loads(p.stdout)['result']['value'];self.assertEqual(out['status'],'HOLD');self.assertEqual(out['selected_cases'],[])
+ def test_graph_driver_source_pin_fails_closed(self):
+  from unittest.mock import patch
+  import tools.selfhost_dev_loop as host
+  original=Path.read_bytes;driver=Path(host.__file__).resolve();g=load_graph();self.assertEqual(g['host_driver_sha256'],sha(driver.read_bytes()))
+  def drift(path):
+   data=original(path)
+   return data+b'\n# synthetic drift' if path.resolve()==driver else data
+  with patch.object(Path,'read_bytes',drift):
+   with self.assertRaises(ValueError):load_graph()
 if __name__=='__main__':unittest.main(verbosity=2)
