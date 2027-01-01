@@ -81,6 +81,11 @@ body {
   transition: background 0.14s ease, border-color 0.14s ease;
 }
 
+/* Shell theme tokens switch foreground and background together. Interpolating
+   only the background during a light/dark toggle produces transient low contrast.
+   Keep border feedback animated; graph/workspace controls are unchanged. */
+.topbar :is(.nav-btn,.util-btn) { transition-property: border-color; }
+
 .nav-btn:hover, .nav-btn.active, .util-btn:hover, .util-btn.active, .mini-btn:hover, .palette-chip:hover {
   background: #1d4458;
   border-color: var(--cyan);
