@@ -1,4 +1,5 @@
 """Actual localhost IDE acceptance. Run against assembled candidate, never the original user workspace."""
+import traceback
 import argparse,hashlib,json,os,pathlib,queue,re,shutil,subprocess,sys,tempfile,threading,time
 import psutil
 from playwright.sync_api import sync_playwright,expect
@@ -33,7 +34,7 @@ def main():
         return type(e).__name__
     def test(name,fn):
         try: cases[name]={"status":"PASS","evidence":fn()}
-        except Exception as e:cases[name]={"status":"FAIL","error":safe_error(e)}
+        except Exception as e:cases[name]={"status":"FAIL","error":safe_error(e),"frames":[{"file":pathlib.Path(f.filename).name,"line":f.lineno,"function":f.name} for f in traceback.extract_tb(e.__traceback__) if pathlib.Path(f.filename).name==pathlib.Path(__file__).name]}
     with tempfile.TemporaryDirectory(prefix="nol-ide-e2e-") as tmp:
         ws=pathlib.Path(tmp)/"workspace";shutil.copytree(ROOT/"examples/ide-v1-sample",ws)
         git(ws,"init");git(ws,"config","commit.gpgsign","false");git(ws,"config","core.autocrlf","false");git(ws,"config","core.hooksPath",os.devnull);git(ws,"config","user.name","NOL E2E");git(ws,"config","user.email","nol-e2e@example.invalid");git(ws,"add",".");git(ws,"-c","core.hooksPath=/dev/null","commit","-m","synthetic baseline")
@@ -92,7 +93,7 @@ def main():
                     if not page.locator("#terminal-panel").is_visible():page.locator("#terminal-toggle").click()
                     page.locator("#terminal-command").fill("python app.py");page.locator("#terminal-run").click()
                     expect(page.locator("#terminal-output")).to_contain_text("NOL_IDE_SYNTHETIC_FAILURE",timeout=15000)
-                    line=page.locator('#terminal-output [data-path="app.py"][data-line]').last
+                    line=page.locator('#diagnostics-list button[data-path="app.py"][data-line="5"]')
                     jump=int(line.get_attribute("data-line"));assert jump==5
                     line.click();expect(page.locator("#active-file")).to_contain_text("app.py")
                     actual_line=page.locator(".cm-content[contenteditable=true]").evaluate("(e)=>{let n=getSelection().anchorNode;if(n?.nodeType===3)n=n.parentElement;const l=n?.closest('.cm-line');return [...e.querySelectorAll('.cm-line')].indexOf(l)+1}")
@@ -150,6 +151,7 @@ def main():
                     a=invoke_ui("design","#innovation-design-preview","#innovation-design-panel",{"path":"index.html","style_paths":["styles.css"]})
                     edit("styles.css",original)
                     b=invoke_ui("design","#innovation-design-preview","#innovation-design-panel",{"path":"index.html","style_paths":["styles.css"]})
+                    receipt["design_status_observed"]={"before":a.get("status"),"after":b.get("status"),"before_codes":[x.get("code") for x in a.get("diagnostics",[])],"after_codes":[x.get("code") for x in b.get("diagnostics",[])]}
                     assert a["status"]=="FAIL" and b["status"]=="PASS_STATIC"
                     return {"before_status":a["status"],"after_status":b["status"]}
                 test("live_design_repair",design_case)
