@@ -556,6 +556,7 @@ async function toggleDir(btn) {
 /* ---------- language services (saved-file symbols, buffer formatting/definition) ---------- */
 async function formatDocument() {
   const t=activeTab(); if(!t)return notify("Open a file to format","warn");
+  if(/\.(?:[cm]?js|jsx|ts|tsx|html?|css|rs)$/i.test(t.path))return lspFormatPreview();
   const text=state.ed.text();
   try { const r=await api("/api/language",{method:"POST",body:{action:"format",path:t.path,text}});
     if(activeTab()!==t || state.ed.text()!==text)return notify("Buffer changed; format result not applied","warn");
@@ -597,16 +598,44 @@ async function lspReferences(){
     showLspResults((ctx.data.locations||[]).map(i=>({label:i.path+":"+i.line,path:i.path,pos:{line:i.line,column:i.column}})));
   }catch(e){notify("References: "+e.message,"error");}
 }
+async function verifyLspSource(ctx){
+  if(typeof ctx.data.source_sha256!=="string"||!globalThis.crypto?.subtle)return false;
+  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ctx.text));
+  return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("")===ctx.data.source_sha256
+    && activeTab()===ctx.tab && state.ed.text()===ctx.text;
+}
 async function lspCompletion(){
   try{const ctx=await lspContext("completion");if(!ctx)return;
-    const rows=ctx.text.split("\n"), line=rows[ctx.p.line-1]||"", col=Math.max(0,ctx.p.column-1);
-    const pre=(line.slice(0,col).match(/[A-Za-z_0-9]*$/)||[""])[0];
-    const start=rows.slice(0,ctx.p.line-1).reduce((a,v)=>a+v.length+1,0)+col-pre.length;
-    showLspResults((ctx.data.items||[]).filter(i=>typeof i.label==="string").map(i=>({label:i.label,
+    if(!await verifyLspSource(ctx))return notify("Completion source hash changed","warn");
+    showLspResults((ctx.data.items||[]).filter(i=>typeof i.label==="string").map(i=>({label:i.label+(i.safe_edit?"":" (preview only)"),
       action:()=>{if(activeTab()!==ctx.tab||state.ed.text()!==ctx.text)return notify("Completion buffer changed","warn");
-        if(!/^[A-Za-z_][A-Za-z_0-9]*$/.test(i.label))return notify("Completion has unsupported text edit","warn");
-        state.ed.replaceText(ctx.text.slice(0,start)+i.label+ctx.text.slice(start+pre.length));state.ed.goTo(ctx.p.line,col-pre.length+i.label.length+1);}})));
+        const e=i.safe_edit;
+        if(!e||!Number.isInteger(e.start)||!Number.isInteger(e.end)||e.start<0||e.start>e.end||e.end>ctx.text.length||
+           typeof e.text!=="string"||!/^[A-Za-z_$-][A-Za-z0-9_$:.-]{0,127}$/.test(e.text))
+          return notify(i.hold||"Completion snippet or unsupported edit; preview only","warn");
+        const updated=ctx.text.slice(0,e.start)+e.text+ctx.text.slice(e.end);
+        state.ed.replaceText(updated);const before=updated.slice(0,e.start+e.text.length).split("\n");
+        state.ed.goTo(before.length,before[before.length-1].length+1);
+      }})));
   }catch(e){notify("Completion: "+e.message,"error");}
+}
+async function lspFormatPreview(){
+  try{const ctx=await lspContext("format_preview");if(!ctx)return;
+    if(!await verifyLspSource(ctx))return notify("Formatting source hash changed","warn");
+    const result=ctx.data;
+    if(!result.preview_only||result.path!==ctx.tab.path||typeof result.text!=="string"||
+       typeof result.source_sha256!=="string"||!/^[a-f0-9]{64}$/.test(result.source_sha256))
+      return notify("Invalid formatting preview","error");
+    if(result.text===ctx.text)return notify("No formatting change");
+    if($("git-panel").hidden)togglePanel("git-toggle");
+    $("git-diff").textContent="Language formatting preview (no write)\n"+result.path+"\nSource SHA-256: "+result.source_sha256+
+      "\n\n--- current buffer ---\n"+ctx.text+"\n\n+++ proposed buffer +++\n"+result.text;
+    notify("Formatting preview ready. Choose Apply to change only this buffer.");
+    showLspResults([{label:"Apply formatting to current buffer (not saved)",action:()=>{
+      if(activeTab()!==ctx.tab||state.ed.text()!==ctx.text)return notify("Stale formatting preview discarded","warn");
+      state.ed.replaceText(result.text);notify("Formatting applied to buffer, not saved");
+    }}]);
+  }catch(e){notify("Formatting: "+e.message,"error");}
 }
 async function lspRenamePreview(name){
   try{const ctx=await lspContext("rename_preview",{new_name:name});if(!ctx)return;
@@ -632,6 +661,7 @@ const COMMANDS = [
   ["Language server: find references", () => lspReferences()],
   ["Language server: completion", () => lspCompletion()],
   ["Language server: diagnostics", () => lspDiagnose()],
+  ["Language server: format preview", () => lspFormatPreview()],
   ["Language server: rename preview", () => openPalette("lsp-rename")],
   ["Language server: refresh snapshot", async()=>{ const r=await api("/api/lsp",{method:"POST",body:{action:"refresh"}});notify(r.status==="OK"?"LSP snapshot reset":r.reason||"LSP unavailable");}],
   ["Search symbols (saved file)", () => openPalette("symbols")],

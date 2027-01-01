@@ -15,16 +15,16 @@ from typing import Any
 
 if __package__:
     from .lsp_transport import LSPTransport, LSPResponseError
-    from .lsp_workspace import Mirror, HoldError, ui_to_lsp
+    from .lsp_workspace import Mirror, HoldError, ui_to_lsp, _pos_to_offset
 else:
     from lsp_transport import LSPTransport, LSPResponseError
-    from lsp_workspace import Mirror, HoldError, ui_to_lsp
+    from lsp_workspace import Mirror, HoldError, ui_to_lsp, _pos_to_offset
 
 PYRIGHT_VERSION = "1.1.414"
 PYRIGHT_SRI = "sha512-FPZZb51jepDX4eP7TEYDeNFtmE3WgwkkEcJpvH3/QmUSsj0EAy3LXu+xB4T/FWDejtsXlCfFr/rbWFjwuwuXww=="
 MAX_TAR_BYTES = 100 * 1024 * 1024
 MAX_TAR_FILES = 20_000
-ALLOWED_ACTIONS = frozenset({"status", "definition", "references", "completion", "diagnostics", "rename_preview"})
+ALLOWED_ACTIONS = frozenset({"status", "definition", "references", "completion", "diagnostics", "rename_preview", "format_preview"})
 ENV_ALLOW = frozenset({"SYSTEMROOT", "WINDIR", "PATH", "PATHEXT", "COMSPEC", "TEMP", "TMP", "HOME", "USERPROFILE", "LANG", "LC_ALL"})
 LSP_METHODS = {
     "definition": "textDocument/definition",
@@ -104,6 +104,32 @@ def _sanitized_env(private: Path) -> dict[str, str]:
     env["npm_config_ignore_scripts"] = "true"
     env["npm_config_offline"]="true"
     return env
+
+
+def _safe_completion(item,text,pos,defaults=None):
+    if type(item) is not dict or item.get("insertTextFormat",1)!=1 or item.get("insertTextMode",1)!=1 or item.get("additionalTextEdits") or item.get("command"):
+        return None
+    if defaults is not None:
+        if type(defaults) is not dict or set(defaults)-{"commitCharacters","data","insertTextFormat","insertTextMode"}:
+            return None
+        if defaults.get("insertTextFormat",1)!=1 or defaults.get("insertTextMode",1)!=1:return None
+    cursor=_pos_to_offset(text,pos)
+    if "textEdit" in item:
+        edit=item["textEdit"]
+        if type(edit) is not dict or set(edit)!={"range","newText"} or type(edit["range"]) is not dict or set(edit["range"])!={"start","end"}:return None
+        rng=edit["range"];new=edit["newText"]
+        if rng["start"].get("line")!=rng["end"].get("line"):return None
+        a=_pos_to_offset(text,rng["start"]);b=_pos_to_offset(text,rng["end"])
+        if not a<=cursor<=b:return None
+    else:
+        new=item.get("insertText",item.get("label"))
+        match=re.search(r"[A-Za-z0-9_$.-]*\Z",text[:cursor])
+        a=cursor-len(match.group(0));b=cursor
+        if cursor<len(text) and re.match(r"[A-Za-z0-9_$.-]",text[cursor]):return None
+        if type(new) is not str or "." in new or ":" in new:return None
+    if type(new) is not str or not re.fullmatch(r"[A-Za-z_$-][A-Za-z0-9_$:.-]{0,127}",new):return None
+    # Browser editor uses absolute UTF-16 offsets; all ranges remain source-bound.
+    return {"start":len(text[:a].encode("utf-16-le"))//2,"end":len(text[:b].encode("utf-16-le"))//2,"text":new}
 
 
 class LSPService:
@@ -196,6 +222,17 @@ class LSPService:
                 tr=self._ensure_started();uri=self._sync(tr,path,text)
                 cap={"definition":"definitionProvider","references":"referencesProvider","completion":"completionProvider","rename_preview":"renameProvider"}.get(action)
                 if cap and not self._capabilities.get(cap):return {"status":"HOLD","reason":"provider does not advertise "+cap}
+                if action=="format_preview":
+                    if not self._capabilities.get("documentFormattingProvider"):
+                        return {"status":"HOLD","reason":"provider does not advertise formatting"}
+                    raw=tr.request("textDocument/formatting",{"textDocument":{"uri":uri},"options":{"tabSize":4,"insertSpaces":True}})
+                    if type(raw) is not list:return {"status":"HOLD","reason":"invalid formatting response"}
+                    original=self.mirror.text(path)
+                    if text is not None and original!=text:raise HoldError("format source mismatch")
+                    out=self.mirror.preview_edit({"changes":{uri:raw}},self._versions)
+                    if len(out)!=1 or out[0]["path"]!=path:raise HoldError("formatting must affect one file")
+                    return {"status":"OK","engine":self.engine,"path":path,"source_sha256":hashlib.sha256(original.encode("utf8")).hexdigest(),
+                            "version":self._versions.get(uri),"text":out[0]["text"],"preview_only":True}
                 if action=="diagnostics":
                     # Prefer real diagnostic pull where negotiated; otherwise wait for actual publication.
                     if self._capabilities.get("diagnosticProvider"):
@@ -234,7 +271,18 @@ class LSPService:
                     return {"status":"OK","edits":edits,"preview_only":True}
                 if action=="completion":
                     items=result.get("items",[]) if type(result) is dict else result or []
-                    return {"status":"OK","items":[{k:x[k] for k in ("label","kind","detail") if k in x} for x in items[:200] if type(x) is dict],"preview_only":True}
+                    source=self.mirror.text(path);out=[]
+                    if text is not None and source!=text:raise HoldError("completion source mismatch")
+                    defaults=result.get("itemDefaults") if type(result) is dict else None
+                    for item in items[:200] if type(items) is list else []:
+                        if type(item) is not dict or type(item.get("label")) is not str:continue
+                        entry={k:item[k] for k in ("label","kind","detail") if k in item}
+                        try:edit=_safe_completion(item,source,pos,defaults)
+                        except (HoldError,ValueError,TypeError,KeyError,AttributeError):edit=None
+                        if edit is not None:entry["safe_edit"]=edit
+                        else:entry["hold"]="snippet or unsupported/multifile edit"
+                        out.append(entry)
+                    return {"status":"OK","items":out,"preview_only":True,"source_sha256":hashlib.sha256(source.encode("utf8")).hexdigest()}
                 return {"status":"OK","locations":self._locations(result)}
             except (HoldError,ValueError,KeyError,TypeError,PermissionError,OSError,LSPResponseError,ImportError,EOFError):
                 if self._transport is None or getattr(self._transport,"_failed",False):
@@ -290,9 +338,9 @@ class ExternalLSPService(LSPService):
         return web_spec(self.engine,node_path,nm.parent,self.mirror.root)
 
 class MultiLanguageLSP:
-    def __init__(self,workspace,state_dir,node_exe=None,pyright_tarball=None,web_tools=None,rust_executable=None):
+    def __init__(self,workspace,state_dir,node_exe=None,pyright_tarball=None,web_tools=None,rust_executable=None,rustfmt_executable=None):
         self.workspace=workspace;self.state_dir=state_dir;self.node=node_exe;self.pyright=pyright_tarball
-        self.web=web_tools;self.rust=rust_executable;self.services={}
+        self.web=web_tools;self.rust=rust_executable;self.rustfmt=rustfmt_executable;self.services={}
         self._web_private=None;self._web_nm=None
     def _shared_web_bundle(self):
         if self._web_nm is not None:return self._web_nm
@@ -307,13 +355,28 @@ class MultiLanguageLSP:
     def dispatch(self,action,payload=None):
         if action=="status":return {"status":"OK","enabled":True,"providers":{
             "python":bool(self.node and self.pyright),"javascript_typescript":bool(self.node and self.web),
-            "html_css":bool(self.node and self.web),"rust":bool(self.rust)},
+            "html_css":bool(self.node and self.web),"rust":bool(self.rust),"rustfmt":bool(self.rustfmt)},
             "started":sorted(k for k,v in self.services.items() if v._transport is not None)}
         if action=="refresh":
             try:self.close();return {"status":"OK","started":False}
             except HoldError:return {"status":"HOLD","reason":"provider cleanup pending"}
         if type(payload) is not dict or type(payload.get("path")) is not str:return {"status":"HOLD","reason":"invalid path"}
         ext=Path(payload["path"]).suffix.lower()
+        if action=="format_preview" and ext==".rs":
+            if not self.rustfmt:return {"status":"HOLD","reason":"explicit installed rustfmt not configured"}
+            try:
+                if __package__:from .rustfmt_provider import format_rust_safe
+                else:from rustfmt_provider import format_rust_safe
+                if set(payload)-{"path","text","line","column"}:raise HoldError("invalid format request")
+                path=payload["path"];record=self.workspace.read(path);text=payload.get("text",record["text"])
+                if type(text) is not str:raise HoldError("invalid buffer")
+                with tempfile.TemporaryDirectory(prefix="nol-rustfmt-",dir=self.state_dir) as temp:
+                    private=Path(temp)
+                    result,sha=format_rust_safe(self.rustfmt,text,private,self.workspace.root,_sanitized_env(private))
+                if self.workspace.read(path)["sha256"]!=record["sha256"]:raise HoldError("stale source")
+                return {"status":"OK","engine":"rustfmt","tool_sha256":sha,"path":path,"source_sha256":hashlib.sha256(text.encode("utf8")).hexdigest(),
+                        "version":None,"text":result,"preview_only":True}
+            except Exception:return {"status":"HOLD","reason":"rustfmt unavailable, stale or rejected source"}
         if ext in {".py",".pyi"}:engine="pyright";enabled=bool(self.node and self.pyright)
         elif ext in {".js",".jsx",".mjs",".cjs",".ts",".tsx"}:engine="typescript";enabled=bool(self.node and self.web)
         elif ext in {".html",".htm"}:engine="html";enabled=bool(self.node and self.web)

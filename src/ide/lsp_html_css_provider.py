@@ -11,6 +11,6 @@ def web_spec(engine, node, tools, mirror=None):
             "html": {"validate": True, "customData": []},
             "css": {"validate": True, "customData": []},
         },
-        "init_options": {"handledSchemas": [], "dataPaths": []},
+        "init_options": {"handledSchemas": [], "dataPaths": [], "provideFormatter": True},
         "language_ids": {".html": "html", ".htm": "html", ".css": "css"},
     }
