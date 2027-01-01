@@ -4,7 +4,7 @@ from functools import partial
 from urllib.parse import urlsplit, unquote
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as BrowserTimeout
 R=pathlib.Path(__file__).resolve().parents[1]
 OUT=R/'reports'/'v31-browser-proof';OUT.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -53,11 +53,30 @@ def attempt(browser,label,viewport,record=False,one_click=False):
         return rows
     def diagnostic():
         return {'legacy_fixture':label,'response_status':response.status if response else None,'expected_url':page.url==base+'demo/','document_ready':page.evaluate('document.readyState'),'button_count':page.locator('#btnOpenBroken').count(),'js_errors':[e.replace(base,'loopback/')[:300] for e in errors],'console_errors':console_errors,'external_request_count':len(external),'failed_requests':failed,'assets':assets(),'boot_state':page.evaluate("() => ({title:document.title,host:!!document.querySelector('#onboardingHost'),moduleScript:!!document.querySelector('script[type=module]'),demoBoot:!!window.demoV3})")}
-    try:page.locator('#btnOpenBroken').wait_for()
+    required={'/demo/','/demo/demo_v2.mjs','/demo/vendor/radial_unified_layout.mjs',
+              '/demo/vendor/registry_lod_sync.mjs','/demo/live_runner.mjs','/demo/compare_sim.mjs',
+              '/demo/lod_100k_canvas.mjs','/demo/command_palette.mjs','/demo/workspace_editor.mjs',
+              '/demo/workspace_intro.mjs','/i18n.mjs','/demo/data/registry_preview_fixture.json',
+              '/demo/data/model_manifest.json','/demo/data/resource_manifest.json'}
+    try:
+        assert response and response.status==200 and response.body()==(R/'docs/demo/index.html').read_bytes(),'wrong served demo HTML'
+        deadline=time.monotonic()+30
+        while True:
+            assert not errors and not failed,'module boot encountered failed request or script error'
+            assert not any(res.url.startswith(base) and urlsplit(res.url).path in required and res.status!=200 for res in responses),'required module or fixture HTTP failure'
+            remaining=deadline-time.monotonic()
+            assert remaining>0,'legacy demo did not finish actual module boot'
+            try:
+                page.locator('#btnOpenBroken').wait_for(timeout=min(250,max(1,remaining*1000)))
+                break
+            except BrowserTimeout:
+                continue
     except Exception:
         print(json.dumps(diagnostic(),ensure_ascii=True),flush=True)
         raise
     proof=diagnostic()
+    assert required <= {a['path'] for a in proof['assets']},proof
+    assert all(proof['boot_state'][key] for key in ('host','moduleScript','demoBoot')),proof
     print(json.dumps({'legacy_asset_integrity':label,'assets':len(proof['assets']),'all_match':all(a['match'] and a['status']==200 for a in proof['assets']),'failed_requests':proof['failed_requests'],'console_errors':proof['console_errors'],'boot_state':proof['boot_state']},ensure_ascii=True),flush=True)
     assert proof['assets'] and all(a['match'] and a['status']==200 for a in proof['assets']),proof
     assert not failed,proof
