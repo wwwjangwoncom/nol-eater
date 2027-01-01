@@ -29,7 +29,12 @@ def attempt(browser,label,viewport,record=False,one_click=False):
     page=context.new_page();errors=[];external=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('request',lambda x:external.append(x.url) if not x.url.startswith(base) else None)
-    t0=time.perf_counter();page.goto(base+'demo/');page.locator('#btnOpenBroken').wait_for();load_ms=(time.perf_counter()-t0)*1000
+    t0=time.perf_counter();response=page.goto(base+'demo/')
+    try:page.locator('#btnOpenBroken').wait_for()
+    except Exception:
+        print(json.dumps({'legacy_fixture':label,'response_status':response.status if response else None,'expected_url':page.url==base+'demo/','document_ready':page.evaluate('document.readyState'),'button_count':page.locator('#btnOpenBroken').count(),'js_error_count':len(errors),'external_request_count':len(external)}),flush=True)
+        raise
+    load_ms=(time.perf_counter()-t0)*1000
     assert page.locator('#btnRepairBroken').is_enabled()
     frames=[];starts=[]
     def shot():
