@@ -1,0 +1,661 @@
+{
+ "schema": "design-components/1",
+ "system": "ant-design",
+ "retrieved": "2027-01-01",
+ "components": [
+  {
+   "id": "alert",
+   "name": "Alert",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/alert",
+   "package": "antd"
+  },
+  {
+   "id": "anchor",
+   "name": "Anchor",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/anchor",
+   "package": "antd"
+  },
+  {
+   "id": "auto-complete",
+   "name": "Auto Complete",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/auto-complete",
+   "package": "antd"
+  },
+  {
+   "id": "badge",
+   "name": "Badge",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/badge",
+   "package": "antd"
+  },
+  {
+   "id": "breadcrumb",
+   "name": "Breadcrumb",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/breadcrumb",
+   "package": "antd"
+  },
+  {
+   "id": "button",
+   "name": "Button",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/button",
+   "package": "antd"
+  },
+  {
+   "id": "calendar",
+   "name": "Calendar",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/calendar",
+   "package": "antd"
+  },
+  {
+   "id": "card",
+   "name": "Card",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/card",
+   "package": "antd"
+  },
+  {
+   "id": "cascader",
+   "name": "Cascader",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/cascader",
+   "package": "antd"
+  },
+  {
+   "id": "checkbox",
+   "name": "Checkbox",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/checkbox",
+   "package": "antd"
+  },
+  {
+   "id": "collapse",
+   "name": "Collapse",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/collapse",
+   "package": "antd"
+  },
+  {
+   "id": "color-picker",
+   "name": "Color Picker",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/color-picker",
+   "package": "antd"
+  },
+  {
+   "id": "config-provider",
+   "name": "Config Provider",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/config-provider",
+   "package": "antd"
+  },
+  {
+   "id": "date-picker",
+   "name": "Date Picker",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/date-picker",
+   "package": "antd"
+  },
+  {
+   "id": "descriptions",
+   "name": "Descriptions",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/descriptions",
+   "package": "antd"
+  },
+  {
+   "id": "divider",
+   "name": "Divider",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/divider",
+   "package": "antd"
+  },
+  {
+   "id": "drawer",
+   "name": "Drawer",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/drawer",
+   "package": "antd"
+  },
+  {
+   "id": "dropdown",
+   "name": "Dropdown",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/dropdown",
+   "package": "antd"
+  },
+  {
+   "id": "empty",
+   "name": "Empty",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/empty",
+   "package": "antd"
+  },
+  {
+   "id": "float-button",
+   "name": "Float Button",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/float-button",
+   "package": "antd"
+  },
+  {
+   "id": "form",
+   "name": "Form",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/form",
+   "package": "antd"
+  },
+  {
+   "id": "image",
+   "name": "Image",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/image",
+   "package": "antd"
+  },
+  {
+   "id": "input",
+   "name": "Input",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/input",
+   "package": "antd"
+  },
+  {
+   "id": "input-number",
+   "name": "Input Number",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/input-number",
+   "package": "antd"
+  },
+  {
+   "id": "layout",
+   "name": "Layout",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/layout",
+   "package": "antd"
+  },
+  {
+   "id": "list",
+   "name": "List",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/list",
+   "package": "antd"
+  },
+  {
+   "id": "listy",
+   "name": "Listy",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/listy",
+   "package": "antd"
+  },
+  {
+   "id": "masonry",
+   "name": "Masonry",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/masonry",
+   "package": "antd"
+  },
+  {
+   "id": "mentions",
+   "name": "Mentions",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/mentions",
+   "package": "antd"
+  },
+  {
+   "id": "menu",
+   "name": "Menu",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/menu",
+   "package": "antd"
+  },
+  {
+   "id": "message",
+   "name": "Message",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/message",
+   "package": "antd"
+  },
+  {
+   "id": "modal",
+   "name": "Modal",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/modal",
+   "package": "antd"
+  },
+  {
+   "id": "notification",
+   "name": "Notification",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/notification",
+   "package": "antd"
+  },
+  {
+   "id": "pagination",
+   "name": "Pagination",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/pagination",
+   "package": "antd"
+  },
+  {
+   "id": "popconfirm",
+   "name": "Popconfirm",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/popconfirm",
+   "package": "antd"
+  },
+  {
+   "id": "popover",
+   "name": "Popover",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/popover",
+   "package": "antd"
+  },
+  {
+   "id": "progress",
+   "name": "Progress",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/progress",
+   "package": "antd"
+  },
+  {
+   "id": "qr-code",
+   "name": "Qr Code",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/qr-code",
+   "package": "antd"
+  },
+  {
+   "id": "radio",
+   "name": "Radio",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/radio",
+   "package": "antd"
+  },
+  {
+   "id": "result",
+   "name": "Result",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/result",
+   "package": "antd"
+  },
+  {
+   "id": "segmented",
+   "name": "Segmented",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/segmented",
+   "package": "antd"
+  },
+  {
+   "id": "select",
+   "name": "Select",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/select",
+   "package": "antd"
+  },
+  {
+   "id": "skeleton",
+   "name": "Skeleton",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/skeleton",
+   "package": "antd"
+  },
+  {
+   "id": "slider",
+   "name": "Slider",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/slider",
+   "package": "antd"
+  },
+  {
+   "id": "space",
+   "name": "Space",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/space",
+   "package": "antd"
+  },
+  {
+   "id": "spin",
+   "name": "Spin",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/spin",
+   "package": "antd"
+  },
+  {
+   "id": "splitter",
+   "name": "Splitter",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/splitter",
+   "package": "antd"
+  },
+  {
+   "id": "statistic",
+   "name": "Statistic",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/statistic",
+   "package": "antd"
+  },
+  {
+   "id": "steps",
+   "name": "Steps",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/steps",
+   "package": "antd"
+  },
+  {
+   "id": "switch",
+   "name": "Switch",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/switch",
+   "package": "antd"
+  },
+  {
+   "id": "table",
+   "name": "Table",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/table",
+   "package": "antd"
+  },
+  {
+   "id": "tabs",
+   "name": "Tabs",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/tabs",
+   "package": "antd"
+  },
+  {
+   "id": "tag",
+   "name": "Tag",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/tag",
+   "package": "antd"
+  },
+  {
+   "id": "time-picker",
+   "name": "Time Picker",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/time-picker",
+   "package": "antd"
+  },
+  {
+   "id": "timeline",
+   "name": "Timeline",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/timeline",
+   "package": "antd"
+  },
+  {
+   "id": "tooltip",
+   "name": "Tooltip",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/tooltip",
+   "package": "antd"
+  },
+  {
+   "id": "tour",
+   "name": "Tour",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/tour",
+   "package": "antd"
+  },
+  {
+   "id": "transfer",
+   "name": "Transfer",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/transfer",
+   "package": "antd"
+  },
+  {
+   "id": "tree",
+   "name": "Tree",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/tree",
+   "package": "antd"
+  },
+  {
+   "id": "tree-select",
+   "name": "Tree Select",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/tree-select",
+   "package": "antd"
+  },
+  {
+   "id": "typography",
+   "name": "Typography",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/typography",
+   "package": "antd"
+  },
+  {
+   "id": "upload",
+   "name": "Upload",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://ant.design/components/upload",
+   "package": "antd"
+  }
+ ],
+ "antiPatterns": [
+  {
+   "rule": "한 화면에 primary 버튼을 두 개 이상 쌓지 않는다. 하나만 남기고 default로 낮춘다.",
+   "source": "https://ant.design/design.md (Do's and Don'ts)"
+  },
+  {
+   "rule": "#FFFFFF/#FAFAFA 같은 색을 하드코딩하지 말고 surface 토큰을 읽는다.",
+   "source": "https://ant.design/design.md"
+  },
+  {
+   "rule": "임의의 cubic-bezier를 만들지 말고 명명된 easing 토큰을 쓰고, 기본은 motionDurationMid(0.2s).",
+   "source": "https://ant.design/design.md"
+  },
+  {
+   "rule": "모든 간격을 4px 그리드(스페이싱 스케일)에 맞춘다. 매직 넘버 금지.",
+   "source": "https://ant.design/design.md"
+  },
+  {
+   "rule": "흰 글자 on #1677FF 등 일부 기본 조합은 작은 텍스트 WCAG AA 4.5:1 미만이므로, 엄격한 접근성 목표면 colorPrimary를 어둡게 조정한다.",
+   "source": "https://ant.design/design.md (Accessibility note)"
+  },
+  {
+   "rule": "프리셋 색(blue~lime)은 태그·차트·범주형 시각화 전용이며 주요 UI 어포던스에 쓰지 않는다.",
+   "source": "https://ant.design/design.md"
+  }
+ ],
+ "aiTools": {
+  "designMd": "https://ant.design/design.md",
+  "llmsTxt": "https://ant.design/llms.txt",
+  "llmsFullTxt": "https://ant.design/llms-full.txt",
+  "llmsSemanticMd": "https://ant.design/llms-semantic.md",
+  "mcpDoc": "https://ant.design/docs/react/mcp.md",
+  "forAgentsDoc": "https://ant.design/docs/react/for-agents.md"
+ }
+}

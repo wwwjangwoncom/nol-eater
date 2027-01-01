@@ -1,0 +1,170 @@
+{
+ "schema": "design-rules/1",
+ "system": "apple-hig",
+ "retrieved": "2027-01-01",
+ "license": "Apple proprietary (index metadata and short factual rules only; full prose not redistributed)",
+ "designPrinciples": [
+  {
+   "name": "Purpose",
+   "summary": "Make something meaningful."
+  },
+  {
+   "name": "Agency",
+   "summary": "Let people do things their own way."
+  },
+  {
+   "name": "Responsibility",
+   "summary": "Act in people's best interest."
+  },
+  {
+   "name": "Familiarity",
+   "summary": "Build on what people know."
+  },
+  {
+   "name": "Flexibility",
+   "summary": "Adapt to diverse contexts and needs."
+  },
+  {
+   "name": "Simplicity",
+   "summary": "Make it easy to do things."
+  },
+  {
+   "name": "Craft",
+   "summary": "Make it feel right."
+  },
+  {
+   "name": "Delight",
+   "summary": "Make it a joy to use."
+  }
+ ],
+ "touchTarget": {
+  "ios": {
+   "width": 44,
+   "height": 44,
+   "unit": "pt"
+  },
+  "visionos": {
+   "width": 60,
+   "height": 60,
+   "unit": "pt"
+  },
+  "source": "https://developer.apple.com/design/human-interface-guidelines/buttons"
+ },
+ "buttonSpacing": {
+  "minCenterDistancePt": 60,
+  "hoverPaddingPt": 4,
+  "source": "https://developer.apple.com/design/human-interface-guidelines/buttons"
+ },
+ "contrast": {
+  "standard": "WCAG Level AA guidance",
+  "rules": [
+   {
+    "textSizePt": "up to 17",
+    "weight": "all",
+    "minRatio": 4.5
+   },
+   {
+    "textSizePt": "18",
+    "weight": "all",
+    "minRatio": 3.0
+   },
+   {
+    "textSizePt": "all",
+    "weight": "bold",
+    "minRatio": 3.0
+   }
+  ],
+  "source": "https://developer.apple.com/design/human-interface-guidelines/accessibility"
+ },
+ "typography": {
+  "dynamicTypeDefault": "Large",
+  "iosDefaultSizes": {
+   "Large Title": {
+    "sizePt": 34,
+    "leadingPt": 41,
+    "weight": "Regular",
+    "emphasized": "Bold"
+   },
+   "Title 1": {
+    "sizePt": 28,
+    "leadingPt": 34,
+    "weight": "Regular",
+    "emphasized": "Bold"
+   },
+   "Title 2": {
+    "sizePt": 22,
+    "leadingPt": 28,
+    "weight": "Regular",
+    "emphasized": "Bold"
+   },
+   "Title 3": {
+    "sizePt": 20,
+    "leadingPt": 25,
+    "weight": "Regular",
+    "emphasized": "Semibold"
+   },
+   "Headline": {
+    "sizePt": 17,
+    "leadingPt": 22,
+    "weight": "Semibold",
+    "emphasized": "Semibold"
+   },
+   "Body": {
+    "sizePt": 17,
+    "leadingPt": 22,
+    "weight": "Regular",
+    "emphasized": "Semibold"
+   },
+   "Callout": {
+    "sizePt": 16,
+    "leadingPt": 21,
+    "weight": "Regular",
+    "emphasized": "Semibold"
+   },
+   "Subhead": {
+    "sizePt": 15,
+    "leadingPt": 20,
+    "weight": "Regular",
+    "emphasized": "Semibold"
+   },
+   "Footnote": {
+    "sizePt": 13,
+    "leadingPt": 18,
+    "weight": "Regular",
+    "emphasized": "Semibold"
+   },
+   "Caption 1": {
+    "sizePt": 12,
+    "leadingPt": 16,
+    "weight": "Regular",
+    "emphasized": "Semibold"
+   },
+   "Caption 2": {
+    "sizePt": 11,
+    "leadingPt": 13,
+    "weight": "Regular",
+    "emphasized": "Semibold"
+   }
+  },
+  "source": "https://developer.apple.com/design/human-interface-guidelines/typography#Specifications"
+ },
+ "accessibility": {
+  "systemFeatures": [
+   "Dynamic Type",
+   "Increase Contrast",
+   "Reduce Motion",
+   "VoiceOver",
+   "Bold Text"
+  ],
+  "summary": "Intuitive, Perceivable, Adaptable; support system accessibility features and audit with Accessibility Inspector.",
+  "source": "https://developer.apple.com/design/human-interface-guidelines/accessibility"
+ },
+ "color": {
+  "summary": "Prefer system-defined colors; supply light, dark and increased-contrast variants for custom colors.",
+  "source": "https://developer.apple.com/design/human-interface-guidelines/color"
+ },
+ "endpoints": {
+  "doccJSON": "https://developer.apple.com/tutorials/data/design/human-interface-guidelines/<page>.json (HTTP 200)",
+  "markdown": "https://developer.apple.com/design/human-interface-guidelines/<page>.md (HTTP 200, per page; root index.md 404)"
+ }
+}

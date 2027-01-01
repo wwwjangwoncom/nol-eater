@@ -1,0 +1,1180 @@
+{
+ "schema": "design-components/1",
+ "system": "apple-hig",
+ "retrieved": "2027-01-01",
+ "components": [
+  {
+   "id": "charts",
+   "name": "Charts",
+   "category": "Content",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/charts",
+   "summary": "Organize data in a chart to communicate information with clarity and visual appeal."
+  },
+  {
+   "id": "image-views",
+   "name": "Image views",
+   "category": "Content",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/image-views",
+   "summary": "An image view displays a single image — or in some cases, an animated sequence of images — on a transparent or opaque background."
+  },
+  {
+   "id": "text-views",
+   "name": "Text views",
+   "category": "Content",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/text-views",
+   "summary": "A text view displays multiline, styled text content, which can optionally be editable."
+  },
+  {
+   "id": "web-views",
+   "name": "Web views",
+   "category": "Content",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/web-views",
+   "summary": "A web view loads and displays rich web content, such as embedded HTML and websites, directly within your app."
+  },
+  {
+   "id": "boxes",
+   "name": "Boxes",
+   "category": "Layout and organization",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/boxes",
+   "summary": "A box creates a visually distinct group of logically related information and components."
+  },
+  {
+   "id": "collections",
+   "name": "Collections",
+   "category": "Layout and organization",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/collections",
+   "summary": "A collection manages an ordered set of content and presents it in a customizable and highly visual layout."
+  },
+  {
+   "id": "column-views",
+   "name": "Column views",
+   "category": "Layout and organization",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/column-views",
+   "summary": "A column view — also called a  — lets people view and navigate a data hierarchy using a series of vertical columns."
+  },
+  {
+   "id": "disclosure-controls",
+   "name": "Disclosure controls",
+   "category": "Layout and organization",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/disclosure-controls",
+   "summary": "Disclosure controls reveal and hide information and functionality related to specific controls or views."
+  },
+  {
+   "id": "labels",
+   "name": "Labels",
+   "category": "Layout and organization",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/labels",
+   "summary": "A label is a static piece of text that people can read and often copy, but not edit."
+  },
+  {
+   "id": "lists-and-tables",
+   "name": "Lists and tables",
+   "category": "Layout and organization",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
+   "summary": "Lists and tables present data in one or more columns of rows."
+  },
+  {
+   "id": "lockups",
+   "name": "Lockups",
+   "category": "Layout and organization",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/lockups",
+   "summary": "Lockups combine multiple separate views into a single, interactive unit."
+  },
+  {
+   "id": "outline-views",
+   "name": "Outline views",
+   "category": "Layout and organization",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/outline-views",
+   "summary": "An outline view presents hierarchical data in a scrolling list of cells that are organized into columns and rows."
+  },
+  {
+   "id": "split-views",
+   "name": "Split views",
+   "category": "Layout and organization",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/split-views",
+   "summary": "A split view manages the presentation of multiple adjacent panes of content, each of which can contain a variety of components, including tables, collections, images, and custom views."
+  },
+  {
+   "id": "tab-views",
+   "name": "Tab views",
+   "category": "Layout and organization",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/tab-views",
+   "summary": "A tab view presents multiple mutually exclusive panes of content in the same area, which people can switch between using a tabbed control."
+  },
+  {
+   "id": "activity-views",
+   "name": "Activity views",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/activity-views",
+   "summary": "An activity view — often called a  — presents a range of tasks that people can perform in the current context."
+  },
+  {
+   "id": "buttons",
+   "name": "Buttons",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/buttons",
+   "summary": "A button initiates an instantaneous action."
+  },
+  {
+   "id": "context-menus",
+   "name": "Context menus",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/context-menus",
+   "summary": "A context menu provides access to functionality that’s directly related to an item, without cluttering the interface."
+  },
+  {
+   "id": "dock-menus",
+   "name": "Dock menus",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/dock-menus",
+   "summary": "On a Mac, people can secondary click an app’s or game’s icon in the Dock to reveal a Dock menu, which presents both system-provided and custom items."
+  },
+  {
+   "id": "edit-menus",
+   "name": "Edit menus",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/edit-menus",
+   "summary": "An edit menu lets people make changes to selected content in the current view, in addition to offering related commands like Copy, Select, Translate, and Look Up."
+  },
+  {
+   "id": "home-screen-quick-actions",
+   "name": "Home Screen quick actions",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/home-screen-quick-actions",
+   "summary": "Home Screen quick actions give people a way to perform app-specific actions from the Home Screen."
+  },
+  {
+   "id": "menus",
+   "name": "Menus",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/menus",
+   "summary": "A menu reveals its options when people interact with it, making it a space-efficient way to present commands in your app or game."
+  },
+  {
+   "id": "ornaments",
+   "name": "Ornaments",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/ornaments",
+   "summary": "In visionOS, an ornament presents controls and information related to a window, without crowding or obscuring the window’s contents."
+  },
+  {
+   "id": "pop-up-buttons",
+   "name": "Pop-up buttons",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons",
+   "summary": "A pop-up button displays a menu of mutually exclusive options."
+  },
+  {
+   "id": "pull-down-buttons",
+   "name": "Pull-down buttons",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons",
+   "summary": "A pull-down button displays a menu of items or actions that directly relate to the button’s purpose."
+  },
+  {
+   "id": "the-menu-bar",
+   "name": "The menu bar",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/the-menu-bar",
+   "summary": "On a Mac or an iPad, the menu bar at the top of the screen displays the top-level menus in your app or game."
+  },
+  {
+   "id": "toolbars",
+   "name": "Toolbars",
+   "category": "Menus and actions",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
+   "summary": "A toolbar provides convenient access to frequently used commands, controls, navigation, and search."
+  },
+  {
+   "id": "path-controls",
+   "name": "Path controls",
+   "category": "Navigation and search",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/path-controls",
+   "summary": "A path control shows the file system path of a selected file or folder."
+  },
+  {
+   "id": "search-fields",
+   "name": "Search fields",
+   "category": "Navigation and search",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/search-fields",
+   "summary": "A search field lets people search a collection of content for specific terms they enter."
+  },
+  {
+   "id": "sidebars",
+   "name": "Sidebars",
+   "category": "Navigation and search",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/sidebars",
+   "summary": "A sidebar appears on the leading side of a view and lets people navigate between areas of your app or top-level collections of content, like folders and playlists."
+  },
+  {
+   "id": "tab-bars",
+   "name": "Tab bars",
+   "category": "Navigation and search",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
+   "summary": "A tab bar lets people navigate between top-level sections of your app."
+  },
+  {
+   "id": "token-fields",
+   "name": "Token fields",
+   "category": "Navigation and search",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/token-fields",
+   "summary": "A token field is a type of text field that can convert text into  that are easy to select and manipulate."
+  },
+  {
+   "id": "action-sheets",
+   "name": "Action sheets",
+   "category": "Presentation",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/action-sheets",
+   "summary": "An action sheet is a modal view that presents choices related to an action people initiate."
+  },
+  {
+   "id": "alerts",
+   "name": "Alerts",
+   "category": "Presentation",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/alerts",
+   "summary": "An alert gives people critical information they need right away."
+  },
+  {
+   "id": "page-controls",
+   "name": "Page controls",
+   "category": "Presentation",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/page-controls",
+   "summary": "A page control displays a row of indicator images, each of which represents a page in a flat list."
+  },
+  {
+   "id": "panels",
+   "name": "Panels",
+   "category": "Presentation",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/panels",
+   "summary": "In a macOS app, a panel typically floats above other open windows providing supplementary controls, options, or information related to the active window or current selection."
+  },
+  {
+   "id": "popovers",
+   "name": "Popovers",
+   "category": "Presentation",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/popovers",
+   "summary": "A popover is a transient view that appears above other content when people click or tap a control or interactive area."
+  },
+  {
+   "id": "scroll-views",
+   "name": "Scroll views",
+   "category": "Presentation",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/scroll-views",
+   "summary": "A scroll view lets people view content that’s larger than the view’s boundaries by moving the content vertically or horizontally."
+  },
+  {
+   "id": "sheets",
+   "name": "Sheets",
+   "category": "Presentation",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/sheets",
+   "summary": "A sheet helps people perform a scoped task that’s closely related to their current context."
+  },
+  {
+   "id": "windows",
+   "name": "Windows",
+   "category": "Presentation",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/windows",
+   "summary": "A window presents UI views and components in your app or game."
+  },
+  {
+   "id": "color-wells",
+   "name": "Color wells",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/color-wells",
+   "summary": "A color well lets people adjust the color of text, shapes, guides, and other onscreen elements."
+  },
+  {
+   "id": "combo-boxes",
+   "name": "Combo boxes",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/combo-boxes",
+   "summary": "A combo box combines a text field with a pull-down button in a single control."
+  },
+  {
+   "id": "digit-entry-views",
+   "name": "Digit entry views",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/digit-entry-views",
+   "summary": "A digit entry view fills the entire screen and prompts people to enter a series of digits, like a PIN, using a digit-specific keyboard."
+  },
+  {
+   "id": "image-wells",
+   "name": "Image wells",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/image-wells",
+   "summary": "An image well is an editable version of an image view."
+  },
+  {
+   "id": "pickers",
+   "name": "Pickers",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/pickers",
+   "summary": "A picker displays one or more scrollable lists of distinct values that people can choose from."
+  },
+  {
+   "id": "segmented-controls",
+   "name": "Segmented controls",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls",
+   "summary": "A segmented control is a linear set of two or more segments, each of which functions as a button."
+  },
+  {
+   "id": "sliders",
+   "name": "Sliders",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/sliders",
+   "summary": "A slider is a horizontal track with a control, called a thumb, that people can adjust between a minimum and maximum value."
+  },
+  {
+   "id": "steppers",
+   "name": "Steppers",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/steppers",
+   "summary": "A stepper is a two-segment control that people use to increase or decrease an incremental value."
+  },
+  {
+   "id": "text-fields",
+   "name": "Text fields",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/text-fields",
+   "summary": "A text field is a rectangular area in which people enter or edit small, specific pieces of text."
+  },
+  {
+   "id": "toggles",
+   "name": "Toggles",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/toggles",
+   "summary": "A toggle lets people choose between a pair of opposing states, like on and off, using a different appearance to indicate each state."
+  },
+  {
+   "id": "virtual-keyboards",
+   "name": "Virtual keyboards",
+   "category": "Selection and input",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/virtual-keyboards",
+   "summary": "On devices without physical keyboards, the system offers various types of virtual keyboards people can use to enter data."
+  },
+  {
+   "id": "activity-rings",
+   "name": "Activity rings",
+   "category": "Status",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/activity-rings",
+   "summary": "Activity rings show an individual’s daily progress toward Move, Exercise, and Stand goals."
+  },
+  {
+   "id": "gauges",
+   "name": "Gauges",
+   "category": "Status",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/gauges",
+   "summary": "A gauge displays a specific numerical value within a range of values."
+  },
+  {
+   "id": "progress-indicators",
+   "name": "Progress indicators",
+   "category": "Status",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/progress-indicators",
+   "summary": "Progress indicators let people know that your app isn’t stalled while it loads content or performs lengthy operations."
+  },
+  {
+   "id": "rating-indicators",
+   "name": "Rating indicators",
+   "category": "Status",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/rating-indicators",
+   "summary": "A rating indicator uses a series of horizontally arranged graphical symbols — by default, stars — to communicate a ranking level."
+  },
+  {
+   "id": "app-shortcuts",
+   "name": "App Shortcuts",
+   "category": "System experiences",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/app-shortcuts",
+   "summary": "An App Shortcut gives people access to your app’s key functions or content throughout the system."
+  },
+  {
+   "id": "complications",
+   "name": "Complications",
+   "category": "System experiences",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/complications",
+   "summary": "A complication displays timely, relevant information on the watch face, where people can view it each time they raise their wrist."
+  },
+  {
+   "id": "controls",
+   "name": "Controls",
+   "category": "System experiences",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/controls",
+   "summary": "A control provides quick access to a feature of your app from Control Center, the Lock Screen, or the Action button."
+  },
+  {
+   "id": "live-activities",
+   "name": "Live Activities",
+   "category": "System experiences",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/live-activities",
+   "summary": "A Live Activity lets people track the progress of an activity, event, or task at a glance."
+  },
+  {
+   "id": "notifications",
+   "name": "Notifications",
+   "category": "System experiences",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/notifications",
+   "summary": "A notification gives people timely, high-value information they can understand at a glance."
+  },
+  {
+   "id": "snippets",
+   "name": "Snippets",
+   "category": "System experiences",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/snippets",
+   "summary": "When someone performs a task with Siri or an App Shortcut, a snippet shows the result or asks for confirmation."
+  },
+  {
+   "id": "status-bars",
+   "name": "Status bars",
+   "category": "System experiences",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/status-bars",
+   "summary": "A status bar appears along the upper edge of the screen and displays information about the device’s current state, like the time, cellular carrier, and battery level."
+  },
+  {
+   "id": "top-shelf",
+   "name": "Top Shelf",
+   "category": "System experiences",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/top-shelf",
+   "summary": "The Apple TV Home Screen provides an area called Top Shelf, which showcases your content in a rich, engaging way while also giving people access to their favorite apps in the Dock."
+  },
+  {
+   "id": "watch-faces",
+   "name": "Watch faces",
+   "category": "System experiences",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/watch-faces",
+   "summary": "A watch face is a view that people choose as their primary view in watchOS."
+  },
+  {
+   "id": "widgets",
+   "name": "Widgets",
+   "category": "System experiences",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/widgets",
+   "summary": "A widget provides quick access to essential information and focused interactions from your app or game in additional contexts."
+  },
+  {
+   "id": "action-button",
+   "name": "Action button",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/action-button",
+   "summary": "The Action button gives people quick access to their favorite features on supported iPhone and Apple Watch models."
+  },
+  {
+   "id": "apple-pencil-and-scribble",
+   "name": "Apple Pencil and Scribble",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/apple-pencil-and-scribble",
+   "summary": "Apple Pencil helps make drawing, handwriting, and marking effortless and natural, in addition to performing well as a pointer and UI interaction tool."
+  },
+  {
+   "id": "camera-control",
+   "name": "Camera Control",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/camera-control",
+   "summary": "The Camera Control provides direct access to your app’s camera experience."
+  },
+  {
+   "id": "digital-crown",
+   "name": "Digital Crown",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/digital-crown",
+   "summary": "The Digital Crown is an important hardware input for Apple Vision Pro and Apple Watch."
+  },
+  {
+   "id": "eyes",
+   "name": "Eyes",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/eyes",
+   "summary": "In visionOS, people look at a virtual object to identify it as a target they can interact with."
+  },
+  {
+   "id": "focus-and-selection",
+   "name": "Focus and selection",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/focus-and-selection",
+   "summary": "Focus helps people visually confirm the object that their interaction targets."
+  },
+  {
+   "id": "game-controls",
+   "name": "Game controls",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/game-controls",
+   "summary": "Precise, intuitive game controls enhance gameplay and can increase a player’s immersion in the game."
+  },
+  {
+   "id": "gestures",
+   "name": "Gestures",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/gestures",
+   "summary": "A gesture is a physical motion that a person uses to directly affect an object in an app or game on their device."
+  },
+  {
+   "id": "gyro-and-accelerometer",
+   "name": "Gyroscope and accelerometer",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/gyro-and-accelerometer",
+   "summary": "On-device gyroscopes and accelerometers can supply data about a device’s movement in the physical world."
+  },
+  {
+   "id": "keyboards",
+   "name": "Keyboards",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/keyboards",
+   "summary": "A physical keyboard can be an essential input device for entering text, playing games, controlling apps, and more."
+  },
+  {
+   "id": "nearby-interactions",
+   "name": "Nearby interactions",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/nearby-interactions",
+   "summary": "Nearby interactions support on-device experiences that integrate the presence of people and objects in the nearby environment."
+  },
+  {
+   "id": "pointing-devices",
+   "name": "Pointing devices",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/pointing-devices",
+   "summary": "People can use a pointing device like a trackpad or mouse to navigate the interface and initiate actions."
+  },
+  {
+   "id": "remotes",
+   "name": "Remotes",
+   "category": "inputs",
+   "platforms": [
+    "ios",
+    "ipados",
+    "macos",
+    "tvos",
+    "visionos",
+    "watchos"
+   ],
+   "url": "https://developer.apple.com/design/human-interface-guidelines/remotes",
+   "summary": "The Siri Remote is the primary input method for Apple TV, helping people feel connected to onscreen content from across the room."
+  }
+ ],
+ "antiPatterns": [
+  {
+   "rule": "버튼 히트 영역은 최소 44x44 pt(visionOS 60x60 pt)로 잡는다.",
+   "source": "https://developer.apple.com/design/human-interface-guidelines/buttons"
+  },
+  {
+   "rule": "색만으로 정보를 구분하지 말고, Increase Contrast·Dark Mode에서도 대비를 확인한다.",
+   "source": "https://developer.apple.com/design/human-interface-guidelines/color"
+  },
+  {
+   "rule": "Dynamic Type을 지원하지 않는 고정 크기 레이아웃을 강요하지 않는다.",
+   "source": "https://developer.apple.com/design/human-interface-guidelines/typography"
+  },
+  {
+   "rule": "차트에는 접근성 레이블을 제공하고, 축·눈금·그리드라인으로 값을 추정할 수 있게 한다.",
+   "source": "https://developer.apple.com/design/human-interface-guidelines/charts"
+  }
+ ]
+}

@@ -1,0 +1,653 @@
+{
+ "schema": "design-components/1",
+ "system": "atlassian",
+ "retrieved": "2027-01-01",
+ "packages": [
+  {
+   "id": "avatar-group",
+   "name": "Avatar Group",
+   "package": "@atlaskit/avatar-group",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/avatar-group",
+   "summary": "A component for displaying multiple avatars in a group with overlap and overflow handling."
+  },
+  {
+   "id": "avatar",
+   "name": "Avatar",
+   "package": "@atlaskit/avatar",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/avatar",
+   "summary": "A component for displaying user avatars with support for images, initials, and status indicators."
+  },
+  {
+   "id": "badge",
+   "name": "Badge",
+   "package": "@atlaskit/badge",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/badge",
+   "summary": "A badge is a visual indicator for numeric values such as tallies and scores, providing quick visual feedback."
+  },
+  {
+   "id": "banner",
+   "name": "Banner",
+   "package": "@atlaskit/banner",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/banner",
+   "summary": "A banner displays a prominent message at the top of the screen to communicate important information to users."
+  },
+  {
+   "id": "breadcrumbs",
+   "name": "Breadcrumbs",
+   "package": "@atlaskit/breadcrumbs",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/breadcrumbs",
+   "summary": "A navigation component showing the current page hierarchy."
+  },
+  {
+   "id": "button",
+   "name": "Button",
+   "package": "@atlaskit/button",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/button",
+   "summary": "A component for grouping related buttons together with consistent spacing and alignment."
+  },
+  {
+   "id": "calendar",
+   "name": "Calendar",
+   "package": "@atlaskit/calendar",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/calendar",
+   "summary": "A calendar component for date selection and display. This component is in Beta phase, meaning it's stable at version 1.0+ but may receive improvements based on customer feedback."
+  },
+  {
+   "id": "checkbox",
+   "name": "Checkbox",
+   "package": "@atlaskit/checkbox",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/checkbox",
+   "summary": "A checkbox is an input control that allows a user to select one or more options from a number of choices."
+  },
+  {
+   "id": "code",
+   "name": "Code",
+   "package": "@atlaskit/code",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/code",
+   "summary": "Use for short code snippets inline with body text."
+  },
+  {
+   "id": "comment",
+   "name": "Comment",
+   "package": "@atlaskit/comment",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/comment",
+   "summary": "A component for displaying comments and discussions."
+  },
+  {
+   "id": "date-label",
+   "name": "Date Label",
+   "package": "@atlaskit/date-label",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/date-label",
+   "summary": "A date label displays a date as a label, with an optional appearance to communicate a meaningful condition such as a due or overdue date."
+  },
+  {
+   "id": "datetime-picker",
+   "name": "Datetime Picker",
+   "package": "@atlaskit/datetime-picker",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/datetime-picker",
+   "summary": "A component for selecting date values with calendar support."
+  },
+  {
+   "id": "dropdown-menu",
+   "name": "Dropdown Menu",
+   "package": "@atlaskit/dropdown-menu",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/dropdown-menu",
+   "summary": "A dropdown item populates the dropdown menu with items. Use for links or actions; every item must be inside a DropdownItemGroup. Can also be used as the trigger for a nested submenu."
+  },
+  {
+   "id": "dynamic-table",
+   "name": "Dynamic Table",
+   "package": "@atlaskit/dynamic-table",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/dynamic-table",
+   "summary": "A dynamic table displays rows of data with built-in pagination, sorting, and re-ordering functionality."
+  },
+  {
+   "id": "empty-state",
+   "name": "Empty State",
+   "package": "@atlaskit/empty-state",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/empty-state",
+   "summary": "A component for when there is nothing to display (no tasks, cleared inbox, no results)."
+  },
+  {
+   "id": "flag",
+   "name": "Flag",
+   "package": "@atlaskit/flag",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/flag",
+   "summary": "A component for displaying brief messages."
+  },
+  {
+   "id": "form",
+   "name": "Form",
+   "package": "@atlaskit/form",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/form",
+   "summary": "Displays character count for text inputs. Can be used standalone or with CharacterCounterField."
+  },
+  {
+   "id": "heading",
+   "name": "Heading",
+   "package": "@atlaskit/heading",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/heading",
+   "summary": "A component for creating accessible, consistently styled headings with proper hierarchy. Headings are sized to contrast with content, increase visual hierarchy, and help readers easily understand the structure of content."
+  },
+  {
+   "id": "icon-loader",
+   "name": "Icon Loader",
+   "package": "@atlaskit/icon-loader",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/icon-loader",
+   "summary": "A visible pending state with the same dimensions as an @atlaskit/icon core icon."
+  },
+  {
+   "id": "icon",
+   "name": "Icon",
+   "package": "@atlaskit/icon",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/icon",
+   "summary": "An animated icon for removing silence from audio with AI. It plays its animation once when triggered."
+  },
+  {
+   "id": "image",
+   "name": "Image",
+   "package": "@atlaskit/image",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/image",
+   "summary": "A component for displaying images with theme support."
+  },
+  {
+   "id": "inline-edit",
+   "name": "Inline Edit",
+   "package": "@atlaskit/inline-edit",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/inline-edit",
+   "summary": "An inline edit displays a custom input component that switches between reading and editing on the same page."
+  },
+  {
+   "id": "inline-message",
+   "name": "Inline Message",
+   "package": "@atlaskit/inline-message",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/inline-message",
+   "summary": "In-context notification for more info, warning, error, or confirmation."
+  },
+  {
+   "id": "link",
+   "name": "Link",
+   "package": "@atlaskit/link",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/link",
+   "summary": "A component for navigation links."
+  },
+  {
+   "id": "logo",
+   "name": "Logo",
+   "package": "@atlaskit/logo",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/logo",
+   "summary": "A component for displaying the Atlassian icon."
+  },
+  {
+   "id": "lozenge",
+   "name": "Lozenge",
+   "package": "@atlaskit/lozenge",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/lozenge",
+   "summary": "A lozenge is a prominent, compact label used to communicate a meaningful attribute that affects how people understand, prioritize or act on an object."
+  },
+  {
+   "id": "modal-dialog",
+   "name": "Modal Dialog",
+   "package": "@atlaskit/modal-dialog",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/modal-dialog",
+   "summary": "An accessible close button for use in custom modal headers. Ensures users have an obvious way to close the modal."
+  },
+  {
+   "id": "motion",
+   "name": "Motion",
+   "package": "@atlaskit/motion",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/motion",
+   "summary": "A motion primitive that can animate the entry and exit of components. The recommended way to apply entry and exit animations in @atlaskit/motion is to keep Motion mounted and control its lifecycle with the action prop."
+  },
+  {
+   "id": "navigation-system",
+   "name": "Navigation System",
+   "package": "@atlaskit/navigation-system",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/navigation-system",
+   "summary": "A full-height layout area for chat at the inline end of the app, below the banner and alongside the top navigation and main content. It overlays the page when there is not enough room beside Main. Requires the platform-dst-chat-panel-layout feature gate."
+  },
+  {
+   "id": "object",
+   "name": "Object",
+   "package": "@atlaskit/object",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/object",
+   "summary": "An object icon component that represents an Atlassian story content type."
+  },
+  {
+   "id": "page-header",
+   "name": "Page Header",
+   "package": "@atlaskit/page-header",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/page-header",
+   "summary": "A component for page headers."
+  },
+  {
+   "id": "pagination",
+   "name": "Pagination",
+   "package": "@atlaskit/pagination",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/pagination",
+   "summary": "A component for pagination controls."
+  },
+  {
+   "id": "popper",
+   "name": "Popper",
+   "package": "@atlaskit/popper",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/popper",
+   "summary": "A component for positioning elements relative to other elements."
+  },
+  {
+   "id": "popup",
+   "name": "Popup",
+   "package": "@atlaskit/popup",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/popup",
+   "summary": "A component for displaying popup content relative to a trigger element."
+  },
+  {
+   "id": "primitives",
+   "name": "Primitives",
+   "package": "@atlaskit/primitives",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/primitives",
+   "summary": "A primitive Anchor component for navigation links with compiled styling support."
+  },
+  {
+   "id": "progress-bar",
+   "name": "Progress Bar",
+   "package": "@atlaskit/progress-bar",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/progress-bar",
+   "summary": "A progress bar communicates the status of a system process, showing completion percentage or indeterminate progress."
+  },
+  {
+   "id": "progress-indicator",
+   "name": "Progress Indicator",
+   "package": "@atlaskit/progress-indicator",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/progress-indicator",
+   "summary": "A component for displaying progress through steps or completion status."
+  },
+  {
+   "id": "progress-tracker",
+   "name": "Progress Tracker",
+   "package": "@atlaskit/progress-tracker",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/progress-tracker",
+   "summary": "A component for tracking progress through multi-step processes."
+  },
+  {
+   "id": "radio",
+   "name": "Radio",
+   "package": "@atlaskit/radio",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/radio",
+   "summary": "A radio button component for single selection from a set of mutually exclusive choices. Use for custom radio button presentations like options in tables or when you need fine control over individual radio buttons."
+  },
+  {
+   "id": "range",
+   "name": "Range",
+   "package": "@atlaskit/range",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/range",
+   "summary": "A component for selecting a value from a range of values."
+  },
+  {
+   "id": "section-message",
+   "name": "Section Message",
+   "package": "@atlaskit/section-message",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/section-message",
+   "summary": "A component for section-level messages."
+  },
+  {
+   "id": "select",
+   "name": "Select",
+   "package": "@atlaskit/select",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/select",
+   "summary": "A select component that loads options asynchronously. Use when options are fetched from an API or loaded on demand."
+  },
+  {
+   "id": "skeleton",
+   "name": "Skeleton",
+   "package": "@atlaskit/skeleton",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/skeleton",
+   "summary": "A skeleton acts as a placeholder for content, usually while the content loads."
+  },
+  {
+   "id": "spinner",
+   "name": "Spinner",
+   "package": "@atlaskit/spinner",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/spinner",
+   "summary": "A loading spinner component."
+  },
+  {
+   "id": "spotlight",
+   "name": "Spotlight",
+   "package": "@atlaskit/spotlight",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/spotlight",
+   "summary": "Container for spotlight footer action buttons or links."
+  },
+  {
+   "id": "table-tree",
+   "name": "Table Tree",
+   "package": "@atlaskit/table-tree",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/table-tree",
+   "summary": "A single cell in a table tree row. Use within Row to display column data."
+  },
+  {
+   "id": "tabs",
+   "name": "Tabs",
+   "package": "@atlaskit/tabs",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/tabs",
+   "summary": "Tabs are used to organize content by grouping similar information on the same page."
+  },
+  {
+   "id": "tag-group",
+   "name": "Tag Group",
+   "package": "@atlaskit/tag-group",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/tag-group",
+   "summary": "A component for managing multiple tags."
+  },
+  {
+   "id": "tag",
+   "name": "Tag",
+   "package": "@atlaskit/tag",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/tag",
+   "summary": "An avatar tag represents individuals, agents, teams, projects or spaces for tagging, quick recognition and navigation."
+  },
+  {
+   "id": "textarea",
+   "name": "Textarea",
+   "package": "@atlaskit/textarea",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/textarea",
+   "summary": "A textarea is a multiline text input control for longer text content."
+  },
+  {
+   "id": "textfield",
+   "name": "Textfield",
+   "package": "@atlaskit/textfield",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/textfield",
+   "summary": "A single-line text input component."
+  },
+  {
+   "id": "tile",
+   "name": "Tile",
+   "package": "@atlaskit/tile",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/tile",
+   "summary": "A tile is a versatile, foundational container with baked-in sizing and radii properties for displaying elements in a tile shape."
+  },
+  {
+   "id": "toggle",
+   "name": "Toggle",
+   "package": "@atlaskit/toggle",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/toggle",
+   "summary": "A toggle is used to view or switch between enabled or disabled states."
+  },
+  {
+   "id": "tooltip",
+   "name": "Tooltip",
+   "package": "@atlaskit/tooltip",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/tooltip",
+   "summary": "A tooltip is a floating, non-actionable label used to explain a user interface element or feature."
+  },
+  {
+   "id": "visually-hidden",
+   "name": "Visually Hidden",
+   "package": "@atlaskit/visually-hidden",
+   "platforms": [
+    "web",
+    "react"
+   ],
+   "url": "https://atlassian.design/components/visually-hidden",
+   "summary": "Content hidden from sight but available to screen readers. Use when meaning is clear visually but not to assistive technology."
+  }
+ ],
+ "aiTools": {
+  "adsMcp": {
+   "remoteUrl": "https://mcp.atlassian.com/v1/ads/public/mcp",
+   "stdio": "npx -y @atlaskit/ads-mcp",
+   "npmVersion": "3.0.11",
+   "license": "Apache-2.0",
+   "source": "https://atlassian.design/llms.txt"
+  },
+  "atlassianMcpServer": {
+   "repo": "https://github.com/atlassian/atlassian-mcp-server",
+   "scope": "Jira, Confluence, Jira Service Management, Bitbucket, Compass (not ADS tokens directly)"
+  },
+  "llmsTxt": [
+   "https://atlassian.design/llms.txt",
+   "https://atlassian.design/llms-full.txt",
+   "https://atlassian.design/llms-tokens.txt",
+   "https://atlassian.design/llms-components.txt",
+   "https://atlassian.design/llms-primitives.txt",
+   "https://atlassian.design/llms-a11y.txt",
+   "https://atlassian.design/llms-styling.txt",
+   "https://atlassian.design/llms-content.txt"
+  ]
+ },
+ "antiPatterns": [
+  {
+   "rule": "이 문서에 나열된 디자인 토큰만 사용하고 값을 임의로 만들지 않는다.",
+   "source": "https://atlassian.design/llms-tokens.txt"
+  },
+  {
+   "rule": "일반 텍스트 4.5:1, 큰 텍스트(18pt+ 또는 14pt+ bold) 3:1 명암비를 지킨다.",
+   "source": "https://atlassian.design/llms-a11y.txt"
+  },
+  {
+   "rule": "커스텀 인터랙티브 요소에는 Focusable/Pressable 프리미티브로 포커스 관리를 맡긴다.",
+   "source": "https://atlassian.design/llms-a11y.txt"
+  },
+  {
+   "rule": "미디어쿼리는 ADS가 정의한 media.above/only/below 헬퍼만 사용한다.",
+   "source": "https://atlassian.design/llms-primitives.txt"
+  }
+ ]
+}

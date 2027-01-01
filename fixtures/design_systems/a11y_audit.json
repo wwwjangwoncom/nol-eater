@@ -1,0 +1,27 @@
+{
+ "checks": [
+  {
+   "id": "ant-white-on-primary",
+   "foreground": "#FFFFFF",
+   "background": "#1677FF"
+  },
+  {
+   "id": "black-on-white",
+   "foreground": "#000000",
+   "background": "#FFFFFF"
+  },
+  {
+   "id": "border-subtle",
+   "foreground": "#CCCCCC",
+   "background": "#FFFFFF",
+   "textSize": "ui"
+  }
+ ],
+ "ui": {
+  "focusVisible": true,
+  "keyboardReachable": true,
+  "ariaLabel": true,
+  "touchTargetPx": 32,
+  "platform": "wcag-aa"
+ }
+}

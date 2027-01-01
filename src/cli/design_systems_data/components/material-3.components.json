@@ -1,0 +1,322 @@
+{
+ "schema": "design-components/1",
+ "system": "material-3",
+ "retrieved": "2027-01-01",
+ "site_component_slugs": [
+  "all-buttons",
+  "app-bars",
+  "badges",
+  "bottom-sheets",
+  "button-groups",
+  "buttons",
+  "cards",
+  "carousel",
+  "checkbox",
+  "chips",
+  "components",
+  "date-pickers",
+  "dialogs",
+  "divider",
+  "extended-fab",
+  "fab-menu",
+  "floating-action-button",
+  "icon-buttons",
+  "lists",
+  "loading-indicator",
+  "menus",
+  "navigation-bar",
+  "navigation-drawer",
+  "navigation-rail",
+  "progress-indicators",
+  "radio-button",
+  "scroll-fields",
+  "search",
+  "segmented-buttons",
+  "side-sheets",
+  "sliders",
+  "snackbar",
+  "split-button",
+  "switch",
+  "tabs",
+  "text-fields",
+  "time-pickers",
+  "toolbars",
+  "tooltips"
+ ],
+ "documented_components": [
+  {
+   "id": "button",
+   "name": "Buttons",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/button",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/button.md",
+   "local_doc": "official/material-web/docs/components/button.md",
+   "summary": "Buttons help people initiate actions, from sending an email, to sharing a document, to liking a post."
+  },
+  {
+   "id": "checkbox",
+   "name": "Checkbox",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/checkbox",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/checkbox.md",
+   "local_doc": "official/material-web/docs/components/checkbox.md",
+   "summary": "Checkboxes allow users to select one or more items from a set. Checkboxes can turn an option on or off."
+  },
+  {
+   "id": "chip",
+   "name": "Chips",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/chip",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/chip.md",
+   "local_doc": "official/material-web/docs/components/chip.md",
+   "summary": "Chips help people enter information, make selections, filter content, or trigger actions."
+  },
+  {
+   "id": "dialog",
+   "name": "Dialogs",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/dialog",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/dialog.md",
+   "local_doc": "official/material-web/docs/components/dialog.md",
+   "summary": "Dialogs provide important prompts in a user flow."
+  },
+  {
+   "id": "divider",
+   "name": "divider",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/divider",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/divider.md",
+   "local_doc": "official/material-web/docs/components/divider.md",
+   "summary": "A divider is a thin line that groups content in lists and containers."
+  },
+  {
+   "id": "elevation",
+   "name": "elevation",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/elevation",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/elevation.md",
+   "local_doc": "official/material-web/docs/components/elevation.md",
+   "summary": "Elevation is the relative distance between two surfaces along the z-axis."
+  },
+  {
+   "id": "fab",
+   "name": "Floating action button (FAB)",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/fab",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/fab.md",
+   "local_doc": "official/material-web/docs/components/fab.md",
+   "summary": "FAB represents the most important action on a screen. It puts key actions within reach."
+  },
+  {
+   "id": "focus-ring",
+   "name": "focus-ring",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/focus-ring",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/focus-ring.md",
+   "local_doc": "official/material-web/docs/components/focus-ring.md",
+   "summary": "Focus rings are accessible outlines for components to show keyboard focus."
+  },
+  {
+   "id": "icon-button",
+   "name": "Icon Buttons",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/icon-button",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/icon-button.md",
+   "local_doc": "official/material-web/docs/components/icon-button.md",
+   "summary": "Icon buttons help people take supplementary actions with a single tap."
+  },
+  {
+   "id": "icon",
+   "name": "icon",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/icon",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/icon.md",
+   "local_doc": "official/material-web/docs/components/icon.md",
+   "summary": "Icons can be used to represent common actions. Material Symbols are a set of variable icon fonts created at seven weights across three different styles."
+  },
+  {
+   "id": "list",
+   "name": "Lists",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/list",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/list.md",
+   "local_doc": "official/material-web/docs/components/list.md",
+   "summary": "Lists are continuous, vertical indexes of text and images"
+  },
+  {
+   "id": "menu",
+   "name": "Menus",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/menu",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/menu.md",
+   "local_doc": "official/material-web/docs/components/menu.md",
+   "summary": "Menus display a list of choices on a temporary surface."
+  },
+  {
+   "id": "progress",
+   "name": "Progress indicators",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/progress",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/progress.md",
+   "local_doc": "official/material-web/docs/components/progress.md",
+   "summary": "Progress indicators inform users about the status of ongoing processes, such as loading an app or submitting a form."
+  },
+  {
+   "id": "radio",
+   "name": "Radio",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/radio",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/radio.md",
+   "local_doc": "official/material-web/docs/components/radio.md",
+   "summary": "Radio buttons let people select one option from a set of options."
+  },
+  {
+   "id": "ripple",
+   "name": "Ripple",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/ripple",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/ripple.md",
+   "local_doc": "official/material-web/docs/components/ripple.md",
+   "summary": "Ripples are state layers used to communicate the status of a component or interactive element."
+  },
+  {
+   "id": "select",
+   "name": "Select",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/select",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/select.md",
+   "local_doc": "official/material-web/docs/components/select.md",
+   "summary": "Select menus display a list of choices on temporary surfaces and display the currently selected menu item above the menu."
+  },
+  {
+   "id": "slider",
+   "name": "Sliders",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/slider",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/slider.md",
+   "local_doc": "official/material-web/docs/components/slider.md",
+   "summary": "Sliders allow users to view and select a value (or range) along a track. They're ideal for adjusting settings such as volume and brightness, or for applying image filters."
+  },
+  {
+   "id": "switch",
+   "name": "Switch",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/switch",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/switch.md",
+   "local_doc": "official/material-web/docs/components/switch.md",
+   "summary": "Switches toggle the state of an item on or off."
+  },
+  {
+   "id": "tabs",
+   "name": "Tabs",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/tabs",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/tabs.md",
+   "local_doc": "official/material-web/docs/components/tabs.md",
+   "summary": "Tabs organize groups of related content that are at the same level of hierarchy."
+  },
+  {
+   "id": "text-field",
+   "name": "Text field",
+   "platforms": [
+    "android",
+    "web",
+    "flutter"
+   ],
+   "url": "https://m3.material.io/components/text-field",
+   "doc_url": "https://github.com/material-components/material-web/blob/86a9ab8b346eb38c333f1fa81d870ef52587fc12/docs/components/text-field.md",
+   "local_doc": "official/material-web/docs/components/text-field.md",
+   "summary": "Text fields let users enter text into a UI."
+  }
+ ],
+ "antiPatterns": [
+  {
+   "rule": "FAB를 주요 액션 하나에만 사용하고, 보조 액션을 위해 여러 개를 나열하지 않는다.",
+   "source": "https://m3.material.io/components/floating-action-button/guidelines"
+  },
+  {
+   "rule": "버튼 안 텍스트는 짧은 동사구로 쓰고, 색만으로 상태를 구분하지 않는다(접근성).",
+   "source": "https://m3.material.io/components/buttons/accessibility"
+  },
+  {
+   "rule": "다이얼로그는 파괴적/필수 확인에 제한하고, 단순 정보 전달에는 스낵바·배너를 쓴다.",
+   "source": "https://m3.material.io/components/dialogs/guidelines"
+  }
+ ]
+}
