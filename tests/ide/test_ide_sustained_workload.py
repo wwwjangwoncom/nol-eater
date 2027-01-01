@@ -59,6 +59,8 @@ def main():
  result={'scope':'actual headless Chrome 1280x900 synthetic editor workflow; no matched VS Code baseline; no physical mobile or universal 60fps claim','commit':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),'assets':{},'actions':[],'checkpoints':[],'errors':[],'external':0}
  for path in subprocess.check_output(['git','-C',str(root),'ls-files','src/ide'],text=True).splitlines():
   src=(root/path).read_bytes();git_bytes=subprocess.check_output(['git','-C',str(root),'show','HEAD:'+path]);assert src==git_bytes, 'Candidate source differs: '+path;result['assets'][path]=sha(src)
+ result['source_sha256']=sha(json.dumps(result['assets'],sort_keys=True,separators=(',',':')).encode())
+ result['probe_sha256']=sha(pathlib.Path(__file__).read_bytes())
  with tempfile.TemporaryDirectory(prefix='nol-editor-workload-') as td:
   ws=pathlib.Path(td).resolve()/'synthetic-workspace';ws.mkdir()
   files=[f'file_{i:02d}.py' for i in range(20)]
