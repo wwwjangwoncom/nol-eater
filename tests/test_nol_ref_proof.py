@@ -7,7 +7,7 @@ from src.cli.nol_ref_catalog import catalog
 from src.cli.nol_ref_parser import compile_source,NolDiagnostic
 from src.cli.nol_ref_registry import GraphRegistry
 from src.cli.nol_ref_runtime import _encode,_sha
-from src.cli.nol_ref_proof import issue_certificate,verify_certificate,_run_finite_property,_normalize_receipt,_verify_static
+from src.cli.nol_ref_proof import issue_certificate,verify_certificate,_run_finite_property,_normalize_receipt,_verify_static,_observe
 SAMPLE=ROOT/'examples/nol-ref/selfhost.nol';PARENT=ROOT/'examples/nol-ref/parent.nol';INPUT=ROOT/'examples/nol-ref/selfhost-input.synthetic.json';PROPERTY='selected_cases_exact_finite.v1'
 class Proof(unittest.TestCase):
  def setUp(self):
@@ -66,6 +66,39 @@ class Proof(unittest.TestCase):
   self.assertEqual(true['semantic_receipt']['demanded_aliases'],['build','delta']);self.assertEqual(false['semantic_receipt']['demanded_aliases'],['build'])
   self.assertIn('delta',false['static_proof']['static_requested_ancestors']);self.assertIn('delta',false['semantic_receipt']['dormant_aliases'])
   with self.assertRaises((ValueError,KeyError,TypeError)):issue_certificate(self.source,dict(self.payload,as_of=0.0),self.reg,requested_outputs=['parity'])
+ def test_proof_uses_builtin_pinned_host_not_caller_callbacks(self):
+  expected=issue_certificate(self.source,self.payload,self.reg,property_id=PROPERTY)
+  def forbidden(*args,**kwargs):
+   self.fail('caller callback used as proof evidence')
+  caller=GraphRegistry(self.cat,forbidden,verify_sources=forbidden)
+  actual=issue_certificate(self.source,self.payload,caller,property_id=PROPERTY)
+  self.assertEqual(actual,expected)
+  self.assertTrue(verify_certificate(expected,self.source,self.payload,caller,property_id=PROPERTY))
+
+ def test_actual_producer_guard_and_nested_input_reconciliation(self):
+  source=self.source.replace('$manifest_before>select.before',
+      '$manifest_before>select.before?build.parity\n$manifest_after>select.before?!build.parity')
+  graph=compile_source(source,self.cat)
+  runner,witness=_observe(self.run_node)
+  observed=GraphRegistry(self.cat,runner,verify_sources=self.check)
+  raw=observed.run(graph,self.payload,['selection'])
+  _,_,req,closure=_verify_static(graph,self.cat,{},['selection'],frozenset())
+  normalized=_normalize_receipt(raw,graph,self.cat,{}, {},self.payload,req,closure,witness)
+  self.assertTrue(normalized)
+  self.assertEqual(raw['active_branch_choices']['select.before']['selected_source'],'$manifest_before')
+  # A rejected inconsistent synthetic receipt must not contradict the observed producer value.
+  inconsistent=copy.deepcopy(raw)
+  inconsistent['active_branch_choices']['select.before']['selected_source']='$manifest_after'
+  with self.assertRaises((ValueError,KeyError,TypeError)):
+   _normalize_receipt(inconsistent,graph,self.cat,{}, {},self.payload,req,closure,witness)
+  child=compile_source(self.source,self.cat);self.reg.attach(child)
+  parent=PARENT.read_text(encoding='utf-8')
+  payload=dict(self.payload,apply_change=False)
+  proof=issue_certificate(parent,payload,self.reg,child_graphs=[child],requested_outputs=['parity'])
+  inner=proof['semantic_receipt']['nested_graph_receipts']['selfhost']
+  self.assertEqual(inner['demanded_aliases'],['build'])
+  self.assertTrue(verify_certificate(proof,parent,payload,self.reg,child_graphs=[child],requested_outputs=['parity']))
+
  def test_cli_actual_lock_prove_verify(self):
   code,r=self.call('prove','--source',str(SAMPLE),'--input','-','--property',PROPERTY,raw=INPUT.read_bytes());self.assertEqual(code,0,r);cert=r['certificate']
   with tempfile.TemporaryDirectory() as d:

@@ -8,6 +8,60 @@ from .nol_ref_parser import NolDiagnostic, canonical, compile_source, format_gra
 from .nol_ref_runtime import _decode, _encode, _requested, _sha, _matches
 from .nol_ref_registry import GraphRegistry
 
+import importlib.util
+import sys
+from graphlib import TopologicalSorter
+from pathlib import Path
+
+_HOST_FILE = Path(__file__).resolve().parents[2] / "nol.py"
+_ABSENT = object()
+
+
+def _trusted_session():
+    """Trust root: the sibling nol.py checkout.
+
+    Registry callbacks are never used as evidence. Code already running in this
+    Python process can monkeypatch modules, closures or this function; such
+    tampering is OUTSIDE the trust boundary. Verify in a clean process if the
+    caller is hostile.
+    """
+    host = sys.modules.get("nol")
+    candidate = sys.modules.get("__main__")
+    if host is None and getattr(candidate, "__file__", None) and Path(candidate.__file__).resolve() == _HOST_FILE:
+        host = candidate
+    if host is None:
+        spec = importlib.util.spec_from_file_location("nol", _HOST_FILE)
+        _require(spec is not None and spec.loader is not None, "UNTRUSTED_HOST", "nol host unavailable")
+        host = importlib.util.module_from_spec(spec)
+        sys.modules["nol"] = host
+        try:
+            spec.loader.exec_module(host)
+        except BaseException:
+            sys.modules.pop("nol", None)
+            raise
+    origin = getattr(host, "__file__", None)
+    _require(isinstance(origin, str) and Path(origin).resolve() == _HOST_FILE,
+             "UNTRUSTED_HOST", "nol is not the exact sibling checkout")
+    return host.ref_proof_session()
+
+
+def _observe(execute):
+    """Snapshot leaf values in memory; never serialized into a certificate."""
+    seen = {}
+    def run(node_id, payload):
+        raw_in = _encode(payload)
+        res = execute(node_id, payload)
+        _require(_encode(payload) == raw_in, "LEAF_MUTATED_INPUT", "leaf mutated its input")
+        result = res.get("result") if type(res) is dict else None
+        _require(type(result) is dict and "value" in result and res.get("node_id") == node_id,
+                 "BAD_LEAF_RESULT", "malformed trusted leaf result")
+        raw_out = _encode(result["value"])
+        _require(res.get("result_sha256") == _sha(raw_out), "BAD_LEAF_RESULT", "leaf result hash mismatch")
+        _require(seen.setdefault((node_id, _sha(raw_in)), raw_out) == raw_out,
+                 "NONDETERMINISTIC_LEAF", "same input produced different results")
+        return res
+    return run, seen
+
 PROOF_SCHEMA = "nol.graph-proof.v1"
 FINITE_PROPERTY_ID = "selected_cases_exact_finite.v1"
 _RECEIPT_KEYS = frozenset({
@@ -179,7 +233,7 @@ def _verify_static(graph: dict[str, Any], catalog: dict[str, Any], child_by_id: 
     return static_proof, used_cat, req, closure
 
 
-def _normalize_receipt(receipt: Any, graph: dict[str, Any], catalog: dict[str, Any], child_by_id: dict[str, dict[str, Any]], child_by_sha: dict[str, dict[str, Any]], expected_inputs: dict[str, Any] | None, expected_req: list[str] | None, allowed_ancestors: set[str] | None) -> dict[str, Any]:
+def _normalize_receipt(receipt: Any, graph: dict[str, Any], catalog: dict[str, Any], child_by_id: dict[str, dict[str, Any]], child_by_sha: dict[str, dict[str, Any]], expected_inputs: dict[str, Any] | None, expected_req: list[str] | None, allowed_ancestors: set[str] | None, witness: dict[tuple[str, str], bytes] | None = None) -> dict[str, Any]:
     _require(isinstance(receipt, dict) and _RECEIPT_KEYS <= set(receipt.keys()), "MALFORMED_RECEIPT", "missing receipt fields")
     _require(receipt["graph_sha256"] == graph["graph_sha256"], "RECEIPT_GRAPH_SHA", "receipt graph_sha256 mismatch")
     _require(receipt["contract_sha256"] == graph["contract_sha256"], "RECEIPT_CONTRACT_SHA", "receipt contract_sha256 mismatch")
@@ -220,11 +274,13 @@ def _normalize_receipt(receipt: Any, graph: dict[str, Any], catalog: dict[str, A
     incoming={}
     for wire in graph['wires']:incoming.setdefault(wire['to'],[]).append(wire)
     observed=set();expected_choices=set();todo=[graph['outputs'][label].split('.')[0] for label in req]
+    selected = {}
     while todo:
         alias=todo.pop()
         if alias in observed:continue
         _require(alias in graph['nodes'],'RECEIPT_CLOSURE','unknown realized alias')
         observed.add(alias)
+        selected[alias] = {}
         for port in catalog[graph['nodes'][alias]['node_id']]['inputs']:
             key=alias+'.'+port;arms=incoming[key]
             if len(arms)==1:wire=arms[0]
@@ -239,24 +295,83 @@ def _normalize_receipt(receipt: Any, graph: dict[str, Any], catalog: dict[str, A
                     flag=expected_inputs.get(ref[1:]);_require(type(flag) is bool and flag!=neg,'RECEIPT_BRANCH','guard disagrees with exact input')
                 elif not ref.startswith('$'):todo.append(ref.split('.')[0])
             if not wire['source'].startswith('$'):todo.append(wire['source'].split('.')[0])
+            selected[alias][port] = wire
     _require(set(choices)==expected_choices,'RECEIPT_BRANCH','extra or missing branch choices')
     _require(observed==demanded_set,'RECEIPT_CLOSURE','realized dependency closure mismatch')
     raw_nested = receipt["nested_graph_receipts"]
-    nested_norm: Any
-    if isinstance(raw_nested, dict):
-        nested_norm = {}
-        for alias, cr in sorted(raw_nested.items()):
-            _require(alias in graph["nodes"], "BAD_NESTED_ALIAS", f"unknown nested alias {alias}")
-            nid = graph["nodes"][alias]["node_id"]
+    _require(type(raw_nested) is dict, "BAD_NESTED_RECEIPT", "nested receipt must be object")
+    _require(set(raw_nested) <= all_aliases, "BAD_NESTED_ALIAS", "unknown nested alias")
+    _require(set(raw_nested) == {a for a in demanded_set if graph["nodes"][a]["node_id"].startswith("graph.")},
+             "RECEIPT_CHILDREN", "missing or extra nested receipt")
+    values = {}
+    child_ports = {}
+
+    def read(ref):
+        if ref.startswith("$"):
+            return _ABSENT if expected_inputs is None else expected_inputs[ref[1:]]
+        typ, src = _resolve_ref(graph, catalog, ref)
+        row = values[src]
+        if row is _ABSENT:
+            return _ABSENT
+        port = ref.split(".", 1)[1]
+        if graph["nodes"][src]["node_id"].startswith("graph."):
+            child_ports.setdefault(src,set()).add(port)
+        _require(type(row) is dict and port in row and _matches(row[port], typ),
+                 "RECEIPT_WITNESS", "producer port missing or wrong type")
+        return row[port]
+
+    deps = {a: {r.split(".", 1)[0]
+                for w in ports.values()
+                for r in (w["source"], (w.get("guard") or "$").removeprefix("!"))
+                if not r.startswith("$")}
+            for a, ports in selected.items()}
+    nested_norm = {}
+    for alias in TopologicalSorter(deps).static_order():
+        row = node_receipts[alias]
+        nid = graph["nodes"][alias]["node_id"]
+        data = {}
+        for port, wire in selected[alias].items():
+            guard = wire.get("guard")
+            if guard is not None:
+                flag = read(guard.removeprefix("!"))
+                _require(flag is not _ABSENT, "RECEIPT_WITNESS", "guard value unavailable")
+                _require(type(flag) is bool and flag != guard.startswith("!"),
+                         "RECEIPT_BRANCH", "guard disagrees with actual value")
+            data[port] = read(wire["source"])
+        known = all(v is not _ABSENT for v in data.values())
+        _require(known or witness is None, "RECEIPT_WITNESS", "node input unavailable")
+        if known:
+            _require(_json_sha(data) == row["input_sha256"], "RECEIPT_NODE_INPUT", "node input hash mismatch")
+        if nid.startswith("graph."):
+            _require(known, "RECEIPT_WITNESS", "exact child input unavailable")
             _require(nid in child_by_id, "MISSING_CHILD", f"missing child graph {nid}")
-            _require(type(cr) is dict and _RECEIPT_KEYS<=set(cr),"BAD_NESTED_RECEIPT","malformed nested receipt")
-            cg=child_by_id[nid]
-            _,_,child_req,child_closure=_verify_static(cg,catalog,child_by_id,cr['requested_outputs'],frozenset())
-            _require(cr['input_sha256']==node_receipts[alias]['input_sha256'] and cr['output_sha256']==node_receipts[alias]['result_sha256'],'RECEIPT_CHILD_PIN','parent child commitment mismatch')
-            nested_norm[alias] = _normalize_receipt(cr,cg,catalog,child_by_id,child_by_sha,None,child_req,child_closure)
-    else:
-        _require(False,'BAD_NESTED_RECEIPT','nested receipt must be object')
-    _require(set(nested_norm)=={a for a in demanded_set if graph['nodes'][a]['node_id'].startswith('graph.')},'RECEIPT_CHILDREN','missing or extra nested receipt')
+            cr = raw_nested[alias]
+            _require(type(cr) is dict and _RECEIPT_KEYS <= set(cr), "BAD_NESTED_RECEIPT", "malformed nested receipt")
+            _require(cr["input_sha256"] == row["input_sha256"] and cr["output_sha256"] == row["result_sha256"],
+                     "RECEIPT_CHILD_PIN", "parent child commitment mismatch")
+            cg = child_by_id[nid]
+            _, _, child_req, child_closure = _verify_static(
+                cg, catalog, child_by_id, cr["requested_outputs"], frozenset())
+            nested_norm[alias] = _normalize_receipt(
+                cr, cg, catalog, child_by_id, child_by_sha, data, child_req, child_closure, witness)
+            value = cr["outputs"]
+        else:
+            raw = None if witness is None else witness.get((nid, row["input_sha256"]))
+            _require(raw is not None or witness is None, "RECEIPT_WITNESS", "leaf observation unavailable")
+            value = _ABSENT if raw is None else _decode(raw)
+        if value is not _ABSENT:
+            _require(_json_sha(value) == row["result_sha256"], "RECEIPT_NODE_RESULT", "node result hash mismatch")
+        values[alias] = value
+    for label in req:
+        actual = read(graph["outputs"][label])
+        _require(actual is not _ABSENT or witness is None, "RECEIPT_WITNESS", "output value unavailable")
+        if actual is not _ABSENT:
+            _require(_encode(actual) == _encode(outputs[label]),
+                     "RECEIPT_OUTPUT_PROJECTION", "output differs from producer value")
+    for alias, cr in raw_nested.items():
+        _require(set(cr["requested_outputs"]) == child_ports.get(alias,set()),
+                 "RECEIPT_CHILD_DEMAND", "child output request differs from actual parent demand")
+    nested_norm = dict(sorted(nested_norm.items()))   # preserve prior ordering
     return {
         "graph_sha256": receipt["graph_sha256"],
         "contract_sha256": receipt["contract_sha256"],
@@ -310,26 +425,38 @@ def issue_certificate(source: str, inputs: dict[str, Any], registry: Any, child_
     _require(isinstance(source, str) and isinstance(inputs, dict), "BAD_INPUT", "source must be str and inputs must be dict")
     _require(type(registry) is GraphRegistry and callable(registry._verify_sources),"UNTRUSTED_REGISTRY","trusted verified registry required")
     _require(property_id is None or property_id==FINITE_PROPERTY_ID,"UNKNOWN_PROPERTY","unknown property")
-    catalog = registry.catalog()
+    # Caller registry contributes only its selected graph.* attachment context.
+    supplied = registry.catalog()
+    base, execute, verify_sources = _trusted_session()
+    _require(not any(k.startswith("graph.") for k in base), "UNTRUSTED_HOST", "host base contains graph nodes")
+    _require(_encode({k: v for k, v in supplied.items() if not k.startswith("graph.")}) == _encode(base),
+             "BASE_CATALOG_MISMATCH", "registry base differs from trusted host catalog")
+    catalog = {**base, **{k: v for k, v in supplied.items() if k.startswith("graph.")}}
     graph = compile_source(source,catalog)
     _require(set(inputs.keys()) == set(graph["inputs"].keys()), "BAD_INPUT_KEYS", "inputs do not match declared graph inputs")
     child_by_id, child_by_sha = _index_children(child_graphs)
     static_proof, used_cat, req, closure = _verify_static(graph, catalog, child_by_id, requested_outputs, frozenset())
-    # Independent actual cold execution: do not trust issuer/session cached receipt.
-    base={k:v for k,v in catalog.items() if not k.startswith('graph.')}
-    fresh=GraphRegistry(base,registry._runner,verify_sources=registry._verify_sources)
-    for nid in sorted({pin['node_id'] for pin in graph['nodes'].values() if pin['node_id'].startswith('graph.')}):
-        _require(nid in catalog and nid in child_by_id,'MISSING_CHILD','required child not attached')
-        fresh.attach(child_by_id[nid],catalog[nid]['version'])
+    runner, witness = _observe(execute)
+    fresh = GraphRegistry(base, runner, verify_sources=verify_sources)
+    for nid in sorted({p["node_id"] for p in graph["nodes"].values() if p["node_id"].startswith("graph.")}):
+        _require(nid in catalog and nid in child_by_id, "MISSING_CHILD", "required child not attached")
+        fresh.attach(child_by_id[nid], catalog[nid]["version"])
+        _require(_encode(fresh.catalog().get(nid)) == _encode(catalog[nid]),
+                 "ATTACHMENT_MISMATCH", "attachment differs from reconstructed child")
+    verify_sources()
     receipt = fresh.run(graph, inputs, req)
-    semantic_receipt = _normalize_receipt(receipt, graph, catalog, child_by_id, child_by_sha, inputs, req, closure)
-    prop_proof=None
+    semantic_receipt = _normalize_receipt(receipt, graph, catalog, child_by_id, child_by_sha,
+                                          inputs, req, closure, witness)
+    prop_proof = None
     if property_id is not None:
-        pin=catalog.get('dev.test_selection.v1')
-        _require(type(pin) is dict and pin.get('effect')=='pure_det','PROPERTY_NODE_PIN','verified pure property node required')
-        def property_runner(node,payload):
-            registry._verify_sources();return registry._runner(node,payload)
-        prop_proof = _run_finite_property(property_id,property_runner,pin)
+        pin = base.get("dev.test_selection.v1")
+        _require(type(pin) is dict and pin.get("effect") == "pure_det",
+                 "PROPERTY_NODE_PIN", "verified pure property node required")
+        def property_runner(node, payload):
+            verify_sources()
+            return execute(node, payload)
+        prop_proof = _run_finite_property(property_id, property_runner, pin)
+    verify_sources()
     body = {
         "schema": PROOF_SCHEMA,
         "scope": "verified_contracts_and_finite_domain_only",

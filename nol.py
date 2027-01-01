@@ -776,6 +776,13 @@ def ref_session_runner(loaded, allowed):
     verify()
     return execute,verify
 
+def ref_proof_session():
+    """Fresh built-in source-pinned proof runner; no caller callbacks are trusted."""
+    loaded=automation_registry()
+    cat=ref_modules()["nol_ref_catalog"].catalog(loaded)
+    execute,verify=ref_session_runner(loaded,cat)
+    return cat,execute,verify
+
 def ref_parallel_execute_node(node_id, payload):
     modules=ref_modules();runtime=modules['nol_ref_runtime']
     if node_id not in modules['nol_ref_catalog'].PORTS:fail('UNSUPPORTED','Unknown parallel reference leaf')
@@ -864,7 +871,7 @@ def ref_compose_command(action,args):
     except (OSError,UnicodeError,TypeError,KeyError,subprocess.SubprocessError):
         return {"status":"HOLD","reason":"composer input or execution rejected","runtime_llm_calls":0,"external_actions":0}
 
-NOL_PROOF_PIN = '473792abdc3a86df2635752cd0ec0e8515c9d7ad21f888bf1ddf84acc72920e9'
+NOL_PROOF_PIN = 'e1a499e9bc19fe3e2986cb354178540fbf637a8514eae16e1917a3569fca95da'
 _REF_PROOF_MODULE=None
 def ref_proof_module():
     import types
@@ -971,7 +978,7 @@ def ref_command(args):
                         if type(inner) is not dict or cert.get('certificate_sha256')!=inner.get('certificate_sha256'):fail("INTEGRITY","Proof wrapper digest mismatch")
                         cert=inner
                     proof.verify_certificate(cert,text,payload,registry,**common)
-                    result={"status":"VERIFIED_BOUNDED","certificate_sha256":cert['certificate_sha256'],"output_sha256":cert['output_sha256'],"runtime_llm_calls":0}
+                    result={"status":"VERIFIED_BOUNDED","certificate_sha256":cert['certificate_sha256'],"graph_sha256":cert['graph_sha256'],"contract_sha256":cert['contract_sha256'],"input_sha256":cert['input_sha256'],"output_sha256":cert['output_sha256'],"runtime_llm_calls":0}
                 result['proof_runtime_sha256']=NOL_PROOF_PIN
         result["source_sha256"]=sha(text);result["reference_runtime_sha256"]=sha(json.dumps(NOL_REF_PINS,sort_keys=True,separators=(",",":")))
         return result
