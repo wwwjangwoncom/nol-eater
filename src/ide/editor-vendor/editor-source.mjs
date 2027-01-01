@@ -9,7 +9,7 @@ import {
   replaceNext, replaceAll, openSearchPanel, closeSearchPanel,
 } from "@codemirror/search";
 import { undo, redo, undoDepth, redoDepth } from "@codemirror/commands";
-import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { HighlightStyle, syntaxHighlighting, StreamLanguage } from "@codemirror/language";
 import { tags as t } from "@lezer/highlight";
 import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
@@ -20,7 +20,23 @@ import { markdown } from "@codemirror/lang-markdown";
 
 export const EDITOR_KIND = "codemirror6";
 
+// Lexical highlighting only; authoritative syntax/type/address validation is the
+// locked @R compiler exposed through the existing IDE diagnostics endpoint.
+const nolReferenceLanguage=StreamLanguage.define({
+  token(stream){
+    if(stream.eatSpace())return null;
+    if(stream.match(/^\/\/.*/))return "comment";
+    if(stream.match(/^@R\b|^(?:node|in|emit)\b/))return "keyword";
+    if(stream.match(/^#[0-9a-f]{64}\b/))return "string";
+    if(stream.match(/^\$[A-Za-z][A-Za-z0-9_]*/))return "variableName";
+    if(stream.match(/^(?:object|array|string|number|bool|sha256|epoch_ms)\b/))return "typeName";
+    if(stream.match(/^[0-9]+(?:\.[0-9]+)*/))return "number";
+    if(stream.match(/^[>=?:!@]/))return "operator";
+    stream.next();return null;
+  }
+});
 const LANGUAGES = {
+  nol: ["NOL locked references", () => nolReferenceLanguage],
   js: ["JavaScript", () => javascript()],
   mjs: ["JavaScript", () => javascript()],
   cjs: ["JavaScript", () => javascript()],

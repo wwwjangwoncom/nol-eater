@@ -5,7 +5,7 @@ from pathlib import PurePosixPath
 MAX_BYTES = 1_048_576
 EXT = {".py": "python", ".js": "javascript", ".mjs": "javascript", ".cjs": "javascript",
        ".ts": "typescript", ".tsx": "typescript", ".rs": "rust", ".css": "css",
-       ".html": "html", ".htm": "html"}
+       ".html": "html", ".htm": "html", ".nol":"nol"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 DECL = {
     "javascript": [(r"\b(?:function\*?|class)\s+([A-Za-z_$][\w$]*)", "decl"), (r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=", "var")],
@@ -135,6 +135,14 @@ class _HTML(HTMLParser):
             if len(self.diags) < MAX_ITEMS: self.diags.append(_diag(self.path, l, c + 1, "error", f"mismatched </{tag}>"))
         else: self.stack.pop()
 
+def _nol_analyze(text):
+    import sys
+    from pathlib import Path
+    root=str(Path(__file__).resolve().parents[2])
+    if root not in sys.path:sys.path.insert(0,root)
+    import nol
+    return nol.ref_analyze(text)
+
 def analyze(path, text):
     ext = PurePosixPath(str(path).replace("\\", "/")).suffix.lower()
     lang = EXT.get(ext, "unknown")
@@ -143,6 +151,17 @@ def analyze(path, text):
             "diagnostics": [], "symbols": []}
     if not isinstance(text, str) or len(text)>MAX_BYTES or len(text.encode("utf-8", "replace")) > MAX_BYTES:
         base["diagnostics"].append(_diag(path, 1, 1, "error", "input exceeds 1MB limit")); return base
+    if lang=="nol":
+        base.update(engine="nol:locked-reference",capabilities=["syntax","symbols","typed-ports","pinned-reference","canonical-format"],limitations=["@R locked reference graph only","no LLM or node execution during diagnostics","attached child graph compile requires explicit CLI attachment"])
+        try:r=_nol_analyze(text)
+        except Exception:
+            base["diagnostics"].append(_diag(path,1,1,"info","Locked NOL reference compiler unavailable"));return base
+        if r["status"]!="COMPILED":
+            e=r["error"];base["status"]="ERROR";base["diagnostics"].append(_diag(path,e["line"],e["column"],"error",e["code"]+": "+e["message"]));return base
+        for i,line in enumerate(text.splitlines(),1):
+            m=re.match(r"^(node|in|emit) ([A-Za-z][A-Za-z0-9_]*)",line)
+            if m:base["symbols"].append({"name":m[2],"kind":m[1],"line":i,"column":m.start(2)+1})
+        base.update(status="OK",graph_sha256=r["graph_sha256"]);return base
     if lang == "unknown":
         base["diagnostics"].append(_diag(path, 1, 1, "info", f"unsupported extension: {ext or 'none'}")); return base
     if lang == "python":
@@ -201,6 +220,11 @@ def format_text(path, text):
     except UnicodeError:
         return _hold(text, "unicode_error")
     ext = PurePosixPath(str(path)).suffix.lower()
+    if ext==".nol":
+        try:r=_nol_analyze(text)
+        except Exception:return _hold(text,"locked_reference_compiler_unavailable","nol:locked-reference")
+        if r["status"]!="COMPILED":return _hold(text,r["error"]["code"],"nol:locked-reference")
+        return {"status":"OK","text":r["formatted_source"],"changed":text!=r["formatted_source"],"engine":"nol:locked-reference","reason":"canonical graph-equivalent format","graph_sha256":r["graph_sha256"]}
     if ext not in EXT or (isinstance(EXT, dict) and EXT[ext] != "python"):
         return _hold(text, "unsupported_language")
     try:

@@ -703,7 +703,87 @@ def plugin_host_command(args):
     return subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", str(host), *rest], check=False).returncode
 
 
+
+# Additive locked NOL @R reference language. Existing @G/VM/native and run ABI stay unchanged.
+NOL_REF_PINS = {'nol_ref_parser': '05b053795d97672958cd037a6a529ca35fbdae7a4c79dc563d0fba038bf77284', 'nol_ref_catalog': '0f0cb52a45de9d08cd29b142a429922fc751eed99fd0e573aff62bd39c1249dc', 'nol_ref_runtime': '61ebbe29ad2c0f1769e4134662262af424f78c3516a74b8815f56310a671843d', 'nol_ref_registry': '1415ac28cf9b0141d239e0145a3651e12108a333131d44b5229438e6e1f4c778'}
+_REF_LOCK=threading.RLock()
+_REF_VERIFIED_MODULES=None
+def ref_modules():
+    with _REF_LOCK:return _ref_modules_locked()
+
+def _ref_modules_locked():
+    import types
+    global _REF_VERIFIED_MODULES
+    package="_nol_verified_reference"
+    verified=[]
+    for name,pin in NOL_REF_PINS.items():
+        file=ROOT/"src"/"cli"/(name+".py")
+        if file.is_symlink() or not file.is_file():fail("INTEGRITY","Reference compiler source missing")
+        text=file.read_bytes().decode("utf-8").replace("\r\n","\n")
+        if sha(text)!=pin:fail("INTEGRITY","Reference compiler source SHA mismatch")
+        verified.append((name,file,text))
+    if _REF_VERIFIED_MODULES is not None:
+        if any(sys.modules.get(package+"."+name) is not mod for name,mod in _REF_VERIFIED_MODULES.items()):fail("INTEGRITY","Reference module identity changed")
+        return dict(_REF_VERIFIED_MODULES)
+    pkg=types.ModuleType(package);pkg.__path__=[];sys.modules[package]=pkg
+    result={}
+    for name,file,text in verified:
+        full=package+"."+name;m=types.ModuleType(full);m.__file__=str(file);m.__package__=package
+        sys.modules[full]=m;exec(compile(text,str(file),"exec"),m.__dict__);result[name]=m
+    _REF_VERIFIED_MODULES=result
+    return dict(result)
+
+def ref_analyze(text):
+    with _REF_LOCK:return _ref_analyze_locked(text)
+
+def _ref_analyze_locked(text):
+    modules=ref_modules();parser=modules["nol_ref_parser"]
+    try:
+        cat=modules["nol_ref_catalog"].catalog(automation_registry())
+        g=parser.compile_source(text,cat);formatted=parser.format_graph(g)
+        if parser.compile_source(formatted,cat)!=g:fail("INTEGRITY","Reference formatter changed graph")
+        return {"status":"COMPILED","graph":g,"formatted_source":formatted,"graph_sha256":g["graph_sha256"],"runtime_llm_calls":0}
+    except parser.NolDiagnostic as e:
+        return {"status":"HOLD","error":{"code":e.code,"message":e.message,"line":e.line,"column":e.column},"runtime_llm_calls":0}
+
+def ref_command(args):
+    if not args or args[0] not in ("compile","format","run"):
+        fail("USAGE","nol ref compile|format|run --source file.nol [--attach child.nol] [--input -]")
+    action=args[0];rest=args[1:];opts={};attached=[]
+    if len(rest)%2:fail("USAGE","Reference command expects option/value pairs")
+    for flag,value in zip(rest[::2],rest[1::2]):
+        if flag=="--attach":attached.append(value)
+        elif flag in ("--source","--input") and flag not in opts:opts[flag]=value
+        else:fail("USAGE","Unknown or duplicate reference option")
+    if "--source" not in opts or ("--input" in opts)!=(action=="run") or len(attached)>8:
+        fail("USAGE","Reference command source/input mismatch")
+    modules=ref_modules();parser=modules["nol_ref_parser"]
+    def source(path):
+        p=Path(path)
+        if p.suffix.lower()!=".nol" or not p.is_file() or p.is_symlink() or p.resolve()!=p.absolute() or p.stat().st_size>parser.MAX_BYTES:fail("SCHEMA","Reference requires bounded regular .nol source")
+        before=p.stat();raw=p.read_bytes();after=p.stat()
+        if len(raw)>parser.MAX_BYTES or (before.st_ino,before.st_size,before.st_mtime_ns)!=(after.st_ino,after.st_size,after.st_mtime_ns):fail("INTEGRITY","Reference source changed")
+        return raw.decode("utf-8","strict")
+    try:
+        cat=modules["nol_ref_catalog"].catalog(automation_registry());registry=modules["nol_ref_registry"].GraphRegistry(cat,run)
+        for child in attached:registry.attach(parser.compile_source(source(child),cat))
+        text=source(opts["--source"]);g=parser.compile_source(text,registry.catalog())
+        if action in ("compile","format"):
+            result={"status":"COMPILED","graph_sha256":g["graph_sha256"],"graph":g,"runtime_llm_calls":0}
+            if action=="format":result["formatted_source"]=parser.format_graph(g)
+        else:
+            raw=sys.stdin.buffer.read(2_000_001) if opts["--input"]=="-" else opts["--input"].encode("utf-8")
+            if len(raw)>2_000_000:fail("JSON","Reference input too large")
+            result=modules["nol_ref_runtime"].run_graph(g,modules["nol_ref_runtime"]._decode(raw.decode("utf-8","strict")),registry.catalog(),registry.execute)
+        result["source_sha256"]=sha(text);result["reference_runtime_sha256"]=sha(json.dumps(NOL_REF_PINS,sort_keys=True,separators=(",",":")))
+        return result
+    except parser.NolDiagnostic as e:
+        return {"status":"HOLD","error":{"code":e.code,"message":e.message,"line":e.line,"column":e.column},"runtime_llm_calls":0}
+    except (OSError,UnicodeError,ValueError,KeyError,TypeError) as e:
+        return {"status":"HOLD","error":{"code":"E_REF_INPUT","message":"Reference input or registry unavailable","line":1,"column":1},"runtime_llm_calls":0}
+
 def main(args):
+    if args and args[0]=='ref':return ref_command(args[1:])
     if args == ["list"]:
         return dict(registry_sha256=PIN, universe=UNIVERSE, nodes=[describe(n) for n in registry()])
     if args == ["list","--automation"]:
@@ -791,6 +871,7 @@ if __name__ == "__main__":
             raise SystemExit(plugin_host_command(sys.argv[1:]))
         result=main(sys.argv[1:])
         print(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+        if sys.argv[1:2]==["ref"] and result.get("status")=="HOLD":sys.exit(2)
         if isinstance(result,dict) and result.get("node_id")=="notion.chat_room.v1" and result.get("result",{}).get("value",{}).get("quiet") is True:
             sys.exit(1)
     except CLIError as error:

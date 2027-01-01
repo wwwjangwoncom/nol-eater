@@ -153,12 +153,12 @@
       "sha256_lf": "fa3216d3b3b244066f2307f7c3e749194f979b0b8631a245bf7d006da18c75b8"
     },
     "src/ide/editor-vendor/editor-source.mjs": {
-      "bytes_lf": 10805,
-      "sha256_lf": "bde909079bad24d95de9c994cc1cd1a4814daee0467c00673c5899ab9a9bf649"
+      "bytes_lf": 11641,
+      "sha256_lf": "8699fce9602ea135db888ece8e0b7f85f4d89caae4e4ba97119c37b6e0d8e2c8"
     },
     "src/ide/web/vendor/editor.bundle.js": {
-      "bytes_lf": 672264,
-      "sha256_lf": "815597a856394e1040b9fc7d35e05e9d810b66019ce9017a9bb0bf2bd8b1c57a"
+      "bytes_lf": 680227,
+      "sha256_lf": "0851f336c1b56ba2e03f3dc2d23e9c35dc8c78afe1e5b3b8f71b20abf301ab32"
     },
     "src/ide/web/vendor/LICENSES.txt": {
       "bytes_lf": 32260,

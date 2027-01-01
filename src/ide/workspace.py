@@ -27,7 +27,7 @@ _LANG = {
     ".py": "python", ".pyw": "python", ".rs": "rust", ".js": "javascript",
     ".jsx": "javascript", ".ts": "typescript", ".tsx": "typescript",
     ".html": "html", ".css": "css", ".json": "json", ".md": "markdown",
-    ".go": "go", ".java": "java", ".c": "c", ".cpp": "cpp", ".toml": "toml",
+    ".go": "go", ".java": "java", ".c": "c", ".cpp": "cpp", ".toml": "toml", ".nol":"nol",
 }
 
 
