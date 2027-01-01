@@ -57,6 +57,7 @@ def main():
                             try:
                                 page.goto(base);page.locator("#welcome-screen").wait_for(state="visible")
                                 # Measure actual theme rather than treating a media preference as a change.
+                                assert page.locator("html").get_attribute("data-theme")==theme
                                 colors.setdefault(theme,page.locator("body").evaluate("(e)=>getComputedStyle(e).backgroundColor"))
                                 for path,expected in assets.items():
                                     rel=path.removeprefix("src/ide/web/")

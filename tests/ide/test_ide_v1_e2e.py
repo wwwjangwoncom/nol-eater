@@ -44,7 +44,14 @@ def main():
                     page.locator(f'#palette-results [data-path="{name}"]').click()
                     expect(page.locator("#active-file")).to_contain_text(name)
                 def edit(name,content):
-                    open_file(name);expect(page.locator("#editor")).to_have_value((ws/name).read_text(encoding="utf-8"));page.locator("#editor").fill(content);page.locator("#save-file").click()
+                    open_file(name)
+                    editor=page.locator(".cm-content[contenteditable=true]")
+                    editor.wait_for(state="visible",timeout=15000)
+                    expect(editor).to_contain_text((ws/name).read_text(encoding="utf-8").splitlines()[0])
+                    editor.click()
+                    editor.press("ControlOrMeta+a")
+                    page.keyboard.insert_text(content)
+                    page.locator("#save-file").click()
                     for _ in range(50):
                         if (ws/name).read_text(encoding="utf-8")==content:return
                         page.wait_for_timeout(50)
@@ -63,7 +70,7 @@ def main():
                     line=page.locator('#terminal-output [data-path="app.py"][data-line]').last
                     jump=int(line.get_attribute("data-line"));assert jump==5
                     line.click();expect(page.locator("#active-file")).to_contain_text("app.py")
-                    actual_line=page.locator("#editor").evaluate("(e)=>e.value.slice(0,e.selectionStart).split('\\n').length")
+                    actual_line=page.locator(".cm-content[contenteditable=true]").evaluate("(e)=>{let n=getSelection().anchorNode;if(n?.nodeType===3)n=n.parentElement;const l=n?.closest('.cm-line');return [...e.querySelectorAll('.cm-line')].indexOf(l)+1}")
                     assert actual_line==jump
                     return {"actual_error":True,"jump_line":jump}
                 test("shell_error_jump",terminal_case)
