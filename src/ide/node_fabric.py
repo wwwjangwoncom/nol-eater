@@ -26,7 +26,7 @@ _GET = (
     ('file', 'workspace', 'workspace_read', 'path:str line:str? column:str?'),
     ('search', 'workspace', 'workspace_read', 'q:str?'),
     ('language', 'workspace languages', 'workspace_read', 'path:str?'),
-    ('lsp', 'lsp_client', 'lsp_state_read', ''),
+    ('lsp', 'lsp_client lsp_transport lsp_workspace lsp_html_css_provider lsp_ts_provider lsp_rust_provider lsp_web_tools rustfmt_provider', 'lsp_state_read', ''),
     ('diagnostics', 'workspace languages', 'workspace_read', 'path:str?'),
     ('terminal/poll', 'server win_job', 'terminal_state_read', 'id:str cursor:str?'),
     ('terminal/capabilities', 'server win_job', 'environment_read', ''),
@@ -59,7 +59,7 @@ _POST = (
     ('extensions/disconnect', 'extensions', 'connection_remove', 'extension_id:str pin:str approved:bool'),
     ('innovation/design', 'innovations', 'design_access', 'path:str style_paths:list'),
     ('innovation/impact', 'innovations', 'workspace_read', 'paths:list'),
-) + tuple((prefix + action, 'innovations', effect, 'task_id:str approved:bool overage_disabled_confirmed:bool' if action == 'ai-capture' else 'capture_id:str')
+) + tuple((prefix + action, 'innovations', effect, 'task_id:str approved:bool overage_disabled_confirmed:bool?' if action == 'ai-capture' else 'capture_id:str')
           for prefix in ('innovation/',) for action, effect in
           (('ai-capture', 'model_invocation'), ('ai-reuse', 'private_state_read')))
 _DYNAMIC = {
@@ -68,10 +68,10 @@ _DYNAMIC = {
                                                      ('clear', 'private_state_write', 'expected_revision:str|null'))),
     'language': ('workspace languages', (('format', 'workspace_read', 'path:str text:str'),
                                         ('definition', 'workspace_read', 'path:str text:str line:int column:int'))),
-    'lsp': ('lsp_client', (('status', 'lsp_state_read', ''), ('refresh', 'lsp_state_write', '')) +
+    'lsp': ('lsp_client lsp_transport lsp_workspace lsp_html_css_provider lsp_ts_provider lsp_rust_provider lsp_web_tools rustfmt_provider', (('status', 'lsp_state_read', ''), ('refresh', 'lsp_state_write', '')) +
             tuple((action, 'lsp_process_access', ports) for action, ports in (
                 ('definition', 'path:str line:int column:int text:str?'), ('references', 'path:str line:int column:int text:str?'),
-                ('completion', 'path:str line:int column:int text:str?'), ('diagnostics', 'path:str text:str?'),
+                ('completion', 'path:str line:int column:int text:str?'), ('diagnostics', 'path:str text:str? line:int? column:int?'), ('format_preview','path:str text:str? line:int? column:int?'),
                 ('rename_preview', 'path:str line:int column:int new_name:str text:str?')))),
     'git': ('workspace', tuple((action, 'git_process_read', 'paths:list?') for action in ('status', 'diff', 'staged_diff')) +
             (('stage', 'git_write', 'paths:list'), ('unstage', 'git_write', 'paths:list'),

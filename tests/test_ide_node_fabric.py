@@ -26,6 +26,16 @@ class Fabric(unittest.TestCase):
   self.assertEqual(self.req('/api/file',{'path':'sample.py','text':42,'expected_sha256':result['sha256']})[0],400);self.assertIn(self.secret,self.file.read_text())
   self.assertEqual(self.req('/api/terminal/start',{'command':'echo no','shell':'cmd'})[0],403)
   v=self.req('/api/fabric')[1];self.assertEqual(v['counts']['invoked'],2);self.assertEqual(v['edges'][-1]['http_status'],403);self.assertNotIn(self.secret,json.dumps(v));self.assertNotIn(self.s.token,json.dumps(v));self.assertNotIn('sample.py',json.dumps(v));self.assertNotIn('echo no',json.dumps(v))
+ def test_latest_lsp_format_role_and_unapproved_capture(self):
+  view=self.req('/api/fabric')[1];role=next(n for n in view['nodes'] if n['node_id']=='ide.post.lsp.format_preview.v1')
+  self.assertEqual(role['inputs'],{'path':'str','text':'str?','line':'int?','column':'int?'})
+  self.assertIn('rustfmt_provider.py',role['sources'])
+  code,result=self.req('/api/lsp',{'action':'format_preview','path':'sample.py','text':'x=1','line':1,'column':1},node=role['address'])
+  self.assertEqual(code,200);self.assertEqual(result['status'],'HOLD') # no configured provider, genuine host denial
+  self.assertEqual(self.req('/api/lsp',{'action':'format_preview','path':5,'line':1})[0],400)
+  code,result=self.req('/api/innovation/ai-capture',{'task_id':'mail-triage','approved':True})
+  self.assertEqual(code,200);self.assertIn(result['status'],('REJECT','HOLD'));self.assertEqual(result['runtime_llm_calls'],0)
+  v=self.req('/api/fabric')[1];self.assertEqual(v['edges'][0]['node_id'],role['node_id']);self.assertEqual(v['edges'][0]['status'],'HOLD');self.assertEqual(v['counts']['invoked'],2)
  def candidate(self):
   code,b=self.req('/api/project-snapshot/build',{'trusted_workspace':True});self.assertEqual(code,200,b)
   code,r=self.req('/api/project-snapshot/search',{'query':self.secret,'snapshot_id':b['snapshot_id']});self.assertEqual(code,200,r);self.assertEqual(len(r['matches']),1)
