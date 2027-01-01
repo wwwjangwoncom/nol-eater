@@ -790,7 +790,44 @@ def ref_leaf(args):
     if len(raw)>2_000_000:fail('SCHEMA','Reference leaf input too large')
     return run(args[0],runtime._decode(raw))
 
+NOL_COMPOSER_PINS = {'nol_ref_composer': 'f4db9f582f1c57059ebfe8282df9832e8735572b6e69ad580cd4e1b85718bfb4', 'nol_ref_composer_host': 'afb3a0b95a2295f0d2efdfda046db45506a93a4f3b50e0fa94a2bd31def6012c', 'nol_composer_selected_count': '6ae8b2fc15479bd221fadf03e70ccc73441c123d89559fcbc5f310e4d0bad1f6'}
+def ref_compose_command(action,args):
+    import types
+    if action=="compose-catalog":
+        if args:fail("USAGE","nol ref compose-catalog")
+    elif len(args)!=2 or args[0]!="--input":fail("USAGE","nol ref compose|compose-run|compose-promote-run --input -")
+    modules=ref_modules();parser=modules["nol_ref_parser"]
+    def verify_composer():
+        for name,pin in NOL_COMPOSER_PINS.items():
+            f=ROOT/"src"/"cli"/(name+".py")
+            if f.is_symlink() or not f.is_file() or sha(f.read_bytes().decode("utf8").replace("\r\n","\n"))!=pin:fail("INTEGRITY","First-build composer source SHA mismatch")
+    try:
+        verify_composer();loaded_composer={}
+        for name,pin in NOL_COMPOSER_PINS.items():
+            path=ROOT/"src"/"cli"/(name+".py");text=path.read_bytes().decode("utf8").replace("\r\n","\n")
+            if sha(text)!=pin:fail("INTEGRITY","First-build composer source changed")
+            module=types.ModuleType("_nol_verified_composer."+name);module.__file__=str(path)
+            exec(compile(text,str(path),"exec"),module.__dict__);loaded_composer[name]=module
+        raw=b"{}" if action=="compose-catalog" else (sys.stdin.buffer.read(2_000_001) if args[1]=="-" else args[1].encode("utf8"))
+        if len(raw)>2_000_000:return {"status":"HOLD","reason":"composer input exceeded bound","runtime_llm_calls":0,"external_actions":0}
+        request=modules["nol_ref_runtime"]._decode(raw.decode("utf8","strict"))
+        # Existing verified registry remains the sole source of locked pure addresses.
+        loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded)
+        runner,verify=ref_session_runner(loaded,cat)
+        if action=="compose-catalog":
+            roles=loaded_composer["nol_ref_composer"].ROLE_BINDINGS
+            return {"status":"READY","schema":"nol.first-build.catalog.v1","catalog":cat,"port_roles":roles,"runtime_llm_calls":0,"external_actions":0,
+                    "composer_source_sha256":sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))}
+        result=loaded_composer["nol_ref_composer_host"].execute(action,request,loaded_composer["nol_ref_composer"],loaded_composer["nol_composer_selected_count"],NOL_COMPOSER_PINS["nol_composer_selected_count"],modules,cat,runner,verify,verify_composer,ROOT)
+        result["composer_source_sha256"]=sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))
+        return result
+    except parser.NolDiagnostic as e:
+        return {"status":"HOLD","reason":e.code,"runtime_llm_calls":0,"external_actions":0}
+    except (OSError,ValueError,UnicodeError,TypeError,KeyError,subprocess.SubprocessError):
+        return {"status":"HOLD","reason":"composer input or execution rejected","runtime_llm_calls":0,"external_actions":0}
+
 def ref_command(args):
+    if args and args[0] in ("compose","compose-run","compose-promote-run","compose-catalog"):return ref_compose_command(args[0],args[1:])
     if not args or args[0] not in ("compile","format","run"):
         fail("USAGE","nol ref compile|format|run --source file.nol [--attach child.nol] [--input -]")
     action=args[0];rest=args[1:];opts={};attached=[]
@@ -918,7 +955,7 @@ if __name__ == "__main__":
             raise SystemExit(plugin_host_command(sys.argv[1:]))
         result=main(sys.argv[1:])
         print(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
-        if sys.argv[1:2]==["ref"] and result.get("status")=="HOLD":sys.exit(2)
+        if sys.argv[1:2]==["ref"] and result.get("status") in ("HOLD","PROPOSED"):sys.exit(2)
         if isinstance(result,dict) and result.get("node_id")=="notion.chat_room.v1" and result.get("result",{}).get("value",{}).get("quiet") is True:
             sys.exit(1)
     except CLIError as error:
