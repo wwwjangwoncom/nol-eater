@@ -11,18 +11,18 @@ def main():
     result={"scope":"fixed actual IDE shell, two themes, five emulated viewports, observed states only","rows":[],"errors":[]}
     paths=subprocess.check_output(["git","ls-files","src/ide/web"],cwd=ROOT,text=True).splitlines()
     assert paths, "no registered IDE web files"
-    assets={}
+    assets={};raw_assets={}
     for name in paths:
         expected=subprocess.check_output(["git","show","HEAD:"+name],cwd=ROOT)
         assert (ROOT/name).read_bytes()==expected, "source differs from commit"
-        assets[name]=sha(expected)
+        assets[name]=sha(expected);raw_assets[name]=expected
     result["reference_commit"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     result["assets"]=assets;result["source_sha256"]=sha(json.dumps(assets,sort_keys=True,separators=(",",":")).encode())
     rows=result["rows"];external=[];errors=result["errors"];colors={}
     with tempfile.TemporaryDirectory(prefix="nol-ide-ui-replay-") as td:
         ws=pathlib.Path(td)/"fixture";shutil.copytree(ROOT/"examples/ide-v1-sample",ws)
-        q=queue.Queue();err=(out/"server.stderr.txt").open("wb")
-        host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell"],stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
+        q=queue.Queue();stderr_path=pathlib.Path(td)/"server.stderr";err=stderr_path.open("wb");secret=""
+        host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--no-browser"],stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
         def reader():
             for line in host.stdout:
                 try:
@@ -31,7 +31,7 @@ def main():
                 except ValueError:pass
         threading.Thread(target=reader,daemon=True).start()
         try:
-            base=q.get(timeout=15)["url"].rstrip("/")+"/"; assert re.fullmatch(r"http://127\.0\.0\.1:\d+/",base)
+            info=q.get(timeout=15);base=info["url"].rstrip("/")+"/";secret=info["token"];launch=info["launch_url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/",base) and launch==base+"#session="+secret and re.fullmatch(r"[A-Za-z0-9_-]{40,80}",secret)
             with sync_playwright() as pw:
                 chrome=os.environ.get("NOL_CHROMIUM",r"C:\Program Files\Google\Chrome\Application\chrome.exe")
                 opts={"headless":True,"args":["--disable-background-networking","--disable-sync","--disable-extensions"],"env":{k:v for k,v in os.environ.items() if k.upper() in {"SYSTEMROOT","WINDIR","TEMP","TMP","TMPDIR","PATH","USERPROFILE","HOME","LOCALAPPDATA","APPDATA","LANG","LC_ALL"}}}
@@ -55,14 +55,23 @@ def main():
                                 shot=out/f"{theme}-{w}-{state}.png";page.screenshot(path=str(shot));m["screenshot_sha256"]=sha(shot.read_bytes())
                                 rows.append(m)
                             try:
-                                page.goto(base);page.locator("#welcome-screen").wait_for(state="visible")
+                                page.goto(launch);page.wait_for_function("!location.hash");page.locator("#welcome-screen").wait_for(state="visible")
                                 # Measure actual theme rather than treating a media preference as a change.
                                 assert page.locator("html").get_attribute("data-theme")==theme
                                 colors.setdefault(theme,page.locator("body").evaluate("(e)=>getComputedStyle(e).backgroundColor"))
                                 for path,expected in assets.items():
                                     rel=path.removeprefix("src/ide/web/")
                                     r=page.request.get(base+rel)
-                                    assert r.ok and sha(r.body())==expected, "served source mismatch: "+rel
+                                    assert r.ok, "served asset missing: "+rel
+                                    body=r.body()
+                                    if rel.endswith(".html") and b"NOL_CSP_NONCE" in raw_assets[path]:
+                                        csp=r.headers.get("content-security-policy","")
+                                        matches=re.findall(r"'nonce-([A-Za-z0-9_-]{20,80})'",csp)
+                                        assert len(matches)==1, "unique CSP nonce absent"
+                                        nonce=matches[0].encode("ascii")
+                                        expected_body=raw_assets[path].replace(b"NOL_CSP_NONCE",nonce)
+                                        assert body==expected_body, "served HTML differs beyond exact nonce substitution"
+                                    else:assert sha(body)==expected, "served source mismatch: "+rel
                                 page.keyboard.press("Tab");focus=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
                                 assert focus["tag"]!="BODY" and focus["visible"] and focus["outline"]!="none" and focus["width"]>0, "welcome keyboard focus"
                                 grab("welcome")
@@ -81,15 +90,18 @@ def main():
                                 page.keyboard.press("Tab")
                                 kb=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
                                 assert kb["tag"]!="BODY" and kb["visible"] and kb["outline"]!="none" and kb["width"]>0,"workspace keyboard focus"
-                            except Exception as e:errors.append(f"{theme}/{w}: {type(e).__name__}: {str(e)[:120]}")
+                            except Exception as e:errors.append(f"{theme}/{w}: {type(e).__name__}: "+(str(e).replace(secret,"[REDACTED]")[:120] if secret else "error"))
                             finally:ctx.close()
                 finally:browser.close()
-        except Exception as e:errors.append(type(e).__name__+": "+str(e)[:150])
+        except Exception as e:errors.append(type(e).__name__+": "+(str(e).replace(secret,"[REDACTED]")[:150] if secret else "startup error"))
         finally:
             host.terminate()
             try:host.wait(timeout=5)
             except subprocess.TimeoutExpired:host.kill();host.wait(timeout=5)
             err.close()
+            raw=stderr_path.read_text(encoding="utf-8",errors="replace")
+            if secret:raw=raw.replace(secret,"[REDACTED]")
+            (out/"server.stderr.txt").write_text(re.sub(r"#session=[A-Za-z0-9_-]+","#session=[REDACTED]",raw),encoding="utf-8")
     result["theme_body_colors"]=colors;result["external_requests"]=len(external)
     if len(colors)!=2 or len(set(colors.values()))!=2:errors.append("distinct theme backgrounds unproven")
     result["expected_states"]=80;result["actual_states"]=len(rows)

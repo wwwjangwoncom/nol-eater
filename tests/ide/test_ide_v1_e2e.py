@@ -9,15 +9,20 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument("--out",type=pathlib.Path,required=True);mode=parser.add_mutually_exclusive_group();mode.add_argument("--live-ai",action="store_true");mode.add_argument("--hosted",action="store_true");args=parser.parse_args()
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
     cases={};receipt={"scope":"actual synthetic local workspace; emulated viewports, not physical device","cases":cases,"live_ai_opt_in":args.live_ai,"hosted_deterministic_scope":args.hosted}
+    secret=""
+    def safe_error(e):
+        text=type(e).__name__+": "+str(e)
+        if secret:text=text.replace(secret,"[REDACTED]")
+        return re.sub(r"#session=[A-Za-z0-9_-]+","#session=[REDACTED]",text)[:300]
     def test(name,fn):
         try: cases[name]={"status":"PASS","evidence":fn()}
-        except Exception as e:cases[name]={"status":"FAIL","error":str(e)[:300]}
+        except Exception as e:cases[name]={"status":"FAIL","error":safe_error(e)}
     with tempfile.TemporaryDirectory(prefix="nol-ide-e2e-") as tmp:
         ws=pathlib.Path(tmp)/"workspace";shutil.copytree(ROOT/"examples/ide-v1-sample",ws)
         git(ws,"init");git(ws,"config","commit.gpgsign","false");git(ws,"config","core.autocrlf","false");git(ws,"config","core.hooksPath",os.devnull);git(ws,"config","user.name","NOL E2E");git(ws,"config","user.email","nol-e2e@example.invalid");git(ws,"add",".");git(ws,"-c","core.hooksPath=/dev/null","commit","-m","synthetic baseline")
-        stderr=(out/"server.stderr.txt").open("wb")
+        stderr_path=pathlib.Path(tmp)/"server.stderr";stderr=stderr_path.open("wb")
         start=time.perf_counter()
-        p=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell"],stdout=subprocess.PIPE,stderr=stderr,text=True,encoding="utf-8")
+        p=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--no-browser"],stdout=subprocess.PIPE,stderr=stderr,text=True,encoding="utf-8")
         q=queue.Queue()
         def collect():
             for line in p.stdout:
@@ -27,7 +32,7 @@ def main():
                 except ValueError:continue
         t=threading.Thread(target=collect,daemon=True);t.start()
         try:
-            info=q.get(timeout=15);server_ms=(time.perf_counter()-start)*1000;url=info["url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/?",url),url
+            info=q.get(timeout=15);server_ms=(time.perf_counter()-start)*1000;url=info["url"];secret=info["token"];launch=info["launch_url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/?",url) and launch==url.rstrip("/")+"/#session="+secret and re.fullmatch(r"[A-Za-z0-9_-]{40,80}",secret)
             with sync_playwright() as pw:
                 chrome=os.getenv("NOL_CHROMIUM",r"C:\Program Files\Google\Chrome\Application\chrome.exe")
                 options={"headless":True,"args":["--disable-background-networking","--disable-sync","--disable-extensions"]}
@@ -35,9 +40,9 @@ def main():
                 browser=pw.chromium.launch(**options)
                 ctx=browser.new_context(viewport={"width":1440,"height":900},record_video_dir=str(out/"video"),record_video_size={"width":1440,"height":900})
                 page=ctx.new_page();errors=[];external=[]
-                page.on("pageerror",lambda e:errors.append(str(e)[:200]))
+                page.on("pageerror",lambda e:errors.append(safe_error(e)))
                 page.on("request",lambda r:external.append(r.url.split("?")[0]) if not r.url.startswith(url.rstrip("/")+"/") and r.url not in ("about:blank",url) else None)
-                ui_start=time.perf_counter();page.goto(url);page.locator("#open-workspace").click();page.locator("#workspace").wait_for(state="visible");elapsed=server_ms+(time.perf_counter()-ui_start)*1000
+                ui_start=time.perf_counter();page.goto(launch);page.wait_for_function("!location.hash");page.locator("#open-workspace").click();page.locator("#workspace").wait_for(state="visible");elapsed=server_ms+(time.perf_counter()-ui_start)*1000
                 test("launch_le_3s",lambda: ({"elapsed_ms":elapsed} if elapsed<=3000 else (_ for _ in ()).throw(AssertionError(f"{elapsed:.3f}ms >3000"))))
                 def open_file(name):
                     page.locator("#open-palette").click();page.locator("#palette-query").fill(name)
@@ -89,26 +94,38 @@ def main():
                     assert git(ws,"rev-parse","HEAD")!=head_before and git(ws,"diff-tree","--no-commit-id","--name-only","-r","HEAD").splitlines()==["calc.py"]
                     return {"commit":git(ws,"rev-parse","HEAD")}
                 test("git_stage_commit",git_case)
-                bootstrap=page.request.get(url.rstrip("/")+"/api/session").json()
-                headers={"X-NOL-Session":bootstrap["token"],"Origin":url.rstrip("/")}
+                headers={"X-NOL-Session":secret,"Origin":url.rstrip("/")}
+                bootstrap=page.request.get(url.rstrip("/")+"/api/session",headers=headers);assert bootstrap.ok
                 def api(name,data):
                     r=page.request.post(url.rstrip("/")+"/api/innovation/"+name,data=data,headers=headers)
                     assert r.ok, f"API {name} HTTP {r.status}"
                     return r.json()
+                def show_innovations():
+                    if not page.locator("#innovations-panel").is_visible():page.locator("#innovations-toggle").click()
+                def invoke_ui(name,button,panel,timeout=30000):
+                    show_innovations()
+                    with page.expect_response(lambda r:r.url.endswith("/api/innovation/"+name) and r.request.method=="POST",timeout=timeout) as event:
+                        page.locator(button).click()
+                    response=event.value;assert response.ok
+                    actual=response.json()
+                    expect(page.locator(panel+" .nol-status")).to_contain_text(actual["status"],timeout=timeout)
+                    return actual
                 def impact_case():
                     paths=["dag/leaf.py","dag/consumer.py","dag/independent.py"]
-                    a=api("impact",{"paths":paths})
+                    show_innovations();page.locator("#innovation-impact-paths").fill("\n".join(paths))
+                    a=invoke_ui("impact","#innovation-impact-run","#innovation-impact-panel")
                     old=(ws/paths[0]).read_text(encoding="utf-8");edit(paths[0],old.replace("(1+","(9+"))
-                    b=api("impact",{"paths":paths})
+                    b=invoke_ui("impact","#innovation-impact-run","#innovation-impact-panel")
                     assert a["status"]==b["status"]=="PASS" and set(a["executed"])==set(paths) and set(b["executed"])==set(paths[:2]) and set(b["cache_hits"])=={paths[2]} and b["cold_equal"] is True
                     return {"first":a,"incremental":b}
                 test("selective_dependency_reexecution",impact_case)
                 def design_case():
                     original=(ws/"styles.css").read_text(encoding="utf-8")
                     edit("styles.css",original+"\n#problem { color: #eee; background: #fff; font-size: 9px; }\n")
-                    a=api("design",{"path":"index.html","style_paths":["styles.css"]})
+                    show_innovations();page.locator("#innovation-design-html").fill("index.html");page.locator("#innovation-design-css").fill("styles.css")
+                    a=invoke_ui("design","#innovation-design-preview","#innovation-design-panel")
                     edit("styles.css",original)
-                    b=api("design",{"path":"index.html","style_paths":["styles.css"]})
+                    b=invoke_ui("design","#innovation-design-preview","#innovation-design-panel")
                     assert a["status"]=="FAIL" and b["status"]=="PASS_STATIC"
                     return {"before_status":a["status"],"after_status":b["status"]}
                 test("live_design_repair",design_case)
@@ -119,9 +136,11 @@ def main():
                 test("ai_requires_exact_approval",denied_ai)
                 if args.live_ai:
                     def ai():
-                        a=api("ai-capture",{"task_id":"mail-triage","approved":True})
+                        show_innovations();page.locator("#innovation-ai-consent").check()
+                        a=invoke_ui("ai-capture","#innovation-ai-capture","#innovation-ai-panel",timeout=180000)
                         assert a["status"]=="CAPTURED" and a["capture_id"] and a["runtime_llm_calls"]==1
-                        b=api("ai-reuse",{"capture_id":a["capture_id"]})
+                        expect(page.locator("#innovation-capture-id")).to_have_value(a["capture_id"])
+                        b=invoke_ui("ai-reuse","#innovation-ai-reuse","#innovation-ai-panel")
                         assert b["status"]=="VERIFIED_REUSE" and b["runtime_llm_calls"]==0 and a["result_sha256"]==b["result_sha256"] and a["verified_output"]==b["verified_output"]
                         return {"capture_id":a["capture_id"],"model":a.get("model"),"result_sha256":b["result_sha256"],"reuse_llm_calls":0,"capture_llm_calls":1}
                     test("actual_subscribed_ai_promote_reuse",ai)
@@ -143,12 +162,15 @@ def main():
                 test("actual_browser_capture",video_case)
                 test("no_external_or_js_error",lambda:{"external":0,"page_errors":0} if not external and not errors else (_ for _ in ()).throw(AssertionError(f"external={len(external)} page_errors={len(errors)}")))
         except Exception as e:
-            cases["harness"]={"status":"FAIL","error":type(e).__name__+": "+str(e)[:200]}
+            cases["harness"]={"status":"FAIL","error":safe_error(e)}
         finally:
             p.terminate()
             try:p.wait(timeout=5)
             except subprocess.TimeoutExpired:p.kill();p.wait(timeout=5)
             stderr.close()
+            raw=stderr_path.read_text(encoding="utf-8",errors="replace")
+            if secret:raw=raw.replace(secret,"[REDACTED]")
+            (out/"server.stderr.txt").write_text(re.sub(r"#session=[A-Za-z0-9_-]+","#session=[REDACTED]",raw),encoding="utf-8")
     receipt["pass"]=sum(c["status"]=="PASS" for c in cases.values());receipt["fail"]=sum(c["status"]=="FAIL" for c in cases.values());receipt["hold"]=sum(c["status"].startswith("HOLD") for c in cases.values())
     (out/"receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({k:v for k,v in receipt.items() if k!="cases"}))
