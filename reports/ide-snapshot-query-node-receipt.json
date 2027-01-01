@@ -1,0 +1,85 @@
+{
+  "schema": "search.snapshot_query.registry-receipt.v1",
+  "base_commit": "1852e17e48550e6b1c70ad9e797f97ff79c27c43",
+  "node_id": "search.snapshot_query.v1",
+  "source_sha256": "ab715d20823873535e70e5ddf6c6a280f9cbea28d76f91076a60651d2e9fa5bc",
+  "cli_result_sha256": "13f57eb99c2fbe395c148904932f7473222b7c9607f2c849265da6264ed7bcfd",
+  "actual_backend": "python-automation",
+  "unsupported_backends": [
+    "js",
+    "rust",
+    "cpp"
+  ],
+  "extra_llm_calls": 0,
+  "external_network_calls": 0,
+  "tests": {
+    "node_cli_and_ide_parity": 3,
+    "snapshot_core": 8,
+    "actual_browser": 1
+  },
+  "same_fixture_matches": 480,
+  "same_fixture_result_sha256": "44b541741421c521a03b688ce9b891c0f4d10742219ecef49e6502243bec48a5",
+  "same_fixture_manifest_sha256": "cf8ea75e411f523cf63c596e570ea8f50e50f6c8a6d697b0141b09bf1a5af867",
+  "stats": {
+    "strict": {
+      "n": 12,
+      "p50_ms": 209.832,
+      "p95_ms": 235.512
+    },
+    "snapshot_cold_build": {
+      "n": 12,
+      "p50_ms": 203.23899999999998,
+      "p95_ms": 234.058
+    },
+    "snapshot_warm_query": {
+      "n": 12,
+      "p50_ms": 0.8535,
+      "p95_ms": 1.133
+    }
+  },
+  "samples_ms": {
+    "strict": [
+      217.326,
+      218.485,
+      198.297,
+      196.688,
+      216.598,
+      194.516,
+      200.725,
+      203.066,
+      227.897,
+      216.991,
+      193.296,
+      235.512
+    ],
+    "snapshot_cold_build": [
+      226.769,
+      211.331,
+      198.565,
+      201.741,
+      202.177,
+      223.37,
+      201.727,
+      197.623,
+      220.116,
+      199.733,
+      204.301,
+      234.058
+    ],
+    "snapshot_warm_query": [
+      0.934,
+      1.004,
+      0.764,
+      0.639,
+      1.018,
+      0.642,
+      0.633,
+      1.128,
+      0.767,
+      1.041,
+      1.133,
+      0.773
+    ]
+  },
+  "scope": "CLI explicit supplied snapshot bytes only, no private workspace filesystem access or raw text output; IDE loads the identical pinned kernel once and queries immutable candidates in place, not live completeness or CLI startup speed. Selected hit and replacement remain separate strict verification roles."
+}

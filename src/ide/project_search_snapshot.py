@@ -2,6 +2,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import hashlib
+from pathlib import Path
+import types
 import threading
 import time
 from types import MappingProxyType
@@ -11,6 +13,20 @@ else:
     from project_search import ProjectSearch, MAX_BYTES, MAX_FILES, MAX_MATCHES, SKIP
 
 VERSION = 1
+QUERY_PIN = "ab715d20823873535e70e5ddf6c6a280f9cbea28d76f91076a60651d2e9fa5bc"
+
+
+def _load_query():
+    path = Path(__file__).resolve().parents[1] / "cli" / "search_snapshot_query.py"
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Invalid query source")
+    source = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    if hashlib.sha256(source.encode()).hexdigest() != QUERY_PIN:
+        raise ValueError("Query source SHA-256 mismatch")
+    module = types.ModuleType("search_snapshot_query")
+    exec(compile(source, str(path), "exec"), module.__dict__)
+    return module
+
 
 @dataclass(frozen=True)
 class FileSnapshot:
@@ -30,6 +46,7 @@ class ProjectSearchSnapshot:
     def __init__(self, workspace, *, trusted_workspace=False):
         if trusted_workspace is not True:
             raise PermissionError('Explicit trusted_workspace approval required')
+        self._kernel = _load_query()
         self.ws = workspace
         self._search = ProjectSearch(workspace)
         self._state = None
@@ -118,31 +135,19 @@ class ProjectSearchSnapshot:
                 if len(files)+len(skipped)>MAX_FILES:raise ValueError('Snapshot limit exceeded')
             return self._install(files,skipped)
 
-    @staticmethod
-    def _query(query):
-        if type(query) is not str or not query or len(query)>4096 or '\0' in query:raise ValueError('Invalid query')
-
     def search(self, query):
-        self._query(query)
+        self._kernel.validate_query(query)
         with self._lock:state=self._state
         if state is None:raise ValueError('Build snapshot first')
-        matches=[]
-        for path,entry in sorted(state.files.items()):
-            text=entry.text;count=text.count(query)
-            if len(matches)+count>MAX_MATCHES:raise ValueError('Match limit exceeded')
-            start=previous=line_start=0;line=1
-            for _ in range(count):
-                pos=text.index(query,start);line+=text.count('\n',previous,pos);last=text.rfind('\n',previous,pos)
-                if last>=0:line_start=last+1
-                matches.append(dict(path=path,line=line,column=pos-line_start+1));start=pos+len(query);previous=pos
+        matches = self._kernel.query_matches(state.files, query, MAX_MATCHES)
         now=time.monotonic();oldest=min((x.validated for x in state.files.values()),default=state.published)
         return dict(matches=matches,candidate_snapshot=True,live_complete=False,freshness='unknown',
                     age_ms=int((now-state.published)*1000),oldest_file_age_ms=int((now-oldest)*1000),
                     version=VERSION,snapshot_id=state.snapshot_id,skipped=[dict(path=p,reason=r)for p,r in sorted(state.skipped.items())],
-                    files=len(state.files))
+                    files=len(state.files),query_node_id='search.snapshot_query.v1',query_source_sha256=QUERY_PIN)
 
     def verify(self, hit, query, *, snapshot_id):
-        self._query(query)
+        self._kernel.validate_query(query)
         if type(hit) is not dict or type(snapshot_id) is not str:raise ValueError('Invalid hit')
         path=hit.get('path')
         if type(path) is not str:return {'status':'HOLD','reason':'invalid_hit'}

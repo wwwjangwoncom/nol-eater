@@ -27,6 +27,7 @@ CPP_AUTOMATION_PIN = "bb5c3d353c123085ebab3af0d329a25a2acb2094e74761eb2614e8eb9b
 RUST_AUTOMATION_FILE = ROOT / "src/cli/automation_native_rust.py"
 RUST_AUTOMATION_PIN = "fc4be59e46f979dc1e6aa3db1596de432019ec41e23e65c362159cc98681dc43"
 AUTOMATION_PINS = {
+    "search_snapshot_query.py": "ab715d20823873535e70e5ddf6c6a280f9cbea28d76f91076a60651d2e9fa5bc",
     "patec_3way.py": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
     "patec_v31_stage_nodes.py": "37808a30228747e56b5e6e5e62463743736e5659a4bc2aa9a20e4874d2958e10",
     "patec_v32_stage_nodes.py": "f3e34a1bacd437f1afac8fc1eab38392d518832cb452a5cad87adaa2ed98083e",

@@ -154,7 +154,7 @@ export function installProjectTools({ host, api, onJump, notify }) {
   function showSnapshot(response) {
     snapshotId = response.snapshot_id;
     snapshotInfo.textContent = snapshotId
-      ? `Snapshot v${response.version} ${snapshotId.slice(0,12)}, age ${response.age_ms} ms, oldest file ${response.oldest_file_age_ms} ms, freshness unknown, ${response.skipped.length} skipped. Candidate results require live verification.`
+      ? `Snapshot v${response.version} ${snapshotId.slice(0,12)}, age ${response.age_ms} ms, oldest file ${response.oldest_file_age_ms} ms, freshness unknown, ${response.skipped.length} skipped. Candidate query: search.snapshot_query.v1. Requires live verification.`
       : '';
     snapshotInfo.title = snapshotId || '';
   }

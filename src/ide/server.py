@@ -244,7 +244,7 @@ class Handler(BaseHTTPRequestHandler):
         role = "query" if action == "search" else action
         return {
             "status": "OK", "version": VERSION, "freshness": "unknown",
-            "live_complete": False, "candidate_snapshot": True, "node_id": f"ide.search.snapshot.{role}.v1",
+            "live_complete": False, "candidate_snapshot": True, "node_id": "search.snapshot_query.v1" if action == "search" else f"ide.search.snapshot.{role}.v1",
             "snapshot_id": state.snapshot_id if state else None,
             "age_ms": int((now - state.published) * 1000) if state else None,
             "oldest_file_age_ms": int((now - min(
