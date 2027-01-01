@@ -4,6 +4,7 @@ Six role nodes plus one reference-only suite node operate on a SHA-256 pinned
 bundle (design_systems_data/, built from official public sources retrieved
 2027-01-01). No network, no caller paths, no state, no LLM calls.
 """
+import copy
 import hashlib
 import json
 import math
@@ -39,7 +40,8 @@ ROLES = {
 }
 
 DATA_DIR = Path(__file__).resolve().with_name("design_systems_data")
-MANIFEST_SHA256 = "e3ff7b0dc48a6043dc291307d69b60abc274447fc4d75423b115035bce2e1c24"
+MANIFEST_SHA256 = "4eaa96fb1b3b91deda118f77fcaeef79aaca55979697e525bcf7f6a3371369bb"
+MANIFEST_BYTES = 6353
 SYSTEMS = ("apple-hig", "material-3", "fluent-2", "ibm-carbon", "atlassian", "ant-design")
 KINDS = ("all", "color", "typography", "spacing", "shape", "radius", "grid", "breakpoints", "motion", "elevation", "state")
 PLATFORMS = ("ios", "ipados", "macos", "visionos", "watchos", "tvos", "android", "web", "windows", "cross-platform")
@@ -90,54 +92,91 @@ def digest(value):
     return hashlib.sha256(canonical(value).encode("utf-8")).hexdigest()
 
 
-def _read_bundle_file(rel):
+def _read_pinned_bytes(path, expected_bytes):
+    # Read at most the pinned length + one byte; reject oversized files before
+    # allocating arbitrarily large buffers. Only fixed manifest paths are used.
+    with path.open("rb") as handle:
+        raw = handle.read(expected_bytes + 1)
+    require(len(raw) == expected_bytes, "Design bundle file size mismatch")
+    return raw
+
+
+def _manifest_snapshot():
     manifest = CACHE.get("manifest")
     if manifest is None:
         require(DATA_DIR.is_dir(), "Design data bundle missing")
         manifest_path = DATA_DIR / "manifest.json"
         require(manifest_path.is_file() and not manifest_path.is_symlink(), "Bundle manifest missing")
-        raw = manifest_path.read_bytes()
+        raw = _read_pinned_bytes(manifest_path, MANIFEST_BYTES)
         require(hashlib.sha256(raw).hexdigest() == MANIFEST_SHA256, "Design bundle manifest SHA-256 mismatch")
         manifest = json.loads(raw.decode("utf-8"))
         require(manifest.get("schema") == "design-node-bundle/1" and isinstance(manifest.get("files"), dict), "Invalid bundle manifest")
         CACHE["manifest"] = manifest
+    return manifest
+
+
+def _read_bundle_file(rel):
+    manifest = _manifest_snapshot()
     meta = manifest["files"].get(rel)
     require(isinstance(meta, dict) and isinstance(meta.get("sha256"), str), "File not pinned in bundle manifest")
     path = DATA_DIR / rel
     require(path.is_file() and not path.is_symlink(), "Bundle file missing")
-    raw = path.read_bytes()
-    require(len(raw) == meta.get("bytes") and hashlib.sha256(raw).hexdigest() == meta["sha256"], "Design bundle file SHA-256 mismatch")
+    require(type(meta.get("bytes")) is int and meta["bytes"] >= 0, "Invalid pinned file size")
+    raw = _read_pinned_bytes(path, meta["bytes"])
+    require(hashlib.sha256(raw).hexdigest() == meta["sha256"], "Design bundle file SHA-256 mismatch")
     return json.loads(raw.decode("utf-8"))
 
 
-def bundle_json(rel):
+def _bundle_json_snapshot(rel):
     key = "json:" + rel
     if key not in CACHE:
         CACHE[key] = _read_bundle_file(rel)
     return CACHE[key]
 
 
+def bundle_json(rel):
+    return copy.deepcopy(_bundle_json_snapshot(rel))
+
+
 def bundle_manifest():
-    _read_bundle_file("common-rules.json") if "manifest" not in CACHE else None
-    return CACHE["manifest"]
+    # Metadata is a reference, not a whole-bundle verification receipt.
+    return copy.deepcopy(_manifest_snapshot())
 
 
+def _rules_doc():
+    return _bundle_json_snapshot("common-rules.json")
+
+
+def _token_doc(system):
+    if system == "apple-hig":
+        return _bundle_json_snapshot("rules/apple-hig.rules.json")
+    return _bundle_json_snapshot("tokens/" + system + ".tokens.json")
+
+
+def _component_doc(system):
+    return _bundle_json_snapshot("components/" + system + ".components.json")
+
+
+def _topic_doc():
+    return _bundle_json_snapshot("topic-index.json")
+
+
+# Public data accessors expose detached snapshots; internal handlers can read
+# verified data without repeatedly copying the whole bundle.
 def rules_doc():
-    return bundle_json("common-rules.json")
+    return copy.deepcopy(_rules_doc())
 
 
 def token_doc(system):
-    if system == "apple-hig":
-        return bundle_json("rules/apple-hig.rules.json")
-    return bundle_json("tokens/" + system + ".tokens.json")
+    return copy.deepcopy(_token_doc(system))
 
 
 def component_doc(system):
-    return bundle_json("components/" + system + ".components.json")
+    return copy.deepcopy(_component_doc(system))
 
 
 def topic_doc():
-    return bundle_json("topic-index.json")
+    return copy.deepcopy(_topic_doc())
 
 
 # ------------------------------------------------------------------ source_search
@@ -154,13 +193,14 @@ def source_search(data):
         keyword = text(keyword, 120).strip()
     if system is not None:
         require(system in SYSTEMS, "Unknown design system")
-    topics = topic_doc()["topics"]
+    topic_index = _topic_doc()
+    topics = topic_index["topics"]
     if topic is not None:
         require(topic in topics, "Unknown topic")
     require(keyword is not None or system is not None or topic is not None, "Provide keyword, topic or system")
     tokens = [t for t in re.split(r"\s+", keyword.lower()) if t] if keyword else []
     target_systems = [system] if system else list(SYSTEMS)
-    index = topic_doc()["systems"]
+    index = topic_index["systems"]
     matches = []
     for sys_name in target_systems:
         for entry in index[sys_name]["entries"]:
@@ -198,7 +238,7 @@ def source_search(data):
     total = len(matches)
     return {"node": NODE_SOURCE, "query": {"keyword": keyword, "system": system, "topic": topic}, "systems_searched": target_systems,
             "total_matches": total, "returned": min(total, limit), "matches": matches[:limit],
-            "source_archive_retrieved": topic_doc().get("retrieved"), "extra_llm_calls": 0}
+            "source_archive_retrieved": topic_index.get("retrieved"), "extra_llm_calls": 0}
 
 
 # ------------------------------------------------------------------ rule_lookup
@@ -212,7 +252,7 @@ def rule_lookup(data):
     constraints = data.get("constraints", [])
     require(type(constraints) is list and len(constraints) <= 8, "Invalid constraints")
     constraints = [text(c, 120).strip() for c in constraints]
-    rules = rules_doc()
+    rules = _rules_doc()
     p_low = purpose_raw.lower()
 
     def find(purposes):
@@ -242,7 +282,7 @@ def rule_lookup(data):
                 "availablePurposes": [{"id": p["id"], "label": p["label"], "platforms": p["platforms"]} for p in rules["purposes"]],
                 "extra_llm_calls": 0}
     primary = purpose["primary"]
-    manifest = bundle_manifest()
+    manifest = _manifest_snapshot()
     sys_meta = rules["systems"][primary]
     out = {
         "node": NODE_RULE, "matched": True, "query": {"purpose": purpose_raw, "platform": platform, "constraints": constraints},
@@ -285,7 +325,7 @@ def _flatten(value, prefix=""):
 def _kind_tokens(system, kind, theme):
     note = None
     if system == "apple-hig":
-        r = token_doc(system)
+        r = _token_doc(system)
         if kind == "color":
             return {"summary": r["color"]["summary"], "source": r["color"]["source"]}, None, "Apple HIG는 수치 색상 토큰을 배포하지 않는다(규칙 요약 반환)."
         if kind == "typography":
@@ -293,7 +333,7 @@ def _kind_tokens(system, kind, theme):
         if kind == "breakpoints":
             return [], None, "Apple HIG 공개 데이터에 수치 브레이크포인트가 없다(size class 사용)."
         return {}, None, "Apple HIG는 수치 디자인 토큰을 배포하지 않는다. 규칙 JSON(터치 44pt, 대비 4.5:1 등)을 참고하라."
-    doc = token_doc(system)
+    doc = _token_doc(system)
     if system == "material-3":
         if kind == "color":
             t = (theme or "light").lower()
@@ -420,7 +460,7 @@ def token_lookup(data):
     if name is not None:
         name = text(name, 80).strip()
     limit = integer(data.get("limit", 50), 1, 200)
-    manifest = bundle_manifest()
+    manifest = _manifest_snapshot()
     base = {"node": NODE_TOKEN, "system": system, "kind": kind, "name": name,
             "systemStatus": manifest["systems"][system]["status"], "license": manifest["systems"][system]["license"]}
     if kind == "all":
@@ -489,7 +529,7 @@ def _role_of(text_value):
 
 
 def _component_rows(system):
-    doc = component_doc(system)
+    doc = _component_doc(system)
     rows = []
     if system == "material-3":
         seen = set()
@@ -567,7 +607,7 @@ def component_select(data):
     matches.sort(key=lambda r: (-r["score"], r["system"], r["name"]))
     anti = []
     for sys_name in targets:
-        doc = component_doc(sys_name)
+        doc = _component_doc(sys_name)
         for ap in doc.get("antiPatterns", []):
             anti.append({"system": sys_name, "rule": ap["rule"], "source": ap["source"]})
     out = {"node": NODE_COMPONENT, "need": need, "platform": platform, "resolvedSystems": targets,
@@ -687,9 +727,11 @@ def responsive_audit(data):
     layout = data.get("layout")
     if layout is not None:
         exact(layout, (), ("columns", "gutterPx", "marginPx", "touchTargetPx", "platform"))
+        if "platform" in layout:
+            require(layout["platform"] in A11Y_PLATFORMS, "Unknown layout.platform")
     findings = []
     active = None
-    tokens = token_doc(system)
+    tokens = _token_doc(system)
     grid = tokens.get("grid") if isinstance(tokens, dict) else None
     if system == "apple-hig":
         findings.append({"check": "breakpoints", "status": "INFO", "detail": "Apple HIG 공개 데이터에는 수치 브레이크포인트가 없다(size class 기반 적응형 레이아웃)."})
@@ -713,7 +755,7 @@ def responsive_audit(data):
             elif isinstance(grid, dict) and grid.get("maxColumns"):
                 expected = grid["maxColumns"]
             if expected is None:
-                findings.append({"check": "columns", "status": "INFO", "actual": cols, "detail": "이 체계의 공개 데이터에는 열 수 규격이 없다."})
+                findings.append({"check": "columns", "status": "NOT_CHECKED", "actual": cols, "detail": "이 체계의 공개 데이터에는 열 수 규격이 없다."})
             else:
                 findings.append({"check": "columns", "status": "PASS" if cols == expected else "FAIL", "actual": cols, "expected": expected,
                                  "detail": f"열 수 {cols} (기대 {expected})"})
@@ -734,7 +776,7 @@ def responsive_audit(data):
                 findings.append({"check": "gutter", "status": "PASS" if ok else "FAIL", "actual": g, "expected": ramp,
                                  "detail": "Fluent 간격 램프 값 사용", "source": grid.get("source")})
             else:
-                findings.append({"check": "gutter", "status": "INFO", "actual": g, "detail": "이 체계의 공개 데이터에는 수치 거터 규격이 없다."})
+                findings.append({"check": "gutter", "status": "NOT_CHECKED", "actual": g, "detail": "이 체계의 공개 데이터에는 수치 거터 규격이 없다."})
         if "marginPx" in layout:
             m = number(layout["marginPx"], 0, 500)
             if system == "ibm-carbon" and active is not None and "marginPx" in active:
@@ -742,7 +784,7 @@ def responsive_audit(data):
                 findings.append({"check": "margin", "status": "PASS" if ok else "FAIL", "actual": m, "expected": active["marginPx"],
                                  "detail": f"{active.get('name')} 구간 마진 {active['marginPx']}px", "source": "https://github.com/carbon-design-system/carbon/blob/main/packages/layout/src/index.ts"})
             else:
-                findings.append({"check": "margin", "status": "INFO", "actual": m, "detail": "이 체계의 공개 데이터에는 수치 마진 규격이 없다."})
+                findings.append({"check": "margin", "status": "NOT_CHECKED", "actual": m, "detail": "이 체계의 공개 데이터에는 수치 마진 규격이 없다."})
         if "touchTargetPx" in layout:
             px = number(layout["touchTargetPx"], 0, 2000)
             platform = layout.get("platform")
@@ -763,14 +805,18 @@ def responsive_audit(data):
             else:
                 min_px = src = preferred = None
             if min_px is None:
-                findings.append({"check": "touch_target", "status": "INFO", "actualPx": px, "detail": "이 체계 문서에는 수치 터치 타깃 규격이 없다(컴포넌트별 상이)."})
+                findings.append({"check": "touch_target", "status": "NOT_CHECKED", "actualPx": px, "detail": "이 체계 문서에는 수치 터치 타깃 규격이 없다(컴포넌트별 상이)."})
             else:
                 row = {"check": "touch_target", "status": "PASS" if px >= min_px else "FAIL", "actualPx": px, "minPx": min_px, "source": src,
                        "detail": f"최소 {min_px}px" + (f", 권장 {preferred}px" if preferred else "")}
                 if preferred:
                     row["preferredPx"] = preferred
                 findings.append(row)
-    overall = "FAIL" if any(f["status"] == "FAIL" for f in findings) else "PASS"
+    statuses = {f["status"] for f in findings}
+    # A failed known constraint dominates; an uncheckable requested constraint
+    # is not evidence of success. Apple size-class INFO is explanatory only.
+    overall = ("FAIL" if "FAIL" in statuses else
+               "HOLD" if "NOT_CHECKED" in statuses or "PASS" not in statuses else "PASS")
     return {"node": NODE_RESPONSIVE, "system": system, "viewportWidth": width,
             "breakpoint": {k: active.get(k) for k in ("name", "minPx", "maxPx", "minDp", "maxDp", "columns", "marginPx", "gutterPx") if active and active.get(k) is not None} if active else None,
             "grid": grid, "findings": findings, "overall": overall, "extra_llm_calls": 0}
@@ -784,7 +830,7 @@ def suite(data):
     exact(data, (), ("action",))
     action = data.get("action", "list")
     require(action in ("list", "plan"), "action must be list|plan")
-    manifest = bundle_manifest()
+    manifest = _manifest_snapshot()
     nodes = [{"id": nid, "role": ROLES[nid], "description": IDS[nid], "detachable": True, "kind": "leaf-node-reference"} for nid in PIPELINE]
     out = {
         "node": NODE_SUITE, "schema": "design-node-suite/1", "suite_kind": "reference-only", "action": action,
@@ -833,4 +879,4 @@ def describe(node_id):
 def run(node_id, data):
     require(node_id in HANDLERS, "Unknown design node")
     require(type(data) is dict, "Input must be an object")
-    return HANDLERS[node_id](data)
+    return copy.deepcopy(HANDLERS[node_id](data))

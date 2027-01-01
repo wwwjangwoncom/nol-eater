@@ -62,7 +62,7 @@ Test run output:
 
 ## Bundle contents and provenance
 
-`src/cli/design_systems_data/manifest.json` (SHA-256 `4eaa96fb1b3b91deda118f77fcaeef79aaca55979697e525bcf7f6a3371369bb`) pins 14 files (760,731 bytes):
+`src/cli/design_systems_data/manifest.json` (SHA-256 `4eaa96fb1b3b91deda118f77fcaeef79aaca55979697e525bcf7f6a3371369bb`) pins 14 files (727,536 bytes):
 
 - `tokens/*.tokens.json` — normalized tokens for material-3, fluent-2, ibm-carbon, atlassian, ant-design (official sources only; Apache-2.0 / MIT).
 - `rules/apple-hig.rules.json` — Apple HIG index-derived rules (44pt target, contrast table, Dynamic Type default sizes, 8 principles); The Apple reference index has had all source abstracts and duplicate component summaries removed; factual rule fields remain.
@@ -74,6 +74,7 @@ Upstream license copies, pinned source URLs and license scope: [Third-party sour
 
 ## Integrity and limits
 
-- `nol.py` pins this module; the module pins `manifest.json`; the manifest pins every data file. Referenced data files are checked before use; full-bundle verification is required separately from per-file access.
+- `nol.py` pins this module. On first access, the module verifies the manifest's length and SHA-256; each requested data file is then checked against the manifest's length and SHA-256 before decoding. Reads are bounded by the pinned length plus one byte. Only the files used by that operation are verified at runtime, and verified in-process snapshots are reused without re-reading disk. Returned data is detached from cached snapshots. A pure accessibility calculation does not read the bundle. The suite is a reference-only manifest description, not a whole-bundle integrity receipt. For an independent check of every file, run the bundle assertions in `tests/test_design_systems_nodes.py`.
+- Responsive verdicts cover only the supplied properties and available factual rules. `FAIL` means a checked constraint failed; `HOLD` means at least one supplied property lacked a factual rule (`NOT_CHECKED`), or no check could be made. Apple size-class `INFO` is explanatory and does not invalidate a separately checked target size. `PASS` is not a full layout inspection or a screenshot-level accessibility certification.
 - No existing UI/engine/grader/historical-audit files were modified; `src/grader/grader_worker.mjs` SHA-256 stays `16bfda02…b21208`.
-- Tests are Python stdlib only and were run on this Linux cloud shell. `node` is absent here, so JS/Python parity suites were not run; PC paid CLIs (`Claude Code Pro`, `Codex`, `Antigravity`) are not available in this environment — independent re-check on a machine with Node/paid CLI is optional follow-up.
+- The 419-assertion suite and provenance/boundary tests are explicit cross-platform CI gates. The public CI subset is not a substitute for full regression verification.

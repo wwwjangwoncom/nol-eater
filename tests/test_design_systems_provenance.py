@@ -15,9 +15,7 @@ class ProvenanceTests(unittest.TestCase):
   rules=json.loads((DATA/'rules/apple-hig.rules.json').read_bytes());self.assertTrue({'touchTarget','contrast','typography'}<=set(rules))
  def test_search_without_prose(self):
   spec=importlib.util.spec_from_file_location('audit_design',ROOT/'src/cli/design_systems_nodes.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
-  # The coordinated integration must repin the module to this reviewed manifest.
-  # This isolated data-only test uses the reviewed manifest value in memory, not a persisted code modification.
-  mod.MANIFEST_SHA256=MANIFEST
+  self.assertEqual(mod.MANIFEST_SHA256, MANIFEST)
   result=mod.run('design.source_search.v1',{'query':{'keyword':'button','system':'apple-hig'},'limit':5}); self.assertGreater(result['total_matches'],0);self.assertTrue(all('abstract' not in row for row in result['matches']))
   comp=mod.run('design.component_select.v1',{'need':'button','system':'apple-hig','limit':5}); self.assertGreater(comp['total_matches'],0);self.assertTrue(all(not row.get('summary') for row in comp['matches']))
 if __name__=='__main__':unittest.main()

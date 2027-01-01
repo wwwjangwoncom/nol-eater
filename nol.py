@@ -64,7 +64,7 @@ AUTOMATION_PINS = {
     "launch_qa_aggregate.py": "04850b831d0216d2471371227027725e8473520c740830b25b8e5d4c0ab1cd69",
     "community_reply.py": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711",
     "launch_publish.py": "2d2328208e6c6a6fc4bb2e5883fd9e477e88f390d55a5e601727022643c2d881",
-    "design_systems_nodes.py": "1f1cc72ad7ca8c298c28077c7eb85467c560f6efefb25fc2c496306060f7f6d4"
+    "design_systems_nodes.py": "ce1405fa6e1bd8afb6c066918241f671542764c185b7bcd97fcf0044ce726efa"
 }
 
 def automation_registry():
