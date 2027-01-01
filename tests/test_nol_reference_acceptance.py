@@ -326,15 +326,41 @@ class CLI(unittest.TestCase):
                     from src.cli.nol_ref_parser import compile_source, format_graph
                     from src.cli.nol_ref_catalog import catalog
                     graph = compile_source(SOURCE, catalog(nol.automation_registry()))
+                    payload = json.loads(p.stdout)
+                    self.assertEqual(payload["graph_sha256"], graph["graph_sha256"])
                     if command == "format":
-                        self.assertEqual(p.stdout.decode().splitlines(), format_graph(graph).splitlines())
+                        self.assertEqual(payload["formatted_source"], format_graph(graph))
+                    elif command == "compile":
+                        self.assertEqual(payload["graph"],graph)
+                        self.assertEqual(payload["status"],"COMPILED")
                     else:
-                        payload = json.loads(p.stdout)
-                        self.assertEqual(payload["graph_sha256"], graph["graph_sha256"])
-                        if command == "run":
-                            self.assertEqual(payload["outputs"], EXPECTED)
-                            self.assertEqual(payload["runtime_llm_calls"], 0)
-                            self.assertEqual(payload["output_sha256"], hashlib.sha256(canonical(EXPECTED).encode()).hexdigest())
+                        self.assertEqual(payload["outputs"], EXPECTED)
+                        self.assertEqual(payload["runtime_llm_calls"], 0)
+                        self.assertEqual(payload["output_sha256"], hashlib.sha256(canonical(EXPECTED).encode()).hexdigest())
+                        self.assertEqual(payload["status"],"EXECUTED_DETERMINISTIC")
+            path.write_bytes(SOURCE.replace(PIN,"0"*64).encode())
+            reject=subprocess.run([sys.executable,"-B","nol.py","ref","compile","--source",str(path)],cwd=ROOT,capture_output=True,timeout=30)
+            self.assertEqual(reject.returncode,2)
+            error=json.loads(reject.stdout)
+            self.assertEqual(error["status"],"HOLD")
+            self.assertEqual(error["error"]["code"],"E_SHA")
+            self.assertEqual(error["error"]["line"],3)
+            self.assertEqual(error["error"]["column"],IX.index("#")+2)
+
+    def test_actual_nested_cli(self):
+        samples=ROOT/"examples/nol-ref"
+        p=subprocess.run([sys.executable,"-B","nol.py","ref","run","--source",str(samples/"parent.nol"),"--attach",str(samples/"selfhost.nol"),"--input","-"],
+            cwd=ROOT,input=(samples/"selfhost-input.synthetic.json").read_bytes(),capture_output=True,timeout=30)
+        self.assertEqual(p.returncode,0,p.stderr.decode(errors="replace"))
+        result=json.loads(p.stdout)
+        self.assertEqual(result["status"],"EXECUTED_DETERMINISTIC")
+        self.assertEqual(result["runtime_llm_calls"],0)
+        self.assertEqual(len(result["nested_graph_receipts"]),1)
+        child=next(iter(result["nested_graph_receipts"].values()))
+        self.assertEqual(set(child["executed_aliases"]),{"catalog","index","delta","build","select","qa"})
+        self.assertEqual(child["runtime_llm_calls"],0)
+        self.assertEqual(len(child["node_receipts"]),6)
+        print("nested_cli_output_sha256="+result["output_sha256"]+", child_graph_sha256="+child["graph_sha256"])
 
 
 if __name__ == "__main__":
