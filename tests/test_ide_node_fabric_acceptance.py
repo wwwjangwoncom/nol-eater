@@ -100,13 +100,15 @@ class Acceptance(unittest.TestCase):
             time.sleep(.1)
         self.fail("bounded operation timed out")
 
-    def http(self, route, body=None, *, node=None, auth=True, foreign=False, codes=(200,)):
+    def http(self, route, body=None, *, node=None, connection=None, auth=True, foreign=False, codes=(200,)):
         s = self.server
         headers = {"Origin": "http://localhost" if foreign else s.origin, "Content-Type": "application/json"}
         if auth:
             headers["X-NOL-Session"] = s.token
         if node:
             headers["X-NOL-Node"] = node
+        if connection:
+            headers["X-NOL-Connection"] = connection
         conn = http.client.HTTPConnection(*s.server_address, timeout=25)
         try:
             conn.request("GET" if body is None else "POST", "/api/" + route,
@@ -249,6 +251,47 @@ class Acceptance(unittest.TestCase):
             self.assertTrue(self.file.read_bytes() == content.encode())
         self.witnessed(*("POST " + p for p in ("project-snapshot/build", "project-snapshot/search",
                        "project-snapshot/verify", "project/search", "project/preview", "project/apply", "project/undo")))
+
+    def test_connected_snapshot_actual_edges_and_revocation(self):
+        from urllib.parse import urlencode
+        def candidate():
+            snap=self.http("project-snapshot/build",dict(trusted_workspace=True))
+            result=self.http("project-snapshot/search",dict(snapshot_id=snap["snapshot_id"],query=MARK))
+            self.assertEqual(len(result["matches"]),1)
+            token=result["fabric_connections"][0];self.private.append(token)
+            return dict(snapshot_id=snap["snapshot_id"],query=MARK,hit=result["matches"][0]),token
+        body,token=candidate();hit=body["hit"]
+        self.http("project-snapshot/verify",{**body,"hit":{**hit,"column":hit["column"]+1}},connection=token,codes=(400,))
+        verified=self.http("project-snapshot/verify",body,connection=token)
+        self.assertEqual(verified["status"],"OK")
+        self.http("project-snapshot/verify",body,connection=token,codes=(400,))
+        cap=verified["fabric_open_connection"];self.private.append(cap)
+        q=lambda h:"file?"+urlencode({k:h[k] for k in ("path","line","column")})
+        self.http(q({**hit,"column":hit["column"]+1}),connection=cap,codes=(400,))
+        result=self.http(q(hit),connection=cap);self.assertEqual(result["sha256"],verified["sha256"])
+        self.assertEqual(result["text"],MARK)
+        self.http(q(hit),connection=cap,codes=(400,))
+        graph=self.http("fabric");edges=graph["connections"];plan=graph["flow_plans"][0]
+        self.assertEqual([e["type"] for e in edges],["snapshot_hit.v1","verified_source_position.v1"])
+        plan_body={k:v for k,v in plan.items() if k!="address"}
+        self.assertEqual(plan["address"],hashlib.sha256(json.dumps(plan_body,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode()).hexdigest())
+        actual={e["sequence"]:e["address"] for e in graph["edges"]}
+        for i,edge in enumerate(edges):
+            self.assertEqual(edge["relation"],"connected");self.assertEqual(edge["status"],"VERIFIED")
+            self.assertEqual((edge["from_address"],edge["to_address"]),(plan["nodes"][i],plan["nodes"][i+1]))
+            self.assertEqual(edge["from_address"],actual[edge["from_sequence"]]);self.assertEqual(edge["to_address"],actual[edge["to_sequence"]])
+            self.assertRegex(edge["binding_commitment"],r"^[0-9a-f]{64}$")
+        # Actually changed file after exact verification cannot be opened via cap.
+        body,token=candidate();verified=self.http("project-snapshot/verify",body,connection=token)
+        cap=verified["fabric_open_connection"];self.private.append(cap)
+        self.file.write_text(MARK+" changed",encoding="utf8")
+        self.http(q(body["hit"]),connection=cap,codes=(400,));self.assertEqual(len(self.http("fabric")["connections"]),3)
+        # Active search clear invalidates unused connection capability.
+        body,token=candidate();self.http("project-snapshot/clear",{})
+        self.http("project-snapshot/verify",body,connection=token,codes=(400,))
+        self.assertEqual(len(self.http("fabric")["connections"]),3)
+        self.graph() # privacy scan includes both one-use capability tokens
+        print(json.dumps({"actual_verified_connections":3,"successful_flow_paths":1,"flow_sha256":plan["address"],"failed_or_consumed_replays_rejected":True}))
 
     def test_processes(self):
         (self.root / SCRIPT).write_bytes(SOURCE.encode())
