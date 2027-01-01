@@ -2,6 +2,24 @@
 
 **Let AI click once too.** Build once, verify once, reuse deterministic work.
 
+**Open a trusted local project from this clone:**
+
+```sh
+python -B nol.py ide . --allow-shell
+```
+
+![Actual local IDE workflow (captured on Windows)](docs/ide-v1-demo.gif)
+
+The explicit shell option allows commands to run locally; omit it for editing without shell execution. Measured launch on the audited Windows fixture: 2.084 s. The 15-second excerpt uses actual browser footage at original speed, with cuts between steps and privacy masks over local paths and synthetic receipt identifiers; it is not a simulated UI.
+
+NOL-EATER's focus is different from a conventional VS Code or Cursor workflow:
+
+- **Verify once, reuse a locked operation:** one explicitly approved subscribed AI call selected an existing synthetic mailbox node; its verified replay reproduced the same SHA-256 with zero runtime LLM calls. Not arbitrary generated code execution. Billing was owner-attested, not machine verified.
+- **See a concrete design defect and repair it:** the scoped static preview reports measured contrast failure and the actual CSS source line; a saved repair is independently rechecked. It does not certify arbitrary websites.
+- **Recompute only the affected dependency path:** the tested three-file fixture reran its changed leaf and consumer, reused the untouched independent node, and matched a cold result.
+
+Local editor capabilities include an offline CodeMirror bundle, Git, and opt-in terminal execution. Language analysis is bounded (Python AST and safe formatting; partial JS/TS/Rust/HTML/CSS); it is not full LSP parity. The IDE browser proof measured 80 actual states across five emulated viewports and two themes, with 3,046 contrast samples and zero observed failures. Physical mobile devices, unmeasured states and full-product certification remain HOLD.
+
 NOL-EATER connects versioned local nodes and their contracts into a graph. One node performs one role; reusable graph references preserve constituent identities and addresses. The CLI and stdio MCP provide deterministic execution and SHA-256 receipts. The browser demo explores editing, replay and LOD visualization.
 
 **Current scope and limitations:** [STATUS.md](STATUS.md) is the single verification status register. A scoped green CI or static design proof is not a full-product release certification. Actual full NOL UI design certification is HOLD.

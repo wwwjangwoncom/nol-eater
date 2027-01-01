@@ -1,0 +1,43 @@
+@R 1 selfhost
+in as_of:epoch_ms
+in catalog_prior:array
+in catalog_current:array
+in prior:array
+in prior_sha:sha256
+in event_status:string
+in events:array
+in apply_change:bool
+in manifest_before:array
+in manifest_after:array
+in cases:array
+in expected:array
+in observed:array
+node catalog=agent.catalog_refresh_diff.v1@1.0.0#8ceff9249bc94d3eb46e9d4ec56f8ffef8eeee8ce82e8fdcfdad4ee2a3ea02e3
+node index=repo.graph_index.v1@1.0.0#6aa69f38935a9b09adc6a5231168c26742b43686346af13979ec064fbc95a3dc
+node delta=repo.snapshot_delta.v1@1.0.0#e8516ce0f6c62f40633f3f5edb973ddaf8254db82e354db735eac8fb55b6035c
+node build=build.incremental_dag.v1@1.0.0#6aa69f38935a9b09adc6a5231168c26742b43686346af13979ec064fbc95a3dc
+node select=dev.test_selection.v1@1.0.0#00f37328fa8fed71a0c1e9be828b4b6a4c7ffb7a11b4cbd1b19100524c03888c
+node qa=qa.test_result_aggregate.v1@1.0.0#04850b831d0216d2471371227027725e8473520c740830b25b8e5d4c0ab1cd69
+$as_of>catalog.as_of
+$catalog_prior>catalog.prior
+$catalog_current>catalog.current
+$prior>index.files
+$prior>delta.prior
+$prior_sha>delta.prior_sha256
+$event_status>delta.event_status
+$events>delta.events
+$prior>build.before
+delta.snapshot>build.after?$apply_change
+$prior>build.after?!$apply_change
+$manifest_before>select.before
+$manifest_after>select.after
+$cases>select.tests
+$expected>qa.expected
+$observed>qa.observed
+emit roster=catalog.providers
+emit graph=index.graph_sha256
+emit snapshot=delta.snapshot_sha256
+emit rebuild=build.incremental
+emit parity=build.parity
+emit selection=select.selected_cases
+emit qa=qa.totals

@@ -1,0 +1,109 @@
+name: ide-v1
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  local-ide:
+    name: local IDE scoped (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "24.23.0"}
+      - run: python -m pip install playwright==1.66.1 -r v3/requirements.txt
+      - if: runner.os == 'Linux'
+        run: python -m playwright install --with-deps chromium
+      - if: runner.os != 'Linux'
+        run: python -m playwright install chromium
+      - run: python -B -X utf8 tests/test_ide_backend_security.py
+      - run: python -B -X utf8 tests/test_ide_loopback_burst.py
+      - run: python -B -X utf8 tests/test_ide_terminal_containment.py
+      - run: python -B -X utf8 tests/test_ide_languages.py
+      - run: python -B -X utf8 tests/ide/test_innovation_service.py
+      - run: python -B -X utf8 tests/test_ide_v1_design_registry.py
+      - run: python -B -X utf8 tests/test_git_push_transport_preflight.py
+      - run: python -B -X utf8 tests/test_dev_test_selection.py
+      - run: python -B -X utf8 tests/test_selfhost_manifest_coverage.py
+      - run: python -B -X utf8 tests/test_nol_reference_geometry_acceptance.py -v
+      - run: python -B -X utf8 tests/test_nol_ref_sealed.py
+      - run: python -B -X utf8 tests/test_nol_reference_sealed_acceptance.py -v
+      - run: python -B -X utf8 tests/test_ide_project_search_snapshot.py
+      - run: python -B -X utf8 tests/test_ide_snapshot_query_node.py
+      - run: python -B -X utf8 tests/test_ide_node_fabric.py
+      - run: python -B -X utf8 tests/ide/test_ide_node_fabric_browser.py -v
+      - run: python -B -X utf8 tests/test_ide_project_snapshot_browser.py
+      - run: python -B -X utf8 tests/ide/test_ide_keyboard_focus.py
+      - run: python -B -X utf8 -m unittest discover -s tests -p test_ide_dap_ci_fixture.py -v
+      - run: python -B -X utf8 tests/test_ide_session_restore.py
+      - run: python -B -X utf8 tests/test_ide_project_search.py
+      - run: python -B -X utf8 tests/test_ide_project_tests.py
+      - run: python -B -X utf8 tests/ide/test_debugger_service.py
+      - run: python -B -X utf8 tests/ide/test_extension_service.py
+      - run: python -B -X utf8 tests/test_ide_session_restore_browser.py
+      - run: python -B -X utf8 tests/test_ide_project_tools_browser.py
+      - run: python -B -X utf8 tests/ide/test_debugger_browser.py --out verification/ide-v1-debugger
+      - run: python -B -X utf8 tests/ide/test_ide_extension_browser.py --out verification/ide-v1-extensions
+      - name: Fetch pinned upstream Pyright archive for actual local LSP proof
+        run: |
+          python -c "from pathlib import Path; Path('verification/lsp-tools').mkdir(parents=True,exist_ok=True)"
+          npm pack pyright@1.1.414 --ignore-scripts --pack-destination verification/lsp-tools
+      - name: Actual pinned Pyright LSP tests
+        run: python -B -X utf8 -c "import shutil,subprocess,sys; sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/test_ide_lsp.py','--live',shutil.which('node'),'verification/lsp-tools/pyright-1.1.414.tgz']))"
+      - run: python -B -X utf8 tests/test_nol_ref_cli.py
+      - run: python -B -X utf8 tests/test_nol_first_build_composer.py
+      - run: python -B -X utf8 tests/test_checked_primitives.py -v
+      - run: python -B -X utf8 tests/test_nol_universe_catalog_discovery.py -v
+      - run: python -B -X utf8 tests/test_nol_ref_proof.py -v
+      - run: python -B -X utf8 tests/test_nol_ref_artifact.py -v
+      - run: python -B -X utf8 tests/test_nol_ref_patterns.py -v
+      - run: python -B -X utf8 tests/test_nol_ref_geometry.py -v
+      - run: python -B -X utf8 tests/test_nol_reference_acceptance.py -v
+      - run: python -B -X utf8 tests/ide/test_nol_ref_browser.py
+      - name: Install exact web language server dependencies without lifecycle scripts
+        run: |
+          python -c "import pathlib,shutil; p=pathlib.Path('verification/lsp-tools/web'); p.mkdir(); [shutil.copyfile(pathlib.Path('src/ide/lsp_data/web-tools')/f,p/f) for f in ('package.json','package-lock.json')]"
+          npm ci --prefix verification/lsp-tools/web --ignore-scripts --no-audit --no-fund
+      - name: Acquire explicitly pinned official rust-analyzer platform archive
+        run: python -B -c "import hashlib,pathlib,urllib.request; from src.ide.lsp_rust_provider import platform_asset,MAX_BYTES; pair=platform_asset(); assert pair,'unsupported CI host architecture'; name,sha=pair; data=urllib.request.urlopen('https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-28/'+name,timeout=60).read(MAX_BYTES+1); assert len(data)<=MAX_BYTES and hashlib.sha256(data).hexdigest()==sha,'pinned Rust Analyzer archive mismatch'; pathlib.Path('verification/lsp-tools/rust-analyzer-archive').write_bytes(data)"
+      - run: python -B -X utf8 tests/test_rust_module_import.py -v --live verification/lsp-tools/rust-analyzer-archive
+      - name: Actual JS TS Rust HTML CSS provider tests; pinned tools only
+        run: python -B -X utf8 -c "import pathlib,shutil,subprocess,sys; p=pathlib.Path('verification/lsp-tools').resolve(strict=True); sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/test_ide_lsp_providers.py','--live',shutil.which('node'),str((p/'web').resolve(strict=True)),str((p/'rust-analyzer-archive').resolve(strict=True)),subprocess.check_output(['rustup','which','rustfmt'],text=True).strip()]))"
+      - name: Verify official pinned CodeLLDB and Node toolchain
+        run: python -B tools/ide_dap_ci_fixture.py --dest verification/lsp-tools/codelldb --github-env
+      - run: rustc --version
+      - run: rustup which rustfmt
+      - name: Require all fabric roles and actual pinned Pyright/Rustfmt through the host
+        run: python -B -X utf8 -c "import os,pathlib,subprocess,sys; env=dict(os.environ,NOL_REQUIRE_ACTUAL_FABRIC_TOOLS='1',NOL_LSP_PYRIGHT_TARBALL=str(pathlib.Path('verification/lsp-tools/pyright-1.1.414.tgz').resolve())); sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/test_ide_node_fabric_acceptance.py','-v'],env=env))"
+      - run: python -B -X utf8 tests/test_ide_multi_dap.py -v
+      - run: python -B -X utf8 -m unittest discover -s tests -p test_ide_node_dap_bridge.py -v
+      - run: python -B -X utf8 tests/test_ide_multilang_debugger_browser.py
+      - run: python -B -X utf8 tests/test_ide_cpp_dap_browser.py
+      - name: Actual expanded 60-state source-bound dynamic visual gate
+        run: python -B -X utf8 -c "import pathlib,shutil,subprocess,sys; p=pathlib.Path('verification/lsp-tools').resolve(); sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/ide/test_ide_v11_design_replay.py','--out','verification/ide-v1-expanded-visual','--lsp-node',shutil.which('node'),'--lsp-pyright-tarball',str(p/'pyright-1.1.414.tgz'),'--lsp-web-tools',str(p/'web'),'--lsp-rust-analyzer',str(p/'rust-analyzer-archive'),'--lsp-rustfmt',subprocess.check_output(['rustup','which','rustfmt'],text=True).strip()]))"
+      - name: Independently validate exact expanded receipt and NOL contrast node proof
+        run: python -B -X utf8 tools/ide_expanded_receipt_verify.py --project . --receipt verification/ide-v1-expanded-visual/receipt.json
+      - name: Actual sustained 1000-operation editor workload
+        run: python -B -X utf8 tests/ide/test_ide_sustained_workload.py --out verification/ide-v1-sustained --cycles 100
+      - name: Actual local IDE replay; hosted CI excludes subscribed live AI
+        run: python -B -X utf8 tools/ide_v1_design_registry.py replay --project . --out verification/ide-v1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ide-v1-${{ matrix.os }}
+          path: |
+            verification/ide-v1/
+            verification/ide-v1-debugger/
+            verification/ide-v1-extensions/
+            verification/ide-v1-expanded-visual/
+            verification/ide-v1-sustained/
+          if-no-files-found: warn

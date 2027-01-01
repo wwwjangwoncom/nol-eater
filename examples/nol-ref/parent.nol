@@ -1,0 +1,29 @@
+@R 1 parent
+in apply_change:bool
+in as_of:epoch_ms
+in cases:array
+in catalog_current:array
+in catalog_prior:array
+in event_status:string
+in events:array
+in expected:array
+in manifest_after:array
+in manifest_before:array
+in observed:array
+in prior:array
+in prior_sha:sha256
+node selfhost=graph.selfhost.v1@1.0.0#039eed11a9d134d0aa97e5eadd674a8242d4fedf3242b0a5b7fd2f80074eee38
+$apply_change>selfhost.apply_change
+$as_of>selfhost.as_of
+$cases>selfhost.cases
+$catalog_current>selfhost.catalog_current
+$catalog_prior>selfhost.catalog_prior
+$event_status>selfhost.event_status
+$events>selfhost.events
+$expected>selfhost.expected
+$manifest_after>selfhost.manifest_after
+$manifest_before>selfhost.manifest_before
+$observed>selfhost.observed
+$prior>selfhost.prior
+$prior_sha>selfhost.prior_sha
+emit parity=selfhost.parity

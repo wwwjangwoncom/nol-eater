@@ -27,6 +27,8 @@ CPP_AUTOMATION_PIN = "bb5c3d353c123085ebab3af0d329a25a2acb2094e74761eb2614e8eb9b
 RUST_AUTOMATION_FILE = ROOT / "src/cli/automation_native_rust.py"
 RUST_AUTOMATION_PIN = "fc4be59e46f979dc1e6aa3db1596de432019ec41e23e65c362159cc98681dc43"
 AUTOMATION_PINS = {
+    "checked_primitives.py": "fa49a5eeee20baa59eb0e5b11d7bd21fdb39a6a8ae508564d5197277cd5374d5",
+    "search_snapshot_query.py": "ab715d20823873535e70e5ddf6c6a280f9cbea28d76f91076a60651d2e9fa5bc",
     "patec_3way.py": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
     "patec_v31_stage_nodes.py": "37808a30228747e56b5e6e5e62463743736e5659a4bc2aa9a20e4874d2958e10",
     "patec_v32_stage_nodes.py": "f3e34a1bacd437f1afac8fc1eab38392d518832cb452a5cad87adaa2ed98083e",
@@ -41,6 +43,7 @@ AUTOMATION_PINS = {
     "agent_model_constellation.py": "15dbe748316771b169883a04b70df8905ba96ff77b15ef07552b2ce7dc944a4d",
     "repo_dag.py": "6aa69f38935a9b09adc6a5231168c26742b43686346af13979ec064fbc95a3dc",
     "repo_checkout_integrity.py": "3a31a28f41d629555d4d7523c7a3d0708af81cc8413283a6b525f748e2f2b88c",
+    "git_push_transport.py": "1e584d420a5cac9124f0afaf5fa82c6f074ae6e7da2368a14d2de5261a2cb506",
     "plugin_manifest.py": "e6d46a38d3e87e841eb649e613e57bacd383c65e309fbc5485a9fa9a6fe6cd81",
     "dev_multilang_orchestrate.py": "1a4caf649fb5843da8a0dd62ad3cef3b5c21e6e85a6778190b756b5b8ba17b88",
     "agent_cli_probe.py": "970e563f8cf6af40e3ae6acbfaef7a8a6e6250b49d002ded1b24b08c91ba2c90",
@@ -53,6 +56,7 @@ AUTOMATION_PINS = {
     "agent_dispatch_status.py": "67ed20d9eca7e17d7fffbcc77e2cd6bfc0d6b8db41153229df72af5e61dee58b",
     "agent_catalog_refresh.py": "8ceff9249bc94d3eb46e9d4ec56f8ffef8eeee8ce82e8fdcfdad4ee2a3ea02e3",
     "debug_node_replay.py": "d1b16b09a202df1476e8189b8b593d57016da355650f066080f14c702dc1bcee",
+    "dev_test_selection.py": "00f37328fa8fed71a0c1e9be828b4b6a4c7ffb7a11b4cbd1b19100524c03888c",
     "repo_snapshot_delta.py": "e8516ce0f6c62f40633f3f5edb973ddaf8254db82e354db735eac8fb55b6035c",
     "launch_phase1.py": "79463594686f6a7f6bbab363d1af3669018074749db9b5040910b49dc4f5ab3f",
     "launch_phase2a.py": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c",
@@ -64,10 +68,16 @@ AUTOMATION_PINS = {
     "launch_qa_aggregate.py": "04850b831d0216d2471371227027725e8473520c740830b25b8e5d4c0ab1cd69",
     "community_reply.py": "d299a4c299ca72671bf1ab720ddc0b99daed29c117c971751b275a5b0fa66711",
     "launch_publish.py": "2d2328208e6c6a6fc4bb2e5883fd9e477e88f390d55a5e601727022643c2d881",
-    "design_systems_nodes.py": "ce1405fa6e1bd8afb6c066918241f671542764c185b7bcd97fcf0044ce726efa"
+    "design_systems_nodes.py": "ce1405fa6e1bd8afb6c066918241f671542764c185b7bcd97fcf0044ce726efa",
+    "agent_dispatch_lifecycle.py": "bb626379d31d46474e924e95fc6b304b1182cc85d5f1415a8a434b334646817d",
+    "rust_module_graph.py": "e3c88b7bea50471ce3c89a8e7380018a65d0223c070f89ab40d139c9a6e95298",
+    "ci_runner_observation.py": "dffe5e23f5d76413bc15e3d1e87d4e3147d11bfcfb9545e3cd9077185812c78e"
 }
 
 def automation_registry():
+    return _automation_registry()
+
+def _automation_registry(only_files=None):
     import types
     nodes={}; verified=[]
     # Verify every registered source before executing any module. Explicitly
@@ -85,6 +95,7 @@ def automation_registry():
     saved={}
     try:
         for name,pin,file,source in verified:
+            if only_files is not None and name not in only_files:continue
             module=types.ModuleType(name.removesuffix(".py"))
             module.__file__=str(file)
             key=module.__name__
@@ -620,7 +631,9 @@ def run(node_id, data, backend=None):
                 backend=backend + "-pinned", extra_llm_calls=0)
 
 
-def parse_json(value):
+CHECKED_PRIMITIVE_IDS = frozenset({"primitive.u32_compare.v1","primitive.u32_increment.v1","primitive.u32_multiply.v1","primitive.order_select_text.v1"})
+
+def parse_json(value, *, exact_int=False):
     def reject_constant(_):
         raise ValueError("Non-JSON constant")
     def unique_keys(pairs):
@@ -632,7 +645,7 @@ def parse_json(value):
         return result
     try:
         if len(value)>2_000_000: raise ValueError('Input too large')
-        return json.loads(value, parse_int=float, parse_float=float, parse_constant=reject_constant, object_pairs_hook=unique_keys)
+        return json.loads(value, parse_int=int if exact_int else float, parse_float=float, parse_constant=reject_constant, object_pairs_hook=unique_keys)
     except ValueError:
         fail("JSON", "Input must be valid JSON")
 
@@ -701,7 +714,353 @@ def plugin_host_command(args):
     return subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", str(host), *rest], check=False).returncode
 
 
+
+# Additive locked NOL @R reference language. Existing @G/VM/native and run ABI stay unchanged.
+NOL_REF_PINS = {'nol_ref_parser': 'af90611fcef5c67f790a23a8d62a87eb8fcf9c227e380c53874f40383b6c38df', 'nol_ref_catalog': '44af2926cb07409302a36b4d58e4b7eabc9e007e283340c356a0a92181cd142b', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': '55644ef595ddd470902fd055a0c1d8d4f94577d534ac638bd59f1cf2ff9068f2', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': '31727dbf640b00c60375f2bb4faa24cda990ddb9e80b939c33159bd41f761c0e'}
+_REF_LOCK=threading.RLock()
+_REF_VERIFIED_MODULES=None
+def ref_modules():
+    with _REF_LOCK:return _ref_modules_locked()
+
+def _ref_modules_locked():
+    import types
+    global _REF_VERIFIED_MODULES
+    package="_nol_verified_reference"
+    verified=[]
+    for name,pin in NOL_REF_PINS.items():
+        file=ROOT/"src"/"cli"/(name+".py")
+        if file.is_symlink() or not file.is_file():fail("INTEGRITY","Reference compiler source missing")
+        text=file.read_bytes().decode("utf-8").replace("\r\n","\n")
+        if sha(text)!=pin:fail("INTEGRITY","Reference compiler source SHA mismatch")
+        verified.append((name,file,text))
+    if _REF_VERIFIED_MODULES is not None:
+        if any(sys.modules.get(package+"."+name) is not mod for name,mod in _REF_VERIFIED_MODULES.items()):fail("INTEGRITY","Reference module identity changed")
+        return dict(_REF_VERIFIED_MODULES)
+    pkg=types.ModuleType(package);pkg.__path__=[];sys.modules[package]=pkg
+    result={}
+    for name,file,text in verified:
+        full=package+"."+name;m=types.ModuleType(full);m.__file__=str(file);m.__package__=package
+        sys.modules[full]=m;exec(compile(text,str(file),"exec"),m.__dict__);result[name]=m
+    _REF_VERIFIED_MODULES=result
+    return dict(result)
+
+def ref_analyze(text):
+    with _REF_LOCK:return _ref_analyze_locked(text)
+
+def _ref_analyze_locked(text):
+    modules=ref_modules();parser=modules["nol_ref_parser"]
+    try:
+        cat=modules["nol_ref_catalog"].catalog(automation_registry())
+        g=parser.compile_source(text,cat);formatted=parser.format_graph(g)
+        if parser.compile_source(formatted,cat)!=g:fail("INTEGRITY","Reference formatter changed graph")
+        return {"status":"COMPILED","graph":g,"formatted_source":formatted,"graph_sha256":g["graph_sha256"],"runtime_llm_calls":0}
+    except parser.NolDiagnostic as e:
+        return {"status":"HOLD","error":{"code":e.code,"message":e.message,"line":e.line,"column":e.column},"runtime_llm_calls":0}
+
+def ref_session_runner(loaded, allowed):
+    # Registry already verified each source before compiling this immutable session.
+    # Compare exact source bytes again at the graph boundary; no reusable filesystem
+    # proof from stat/mtime, and no repeated module import on each deterministic leaf.
+    def verify():
+        seen=set()
+        for node_id in allowed:
+            module,pin=loaded[node_id];file=Path(module.__file__)
+            if (file,pin) in seen:continue
+            seen.add((file,pin))
+            if file.is_symlink() or not file.is_file() or sha(file.read_bytes().decode('utf-8').replace('\r\n','\n'))!=pin:
+                fail('INTEGRITY','Reference leaf source SHA mismatch')
+    def execute(node_id, data):
+        if node_id not in allowed:fail('UNSUPPORTED','Unknown reference session leaf')
+        bounded_automation_input(data)
+        start=time.perf_counter()
+        try:
+            value=loaded[node_id][0].run(node_id,data)
+            canonical=json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
+        except (ValueError,TypeError,OverflowError,RecursionError,KeyError):
+            fail('SCHEMA','Invalid bounded automation input')
+        return dict(node_id=node_id,result={'type':'object','value':value},result_sha256=sha(canonical),duration_ms=round((time.perf_counter()-start)*1000,3),backend='python-automation-reference-session',extra_llm_calls=0)
+    verify()
+    return execute,verify
+
+def ref_proof_session():
+    """Fresh built-in source-pinned proof runner; no caller callbacks are trusted."""
+    loaded=automation_registry()
+    cat=ref_modules()["nol_ref_catalog"].catalog(loaded)
+    execute,verify=ref_session_runner(loaded,cat)
+    return cat,execute,verify
+
+def ref_parallel_execute_node(node_id, payload):
+    modules=ref_modules();runtime=modules['nol_ref_runtime']
+    if node_id not in modules['nol_ref_catalog'].PORTS:fail('UNSUPPORTED','Unknown parallel reference leaf')
+    raw=runtime._encode(payload)
+    if len(raw)>2_000_000:fail('SCHEMA','Reference leaf input too large')
+    p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'ref-leaf',node_id],input=raw,capture_output=True,timeout=30,shell=False)
+    if p.returncode or len(p.stdout)>4*1024*1024:fail('INTEGRITY','Parallel reference leaf failed')
+    result=runtime._decode(p.stdout)
+    if result.get('node_id')!=node_id or result.get('extra_llm_calls')!=0:fail('INTEGRITY','Parallel leaf receipt mismatch')
+    return result
+
+def ref_leaf(args):
+    modules=ref_modules();runtime=modules['nol_ref_runtime']
+    if len(args)!=1 or args[0] not in modules['nol_ref_catalog'].PORTS:fail('UNSUPPORTED','Unknown parallel reference leaf')
+    raw=sys.stdin.buffer.read(2_000_001)
+    if len(raw)>2_000_000:fail('SCHEMA','Reference leaf input too large')
+    return run(args[0],runtime._decode(raw))
+
+NOL_COMPOSER_PINS = {'nol_ref_composer': '69c2be0d65a07bc6a6f288ce63065b929c54d03e63936c34d3be7d779eb69324', 'nol_ref_composer_host': 'a860ab26302f9397965223f2c4d7609a998f15b58fa21dfb5a79dabc5f7a1878', 'nol_composer_selected_count': 'af471e0e05dd37e8eaac803f0258c4e6f547e262feef3a555ce9b22819387949'}
+def ref_compose_session():
+    """Load the verified catalog once. Each fresh graph still verifies source boundaries."""
+    import types
+    modules=ref_modules();parser=modules["nol_ref_parser"]
+    def verify_composer():
+        for name,pin in NOL_COMPOSER_PINS.items():
+            f=ROOT/"src"/"cli"/(name+".py")
+            if f.is_symlink() or not f.is_file() or sha(f.read_bytes().decode("utf8").replace("\r\n","\n"))!=pin:fail("INTEGRITY","First-build composer source SHA mismatch")
+    verify_composer();loaded_composer={}
+    for name,pin in NOL_COMPOSER_PINS.items():
+        path=ROOT/"src"/"cli"/(name+".py");text=path.read_bytes().decode("utf8").replace("\r\n","\n")
+        if sha(text)!=pin:fail("INTEGRITY","First-build composer source changed")
+        module=types.ModuleType("_nol_verified_composer."+name);module.__file__=str(path)
+        exec(compile(text,str(path),"exec"),module.__dict__);loaded_composer[name]=module
+    # The exact pin manifest below was fully inventoried (90 distinct IDs), so
+    # only reviewed eligible sources + their audited dependency need importing.
+    # Every source byte is still checked before any execution. Changed manifests
+    # use full registration (including duplicate-ID validation), not stale metadata.
+    pin_manifest_sha=sha(json.dumps(AUTOMATION_PINS,sort_keys=True,separators=(",",":")))
+    certified_manifest="0509475ec77c56211ef9672e18c4e46a2cd59b0187653018f12ac3dadabb71c5"
+    catalog_module=modules["nol_ref_catalog"]
+    selected_files={v[0]+".py" for v in (*catalog_module.BASE_PINS.values(),*catalog_module.ADAPTERS.values())}|{"launch_phase2a.py"}
+    selective=pin_manifest_sha==certified_manifest
+    loaded=_automation_registry(selected_files) if selective else automation_registry();cat=catalog_module.catalog(loaded)
+    runner,verify=ref_session_runner(loaded,cat)
+    def verify_dependency():
+        if sha(json.dumps(AUTOMATION_PINS,sort_keys=True,separators=(",",":")))!=pin_manifest_sha:fail("INTEGRITY","Composer automation pin manifest changed")
+        f=ROOT/"src/cli/launch_phase2a.py"
+        if f.is_symlink() or not f.is_file() or sha(f.read_bytes().decode("utf8").replace("\r\n","\n"))!=AUTOMATION_PINS["launch_phase2a.py"]:fail("INTEGRITY","Composer leaf dependency source SHA mismatch")
+    verify_dependency()
+    roles=loaded_composer["nol_ref_composer"].ROLE_BINDINGS
+    contract_sha=sha(json.dumps([cat,roles],sort_keys=True,separators=(",",":")))
+    def execute(action,request):
+        try:
+            ref_modules();verify_composer();verify();verify_dependency()
+            if sha(json.dumps([cat,roles],sort_keys=True,separators=(",",":")))!=contract_sha:fail("INTEGRITY","Composer session contract changed")
+            raw=modules["nol_ref_runtime"]._encode(request)
+            if len(raw)>2_000_000:return {"status":"HOLD","reason":"composer input exceeded bound","runtime_llm_calls":0,"external_actions":0}
+            request=modules["nol_ref_runtime"]._decode(raw)
+            if action=="compose-catalog":
+                return {"status":"READY","schema":"nol.first-build.catalog.v1","catalog":json.loads(json.dumps(cat)),"port_roles":json.loads(json.dumps(roles)),"inventory":modules["nol_ref_catalog"].inventory(automation_registry() if selective else loaded),"registry_load":"selective_verified_manifest" if selective else "full_dynamic_registry","runtime_llm_calls":0,"external_actions":0,"composer_source_sha256":sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))}
+            result=loaded_composer["nol_ref_composer_host"].execute(action,request,loaded_composer["nol_ref_composer"],loaded_composer["nol_composer_selected_count"],NOL_COMPOSER_PINS["nol_composer_selected_count"],modules,cat,runner,verify,verify_composer,ROOT)
+            result["composer_source_sha256"]=sha(json.dumps(NOL_COMPOSER_PINS,sort_keys=True,separators=(",",":")))
+            result["registry_load"]="selective_verified_manifest" if selective else "full_dynamic_registry"
+            return result
+        except parser.NolDiagnostic as e:
+            return {"status":"HOLD","reason":e.code,"runtime_llm_calls":0,"external_actions":0}
+        except (OSError,ValueError,UnicodeError,TypeError,KeyError,subprocess.SubprocessError):
+            return {"status":"HOLD","reason":"composer input or execution rejected","runtime_llm_calls":0,"external_actions":0}
+    return execute
+
+def ref_compose_command(action,args):
+    if action=="compose-catalog":
+        if args:fail("USAGE","nol ref compose-catalog")
+    elif len(args)!=2 or args[0]!="--input":fail("USAGE","nol ref compose|compose-run|compose-promote-run --input -")
+    modules=ref_modules();parser=modules["nol_ref_parser"]
+    try:
+        raw=b"{}" if action=="compose-catalog" else (sys.stdin.buffer.read(2_000_001) if args[1]=="-" else args[1].encode("utf8"))
+        if len(raw)>2_000_000:return {"status":"HOLD","reason":"composer input exceeded bound","runtime_llm_calls":0,"external_actions":0}
+        request=modules["nol_ref_runtime"]._decode(raw.decode("utf8","strict"))
+        return ref_compose_session()(action,request)
+    except parser.NolDiagnostic as e:
+        return {"status":"HOLD","reason":e.code,"runtime_llm_calls":0,"external_actions":0}
+    except ValueError as exc:
+        reason=str(exc) if str(exc) in {"reference_registry_mismatch","reference_node_unavailable"} else "composer input or execution rejected"
+        return {"status":"HOLD","reason":reason,"runtime_llm_calls":0,"external_actions":0}
+    except (OSError,UnicodeError,TypeError,KeyError,subprocess.SubprocessError):
+        return {"status":"HOLD","reason":"composer input or execution rejected","runtime_llm_calls":0,"external_actions":0}
+
+NOL_PROOF_PIN = 'e1a499e9bc19fe3e2986cb354178540fbf637a8514eae16e1917a3569fca95da'
+_REF_PROOF_MODULE=None
+def ref_proof_module():
+    import types
+    global _REF_PROOF_MODULE
+    with _REF_LOCK:
+        ref_modules()
+        file=ROOT/'src'/'cli'/'nol_ref_proof.py'
+        if file.is_symlink() or not file.is_file():fail('INTEGRITY','Graph proof source unavailable')
+        text=file.read_bytes().decode('utf-8').replace('\r\n','\n')
+        if sha(text)!=NOL_PROOF_PIN:fail('INTEGRITY','Graph proof source SHA mismatch')
+        package='_nol_verified_reference';full=package+'.nol_ref_proof'
+        if _REF_PROOF_MODULE is not None:
+            if sys.modules.get(full) is not _REF_PROOF_MODULE:fail('INTEGRITY','Graph proof module identity changed')
+            return _REF_PROOF_MODULE
+        m=types.ModuleType(full);m.__file__=str(file);m.__package__=package;sys.modules[full]=m
+        exec(compile(text,str(file),'exec'),m.__dict__);_REF_PROOF_MODULE=m
+        return m
+
+NOL_ARTIFACT_PINS = {'nol_ref_artifact': '1cfc75fdf971812baeea0671baff218cc707f720447e9b0a3b1c5f1c4a016ac6', 'nol_ref_artifact_host': '2f2658b2e8ab38a1b6e27fa85731eff906c1824be2e5ee32c84360de8cc6b85b', 'nol_ref_geometry': '4c8cbe6fe92f6e24ceb7b1b4b84c802cd3deef3a50e3d39863f8918a38ef2ace'}
+def ref_artifact_modules():
+    import types
+    def verify():
+        for name,pin in NOL_ARTIFACT_PINS.items():
+            file=ROOT/"src"/"cli"/(name+".py")
+            if file.is_symlink() or not file.is_file() or sha(file.read_bytes().decode("utf8").replace("\r\n","\n"))!=pin:
+                fail("INTEGRITY","Reference artifact codec source SHA mismatch")
+    verify();result={}
+    for name,pin in NOL_ARTIFACT_PINS.items():
+        path=ROOT/"src"/"cli"/(name+".py");text=path.read_bytes().decode("utf8").replace("\r\n","\n")
+        if sha(text)!=pin:fail("INTEGRITY","Reference artifact codec source changed")
+        module=types.ModuleType("_nol_verified_artifact."+name);module.__file__=str(path)
+        exec(compile(text,str(path),"exec"),module.__dict__);result[name]=module
+    return result,verify
+
+def ref_geometry_command(args):
+    if args not in (["--input","-"],["--roles","-"]):fail("USAGE","nol ref geometry --input - | --roles -")
+    modules=ref_modules();parser=modules["nol_ref_parser"];runtime=modules["nol_ref_runtime"]
+    try:
+        raw=sys.stdin.buffer.read(2_000_001)
+        if len(raw)>2_000_000:raise ValueError("geometry request bound")
+        req=runtime._decode(raw)
+        if args==["--roles","-"]:
+            loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded)
+            artifacts,verify_artifacts=ref_artifact_modules();verify_artifacts()
+            return {"status":"READY","roles":req,"pin_sha256":artifacts["nol_ref_geometry"].compact_pin_sha256(req,cat),"runtime_llm_calls":0,"external_actions":0}
+        if type(req) is not dict:raise ValueError("geometry request required")
+        child_graphs=req.pop("attachments",[])
+        if type(child_graphs) is not list or len(child_graphs)>8:raise ValueError("geometry attachments bound")
+        loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded);runner,verify=ref_session_runner(loaded,cat)
+        registry=modules["nol_ref_registry"].GraphRegistry(cat,runner,verify_sources=verify)
+        for child in child_graphs:registry.attach(child)
+        artifacts,verify_artifacts=ref_artifact_modules()
+        verify_artifacts()
+        result=artifacts["nol_ref_geometry"].execute(req,registry,parser,artifacts["nol_ref_artifact"],runtime)
+        result["authoring_mode"]="DIRECT_GRAPH_IR"
+        result["geometry_source_sha256"]=NOL_ARTIFACT_PINS["nol_ref_geometry"]
+        return result
+    except parser.NolDiagnostic as e:
+        return {"status":"HOLD","error":{"code":e.code,"message":e.message,"line":e.line,"column":e.column},"runtime_llm_calls":0,"external_actions":0}
+    except (ValueError,TypeError,KeyError,UnicodeError,OSError,RecursionError):
+        return {"status":"HOLD","reason":"graph geometry contract or transaction rejected","runtime_llm_calls":0,"external_actions":0}
+
+RUST_IMPORT_PINS = {'src/cli/rust_module_graph.py':'e3c88b7bea50471ce3c89a8e7380018a65d0223c070f89ab40d139c9a6e95298','src/cli/rust_ast_facts.py':'b96d55b324104ec40a01a88c1095c774e38c51b0ff77e866341b437986e5c5c4','src/cli/rust_import_host.py':'9286a8bd0a638164c9fc58c8226c42191e268da26096f6a070b2c50e6c838f30','src/cli/rust_project_snapshot.py':'89dde704b72852c0b6f0c907426db1ae33b6b7bd2f7edd8ae0cd4c4f941a0fb5','src/ide/lsp_rust_provider.py':'da56c13c7b58b3049e1f8f8f0b5bcdbe794e1464c984d8eb01f10a88798d1d4a','src/ide/workspace.py':'e6965bc4127c7a1bea064ab7d43f3f394674a8ebf7c2fc318807b2a99600cf1a'}
+def rust_import_command(args):
+    usage="nol ref rust-import --project absolute-path --tool pinned-absolute-path [--cache-in file --cache-sha256 trusted-sha] [--cache-out new-file]"
+    if len(args)%2:fail("USAGE",usage)
+    opts={}
+    for k,v in zip(args[::2],args[1::2]):
+        if k not in {"--project","--tool","--cache-in","--cache-sha256","--cache-out"} or k in opts:fail("USAGE",usage)
+        opts[k]=v
+    if not {"--project","--tool"}<=set(opts) or ("--cache-in" in opts)!=("--cache-sha256" in opts):fail("USAGE",usage)
+    try:
+        for rel,pin in RUST_IMPORT_PINS.items():
+            p=ROOT/rel
+            if p.is_symlink() or not p.is_file() or sha(p.read_bytes().decode("utf8").replace("\r\n","\n"))!=pin:fail("INTEGRITY","Rust import adapter source changed")
+        from src.cli.rust_import_host import RustImportSession
+        with RustImportSession(opts["--tool"],opts["--project"]) as session:
+            if "--cache-in" in opts:
+                p=Path(opts["--cache-in"])
+                if not p.is_absolute() or p.is_symlink() or p.resolve()!=p or not p.is_file():raise ValueError("invalid cache path")
+                with p.open("rb") as stream:raw=stream.read(32*1024*1024+1)
+                if len(raw)>32*1024*1024 or hashlib.sha256(raw).hexdigest()!=opts["--cache-sha256"]:raise ValueError("cache too large or trusted digest mismatch")
+                cached=json.loads(raw.decode("utf8"))
+                if raw!=json.dumps(cached,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode():raise ValueError("noncanonical cache")
+                session.load_cache(cached,opts["--cache-sha256"])
+            result=session.index_project(opts["--project"])
+            if "--cache-out" in opts:
+                p=Path(opts["--cache-out"])
+                if not p.is_absolute() or p.is_symlink() or p.resolve()!=p or p.parent.resolve()!=p.parent or not p.parent.is_dir():raise ValueError("invalid cache path")
+                raw=json.dumps(session.export_cache(),sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode()
+                with p.open("xb") as stream:stream.write(raw)
+                result["cache_sha256"]=sha(raw.decode("ascii"))
+                result["cache_bytes"]=len(raw)
+            return result
+    except (ValueError,TypeError,OSError,RuntimeError,UnicodeError,RecursionError):
+        return {"status":"HOLD","reason":"Rust module import rejected or unsupported","runtime_llm_calls":0,"external_actions":0,"full_semantic_impact_status":"HOLD"}
+
+def ref_command(args):
+    if args and args[0]=="rust-import":return rust_import_command(args[1:])
+    if args and args[0]=="geometry":return ref_geometry_command(args[1:])
+    if args and args[0] in ("compose","compose-run","compose-promote-run","compose-catalog"):return ref_compose_command(args[0],args[1:])
+    if not args or args[0] not in ("compile","format","format-pattern","run","prove","verify","pack","unpack","run-packed","verify-packed"):
+        fail("USAGE","nol ref compile|format|format-pattern|run|prove|verify --source file.nol | pack --source file.nol --artifact file.nolg | unpack|run-packed|verify-packed --artifact file.nolg [--input -] [--attach child.nol]")
+    action=args[0];rest=args[1:];opts={};attached=[]
+    if len(rest)%2:fail("USAGE","Reference command expects option/value pairs")
+    for flag,value in zip(rest[::2],rest[1::2]):
+        if flag=="--attach":attached.append(value)
+        elif flag in ("--source","--input","--workers","--artifact","--proof-sha","--artifact-version","--expected-graph-sha","--expected-artifact-sha","--certificate","--property","--outputs") and flag not in opts:opts[flag]=value
+        else:fail("USAGE","Unknown or duplicate reference option")
+    required={"compile":{"--source"},"format":{"--source"},"format-pattern":{"--source"},"run":{"--source","--input"},"prove":{"--source","--input"},"verify":{"--source","--input","--certificate"},
+              "pack":{"--source","--artifact"},"unpack":{"--artifact"},"run-packed":{"--artifact","--input"},"verify-packed":{"--artifact","--source","--input","--certificate"}}[action]
+    optional={"compile":set(),"format":set(),"format-pattern":set(),"run":{"--workers"},"prove":{"--property","--outputs"},"verify":{"--property","--outputs"},"pack":{"--proof-sha","--artifact-version"},
+              "unpack":{"--expected-graph-sha","--expected-artifact-sha"},
+              "run-packed":{"--expected-graph-sha","--expected-artifact-sha","--workers"},"verify-packed":{"--expected-graph-sha","--expected-artifact-sha","--property","--outputs"}}[action]
+    if not required<=set(opts) or set(opts)-required-optional or len(attached)>8:
+        fail("USAGE","Reference command source/input mismatch")
+    modules=ref_modules();parser=modules["nol_ref_parser"]
+    def source(path):
+        p=Path(path)
+        if p.suffix.lower()!=".nol" or not p.is_file() or p.is_symlink() or p.resolve()!=p.absolute() or p.stat().st_size>parser.MAX_BYTES:fail("SCHEMA","Reference requires bounded regular .nol source")
+        before=p.stat();raw=p.read_bytes();after=p.stat()
+        if len(raw)>parser.MAX_BYTES or (before.st_ino,before.st_size,before.st_mtime_ns)!=(after.st_ino,after.st_size,after.st_mtime_ns):fail("INTEGRITY","Reference source changed")
+        return raw.decode("utf-8","strict")
+    try:
+        workers=int(opts.get("--workers","1"))
+        if not 1<=workers<=8:raise ValueError("invalid workers")
+        loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded);runner,verify=ref_session_runner(loaded,cat);registry=modules["nol_ref_registry"].GraphRegistry(cat,ref_parallel_execute_node if workers>1 else runner,verify_sources=verify)
+        attached_info={};child_graphs=[]
+        for child in attached:
+            child_text=source(child);child_graph=parser.compile_source(child_text,cat)
+            child_ref=registry.attach(child_graph);child_graphs.append(child_graph);attached_info[child_ref["node_id"]]=(child_graph,len(child_text.encode("utf8")))
+        if action in ("pack","unpack","run-packed","verify-packed"):
+            artifacts,verify_artifact=ref_artifact_modules()
+            code_paths=[ROOT/"nol.py",*[ROOT/"src"/"cli"/(name+".py") for name in (*NOL_REF_PINS,*NOL_ARTIFACT_PINS)]]
+            if action=="verify-packed":code_paths.append(ROOT/"src"/"cli"/"nol_ref_proof.py")
+            result=artifacts["nol_ref_artifact_host"].execute(action,opts,source,registry,parser,modules["nol_ref_runtime"],
+                artifacts["nol_ref_artifact"],loaded,attached_info,code_paths,verify_artifact,attached,
+                native_verify=ref_proof_module().verify_certificate if action=="verify-packed" else None,child_graphs=tuple(child_graphs))
+            result["artifact_codec_source_sha256"]=sha(json.dumps(NOL_ARTIFACT_PINS,sort_keys=True,separators=(",",":")))
+            return result
+        text=source(opts["--source"]);g=parser.compile_source(text,registry.catalog())
+        if action in ("compile","format","format-pattern"):
+            result={"status":"COMPILED","graph_sha256":g["graph_sha256"],"graph":g,"runtime_llm_calls":0}
+            if action=="format":result["formatted_source"]=parser.format_graph(g)
+            if action=="format-pattern":
+                formatted=parser.format_pattern_graph(g)
+                if parser.compile_source(formatted,registry.catalog())!=g:fail("INTEGRITY","Pattern formatter changed graph")
+                result["formatted_source"]=formatted
+        else:
+            raw=sys.stdin.buffer.read(2_000_001) if opts["--input"]=="-" else opts["--input"].encode("utf-8")
+            if len(raw)>2_000_000:fail("JSON","Reference input too large")
+            payload=modules["nol_ref_runtime"]._decode(raw.decode("utf-8","strict"))
+            if action=="run":result=registry.run(g,payload,parallel_workers=workers,parallel_safe=workers>1)
+            else:
+                proof=ref_proof_module()
+                requested=opts["--outputs"].split(',') if "--outputs" in opts else None
+                common=dict(child_graphs=child_graphs,requested_outputs=requested,property_id=opts.get("--property"))
+                if action=="prove":
+                    cert=proof.issue_certificate(text,payload,registry,**common)
+                    result={"status":"PROVED_BOUNDED","certificate":cert,"certificate_sha256":cert['certificate_sha256'],"runtime_llm_calls":0}
+                else:
+                    cert_path=Path(opts["--certificate"])
+                    if cert_path.is_symlink() or not cert_path.is_file() or cert_path.resolve()!=cert_path.absolute() or cert_path.stat().st_size>4*1024*1024:fail("SCHEMA","Bounded regular proof JSON required")
+                    cert_raw=cert_path.read_bytes()
+                    if len(cert_raw)>4*1024*1024:fail("SCHEMA","Proof JSON too large")
+                    cert=modules["nol_ref_runtime"]._decode(cert_raw)
+                    if type(cert) is dict and 'certificate' in cert:
+                        inner=cert['certificate']
+                        if type(inner) is not dict or cert.get('certificate_sha256')!=inner.get('certificate_sha256'):fail("INTEGRITY","Proof wrapper digest mismatch")
+                        cert=inner
+                    proof.verify_certificate(cert,text,payload,registry,**common)
+                    result={"status":"VERIFIED_BOUNDED","certificate_sha256":cert['certificate_sha256'],"graph_sha256":cert['graph_sha256'],"contract_sha256":cert['contract_sha256'],"input_sha256":cert['input_sha256'],"output_sha256":cert['output_sha256'],"runtime_llm_calls":0}
+                result['proof_runtime_sha256']=NOL_PROOF_PIN
+        result["source_sha256"]=sha(text);result["reference_runtime_sha256"]=sha(json.dumps(NOL_REF_PINS,sort_keys=True,separators=(",",":")))
+        return result
+    except parser.NolDiagnostic as e:
+        return {"status":"HOLD","error":{"code":e.code,"message":e.message,"line":e.line,"column":e.column},"runtime_llm_calls":0}
+    except (OSError,UnicodeError,ValueError,KeyError,TypeError) as e:
+        return {"status":"HOLD","error":{"code":"E_REF_INPUT","message":"Reference input or registry unavailable","line":1,"column":1},"runtime_llm_calls":0}
+
 def main(args):
+    if args and args[0]=='ref-leaf':return ref_leaf(args[1:])
+    if args and args[0]=='ref':return ref_command(args[1:])
     if args == ["list"]:
         return dict(registry_sha256=PIN, universe=UNIVERSE, nodes=[describe(n) for n in registry()])
     if args == ["list","--automation"]:
@@ -744,9 +1103,9 @@ def main(args):
                 try:
                     raw=sys.stdin.buffer.read(2_000_001)
                     if len(raw)>2_000_000: fail("JSON","Input too large")
-                    data=parse_json(raw.decode("utf-8","strict"))
+                    data=parse_json(raw.decode("utf-8","strict"),exact_int=args[1] in CHECKED_PRIMITIVE_IDS)
                 except UnicodeError: fail("JSON","Input must be valid UTF-8 JSON")
-            else: data=parse_json(args[3])
+            else: data=parse_json(args[3],exact_int=args[1] in CHECKED_PRIMITIVE_IDS)
             if "--workflow" in opts:
                 return run_with_workflow(args[1],data,backend,parse_json(opts["--workflow"]))
             return run(args[1],data,backend)
@@ -764,6 +1123,12 @@ def room_invocation(args):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["ide"]:
+        import runpy
+        server=ROOT / "src/ide/server.py"
+        sys.path.insert(0,str(server.parent));sys.argv=[str(server),*sys.argv[2:]]
+        runpy.run_path(str(server),run_name="__main__")
+        sys.exit(0)
     if sys.argv[1:3] == ["list", "--t15"] or (
         len(sys.argv) >= 3 and sys.argv[1] in ("run", "inspect") and
         sys.argv[2] in ["qa.require_4lang_parity.v1","reply.check_nol_offer.v1","launch.channel_media_caps.v1","launch.media_upload_pack.v1","launch.publish_api.v1"]
@@ -783,6 +1148,7 @@ if __name__ == "__main__":
             raise SystemExit(plugin_host_command(sys.argv[1:]))
         result=main(sys.argv[1:])
         print(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+        if sys.argv[1:2]==["ref"] and result.get("status") in ("HOLD","PROPOSED"):sys.exit(2)
         if isinstance(result,dict) and result.get("node_id")=="notion.chat_room.v1" and result.get("result",{}).get("value",{}).get("quiet") is True:
             sys.exit(1)
     except CLIError as error:

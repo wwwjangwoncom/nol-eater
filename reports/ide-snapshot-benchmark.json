@@ -1,0 +1,106 @@
+{
+  "schema": "ide.search.snapshot.benchmark.v1",
+  "status": "PASS_SCOPED_NOT_LIVE_EQUIVALENCE",
+  "base_commit": "db4ff860ee8240ee26407e04cec393f71752d6f3",
+  "source_sha256": "13ca6b30ed9b134ac888b8ee955d20cc821267dcf9ae7a3c9a90f5374e48ff3c",
+  "fixture_files": 240,
+  "hits": 480,
+  "excluded_dirs": 3,
+  "seed": 2027,
+  "fixture_manifest_sha256": "cf8ea75e411f523cf63c596e570ea8f50e50f6c8a6d697b0141b09bf1a5af867",
+  "result_sha256": "44b541741421c521a03b688ce9b891c0f4d10742219ecef49e6502243bec48a5",
+  "rg_version": "15.0.0 rev 3a612f88b8",
+  "rg_binary_sha256": "30134d78c8b19e87f0171642341cd8dadc2a79f711a48feae9b5924842f7e453",
+  "stats": {
+    "strict": {
+      "n": 12,
+      "p50_ms": 295.0465,
+      "p95_ms": 320.956
+    },
+    "snapshot_cold_build": {
+      "n": 12,
+      "p50_ms": 297.0475,
+      "p95_ms": 310.946
+    },
+    "snapshot_warm_query": {
+      "n": 12,
+      "p50_ms": 1.2810000000000001,
+      "p95_ms": 2.181
+    },
+    "raw_rg_process_json": {
+      "n": 12,
+      "p50_ms": 60.3555,
+      "p95_ms": 68.199
+    }
+  },
+  "samples_ms": {
+    "strict": [
+      254.284,
+      267.795,
+      263.934,
+      305.201,
+      293.078,
+      318.989,
+      310.56,
+      297.015,
+      299.666,
+      281.115,
+      278.023,
+      320.956
+    ],
+    "snapshot_cold_build": [
+      262.374,
+      286.995,
+      265.692,
+      287.439,
+      306.07,
+      305.319,
+      297.105,
+      296.99,
+      310.946,
+      300.291,
+      302.093,
+      292.583
+    ],
+    "snapshot_warm_query": [
+      1.47,
+      1.435,
+      1.099,
+      1.005,
+      1.161,
+      2.181,
+      1.468,
+      1.312,
+      1.726,
+      1.25,
+      0.8,
+      1.002
+    ],
+    "raw_rg_process_json": [
+      60.21,
+      52.737,
+      55.637,
+      57.923,
+      61.073,
+      63.301,
+      61.118,
+      57.546,
+      68.199,
+      56.744,
+      66.552,
+      60.501
+    ]
+  },
+  "method": "Same machine, same synthetic UTF-8 240 files and path/line/column exact equality, randomized interleaved N=12, warm filesystem; raw rg process plus JSON decode, strict secure live search, cold secure snapshot build, warm immutable versioned query. Snapshot build excludes query. Shared PC load may vary. The warm candidate result is not live disk equivalence; strict verification is mandatory before navigation, strict preview/CAS before writes.",
+  "runtime_llm_calls": 0,
+  "external_network_calls": 0,
+  "reproduction": "python -B -m unittest discover -s tests -p test_ide_project_search_snapshot.py",
+  "node_roles": [
+    "ide.search.snapshot.build.v1",
+    "ide.search.snapshot.query.v1",
+    "ide.search.snapshot.refresh.v1",
+    "ide.search.snapshot.verify.v1",
+    "ide.search.snapshot.clear.v1"
+  ],
+  "registry_note": "HTTP role receipts; not a claim of NOL engine registry registration."
+}

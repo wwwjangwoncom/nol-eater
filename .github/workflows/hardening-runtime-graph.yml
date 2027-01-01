@@ -34,3 +34,4 @@ jobs:
       - run: python -B tests/test_v32_graph_index.py
       - run: python -B tests/test_v3_audit_fixes.py
       - run: python -B tests/test_v33_io_probe.py
+      - run: python -B src/tests/test_ci_runner_observation.py

@@ -1,0 +1,9 @@
+{
+  "schema": "nol.ide-v1-dynamic-sources.v1",
+  "sources": [
+    {
+      "path": "src/ide/web/index.html",
+      "sha256": "0ea563c7d0a329593976c8af5cf2ff4a097cedb3e44a0473eeb7baf1b59a352d"
+    }
+  ]
+}

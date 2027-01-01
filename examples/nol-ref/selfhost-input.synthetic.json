@@ -1,0 +1,80 @@
+{
+  "apply_change": true,
+  "as_of": 0,
+  "cases": [
+    {
+      "case_id": "leaf_test",
+      "dependency_paths": [
+        "leaf.py",
+        "consumer.py"
+      ]
+    },
+    {
+      "case_id": "independent_test",
+      "dependency_paths": [
+        "independent.py"
+      ]
+    }
+  ],
+  "catalog_current": [],
+  "catalog_prior": [],
+  "event_status": "controlled_transaction",
+  "events": [
+    {
+      "op": "upsert",
+      "path": "leaf.py",
+      "source": "# NOL-DEPS: []\ndef build(deps):\n    return (5+sum(deps)) % 1000000007\n"
+    }
+  ],
+  "expected": [
+    {
+      "backend": "python",
+      "case_id": "synthetic_unobserved",
+      "node_id": "dev.test_selection.v1"
+    }
+  ],
+  "manifest_after": [
+    {
+      "path": "consumer.py",
+      "sha256": "a5904b97b5c95a9d1556a4580fa27e81165cff83b53236507f7acd3bc21f7fb0"
+    },
+    {
+      "path": "independent.py",
+      "sha256": "13dcd45c494f22b7f245a32c46882c22fe064874a2a786f9bbf2a989e782e1ae"
+    },
+    {
+      "path": "leaf.py",
+      "sha256": "07bb5f163cc2994a89f0c5dfdb5522b854ff84d83c16a2fa7f3a8e8a932c2df5"
+    }
+  ],
+  "manifest_before": [
+    {
+      "path": "consumer.py",
+      "sha256": "a5904b97b5c95a9d1556a4580fa27e81165cff83b53236507f7acd3bc21f7fb0"
+    },
+    {
+      "path": "independent.py",
+      "sha256": "13dcd45c494f22b7f245a32c46882c22fe064874a2a786f9bbf2a989e782e1ae"
+    },
+    {
+      "path": "leaf.py",
+      "sha256": "175054225214e4d9f3d834f93c4926846caf318f20444c3ef5365bcb19c397d8"
+    }
+  ],
+  "observed": [],
+  "prior": [
+    {
+      "path": "consumer.py",
+      "source": "# NOL-DEPS: [\"leaf.py\"]\ndef build(deps):\n    return (7+sum(deps)) % 1000000007\n"
+    },
+    {
+      "path": "independent.py",
+      "source": "# NOL-DEPS: []\ndef build(deps):\n    return (11+sum(deps)) % 1000000007\n"
+    },
+    {
+      "path": "leaf.py",
+      "source": "# NOL-DEPS: []\ndef build(deps):\n    return (3+sum(deps)) % 1000000007\n"
+    }
+  ],
+  "prior_sha": "7e8ccbe991877171cda109cf402c2878af1f03f73b489e112ab71387b35d11a2"
+}
