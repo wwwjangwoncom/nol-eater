@@ -23,6 +23,6 @@ class Manifest(unittest.TestCase):
   inputs={'before':before,'after':after,'tests':g['tests']}
   p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'run','dev.test_selection.v1','--input','-'],input=json.dumps(inputs).encode(),capture_output=True)
   self.assertEqual(p.returncode,0,p.stderr);out=json.loads(p.stdout)['result']['value'];self.assertEqual(out['status'],'READY')
-  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'language_static','nol_ref_cli','nol_ref_browser','nol_ref_acceptance'})
+  selected={r['case_id'] for r in out['selected_cases']};self.assertEqual(selected,{'language_static','nol_ref_cli','nol_ref_browser','nol_ref_acceptance','geometry_acceptance','sealed_results'})
   print(json.dumps({'actual_nol_selected_cases':sorted(selected),'pure_result_sha256':out['result_sha256'],'runtime_llm_calls':0}))
 if __name__=='__main__':unittest.main(verbosity=2)
