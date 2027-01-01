@@ -60,6 +60,7 @@ jobs:
       - name: Actual pinned Pyright LSP tests
         run: python -B -X utf8 -c "import shutil,subprocess,sys; sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/test_ide_lsp.py','--live',shutil.which('node'),'verification/lsp-tools/pyright-1.1.414.tgz']))"
       - run: python -B -X utf8 tests/test_nol_ref_cli.py
+      - run: python -B -X utf8 tests/test_nol_first_build_composer.py
       - run: python -B -X utf8 tests/test_nol_reference_acceptance.py -v
       - run: python -B -X utf8 tests/ide/test_nol_ref_browser.py
       - name: Install exact web language server dependencies without lifecycle scripts
