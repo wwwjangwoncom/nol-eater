@@ -7,7 +7,7 @@ import secrets
 from .nol_ref_parallel import parallel_layers, execute_layers
 from threading import Lock
 
-from .nol_ref_parser import compile_source, format_graph, canonical, digest, NolDiagnostic
+from .nol_ref_parser import validate_graph_ir, canonical, digest, NolDiagnostic
 
 
 _MAX_BYTES = 4 * 1024 * 1024
@@ -194,7 +194,7 @@ def run_graph(graph, inputs, catalog, execute_node, cache=None, requested_output
     validated = cache._get(validation_key) if cache is not None else None
     if validated is None:
         try:
-            rebuilt = compile_source(format_graph(graph), catalog)
+            rebuilt = validate_graph_ir(graph,catalog)
         except NolDiagnostic:
             raise
         except Exception as exc:

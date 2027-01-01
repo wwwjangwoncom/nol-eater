@@ -711,7 +711,7 @@ def plugin_host_command(args):
 
 
 # Additive locked NOL @R reference language. Existing @G/VM/native and run ABI stay unchanged.
-NOL_REF_PINS = {'nol_ref_parser': '51ff85155eb38a3c20d860f3aa48f2d188651aeb3ec15b0d2618d21b1296d760', 'nol_ref_catalog': 'd9ec4523b44d49fe45cba2d539271af97c3df615da549cddfe21cdb9e6711b9a', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': 'f73c67920c53a8e1f80631afd919af0d8e854bca538ecb793d67e177db715168', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': 'dfc2f3a00c767ae27cbfe6a3a47a98eba0982f7c8e9c496badac249e1ab22fba'}
+NOL_REF_PINS = {'nol_ref_parser': 'af90611fcef5c67f790a23a8d62a87eb8fcf9c227e380c53874f40383b6c38df', 'nol_ref_catalog': 'd9ec4523b44d49fe45cba2d539271af97c3df615da549cddfe21cdb9e6711b9a', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': '55644ef595ddd470902fd055a0c1d8d4f94577d534ac638bd59f1cf2ff9068f2', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': '31727dbf640b00c60375f2bb4faa24cda990ddb9e80b939c33159bd41f761c0e'}
 _REF_LOCK=threading.RLock()
 _REF_VERIFIED_MODULES=None
 def ref_modules():
@@ -802,7 +802,7 @@ def ref_leaf(args):
     if len(raw)>2_000_000:fail('SCHEMA','Reference leaf input too large')
     return run(args[0],runtime._decode(raw))
 
-NOL_COMPOSER_PINS = {'nol_ref_composer': '6071950fa4568921ff78b742547d0bc6fcd47bce00e8d59f4d7668e1104b5e68', 'nol_ref_composer_host': '693453c203aa08ce8622d778bafc600783d2074b9def1d8e905a063de77a388d', 'nol_composer_selected_count': 'af471e0e05dd37e8eaac803f0258c4e6f547e262feef3a555ce9b22819387949'}
+NOL_COMPOSER_PINS = {'nol_ref_composer': '73403caf0320bf85576e3505ab5e44ef4c6fa7febfdf778b40a3541912bb47a9', 'nol_ref_composer_host': 'cc41ce3a4878ea1579ace50abea033b094c5613b683c930c321470817346ec60', 'nol_composer_selected_count': 'af471e0e05dd37e8eaac803f0258c4e6f547e262feef3a555ce9b22819387949'}
 def ref_compose_session():
     """Load the verified catalog once. Each fresh graph still verifies source boundaries."""
     import types
@@ -891,7 +891,7 @@ def ref_proof_module():
         exec(compile(text,str(file),'exec'),m.__dict__);_REF_PROOF_MODULE=m
         return m
 
-NOL_ARTIFACT_PINS = {'nol_ref_artifact': 'b1938d9cf0a28a9bbfba0b99a6fb09e7648e45f4bf70a03d255914b09d028238', 'nol_ref_artifact_host': '2f2658b2e8ab38a1b6e27fa85731eff906c1824be2e5ee32c84360de8cc6b85b'}
+NOL_ARTIFACT_PINS = {'nol_ref_artifact': '1cfc75fdf971812baeea0671baff218cc707f720447e9b0a3b1c5f1c4a016ac6', 'nol_ref_artifact_host': '2f2658b2e8ab38a1b6e27fa85731eff906c1824be2e5ee32c84360de8cc6b85b', 'nol_ref_geometry': 'b81a3491ca7abc9ae4c43c05fff5c7079f7bbdccab2469511ff2edf6e37b49c7'}
 def ref_artifact_modules():
     import types
     def verify():
@@ -907,7 +907,32 @@ def ref_artifact_modules():
         exec(compile(text,str(path),"exec"),module.__dict__);result[name]=module
     return result,verify
 
+def ref_geometry_command(args):
+    if args!=["--input","-"]:fail("USAGE","nol ref geometry --input -")
+    modules=ref_modules();parser=modules["nol_ref_parser"];runtime=modules["nol_ref_runtime"]
+    try:
+        raw=sys.stdin.buffer.read(2_000_001)
+        if len(raw)>2_000_000:raise ValueError("geometry request bound")
+        req=runtime._decode(raw)
+        if type(req) is not dict:raise ValueError("geometry request required")
+        child_graphs=req.pop("attachments",[])
+        if type(child_graphs) is not list or len(child_graphs)>8:raise ValueError("geometry attachments bound")
+        loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded);runner,verify=ref_session_runner(loaded,cat)
+        registry=modules["nol_ref_registry"].GraphRegistry(cat,runner,verify_sources=verify)
+        for child in child_graphs:registry.attach(child)
+        artifacts,verify_artifacts=ref_artifact_modules()
+        verify_artifacts()
+        result=artifacts["nol_ref_geometry"].execute(req,registry,parser,artifacts["nol_ref_artifact"],runtime)
+        result["authoring_mode"]="DIRECT_GRAPH_IR"
+        result["geometry_source_sha256"]=NOL_ARTIFACT_PINS["nol_ref_geometry"]
+        return result
+    except parser.NolDiagnostic as e:
+        return {"status":"HOLD","error":{"code":e.code,"message":e.message,"line":e.line,"column":e.column},"runtime_llm_calls":0,"external_actions":0}
+    except (ValueError,TypeError,KeyError,UnicodeError,OSError,RecursionError):
+        return {"status":"HOLD","reason":"graph geometry contract or transaction rejected","runtime_llm_calls":0,"external_actions":0}
+
 def ref_command(args):
+    if args and args[0]=="geometry":return ref_geometry_command(args[1:])
     if args and args[0] in ("compose","compose-run","compose-promote-run","compose-catalog"):return ref_compose_command(args[0],args[1:])
     if not args or args[0] not in ("compile","format","format-pattern","run","prove","verify","pack","unpack","run-packed","verify-packed"):
         fail("USAGE","nol ref compile|format|format-pattern|run|prove|verify --source file.nol | pack --source file.nol --artifact file.nolg | unpack|run-packed|verify-packed --artifact file.nolg [--input -] [--attach child.nol]")

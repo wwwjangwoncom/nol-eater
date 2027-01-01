@@ -125,13 +125,16 @@ class _Reader:
         return i
 
 
-def _validate_graph(graph, catalog, compile_source, format_graph):
+def _validate_graph(graph, catalog, compile_source, format_graph, direct_validator=None):
     if not isinstance(graph, dict) or set(graph.keys()) != _GRAPH_KEYS:
         raise ValueError("invalid graph schema")
     if not all(type(graph[k]) is dict for k in ("inputs","nodes","outputs")) or type(graph["wires"]) is not list:
         raise ValueError("invalid graph record maps")
     if sum(len(graph[k]) for k in ("inputs","nodes","wires","outputs"))>MAX_RECORDS:
         raise ValueError("graph records exceed bound")
+    if direct_validator is not None:
+        if direct_validator(graph,catalog)!=graph:raise ValueError("graph fails direct canonical validation")
+        return None
     formatted = format_graph(graph)
     if not isinstance(formatted, str) or len(formatted.encode("utf-8")) > MAX_SOURCE_BYTES:
         raise ValueError("formatted source invalid or exceeds bound")
@@ -361,10 +364,10 @@ def _dec_pattern_body(r,catalog):
     return {"name":name,"inputs":inputs,"nodes":nodes,"wires":wires,"outputs":outputs}
 
 
-def pack_graph(graph, catalog, compile_source, format_graph, proof_sha=None, artifact_version=2):
+def pack_graph(graph, catalog, compile_source, format_graph, proof_sha=None, artifact_version=2, *, direct_validator=None):
     """Validate and encode a canonical NOL @R graph into a NOLG v1 artifact."""
     if type(artifact_version) is not int or artifact_version not in (1,2):raise ValueError("unsupported artifact version")
-    _validate_graph(graph, catalog, compile_source, format_graph)
+    _validate_graph(graph, catalog, compile_source, format_graph, direct_validator)
     if len(graph["inputs"]) + len(graph["nodes"]) + len(graph["wires"]) + len(graph["outputs"]) > MAX_RECORDS:
         raise ValueError("graph records exceed bound")
 
@@ -496,7 +499,7 @@ def _dec_regular_body(r,catalog,flags):
 
     return {"name":name,"inputs":inputs,"nodes":nodes,"wires":wires,"outputs":outputs}
 
-def unpack_graph(data, catalog, compile_source, format_graph):
+def unpack_graph(data, catalog, compile_source, format_graph, *, direct_validator=None):
     """Decode, verify, recompile, and check canonical repack equality for a NOLG v1 artifact."""
     if not isinstance(data, (bytes, bytearray)):
         raise ValueError("artifact must be bytes")
@@ -522,23 +525,26 @@ def unpack_graph(data, catalog, compile_source, format_graph):
         raise ValueError("trailing bytes in artifact")
 
     reconstructed={"schema":GRAPH_SCHEMA,**body,"contract_sha256":contract_sha,"graph_sha256":graph_sha}
-    formatted = format_graph(reconstructed)
-    if not isinstance(formatted, str) or len(formatted.encode("utf-8")) > MAX_SOURCE_BYTES:
-        raise ValueError("formatted source invalid or exceeds bound")
-    try:
-        compiled = compile_source(formatted, catalog)
-    except Exception as exc:
-        raise ValueError(f"compile failed: {exc}") from exc
+    if direct_validator is not None:
+        compiled = direct_validator(reconstructed,catalog)
+    else:
+        formatted = format_graph(reconstructed)
+        if not isinstance(formatted, str) or len(formatted.encode("utf-8")) > MAX_SOURCE_BYTES:
+            raise ValueError("formatted source invalid or exceeds bound")
+        try:
+            compiled = compile_source(formatted, catalog)
+        except Exception as exc:
+            raise ValueError(f"compile failed: {exc}") from exc
     if compiled!=reconstructed or compiled.get("graph_sha256") != graph_sha or compiled.get("contract_sha256") != contract_sha:
         raise ValueError("graph or contract SHA256 mismatch")
 
-    repacked = pack_graph(compiled, catalog, compile_source, format_graph, proof_sha=proof_sha,artifact_version=version)
+    repacked = pack_graph(compiled, catalog, compile_source, format_graph, proof_sha=proof_sha,artifact_version=version,direct_validator=direct_validator)
     if repacked != raw:
         raise ValueError("noncanonical artifact encoding")
 
     return {
         "graph": compiled,
-        "formatted_source": format_graph(compiled),
+        "formatted_source": None if direct_validator is not None else format_graph(compiled),
         "proof_certificate_sha256": proof_sha,
         "proof_verified":False,"artifact_version":version,
         "artifact_sha256": sha256(raw).hexdigest(),

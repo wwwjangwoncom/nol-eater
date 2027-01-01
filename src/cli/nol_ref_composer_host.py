@@ -11,13 +11,11 @@ def _sha(obj):
     return hashlib.sha256(json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode("utf8")).hexdigest()
 def _hold(reason):
     return {"status":"HOLD","reason":reason,"runtime_llm_calls":0,"external_actions":0}
-def _parent_source(name,child,graph):
-    lines=["@R 1 "+name]
-    lines.extend("in %s:%s"%x for x in sorted(graph["inputs"].items()))
-    lines.append("node child=%s@%s#%s"%(child["node_id"],child["version"],child["source_sha256"]))
-    lines.extend("$"+i+">child."+i for i in sorted(graph["inputs"]))
-    lines.extend("emit "+o+"=child."+o for o in sorted(graph["outputs"]))
-    return "\n".join(lines)+"\n"
+def _parent_body(name,child,graph):
+    return {"schema":"nol.ref-graph.v1","name":name,"inputs":dict(graph["inputs"]),
+            "nodes":{"child":{k:child[k] for k in ("node_id","version","source_sha256")}},
+            "wires":[{"source":"$"+i,"to":"child."+i,"guard":None} for i in sorted(graph["inputs"])],
+            "outputs":{o:"child."+o for o in sorted(graph["outputs"])}}
 
 def execute(action,request,composer,leaf,leaf_pin,modules,cat,runner,verify,verify_composer,root):
     if action not in {"compose","compose-run","compose-promote-run"}:return _hold("invalid_action")
@@ -31,7 +29,7 @@ def execute(action,request,composer,leaf,leaf_pin,modules,cat,runner,verify,veri
     start=time.perf_counter()
     roles=json.loads(json.dumps(composer.ROLE_BINDINGS))
     def compose(catalog,role_map):
-        return composer.compose(plan,catalog,role_map,lambda source:parser.compile_source(source,catalog),parser.format_graph)
+        return composer.compose(plan,catalog,role_map,None,None,direct_compile=lambda body:parser.compile_graph_ir(body,catalog),direct_export=lambda g:parser.export_graph_source(g,catalog))
     result=compose(cat,roles)
     result["compose_ms"]=(time.perf_counter()-start)*1000
     if action=="compose":return result
@@ -105,10 +103,11 @@ def execute(action,request,composer,leaf,leaf_pin,modules,cat,runner,verify,veri
     if promotion is not None:
         ref=registry.attach(graph)
         second_name="surviving_"+graph["graph_sha256"][:16]
-        other_source=result["source"].replace("@R 1 "+graph["name"]+"\n","@R 1 "+second_name+"\n",1)
-        other=parser.compile_source(other_source,cat);other_ref=registry.attach(other)
-        parent=parser.compile_source(_parent_source("first_parent",ref,graph),registry.catalog())
-        other_parent=parser.compile_source(_parent_source("other_parent",other_ref,other),registry.catalog())
+        other_body={k:v for k,v in graph.items() if k not in ("graph_sha256","contract_sha256")}
+        other_body["name"]=second_name
+        other=parser.compile_graph_ir(other_body,cat);other_ref=registry.attach(other)
+        parent=parser.compile_graph_ir(_parent_body("first_parent",ref,graph),registry.catalog())
+        other_parent=parser.compile_graph_ir(_parent_body("other_parent",other_ref,other),registry.catalog())
         first=registry.run(parent,values)
         prior=registry.run(other_parent,values)
         detached=registry.detach(ref["node_id"])

@@ -184,6 +184,7 @@ def compose(
     port_roles: dict[str, dict[str, dict[str, list[str]]]],
     compile_source: Callable[[str], Any],
     format_graph: Callable[[Any], str],
+    *, direct_compile=None, direct_export=None,
 ) -> dict[str, Any]:
     req_res = _validate_request(request)
     if isinstance(req_res, str):
@@ -308,46 +309,80 @@ def compose(
     width = max(2, len(str(len(sorted_nodes))))
     aliases = {node_id: f"n{idx:0{width}d}" for idx, node_id in enumerate(sorted_nodes, start=1)}
 
-    lines: list[str] = [f"@R 1 {req_name}"]
-    for in_name in sorted(used_inputs):
-        lines.append(f"in {in_name}:{req_inputs[in_name][0]}")
-    for node_id in sorted_nodes:
-        spec = norm_catalog[node_id]
-        lines.append(f"node {aliases[node_id]}={node_id}@{spec['version']}#{spec['source_sha256']}")
-
     def _alias_src(src: str) -> str:
         if src.startswith("$"):
             return src
         nid, port = src.rsplit(".", 1)
         return f"{aliases[nid]}.{port}"
 
-    edges = sorted(
-        (f"{_alias_src(src)}>{aliases[dst_node]}.{dst_port}" for src, dst_node, dst_port in wires)
-    )
-    lines.extend(edges)
+    if direct_compile is not None:
+        body = {
+            "schema": "nol.ref-graph.v1",
+            "name": req_name,
+            "inputs": {in_name: req_inputs[in_name][0] for in_name in sorted(used_inputs)},
+            "nodes": {
+                aliases[node_id]: {
+                    "node_id": node_id,
+                    "version": norm_catalog[node_id]["version"],
+                    "source_sha256": norm_catalog[node_id]["source_sha256"],
+                }
+                for node_id in sorted_nodes
+            },
+            "wires": sorted(
+                (
+                    {"source": _alias_src(src), "to": f"{aliases[dst_node]}.{dst_port}", "guard": None}
+                    for src, dst_node, dst_port in wires
+                ),
+                key=lambda w: (w["source"], w["to"]),
+            ),
+            "outputs": {
+                out_name: f"{aliases[src_node]}.{src_port}"
+                for out_name, (src_node, src_port) in sorted(output_sources.items())
+            },
+        }
+        try:
+            graph = direct_compile(body)
+            formatted = direct_export(graph) if direct_export is not None else ""
+        except Exception:
+            return _hold("compiler_roundtrip_error", semantic_contract_sha256=semantic_contract_sha256)
 
-    for out_name in sorted(output_sources.keys()):
-        src_node, src_port = output_sources[out_name]
-        lines.append(f"emit {out_name}={aliases[src_node]}.{src_port}")
+        if type(graph) is not dict or type(graph.get("graph_sha256")) is not str or not _SHA256_RE.fullmatch(graph["graph_sha256"]):
+            return _hold("roundtrip_mismatch", semantic_contract_sha256=semantic_contract_sha256)
+    else:
+        lines: list[str] = [f"@R 1 {req_name}"]
+        for in_name in sorted(used_inputs):
+            lines.append(f"in {in_name}:{req_inputs[in_name][0]}")
+        for node_id in sorted_nodes:
+            spec = norm_catalog[node_id]
+            lines.append(f"node {aliases[node_id]}={node_id}@{spec['version']}#{spec['source_sha256']}")
 
-    source = "\n".join(lines) + "\n"
+        edges = sorted(
+            (f"{_alias_src(src)}>{aliases[dst_node]}.{dst_port}" for src, dst_node, dst_port in wires)
+        )
+        lines.extend(edges)
 
-    try:
-        graph = compile_source(source)
-        formatted = format_graph(graph)
-        recompiled = compile_source(formatted)
-        reformatted = format_graph(recompiled)
-    except Exception as exc:
-        return _hold("compiler_roundtrip_error", semantic_contract_sha256=semantic_contract_sha256)
+        for out_name in sorted(output_sources.keys()):
+            src_node, src_port = output_sources[out_name]
+            lines.append(f"emit {out_name}={aliases[src_node]}.{src_port}")
 
-    if type(graph) is not dict or type(graph.get("graph_sha256")) is not str or not _SHA256_RE.fullmatch(graph["graph_sha256"]) or recompiled != graph or reformatted != formatted:
-        return _hold("roundtrip_mismatch", semantic_contract_sha256=semantic_contract_sha256)
+        source = "\n".join(lines) + "\n"
+
+        try:
+            graph = compile_source(source)
+            formatted = format_graph(graph)
+            recompiled = compile_source(formatted)
+            reformatted = format_graph(recompiled)
+        except Exception:
+            return _hold("compiler_roundtrip_error", semantic_contract_sha256=semantic_contract_sha256)
+
+        if type(graph) is not dict or type(graph.get("graph_sha256")) is not str or not _SHA256_RE.fullmatch(graph["graph_sha256"]) or recompiled != graph or reformatted != formatted:
+            return _hold("roundtrip_mismatch", semantic_contract_sha256=semantic_contract_sha256)
 
     unused_inputs = sorted(set(req_inputs.keys()) - used_inputs)
     return {
         "status": "COMPOSED",
         "graph":graph,"graph_sha256":graph["graph_sha256"],
-        "source": formatted,
+        "source": formatted,"authoring_mode":"DIRECT_GRAPH_IR" if direct_compile is not None else "LEGACY_COMPAT",
         "source_sha256": _sha256_text(formatted),
         "semantic_contract_sha256": semantic_contract_sha256,
         "nodes":[{"alias":alias,**pin} for alias,pin in sorted(graph["nodes"].items())],

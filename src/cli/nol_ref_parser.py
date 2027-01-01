@@ -141,14 +141,24 @@ def _parse_range_spec(text, line, col):
     if not m:
         raise NolDiagnostic('E_RANGE', 'invalid range spec %r; expected prefix[START:COUNT]' % text, line, col)
     prefix, start_s, count_s = m.groups()
-    _check_name(prefix, line, col, 'alias')
     start, count = int(start_s), int(count_s)
-    if count <= 0 or count > MAX_RANGE_COUNT:
-        raise NolDiagnostic('E_RANGE', 'range count %d out of bounds (1..%d)' % (count, MAX_RANGE_COUNT), line, col)
-    if start + count - 1 > MAX_RANGE_START:
-        raise NolDiagnostic('E_RANGE', 'range start %d exceeds %d' % (start, MAX_RANGE_START), line, col)
-    _check_name(prefix + str(start + count - 1), line, col, 'alias')
+    _validate_range(prefix,start,count,line,col)
     return prefix, start, count
+
+
+def _validate_range(prefix,start,count,line=1,col=1):
+    if type(prefix) is not str or type(start) is not int or type(count) is not int:
+        raise NolDiagnostic('E_RANGE','range fields must be string/integer/integer',line,col)
+    _check_name(prefix,line,col,'alias')
+    if count <= 0 or count > MAX_RANGE_COUNT or start < 0 or start+count-1 > MAX_RANGE_START:
+        raise NolDiagnostic('E_RANGE','numeric range exceeds bound',line,col)
+    _check_name(prefix+str(start+count-1),line,col,'alias')
+
+
+def range_aliases(prefix,start,count):
+    """Typed graph family access; same bounded identity contract as legacy ranges."""
+    _validate_range(prefix,start,count)
+    return tuple(prefix+str(i) for i in range(start,start+count))
 
 def _charge_range(text, count, budget, line):
     # Alias substitution has at most two decimal suffixes (10 digits each).
@@ -407,9 +417,35 @@ def _check_demand(parsed, ports, by_target):
                 pending.extend(dep for dep, _ in _dependencies(w))
 
 
-def compile_source(source, catalog):
-    '''Compile source against a catalog into a canonical, hashed reference graph.'''
-    parsed = _parse(source)
+_BODY_KEYS = frozenset(('schema', 'name', 'inputs', 'nodes', 'wires', 'outputs'))
+_GRAPH_KEYS = _BODY_KEYS | frozenset(('contract_sha256', 'graph_sha256'))
+_NODE_KEYS = frozenset(('node_id', 'version', 'source_sha256'))
+_WIRE_KEYS = frozenset(('source', 'to', 'guard'))
+
+
+def _check_keys(obj, expected, what, line=1):
+    if type(obj) is not dict or frozenset(obj.keys()) != expected:
+        raise NolDiagnostic('E_GRAPH', '%s must be a dict with exact keys %s'
+                            % (what, sorted(expected)), line, 1)
+
+
+def _check_str(value, what, line=1, col=1, max_len=None):
+    if type(value) is not str:
+        raise NolDiagnostic('E_GRAPH', '%s must be a string' % what, line, col)
+    if max_len is not None and len(value) > max_len:
+        raise NolDiagnostic('E_SIZE' if max_len == MAX_BYTES else 'E_REF',
+                            '%s exceeds %d chars' % (what, max_len), line, col)
+    return value
+
+
+def _charge_bytes(total, count, line):
+    total += count
+    if total > MAX_BYTES:
+        raise NolDiagnostic('E_SIZE', 'expanded source exceeds %d bytes' % MAX_BYTES, line, 1)
+    return total
+
+
+def _compile_parsed(parsed, catalog):
     if not isinstance(catalog, dict):
         raise NolDiagnostic('E_CATALOG', 'catalog must be a dict')
     ports = {alias: _resolve_node(node, catalog) for alias, node in parsed.nodes.items()}
@@ -421,9 +457,155 @@ def compile_source(source, catalog):
     _check_acyclic(parsed)
     _check_demand(parsed, ports, by_target)
     graph = _body(parsed)
-    graph['contract_sha256']=digest({k:catalog[k] for k in sorted({n.node_id for n in parsed.nodes.values()})})
+    graph['contract_sha256'] = digest(
+        {k: catalog[k] for k in sorted({n.node_id for n in parsed.nodes.values()})})
     graph['graph_sha256'] = digest(graph)
     return graph
+
+
+def compile_source(source, catalog):
+    '''Compile source against a catalog into a canonical, hashed reference graph.'''
+    return _compile_parsed(_parse(source), catalog)
+
+
+def _parse_graph_ir_body(body):
+    _check_keys(body, _BODY_KEYS, 'graph body')
+    if type(body['schema']) is not str or body['schema'] != SCHEMA:
+        raise NolDiagnostic('E_GRAPH', 'unsupported schema %r' % (body['schema'],), 1, 1)
+    name_raw = _check_str(body['name'], 'graph name', 1, 6, 64)
+    name = _check_name(name_raw, 1, 6, 'graph')
+
+    raw_inputs = body['inputs']
+    raw_nodes = body['nodes']
+    raw_wires = body['wires']
+    raw_outputs = body['outputs']
+    if type(raw_inputs) is not dict:
+        raise NolDiagnostic('E_GRAPH', 'inputs must be a dict', 1, 1)
+    if type(raw_nodes) is not dict:
+        raise NolDiagnostic('E_GRAPH', 'nodes must be a dict', 1, 1)
+    if type(raw_wires) is not list:
+        raise NolDiagnostic('E_GRAPH', 'wires must be a list', 1, 1)
+    if type(raw_outputs) is not dict:
+        raise NolDiagnostic('E_GRAPH', 'outputs must be a dict', 1, 1)
+
+    total_lines = 1 + len(raw_inputs) + len(raw_nodes) + len(raw_wires) + len(raw_outputs)
+    if total_lines > MAX_LINES:
+        raise NolDiagnostic('E_SIZE', 'expanded graph exceeds %d lines' % MAX_LINES, MAX_LINES + 1, 1)
+
+    # Canonical expanded source bytes without constructing text (trailing '\n' excluded like _parse).
+    size = _charge_bytes(0, 5 + len(name), 1)  # '@R 1 ' + name
+    line = 1
+
+    inputs = {}
+    for field, kind in raw_inputs.items():
+        line += 1
+        _check_str(field, 'input name', line, 4, 64)
+        _check_name(field, line, 4, 'input')
+        _check_str(kind, 'input type', line, 5 + len(field), 16)
+        if kind not in TYPES:
+            raise NolDiagnostic('E_TYPE', 'unknown type %r' % kind, line, 5 + len(field))
+        size = _charge_bytes(size, 5 + len(field) + len(kind), line)  # '\nin ' + field + ':' + kind
+        inputs[field] = _Input(kind, line)
+
+    nodes = {}
+    for alias, spec in raw_nodes.items():
+        line += 1
+        _check_str(alias, 'alias', line, 6, 64)
+        _check_name(alias, line, 6, 'alias')
+        _check_keys(spec, _NODE_KEYS, 'node %r' % alias, line)
+        id_col = 6 + len(alias) + 1
+        node_id = _check_str(spec['node_id'], 'node_id', line, id_col, MAX_BYTES)
+        version_col = id_col + len(node_id) + 1
+        version = _check_str(spec['version'], 'version', line, version_col, MAX_BYTES)
+        sha_col = version_col + len(version) + 1
+        sha = _check_str(spec['source_sha256'], 'source_sha256', line, sha_col, 64)
+        # Charge before regexes to reject oversized node_id/version early.
+        size = _charge_bytes(size, 73 + len(alias) + len(node_id) + len(version), line)
+        if not _NODE_ID.fullmatch(node_id):
+            raise NolDiagnostic('E_NODE_ID', 'invalid node id %r' % node_id, line, id_col)
+        if not _SEMVER.fullmatch(version):
+            raise NolDiagnostic('E_VERSION', 'invalid semantic version %r' % version, line, version_col)
+        if len(sha) != 64 or not _SHA.fullmatch(sha):
+            raise NolDiagnostic('E_SHA', 'source sha must be 64 lowercase hex digits', line, sha_col)
+        nodes[alias] = _Node(node_id, version, sha, line, id_col, version_col, sha_col)
+
+    wires = []
+    for w in raw_wires:
+        line += 1
+        _check_keys(w, _WIRE_KEYS, 'wire', line)
+        source = _check_str(w['source'], 'wire source', line, 1, 129)
+        to_col = 1 + len(source) + 1
+        to = _check_str(w['to'], 'wire target', line, to_col, 129)
+        guard_raw = w['guard']
+        if guard_raw is not None:
+            _check_str(guard_raw, 'guard', line, to_col + len(to) + 1, 130)
+        _check_ref(source, line, 1, 'wire source')
+        _check_ref(to, line, to_col, 'wire target', False)
+        guard_col = to_col + len(to) + 1
+        if guard_raw is not None:
+            g_col = guard_col + 1 if guard_raw.startswith('!') else guard_col
+            _check_ref(guard_raw[1:] if guard_raw.startswith('!') else guard_raw, line, g_col, 'guard')
+            guard_bytes = 1 + len(guard_raw)
+        else:
+            guard_bytes = 0
+        size = _charge_bytes(size, 2 + len(source) + len(to) + guard_bytes, line)
+        wires.append(_Wire(source, to, guard_raw, line, 1, to_col, guard_col))
+
+    outputs = {}
+    for field, ref in raw_outputs.items():
+        line += 1
+        _check_str(field, 'output name', line, 6, 64)
+        _check_name(field, line, 6, 'output')
+        ref_col = 6 + len(field) + 1
+        _check_str(ref, 'emit source', line, ref_col, 129)
+        _check_ref(ref, line, ref_col, 'emit source', False)
+        size = _charge_bytes(size, 7 + len(field) + len(ref), line)  # '\nemit ' + field + '=' + ref
+        outputs[field] = _Output(ref, line, ref_col)
+
+    return _Parsed(name, 1, inputs, nodes, wires, outputs)
+
+
+def compile_graph_ir(body, catalog):
+    '''Compile a canonical GraphIR body directly without source formatting or parsing.'''
+    return _compile_parsed(_parse_graph_ir_body(body), catalog)
+
+
+def validate_graph_ir(graph, catalog):
+    '''Validate a hashed GraphIR against catalog, hashes, and canonical ordering.'''
+    _check_keys(graph, _GRAPH_KEYS, 'graph')
+    graph_sha = _check_str(graph['graph_sha256'], 'graph_sha256', 1, 1, 64)
+    contract_sha = _check_str(graph['contract_sha256'], 'contract_sha256', 1, 1, 64)
+    if len(graph_sha) != 64 or not _SHA.fullmatch(graph_sha):
+        raise NolDiagnostic('E_GRAPH', 'graph_sha256 must be 64 lowercase hex digits')
+    if len(contract_sha) != 64 or not _SHA.fullmatch(contract_sha):
+        raise NolDiagnostic('E_GRAPH', 'contract_sha256 must be 64 lowercase hex digits')
+    body_with_contract = {k: v for k, v in graph.items() if k != 'graph_sha256'}
+    body = {k: v for k, v in body_with_contract.items() if k != 'contract_sha256'}
+    compiled = compile_graph_ir(body, catalog)
+    if graph_sha != compiled['graph_sha256']:
+        raise NolDiagnostic('E_GRAPH', 'graph_sha256 does not match graph body')
+    if contract_sha != compiled['contract_sha256']:
+        raise NolDiagnostic('E_GRAPH', 'contract_sha256 does not match catalog contract')
+    if canonical(compiled) != canonical(graph):
+        raise NolDiagnostic('E_GRAPH', 'graph is not in canonical form')
+    return compiled
+
+
+def _render_graph_source(body):
+    lines = ['@R 1 ' + body['name']]
+    lines += ['in %s:%s' % item for item in sorted(body['inputs'].items())]
+    lines += ['node %s=%s@%s#%s' % (k, v['node_id'], v['version'], v['source_sha256'])
+              for k, v in sorted(body['nodes'].items())]
+    lines += [w['source'] + '>' + w['to'] + ('' if w['guard'] is None else '?' + w['guard'])
+              for w in body['wires']]
+    lines += ['emit %s=%s' % item for item in sorted(body['outputs'].items())]
+    text = '\n'.join(lines) + '\n'
+    return text
+
+
+def export_graph_source(graph,catalog):
+    """Explicit legacy source view of a verified graph, never parses text."""
+    return _render_graph_source(validate_graph_ir(graph,catalog))
 
 
 def format_graph(graph):
@@ -432,14 +614,7 @@ def format_graph(graph):
         body = {k: v for k, v in graph.items() if k != 'graph_sha256'}
         if graph['graph_sha256'] != digest(body):
             raise NolDiagnostic('E_GRAPH', 'graph_sha256 does not match graph body')
-        lines = ['@R 1 ' + body['name']]
-        lines += ['in %s:%s' % item for item in sorted(body['inputs'].items())]
-        lines += ['node %s=%s@%s#%s' % (k, v['node_id'], v['version'], v['source_sha256'])
-                  for k, v in sorted(body['nodes'].items())]
-        lines += [w['source'] + '>' + w['to'] + ('' if w['guard'] is None else '?' + w['guard'])
-                  for w in body['wires']]
-        lines += ['emit %s=%s' % item for item in sorted(body['outputs'].items())]
-        text = '\n'.join(lines) + '\n'
+        text = _render_graph_source(body)
         if canonical(_body(_parse(text))) != canonical({k:v for k,v in body.items() if k!='contract_sha256'}):
             raise NolDiagnostic('E_GRAPH', 'graph is not in canonical form')
     except NolDiagnostic:

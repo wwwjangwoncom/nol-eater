@@ -7,7 +7,7 @@ import re
 import time
 from threading import RLock
 
-from .nol_ref_parser import compile_source, format_graph, canonical, NolDiagnostic
+from .nol_ref_parser import validate_graph_ir, canonical, NolDiagnostic
 from .nol_ref_sealed import SealedResults, _REGISTRY_CAPABILITY
 from .nol_ref_runtime import (
     run_graph, RefCache, _encode, _decode, _sha, _fields, _require,
@@ -27,7 +27,7 @@ class GraphRegistry:
         self._lock = RLock()
 
     def attach(self, child, version='1.0.0'):
-        g = compile_source(format_graph(child), self._base)
+        g = validate_graph_ir(child,self._base)
         if _encode(g) != _encode(child):
             raise NolDiagnostic('E_GRAPH', 'child graph verification failed')
         if not re.fullmatch(r'[a-z][a-z0-9_]{0,63}', g['name']) or not re.fullmatch(r'1\.[0-9]+\.[0-9]+', version):
