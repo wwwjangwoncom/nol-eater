@@ -393,6 +393,10 @@ async function saveTab(tab, auto) {
         res = await postSave(tab, text, disk.sha256);
       } else if (window.confirm("Reload the disk version and discard your draft? Cancel keeps your draft unsaved.")) {
         const disk = await api(`/api/file?path=${q(tab.path)}`);
+        if (state.tabs.get(tab.path) !== tab || tabText(tab) !== text) {
+          notify(`Reload canceled: ${tab.path} draft changed during the request. New edits retained.`, "warn");
+          return false;
+        }
         tab.text = disk.text ?? ""; tab.saved = tab.text; tab.sha = disk.sha256 || ""; tab.cm = null; tab.dirty = false; tab.conflict = false;
         cancelAutosave(tab);
         if (tab.path === state.active) state.ed.load(tab);
