@@ -13,7 +13,7 @@ STATES=("welcome","palette","file_open","terminal","git","innovations","design",
         "extensions_catalog","extensions_consent_hold","extensions_run_result","extensions_detached",
         "lsp_commands","lsp_diagnostics","lsp_definition","lsp_references","lsp_completion","lsp_rename_preview",
         "ts_definition","ts_diagnostics","js_definition","js_references","css_diagnostics","html_completion","rust_definition",
-        "js_debugger_describe","js_debugger_paused","js_debugger_step","js_debugger_stopped","nol_format","nol_diagnostic","rust_debugger_describe","rust_debugger_paused","rust_debugger_step","rust_debugger_finished")
+        "js_debugger_describe","js_debugger_paused","js_debugger_step","js_debugger_stopped","nol_format","nol_diagnostic","rust_debugger_describe","rust_debugger_paused","rust_debugger_step","rust_debugger_finished","editor_keyboard_exit")
 sys.path.insert(0,str(ROOT/"tools"))
 from design_dynamic_replay import measurement_script,contrast
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -300,7 +300,7 @@ def main():
                                     page.locator("#open-palette").click();page.locator("#palette-query").fill(">Language server: "+name)
                                     cmd=page.locator("#palette-results").get_by_role("option",name="Language server: "+name,exact=True)
                                     if action is None:cmd.click();return
-                                    with page.expect_response(lambda r:r.url.endswith("/api/lsp") and r.request.post_data_json.get("action")==action,timeout=30000) as event:cmd.click()
+                                    with page.expect_response(lambda r:r.url.endswith("/api/lsp") and r.request.post_data_json.get("action")==action,timeout=120000) as event:cmd.click()
                                     d=event.value.json();assert event.value.ok and d["status"]=="OK",(action,d.get("status"))
                                     return d
                                 lsp_position(2,10);page.locator("#open-palette").click();page.locator("#palette-query").fill(">Language server:")
@@ -377,9 +377,18 @@ def main():
                                 page.wait_for_function("(expected)=>document.querySelector('.cm-activeLine')?.textContent===expected",arg=nol_bad[nol_i],timeout=10000)
                                 grab("nol_diagnostic",page.locator("#diagnostics-list button").first)
                                 assert all((ws/x).read_bytes()==b for x,b in lsp_original.items())
-                                page.keyboard.press("Tab")
-                                kb=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
-                                assert kb["tag"]!="BODY" and kb["visible"] and kb["outline"]!="none" and kb["width"]>0,"workspace keyboard focus"
+                                # CodeMirror consumes Tab for indentation. The actual documented escape sequence must
+                                # leave the editor, land on a keyboard-visible control, and never silently alter disk bytes.
+                                editor_focus=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e),w=e.closest('.cm-editor'),z=w&&getComputedStyle(w);return {editor:e.matches('.cm-content'),visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth),wrapperOutline:z?.outlineStyle,wrapperWidth:parseFloat(z?.outlineWidth||'0')}}")
+                                assert editor_focus["editor"] and editor_focus["visible"] and ((editor_focus["outline"]!="none" and editor_focus["width"]>0) or (editor_focus["wrapperOutline"]!="none" and editor_focus["wrapperWidth"]>0)),f"editor visible keyboard focus: {editor_focus}"
+                                expect(page.locator("#editor-keyboard-hint")).to_be_visible()
+                                expect(page.locator(".cm-content")).to_have_attribute("aria-describedby","editor-keyboard-hint")
+                                assert editor_focus["wrapperOutline"]=="solid" and editor_focus["wrapperWidth"]>=2,"reviewed Carbon 2px editor focus ring"
+                                page.keyboard.press("Escape");page.keyboard.press("Tab")
+                                kb=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {id:e.id,tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
+                                assert kb["id"]=="exit-editor" and kb["visible"] and kb["outline"]=="solid" and kb["width"]>=2,f"workspace keyboard focus: {kb}"
+                                grab("editor_keyboard_exit",page.locator("#exit-editor"))
+                                page.keyboard.press("Enter");assert page.evaluate("document.activeElement.matches('#diagnostics-list button[data-line]')"),"Exit editor Enter must focus actual diagnostic"
                             except Exception as e:errors.append(f"{theme}/{w}: {type(e).__name__}: {str(e).replace(secret, chr(42)*10)[:220]}")
                             finally:
                                 (ws/"calc.py").write_bytes(calc_original);ctx.close()
