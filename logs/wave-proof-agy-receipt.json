@@ -1,0 +1,7 @@
+{
+  "requested_model": "gemini-4-carbon-low",
+  "exit": 0,
+  "wall_ms": 8127,
+  "stdout_nonempty": false,
+  "stderr_nonempty": true
+}

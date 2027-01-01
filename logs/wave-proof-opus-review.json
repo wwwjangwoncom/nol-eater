@@ -1,0 +1,44 @@
+{
+  "requested_model": "opus",
+  "reported_models": [
+    "claude-opus-5-5"
+  ],
+  "exit": 0,
+  "is_error": false,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 9587,
+    "cache_read_input_tokens": 1711,
+    "output_tokens": 5142,
+    "output_tokens_details": {
+      "thinking_tokens": 3293
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 9587,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5142,
+        "cache_read_input_tokens": 1711,
+        "cache_creation_input_tokens": 9587,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 9587
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "wall_ms": 53046,
+  "review": "# Wave proof: top-risk review\n\nBased on static reading only (no tools run). The `v33_io_probe` internals and the `nol.py` output format were not visible to me, so findings that depend on them are marked as such.\n\n## 1. Exact deterministic SHA, timing excluded: **PASS, with 3 WARN**\n\n- **PASS:** `result_sha256 = digest(deterministic)` covers only semantic fields. Timings, raw stdout hashes and the Python version are all in `measurements`. `sort_keys` and compact separators make the digest canonical.\n- **PASS:** `parse_output` returns only the pinned constant or `None`. So `known_status` can only return MATCH when the CLI reports exactly `73475cb4\u2026`. A different `--known-sha` forces MISMATCH, which is FAIL. This fails closed.\n- **WARN (SHA is self-reported):** The pinned SHA is whatever the CLI claims. The proof never recomputes it from `result`. It is a regression pin of an observed value, not an independently derived golden. The separate `value == 42` check is the only independent part.\n- **WARN (digest is commit-dependent):** `cleanroom.head` is inside `deterministic`, so the receipt digest changes on every commit even when the semantics are identical. The probe's `result_sha256` is also included, but its determinism is unverified here (it depends on `v33_io_probe`).\n- **WARN (dead code):** `EXPECTED_COMMIT` is unused, the `head` parameter of `known_status` is unused, and the `startswith('HOLD')` branch is unreachable. `--known-sha` cannot pin any other value; it can only force a failure.\n\n## 2. Independent goldens: **PASS**\n\n- The module goldens are literals. The test's `GOLD` dict is a separate literal and is asserted equal row by row.\n- I traced every case by hand:\n  - **Baseline:** 5 correct. Silent corruption on `json_truncated_value` (it yields `\"s\"`) and on `ambiguity` (it yields `\"b\"`).\n  - **Verified recovery:** 7 of 7 correct, with HOLD on exactly those 2 cases.\n- **WARN (minor):** `'\u00b2'.isdigit()` is True but `int('\u00b2')` raises. That input would crash the whole run to FAIL rather than producing a candidate HOLD. The result is still fail-closed.\n\n## 3. Real baseline comparability: **WARN**\n\n- **PASS:** Both paths run the same inputs through the same `grade` against the same goldens. The README correctly says machine time is not human time.\n- **WARN (strawman risk):** The author wrote the cases, the baseline and the goldens. The baseline can never be right on HOLD-golden cases by construction, so \"baseline corrupts 2 of 7\" follows from the design rather than being an empirical finding.\n- **WARN (timing bias):** The baseline is wrapped in an extra lambda and the candidate is not. `deepcopy` runs inside both timed loops and likely dominates. Neither is measured on its own.\n\n## 4. HOLD_EXTERNAL for human time and paying user: **PASS, with 1 WARN**\n\n- Both HOLD_EXTERNAL lines are hard-coded and tested. There is no `human_seconds` field, and the README table is consistent with the code.\n- **WARN:** The exception path returns `{'verdict': 'FAIL', 'reason': \u2026}` with no `holds` key, so a failed receipt drops the HOLD_EXTERNAL lines. Also, a top-level `verdict: PASS` sits next to open holds; consider naming it `deterministic_verdict`.\n\n## 5. Fail-closed on malformed output: **PASS, with 1 WARN**\n\n- **PASS:** The following all result in FAIL:\n  - bad UTF-8 or bad JSON\n  - duplicate keys, `NaN` or `Infinity`\n  - wrong `node_id`\n  - extra keys in `result`\n  - non-number or non-42 values, including `bool`\n  - a missing or wrong SHA\n  - a nonzero exit code\n  - a `git` error or subprocess timeout, which `main` catches\n- **WARN:** `extra_llm_calls` is compared with `!= 0`, so `False` and `0.0` are accepted. Use `type(...) is int`.\n\n## 6. Safe local action scope: **WARN**\n\n- **PASS:** `git` is only used read-only. Extraction uses `TemporaryDirectory` with `filter='data'`, and only committed code runs. There is no network or payment path in this file.\n- **WARN (environment inherited):** The `nol.py` subprocess gets the full `os.environ`, including any API keys, `PYTHONPATH` and NOL settings. `extra_llm_calls == 0` only detects a paid call after it has happened. Pass a minimal allowlisted environment instead.\n- **WARN (not a true cleanroom):** Both runs share one temp directory, so state the first run writes can influence the second. Use a fresh extraction for each run.\n- **WARN (unverified):** The loopback-only claim rests entirely on `v33_io_probe`, which was not reviewed.\n\n## Summary\n\nThere is no FAIL. The top fixes are:\n1. Scrub the subprocess environment.\n2. Give each cleanroom run its own directory.\n3. Use a strict `int` check on `extra_llm_calls`.\n4. Keep the holds in the exception receipt.\n5. Remove `head` from the digest, or document that the digest is commit-dependent."
+}
