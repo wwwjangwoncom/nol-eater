@@ -33,8 +33,12 @@ class ProjectSearch:
             plan = self._plans.get(action)
             if not plan or plan[0] != payload.get("plan_sha256"):
                 raise ValueError("Unknown or consumed plan")
-            del self._plans[action]
+            if action == "apply":
+                del self._plans[action]
             result = self._change(plan[1], action == "undo")
+            if action == "undo" and result["status"] in ("OK", "HOLD"):
+                del self._plans[action]
+            result.update(skipped=plan[2], complete=not plan[2] and result["status"] == "OK")
             if action == "apply" and result["status"] == "OK":
                 self._plans["undo"] = plan
             return result
@@ -66,11 +70,18 @@ class ProjectSearch:
             raise ValueError("Empty query")
         delta = len(replacement.encode()) - len(query.encode())
         matches, changes, preview_rows = [], [], []
+        skipped = []  # At most one entry per path, bounded by MAX_FILES.
         scanned = planned = 0
         for path in self._paths():
             try:
                 original = self.ws.read(path)
-            except ValueError:
+            except (ValueError, OSError) as exc:
+                reason = "unreadable"
+                if isinstance(exc, UnicodeDecodeError):
+                    reason = "non_utf8"
+                elif isinstance(exc, ValueError) and str(exc) == "File too large":
+                    reason = "oversized"
+                skipped.append(dict(path=path, reason=reason))
                 scanned += self.ws.max_bytes + 1
                 if scanned > MAX_BYTES:
                     raise ValueError("Scan limit exceeded")
@@ -81,6 +92,7 @@ class ProjectSearch:
             if scanned > MAX_BYTES:
                 raise ValueError("Scan limit exceeded")
             if "\0" in text:
+                skipped.append(dict(path=path, reason="nul"))
                 continue
             count = text.count(query)
             if not count:
@@ -109,7 +121,7 @@ class ProjectSearch:
                 new = text.replace(query, replacement)
                 changes.append((path, (original["sha256"], text),
                                 (hashlib.sha256(new.encode()).hexdigest(), new)))
-        result = {"matches": matches}
+        result = {"matches": matches, "skipped": skipped, "complete": not skipped}
         if preview:
             self._plans.pop("apply", None)
             result["changes"]=preview_rows
@@ -121,7 +133,7 @@ class ProjectSearch:
                 for item in changes:
                     digest.update(json.dumps(item, ensure_ascii=False).encode())
                 result["plan_sha256"] = digest.hexdigest()
-                self._plans["apply"] = (digest.hexdigest(), changes)
+                self._plans["apply"] = (digest.hexdigest(), changes, skipped)
         return result
 
     def _change(self, changes, undo):
@@ -130,22 +142,27 @@ class ProjectSearch:
         for path, before, _ in changes:
             if self.ws.read(path)["sha256"] != before[0]:
                 raise ValueError(f"SHA256 conflict: {path}")
-        attempted = []
+        owned = []
         try:
             for path, before, after in changes:
-                attempted.append((path, before, after))
-                self.ws.write(path, after[1], before[0])
-        except Exception:
-            uncertain = []
-            # A write may have raised after replacing its destination.
-            for path, before, after in reversed(attempted):
+                receipt = self.ws.write(path, after[1], before[0])
+                if receipt["path"] != path or receipt["sha256"] != after[0]:
+                    raise RuntimeError("Unexpected write receipt")
+                owned.append((path, before, after))
+        except Exception as exc:
+            # Workspace raises this exact conflict before replacement. Matching
+            # bytes alone cannot establish who wrote the failed destination.
+            conflict = type(exc) is ValueError and exc.args == ("SHA256 conflict",)
+            uncertain = [] if conflict else [path]
+            for path, before, after in reversed(owned):
                 try:
                     current = self.ws.read(path)["sha256"]
                     if current == before[0]:
                         continue
                     if current == after[0]:
-                        self.ws.write(path, before[1], after[0])
-                        continue
+                        receipt = self.ws.write(path, before[1], after[0])
+                        if receipt["path"] == path and receipt["sha256"] == before[0]:
+                            continue
                 except Exception:
                     pass
                 uncertain.append(path)

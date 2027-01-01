@@ -668,7 +668,7 @@ function showWorkspace() {
   state.startedWorkspace = true;
   $("welcome-screen").hidden = true; $("workspace").hidden = false;
   $("workspace-name").textContent = state.workspace.split(/[\\/]/).filter(Boolean).pop() || "Workspace";
-  loadDir("", $("file-tree")); gitRefresh(); mountInnovations(); terminalCapabilities();
+  loadDir("", $("file-tree")); gitRefresh(); mountInnovations(); terminalCapabilities(); mountProjectTools();
   refreshToolbar(); renderDiagnostics();
 }
 async function startWorkspace(openInnovations) {
@@ -676,6 +676,13 @@ async function startWorkspace(openInnovations) {
   showWorkspace();
   if (openInnovations) {state.openInnovationsRequested=true; if(state.innovations&&$("innovations-panel").hidden) togglePanel("innovations-toggle");}
   $("explorer-toggle").focus();
+}
+
+async function mountProjectTools() {
+  const host=$("project-tools-host"); if(!host || host.dataset.mounted) return;
+  host.dataset.mounted="true";
+  try {const mod=await import("./project_tools.js");mod.installProjectTools({host,api,onJump:(path,line,column)=>openFile(path,{line,column}),notify});}
+  catch(_e){host.textContent="Project tools unavailable";}
 }
 
 async function mountInnovations() {

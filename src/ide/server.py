@@ -115,6 +115,7 @@ class Server(ThreadingHTTPServer):
         self.terminal=Terminal(self.root,allow_shell)
         self.innovation=None;self.innovation_lock=threading.RLock();self.state=tempfile.TemporaryDirectory(prefix="nol-ide-state-")
         self.session_recovery=None;self.session_recovery_lock=threading.RLock()
+        self.project_search=None;self.project_tests=None;self.project_tools_lock=threading.RLock()
         self.indexing=True
         threading.Thread(target=self._build_index,daemon=True).start()
     def session_store(self):
@@ -199,6 +200,16 @@ class Handler(BaseHTTPRequestHandler):
                     elif b["action"]=="definition":result=definition(b["path"],txt,b["line"],b["column"])
                     else:raise ValueError("Unknown language action")
                 elif path=="/api/git":result=w.git(b["action"],b.get("paths"),b.get("message"),b.get("branch"))
+                elif path in {"/api/project/search","/api/project/preview","/api/project/apply","/api/project/undo","/api/project-tests/discover","/api/project-tests/run","/api/project-tests/poll","/api/project-tests/cancel"}:
+                    with self.server.project_tools_lock:
+                        if path.startswith("/api/project-tests/"):
+                            from project_tests import ProjectTests
+                            if self.server.project_tests is None:self.server.project_tests=ProjectTests(w,self.server.terminal)
+                            result=self.server.project_tests.dispatch(path.rsplit("/",1)[-1],b)
+                        else:
+                            from project_search import ProjectSearch
+                            if self.server.project_search is None:self.server.project_search=ProjectSearch(w)
+                            result=self.server.project_search.dispatch(path.rsplit("/",1)[-1],b)
                 elif path in {"/api/innovation/ai-capture","/api/innovation/ai-reuse","/api/innovation/design","/api/innovation/impact","/api/ai-capture","/api/ai-reuse"}:
                     from innovations import InnovationService
                     with self.server.innovation_lock:

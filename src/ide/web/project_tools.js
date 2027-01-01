@@ -136,6 +136,7 @@ export function installProjectTools({ host, api, onJump, notify }) {
     if (submitted !== query.input.value) return show(projectStatus, 'Search query changed. Search again.');
     renderRows(results, rows, locationRow);
     if (!rows.length) show(projectStatus, 'No matches.');
+    if(response.skipped?.length) show(projectStatus,`Search scope excludes ${response.skipped.length} skipped files; inspect replacement preview for reasons.`);
   }));
   const preview = button('Preview replacement', () => projectAction(async () => {
     invalidatePreview();
@@ -148,11 +149,13 @@ export function installProjectTools({ host, api, onJump, notify }) {
     const rows = responseRows(response, 'changes', 'files');
     const hash = response.plan_sha256;
     if (rows) renderRows(previewList, rows, row => element('pre', bounded(row)));
+    if(response.skipped?.length){const item=element('li','Excluded files (not modified): '+bounded(response.skipped));previewList.append(item);show(projectStatus,`Preview excludes ${response.skipped.length} skipped files; review before approval.`);}
+
     if (typeof hash === 'string' && hash.length <= 128) planLabel.textContent = 'Plan SHA-256: ' + hash;
     if (!rows?.length || typeof hash !== 'string' || !/^[a-f0-9]{64}$/i.test(hash)) {
       return show(projectStatus, 'HOLD — Preview requires changes and a valid plan SHA-256.');
     }
-    if (response.truncated || rows.length > ROW_LIMIT || rows.some(row => asText(row).length > TEXT_LIMIT)) {
+    if (response.truncated || rows.length > ROW_LIMIT || rows.some(row => asText(row).length > TEXT_LIMIT) || asText(response.skipped??[]).length>TEXT_LIMIT) {
       return show(projectStatus, 'HOLD — The preview is truncated.');
     }
     plan = hash;

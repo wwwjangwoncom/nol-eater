@@ -110,6 +110,53 @@ class ProjectTestsCase(unittest.TestCase):
         res = self.wait(r["id"])
         self.assertEqual(res["status"], "CANCELLED")
 
+    def test_shadow_unittest_py_is_not_imported(self):
+        self.w("unittest.py", "raise RuntimeError('SHADOW IMPORTED')\n")
+        self.w("test_shadow.py", PASS)
+        r = self.pt.dispatch("run", {"path": "test_shadow.py", "approved": True})
+        res = self.wait(r["id"])
+        self.assertEqual((res["status"], res["exit_code"]), ("PASS", 0), res["output"])
+        self.assertNotIn("SHADOW", res["output"])
+
+    def test_nested_path_without_package_runs_exact_file(self):
+        self.w("a/b/test_deep.py", PASS + "    def test_file(self):\n        import pathlib\n        self.assertEqual(pathlib.Path(__file__).resolve(), pathlib.Path(r'%s').resolve())\n" % (self.root / "a/b/test_deep.py"))
+        r = self.pt.dispatch("run", {"path": "a/b/test_deep.py", "approved": True})
+        res = self.wait(r["id"])
+        self.assertEqual((res["status"], res["tests_run"]), ("PASS", 2), res["output"])
+
+    def test_all_skipped_is_not_pass(self):
+        self.w("test_skip.py", "import unittest\nclass T(unittest.TestCase):\n    @unittest.skip('x')\n    def test_a(self): pass\n")
+        r = self.pt.dispatch("run", {"path": "test_skip.py", "approved": True})
+        res = self.wait(r["id"])
+        self.assertEqual(res["status"], "SKIPPED")
+        self.assertEqual((res["tests_run"], res["tests_skipped"], res["tests_executed"]), (1, 1, 0))
+
+    def test_partial_skip_reported_separately(self):
+        self.w("test_mix.py", "import unittest\nclass T(unittest.TestCase):\n    @unittest.skip('x')\n    def test_a(self): pass\n    def test_b(self): pass\n")
+        r = self.pt.dispatch("run", {"path": "test_mix.py", "approved": True})
+        res = self.wait(r["id"])
+        self.assertEqual((res["status"], res["tests_skipped"], res["tests_executed"]), ("PASS", 1, 1))
+
+    def test_cancel_after_failed_run_does_not_relabel(self):
+        self.w("test_f.py", FAIL)
+        r = self.pt.dispatch("run", {"path": "test_f.py", "approved": True})
+        self.assertEqual(self.wait(r["id"])["status"], "FAIL")
+        c = self.pt.dispatch("cancel", {"id": r["id"]})
+        self.assertFalse(c["cancel_requested"])
+        self.assertEqual(self.pt.dispatch("poll", {"id": r["id"], "cursor": 0})["status"], "FAIL")
+
+    def test_cancel_failure_not_marked_cancelled(self):
+        self.w("test_slow.py", SLEEP)
+        r = self.pt.dispatch("run", {"path": "test_slow.py", "approved": True})
+        orig = self.term.cancel
+        self.term.cancel = lambda k: (_ for _ in ()).throw(OSError("boom"))
+        with self.assertRaises(OSError):
+            self.pt.dispatch("cancel", {"id": r["id"]})
+        self.term.cancel = orig
+        self.assertFalse(self.pt._runs[r["id"]]["cancelled"])
+        self.pt.dispatch("cancel", {"id": r["id"]})
+        self.assertEqual(self.wait(r["id"])["status"], "CANCELLED")
+
     def test_unknown_ids_and_actions(self):
         for a, p in (("poll", {"id": "x"}), ("cancel", {"id": "x"}), ("bogus", {})):
             with self.assertRaises(ValueError):

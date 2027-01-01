@@ -2,7 +2,8 @@
 
 Discovery never imports or executes workspace code. Running requires explicit human
 approval plus an enabled Terminal, and only ever launches the fixed invocation
-``<sys.executable> -B -m unittest -v <validated.dotted.module>``.
+``<sys.executable> -I -B <project_test_runner.py> <validated/relative/path.py>``; the runner
+imports stdlib unittest in isolated mode and loads exactly that file by path.
 """
 import ast
 import pathlib
@@ -18,6 +19,7 @@ MAX_OUTPUT_POLL = 200_000
 MAX_DIAGNOSTICS = 100
 SKIP_DIRS = {".git", "private", "build", "node_modules", "cache", ".cache", "__pycache__",
              ".venv", "venv", ".tox", ".pytest_cache", ".mypy_cache", "dist"}
+RUNNER = pathlib.Path(__file__).resolve().with_name("project_test_runner.py")
 _FILE = re.compile(r"(?:test_.*|.*_test)\.py", re.I)
 _SAFE_PATH = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*\.py")
 _SAFE_EXE = re.compile(r"[A-Za-z0-9 _.\-:\\/+]+")
@@ -147,11 +149,12 @@ class ProjectTests:
     # ---- run -------------------------------------------------------------------
     def _command(self, path):
         exe = str(sys.executable)
-        if not _SAFE_EXE.fullmatch(exe) or not _SAFE_PATH.fullmatch(path):
-            raise ValueError("Unsafe executable or test path")
-        module = path[:-3].replace("/", ".")
-        quoted = f'"{exe}"' if self.terminal.default == "cmd" else "'" + exe + "'"
-        return f"{quoted} -B -m unittest -v {module}"
+        runner = str(RUNNER)
+        if not _SAFE_EXE.fullmatch(exe) or not _SAFE_EXE.fullmatch(runner) or not RUNNER.is_file() \
+                or not _SAFE_PATH.fullmatch(path):
+            raise ValueError("Unsafe executable, runner or test path")
+        q = (lambda s: f'"{s}"') if self.terminal.default == "cmd" else (lambda s: "'" + s + "'")
+        return f"{q(exe)} -I -B {q(runner)} {q(path)}"
 
     def run(self, path, approved):
         if approved is not True:
@@ -200,21 +203,39 @@ class ProjectTests:
         else:
             full = self.terminal.poll(run_id, 0)["output"]
             ran = re.search(r"^Ran (\d+) tests? in ", full, re.M)
+            summary = None
+            for m in re.finditer(r"^NOL-RESULT run=(\d+) skipped=(\d+)", full, re.M):
+                summary = m
+            total = int(ran[1]) if ran else 0
+            skipped = int(summary[2]) if summary else 0
             if run["cancelled"] and r["exit_code"] != 0:
                 res["status"] = "CANCELLED"
-            elif r["exit_code"] == 0 and ran and int(ran[1]) > 0 and re.search(r"^OK\b", full, re.M):
-                res["status"] = "PASS"
-            elif r["exit_code"] == 0:
-                res["status"] = "NO_TESTS"
-            else:
+            elif r["exit_code"] != 0:
                 res["status"] = "FAIL"
-            res["tests_run"] = int(ran[1]) if ran else 0
+            elif summary is None or total == 0:
+                res["status"] = "NO_TESTS"
+            elif skipped >= total:
+                res["status"] = "SKIPPED"
+            else:
+                res["status"] = "PASS"
+            res["tests_run"] = total
+            res["tests_skipped"] = skipped
+            res["tests_executed"] = max(total - skipped, 0)
         return res
 
     def cancel(self, run_id):
         run = self._runs.get(run_id)
         if run is None:
             raise ValueError("Unknown run")
-        run["cancelled"] = True
-        r = self.terminal.cancel(run_id)
-        return {"id": run_id, "cancel_requested": True, "done": r["done"]}
+        if self.terminal.poll(run_id, 0)["done"]:
+            # Already finished: its real result must not be relabelled as cancelled.
+            return {"id": run_id, "cancel_requested": False, "done": True}
+        run["cancelled"] = True  # set first so a poll racing the kill cannot report FAIL
+        try:
+            r = self.terminal.cancel(run_id)
+        except BaseException:
+            run["cancelled"] = False
+            raise
+        if not r.get("cancel_requested"):
+            run["cancelled"] = False
+        return {"id": run_id, "cancel_requested": bool(r.get("cancel_requested")), "done": r["done"]}
