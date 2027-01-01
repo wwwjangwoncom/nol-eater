@@ -135,13 +135,14 @@ def _digest(x):
     return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
 
 
-def validate_visual(report, expected_assets, reference_commit):
+def validate_visual(report, expected_assets, reference_commit, expected_state_names=("welcome","palette","file_open","terminal","git","innovations","design","ai")):
     need(type(report) is dict and report.get("status")=="PASS_SCOPED_DYNAMIC_UI","visual_gate_not_pass")
     need(report.get("physical_mobile")=="HOLD_EXTERNAL" and report.get("runtime_llm_calls")==0,"visual_gate_scope")
     need(report.get("assets")==expected_assets and report.get("source_sha256")==_digest(expected_assets) and report.get("reference_commit")==reference_commit,"visual_gate_source_mismatch")
     need(report.get("proof_sha256")==_digest({k:v for k,v in report.items() if k!="proof_sha256"}),"visual_proof_hash_mismatch")
-    need(report.get("expected_states")==80 and report.get("actual_states")==80 and len(report.get("rows",[]))==80,"visual_coverage_mismatch")
-    states={(t,w,s) for t in ("light","dark") for w in (390,768,800,1280,1440) for s in ("welcome","palette","file_open","terminal","git","innovations","design","ai")}
+    count=len(expected_state_names)*10
+    need(report.get("expected_states")==count and report.get("actual_states")==count and len(report.get("rows",[]))==count,"visual_coverage_mismatch")
+    states={(t,w,s) for t in ("light","dark") for w in (390,768,800,1280,1440) for s in expected_state_names}
     need({(r.get("theme_request"),r.get("viewport"),r.get("state")) for r in report["rows"]}==states,"visual_state_set_mismatch")
     need(report.get("errors")==[] and report.get("external_requests")==0,"visual_errors_or_network")
     colors=report.get("theme_body_colors",{});need(set(colors)=={"light","dark"} and len(set(colors.values()))==2,"visual_theme_unproven")
@@ -152,7 +153,7 @@ def validate_visual(report, expected_assets, reference_commit):
     need(all(type(r.get("contrastPairs")) is list and type(r.get("unknownTextBackgrounds")) is int and type(r.get("scrollWidth")) is int and type(r.get("width")) is int and type(r.get("below24")) is int and type(r.get("unnamedControls")) is int for r in rows),"visual_raw_measurement_shape")
     need(sum(len(r["contrastPairs"]) for r in rows)==c["measured_occurrences"] and sum(r["unknownTextBackgrounds"] for r in rows)==c["unknown_background_samples"],"visual_raw_contrast_mismatch")
     need(sum(r["scrollWidth"]>r["width"] for r in rows)==report["overflow_states"] and sum(r["below24"]>0 for r in rows)==report["below24_states"] and sum(r["unnamedControls"]>0 for r in rows)==report["unnamed_states"],"visual_raw_controls_mismatch")
-    return {"status":report["status"],"proof_sha256":report["proof_sha256"],"state_count":80,"measured_occurrences":c["measured_occurrences"],"physical_mobile":"HOLD_EXTERNAL"}
+    return {"status":report["status"],"proof_sha256":report["proof_sha256"],"state_count":count,"measured_occurrences":c["measured_occurrences"],"physical_mobile":"HOLD_EXTERNAL"}
 
 
 def _receipt(output):

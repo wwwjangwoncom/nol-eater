@@ -70,6 +70,8 @@ jobs:
       - run: python -B -X utf8 tests/test_ide_multilang_debugger_browser.py
       - name: Actual expanded 48-state source-bound dynamic visual gate
         run: python -B -X utf8 -c "import pathlib,shutil,subprocess,sys; p=pathlib.Path('verification/lsp-tools').resolve(); sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/ide/test_ide_v11_design_replay.py','--out','verification/ide-v1-expanded-visual','--lsp-node',shutil.which('node'),'--lsp-pyright-tarball',str(p/'pyright-1.1.414.tgz'),'--lsp-web-tools',str(p/'web'),'--lsp-rust-analyzer',str(p/'rust-analyzer-archive')]))"
+      - name: Independently validate exact expanded receipt and NOL contrast node proof
+        run: python -B -X utf8 tools/ide_expanded_receipt_verify.py --project . --receipt verification/ide-v1-expanded-visual/receipt.json
       - name: Actual sustained 1000-operation editor workload
         run: python -B -X utf8 tests/ide/test_ide_sustained_workload.py --out verification/ide-v1-sustained --cycles 100
       - name: Actual local IDE replay; hosted CI excludes subscribed live AI
