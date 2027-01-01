@@ -1,0 +1,25 @@
+.nol-innovations{--i-bg:var(--nol-color-bg,#fff);--i-fg:var(--nol-color-fg,#1f2328);--i-mu:var(--nol-color-muted,#59636e);--i-bd:var(--nol-color-border,#d1d9e0);--i-sf:var(--nol-color-surface,#f6f8fa);--i-ac:var(--nol-color-accent,#0969da);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;padding:12px;box-sizing:border-box;max-width:100%;overflow:auto;color:var(--i-fg);background:var(--i-bg);font:13px/1.45 system-ui,sans-serif}
+@media (prefers-color-scheme:dark){.nol-innovations{--i-bg:var(--nol-color-bg,#0d1117);--i-fg:var(--nol-color-fg,#e6edf3);--i-mu:var(--nol-color-muted,#9198a1);--i-bd:var(--nol-color-border,#3d444d);--i-sf:var(--nol-color-surface,#151b23);--i-ac:var(--nol-color-accent,#4493f8)}}
+.nol-innovations *{box-sizing:border-box}
+.nol-innovations .nol-panel{min-width:0;padding:10px;border:1px solid var(--i-bd);border-radius:6px;background:var(--i-sf)}
+.nol-innovations h2{margin:0 0 8px;font-size:14px}
+.nol-innovations .nol-body{display:grid;gap:8px}
+.nol-innovations .nol-field{display:grid;gap:3px}
+.nol-innovations .nol-row{display:flex;flex-wrap:wrap;gap:8px}
+.nol-innovations .nol-check{display:flex;gap:6px;align-items:flex-start}
+.nol-innovations label{color:var(--i-mu)}
+.nol-innovations .nol-check{color:var(--i-fg)}
+.nol-innovations input[type=text],.nol-innovations textarea{width:100%;padding:4px 6px;font:inherit;color:var(--i-fg);background:var(--i-bg);border:1px solid var(--i-bd);border-radius:4px}
+.nol-innovations textarea{resize:vertical}
+.nol-innovations button{padding:4px 10px;font:inherit;color:var(--i-fg);background:var(--i-bg);border:1px solid var(--i-bd);border-radius:4px;cursor:pointer}
+.nol-innovations button:disabled{cursor:progress;border-style:dashed}
+.nol-innovations .nol-link{padding:0 2px;color:var(--i-ac);border:0;background:none;text-decoration:underline}
+.nol-innovations :focus-visible{outline:2px solid var(--i-ac);outline-offset:2px}
+.nol-innovations .nol-status{margin:8px 0 4px;font-weight:600}
+.nol-innovations .nol-note{margin:0;color:var(--i-mu);font-size:12px}
+.nol-innovations dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 8px;margin:0}
+.nol-innovations dt{color:var(--i-mu)}
+.nol-innovations dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.nol-innovations .nol-diags{margin:6px 0 0;padding-left:18px;overflow-wrap:anywhere}
+.nol-innovations .nol-preview{display:block;max-width:100%;height:auto;margin-top:8px;border:1px solid var(--i-bd)}
+@media (max-width:420px){.nol-innovations dl{grid-template-columns:1fr}}
