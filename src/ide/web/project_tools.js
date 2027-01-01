@@ -343,4 +343,3 @@ export function installProjectTools({ host, api, onJump, notify }) {
     root.remove();
   };
 }
-

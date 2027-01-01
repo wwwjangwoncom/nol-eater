@@ -172,4 +172,3 @@ def main():
    (out/'receipt.json').write_bytes((json.dumps(result,indent=2,ensure_ascii=False)+'\n').encode())
  print(json.dumps({k:result[k] for k in ('status','operations_completed','server_ready_ms','page_to_first_editor_ms','launch_to_first_editor_ms','all_frame','longtask_count','event_timing','estimated_missed_16_667ms_slots','before','after','large_file_bytes')},ensure_ascii=False))
 if __name__=='__main__':main()
-

@@ -92,4 +92,3 @@ with tempfile.TemporaryDirectory(prefix='nol-recovery-fixture-') as temp:
    browser.close()
    for p in procs:stop(p)
    time.sleep(1)
-
