@@ -3,7 +3,9 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src/ide'))
 from workspace import Workspace
 from lsp_workspace import Mirror,HoldError,ui_to_lsp,_pos_to_offset
-from lsp_client import _safe_extract_pyright
+import lsp_client
+from unittest.mock import patch
+from lsp_client import _safe_extract_pyright, _resolve_node, _trusted_node_for_launch
 class Safety(unittest.TestCase):
  def test_utf16_and_mirror_cas(self):
   self.assertEqual(ui_to_lsp('😀x\r\ny',1,2),{'line':0,'character':2})
@@ -21,6 +23,22 @@ class Safety(unittest.TestCase):
    with self.assertRaises(HoldError):m.preview_edit({'documentChanges':[{'kind':'rename','oldUri':m.uri('a.py')}]})
    (root/'b.py').write_text('changed=2\n',encoding='utf8')
    with self.assertRaises(HoldError):m.preview_edit({'changes':{m.uri('a.py'):[change]}})
+ def test_node_executable_cap_and_pin(self):
+  self.assertEqual(lsp_client.MAX_TAR_BYTES,100*1024*1024)
+  self.assertEqual(lsp_client.MAX_NODE_BYTES,256*1024*1024)
+  with tempfile.TemporaryDirectory() as w,tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(w).resolve(strict=True);node=pathlib.Path(d).resolve(strict=True)/'node'
+   # Tiny fixtures exercise the exact streaming bounds without allocating 256 MiB in every CI job.
+   with patch.object(lsp_client,'MAX_NODE_BYTES',8):
+    node.write_bytes(b'12345678');path,pin=_resolve_node(node,root)
+    self.assertEqual(_trusted_node_for_launch(path,pin),path)
+    node.write_bytes(b'87654321')
+    with self.assertRaises(HoldError):_trusted_node_for_launch(path,pin)
+    node.write_bytes(b'123456789')
+    with self.assertRaises(ValueError):_resolve_node(node,root)
+    with self.assertRaises(ValueError):_trusted_node_for_launch(path,pin)
+   inside=root/'node';inside.write_bytes(b'node')
+   with self.assertRaises(ValueError):_resolve_node(inside,root)
  def test_bad_tarball_refused(self):
   with tempfile.TemporaryDirectory() as d:
    p=pathlib.Path(d)/'fake.tgz';p.write_bytes(b'fake')
