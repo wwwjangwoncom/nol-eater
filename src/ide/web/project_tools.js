@@ -115,7 +115,7 @@ export function installProjectTools({ host, api, onJump, notify }) {
   async function projectAction(action) {
     if (projectBusy) return;
     projectBusy = true;
-    for (const control of [search, preview, apply, undo]) control.disabled = true;
+    for (const control of [search, preview, apply, undo, buildSnapshot, searchSnapshot, refreshSnapshot, clearSnapshot]) control.disabled = true;
     try {
       await action();
     } finally {
@@ -123,6 +123,8 @@ export function installProjectTools({ host, api, onJump, notify }) {
       search.disabled = preview.disabled = false;
       apply.disabled = !plan;
       undo.disabled = !undoHash;
+      buildSnapshot.disabled = false;
+      searchSnapshot.disabled = refreshSnapshot.disabled = clearSnapshot.disabled = !snapshotId;
     }
   }
   const search = button('Search', () => projectAction(async () => {
@@ -138,6 +140,67 @@ export function installProjectTools({ host, api, onJump, notify }) {
     if (!rows.length) show(projectStatus, 'No matches.');
     if(response.skipped?.length) show(projectStatus,`Search scope excludes ${response.skipped.length} skipped files; inspect replacement preview for reasons.`);
   }));
+  const snapshotStatus = status();
+  const snapshotInfo = element('p', '', 'muted');
+  const changed = field('Changed files (comma separated)');
+  const candidates = element('ul');
+  candidates.setAttribute('aria-label', 'Snapshot candidates');
+  let snapshotId = null;
+  async function snapshotPost(action, payload, success) {
+    const response = await post('/api/project-snapshot/' + action, payload, snapshotStatus, success);
+    if (response?.status === 'OK') show(snapshotStatus, success);
+    return response;
+  }
+  function showSnapshot(response) {
+    snapshotId = response.snapshot_id;
+    snapshotInfo.textContent = snapshotId
+      ? `Snapshot v${response.version} ${snapshotId.slice(0,12)}, age ${response.age_ms} ms, oldest file ${response.oldest_file_age_ms} ms, freshness unknown, ${response.skipped.length} skipped. Candidate results require live verification.`
+      : '';
+    snapshotInfo.title = snapshotId || '';
+  }
+  const buildSnapshot = button('Build snapshot', () => projectAction(async () => {
+    if (!view.confirm('Build a candidate snapshot for this trusted workspace? File contents stay in local server memory with no snapshot persistence.')) return;
+    const response = await snapshotPost('build', { trusted_workspace: true }, 'Snapshot built');
+    if (!response || blocked(response)) return;
+    showSnapshot(response);
+    candidates.replaceChildren();
+  }));
+  const searchSnapshot = button('Search snapshot candidates', () => projectAction(async () => {
+    candidates.replaceChildren();
+    const submitted = query.input.value;
+    const id = snapshotId;
+    const response = await snapshotPost('search', { query: submitted, snapshot_id: id }, 'Candidate search complete');
+    if (!response || blocked(response)) return;
+    showSnapshot(response);
+    if (submitted !== query.input.value) return show(snapshotStatus, 'HOLD — Search query changed.');
+    if (!response.matches.length) show(snapshotStatus, 'No snapshot candidates.');
+    renderRows(candidates, response.matches, hit =>
+      button([hit.path, hit.line, hit.column].join(':'), () => projectAction(async () => {
+        if (submitted !== query.input.value) return show(snapshotStatus, 'HOLD — Search query changed.');
+        const verified = await snapshotPost('verify', { hit, query: submitted, snapshot_id: id }, 'Verified');
+        if (!verified || verified.status !== 'OK') {
+          if (!verified) show(snapshotStatus, 'HOLD — Candidate verification failed.');
+          return;
+        }
+        if (submitted !== query.input.value) return show(snapshotStatus, 'HOLD — Search query changed.');
+        onJump(hit.path, hit.line, hit.column);
+      })));
+  }));
+  const refreshSnapshot = button('Refresh changed files', () => projectAction(async () => {
+    const paths = changed.input.value.split(',').map(path => path.trim()).filter(Boolean);
+    if (!paths.length) return show(snapshotStatus, 'Enter changed files to refresh.');
+    const response = await snapshotPost('refresh', { snapshot_id: snapshotId, changed_paths: paths }, 'Snapshot refreshed');
+    if (!response || blocked(response)) return;
+    showSnapshot(response);
+    candidates.replaceChildren();
+  }));
+  const clearSnapshot = button('Clear snapshot', () => projectAction(async () => {
+    const response = await snapshotPost('clear', {}, 'Snapshot cleared');
+    if (!response || blocked(response)) return;
+    showSnapshot(response);
+    candidates.replaceChildren();
+  }));
+  searchSnapshot.disabled = refreshSnapshot.disabled = clearSnapshot.disabled = true;
   const preview = button('Preview replacement', () => projectAction(async () => {
     invalidatePreview();
     const submitted = revision;
@@ -169,6 +232,7 @@ export function installProjectTools({ host, api, onJump, notify }) {
     if (!response || blocked(response) || response.status !== "OK") return;
     undoHash = hash;
     undoLabel.textContent = 'Undo plan SHA-256: ' + undoHash;
+    if (snapshotId) { candidates.replaceChildren(); show(snapshotStatus, 'Live replacement changed files. Refresh changed files before relying on snapshot candidates.'); }
     notify?.(projectStatus.textContent);
   }));
   const undo = button('Undo applied plan', () => projectAction(async () => {
@@ -179,6 +243,7 @@ export function installProjectTools({ host, api, onJump, notify }) {
     if (!response || blocked(response) || response.status !== "OK") return;
     undoHash = null;
     undoLabel.textContent = '';
+    if (snapshotId) { candidates.replaceChildren(); show(snapshotStatus, 'Live undo changed files. Refresh changed files before relying on snapshot candidates.'); }
     notify?.(projectStatus.textContent);
   }));
   apply.disabled = undo.disabled = true;
@@ -190,7 +255,9 @@ export function installProjectTools({ host, api, onJump, notify }) {
   }
   const project = element('section', '', 'stack');
   project.append(element('h2', 'Search and replace', 'panel-title'), query.label, search, results,
-    replacement.label, preview, projectStatus, planLabel, previewList, apply, undoLabel, undo);
+    replacement.label, preview, projectStatus, planLabel, previewList, apply, undoLabel, undo,
+    buildSnapshot, searchSnapshot, changed.label, refreshSnapshot, clearSnapshot,
+    snapshotInfo, snapshotStatus, candidates);
 
   const tests = element('section', '', 'stack');
   const testStatus = status();

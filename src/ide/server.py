@@ -141,7 +141,7 @@ class Server(ThreadingHTTPServer):
         except BaseException:
             self.server_close();raise
         self.session_recovery=None;self.session_recovery_lock=threading.RLock()
-        self.project_search=None;self.project_tests=None;self.project_tools_lock=threading.RLock()
+        self.project_search=None;self.project_snapshot=None;self.project_tests=None;self.project_tools_lock=threading.RLock()
         self.extension=None;self.extension_lock=threading.RLock()
         self.lsp_options=lsp_options;self.lsp=None;self.lsp_lock=threading.RLock()
         self.indexing=True
@@ -210,6 +210,51 @@ class Handler(BaseHTTPRequestHandler):
                 d[k]=v
             return d
         return json.loads(self.rfile.read(n),object_pairs_hook=unique,parse_constant=lambda _:(_ for _ in ()).throw(ValueError("Non-finite JSON")))
+    def project_snapshot(self, action, body):
+        from project_search_snapshot import ProjectSearchSnapshot, VERSION
+
+        snapshot = self.server.project_snapshot
+        if action == "clear":
+            self.server.project_snapshot = None
+            return {"status": "OK", "snapshot_id": None, "node_id": "ide.search.snapshot.clear.v1"}
+        if action == "build":
+            snapshot = ProjectSearchSnapshot(self.server.workspace,
+                                             trusted_workspace=body.get("trusted_workspace"))
+            snapshot.rebuild()
+            self.server.project_snapshot = snapshot
+            result = {}
+        elif action == "verify":
+            result = (snapshot.verify(body["hit"], body["query"], snapshot_id=body["snapshot_id"])
+                      if snapshot else {"status": "HOLD", "reason": "stale_snapshot"})
+        else:
+            if snapshot is None or body.get("snapshot_id") != snapshot.snapshot_id:
+                raise ValueError("Current snapshot ID required")
+            if action == "refresh":
+                paths = body.get("changed_paths")
+                if not paths:
+                    raise ValueError("Explicit changed paths required")
+                snapshot.refresh(paths)
+                result = {}
+            else:
+                result = snapshot.search(body["query"])
+
+        # The project-tools lock covers dispatch and the immutable state receipt.
+        state = snapshot._state if snapshot else None
+        now = time.monotonic()
+        role = "query" if action == "search" else action
+        return {
+            "status": "OK", "version": VERSION, "freshness": "unknown",
+            "live_complete": False, "candidate_snapshot": True, "node_id": f"ide.search.snapshot.{role}.v1",
+            "snapshot_id": state.snapshot_id if state else None,
+            "age_ms": int((now - state.published) * 1000) if state else None,
+            "oldest_file_age_ms": int((now - min(
+                (entry.validated for entry in state.files.values()), default=state.published
+            )) * 1000) if state else None,
+            "skipped": [{"path": path, "reason": reason}
+                        for path, reason in sorted(state.skipped.items())] if state else [],
+            **result,
+        }
+
     def run(self,post):
         try:
             u=urlsplit(self.path);path=u.path;qs=parse_qs(u.query,keep_blank_values=True)
@@ -267,6 +312,12 @@ class Handler(BaseHTTPRequestHandler):
                     elif b["action"]=="definition":result=definition(b["path"],txt,b["line"],b["column"])
                     else:raise ValueError("Unknown language action")
                 elif path=="/api/git":result=w.git(b["action"],b.get("paths"),b.get("message"),b.get("branch"))
+                elif path.startswith("/api/project-snapshot/"):
+                    action = path.rsplit("/", 1)[-1]
+                    if path != f"/api/project-snapshot/{action}" or action not in {"build", "search", "refresh", "verify", "clear"}:
+                        return self.respond(404, {"error": "Unknown API"})
+                    with self.server.project_tools_lock:
+                        result = self.project_snapshot(action, b)
                 elif path in {"/api/project/search","/api/project/preview","/api/project/apply","/api/project/undo","/api/project-tests/discover","/api/project-tests/run","/api/project-tests/poll","/api/project-tests/cancel"}:
                     with self.server.project_tools_lock:
                         if path.startswith("/api/project-tests/"):
