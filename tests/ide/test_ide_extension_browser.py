@@ -44,15 +44,18 @@ def main():
                 page.on("request",handler);tid(a,"connect").click();expect(tid(a,"status")).to_contain_text("HOLD");page.remove_listener("request",handler);assert not seen
                 result["cases"]["no_consent_ui"]="PASS"
                 pin_a=tid(a,"pin").inner_text();pin_b=tid(b,"pin").inner_text()
-                aa=connect(a,"connect","attached");expect(tid(a,"status")).to_contain_text("attached")
-                bb=connect(b,"connect","attached");expect(tid(b,"status")).to_contain_text("attached")
+                aa=connect(a,"connect","attached");expect(tid(a,"status")).to_have_text("State: attached")
+                bb=connect(b,"connect","attached");expect(tid(b,"status")).to_have_text("State: attached")
                 ra=run(a,'{"a":1}')
                 oracle=subprocess.run([sys.executable,"-I","-S","-B","-X","utf8","-m","json.tool"],input=b'{"a":1}',capture_output=True,check=True).stdout
                 assert ra["output"]==sha(oracle) and len(ra["receipts"])==2
-                d=connect(a,"disconnect","detached");expect(tid(a,"status")).to_contain_text("detached")
+                d=connect(a,"disconnect","detached");expect(tid(a,"status")).to_have_text("State: detached")
                 rb=run(b,"abc");assert rb["output"]==sha(b"abc")
                 assert ra["receipts"][-1]["tool_sha256"]==rb["receipts"][0]["tool_sha256"] and ra["receipts"][-1]["node_id"]!=rb["receipts"][0]["node_id"]
-                ar=connect(a,"connect","reused")
+                ar=connect(a,"connect","reused");expect(tid(a,"status")).to_have_text("State: attached")
+                with page.expect_response(lambda r:r.url.endswith("/api/extensions/verify")) as verification:tid(a,"verify").click()
+                v=verification.value.json();assert v["status"]=="OK" and v["manifest_sha256"]==pin_a and v["attached"] is True
+                expect(tid(a,"output")).to_contain_text(pin_a)
                 assert aa["receipt"]["after_graph_sha256"]==ar["receipt"]["after_graph_sha256"] and d["retained"] is True
                 result["cases"]["actual_lifecycle_shared_descriptor"]={"pass":True,"shared_tool_sha256":rb["receipts"][0]["tool_sha256"],"graph_sha256":ar["receipt"]["after_graph_sha256"],"output_sha256":rb["output_sha256"],"shared_member_identity":"HOLD_UNSUPPORTED"}
                 headers={"X-NOL-Session":secret,"Origin":base}
