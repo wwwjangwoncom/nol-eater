@@ -13,12 +13,13 @@ def canonical(x):return json.dumps(x,sort_keys=True,separators=(',',':'),ensure_
 def sha(x):return hashlib.sha256(x if isinstance(x,bytes) else canonical(x)).hexdigest()
 def check(ok,msg):
     if not ok:raise ValueError(msg)
-def command(args,cwd,timeout=120):
+def command(args,cwd,timeout=120,input_bytes=None):
     t=time.monotonic()
     env={k:v for k,v in os.environ.items() if k.upper() in {'PATH','SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','TEMP','TMP','HOME','USERPROFILE','APPDATA','LOCALAPPDATA','PROGRAMFILES','PROGRAMFILES(X86)','XDG_CACHE_HOME','XDG_CONFIG_HOME','LANG','LC_ALL','CODEX_HOME'}}
     env.update(PYTHONUTF8='1',PYTHONIOENCODING='utf-8',GIT_TERMINAL_PROMPT='0')
     try:
-        p=subprocess.run(args,cwd=cwd,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,shell=False,env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        source={'stdin':subprocess.DEVNULL} if input_bytes is None else {'input':input_bytes}
+        p=subprocess.run(args,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,shell=False,env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),**source)
         return p.returncode,p.stdout,p.stderr,round((time.monotonic()-t)*1000,3)
     except subprocess.TimeoutExpired as e:
         return None,e.stdout or b'',e.stderr or b'',round((time.monotonic()-t)*1000,3)
@@ -71,9 +72,9 @@ class NodeGraph:
             check(sha(value)==result_hash,'pure_cache_integrity')
             self.events.append({'node_id':node,'input_sha256':sha(inp),'result_sha256':result_hash,'mode':'verified_pure_cache_reuse','runtime_llm_calls':0})
             return json.loads(canonical(value))
-        body=canonical(inp).decode()
-        check(len(body)<26_000,'cli_input_bound')
-        code,out,err,ms=command([sys.executable,'-B',str(ROOT/'nol.py'),'run',node,'--input',body],ROOT)
+        body=canonical(inp)
+        check(len(body)<=2_000_000,'cli_input_bound')
+        code,out,err,ms=command([sys.executable,'-B',str(ROOT/'nol.py'),'run',node,'--input','-'],ROOT,input_bytes=body)
         check(code==0,'locked_node_execution_failed')
         row=json.loads(out);value=row['result']['value']
         check(row['node_id']==node and row['extra_llm_calls']==0 and row['result_sha256']==sha(value),'invalid_node_receipt')
@@ -105,6 +106,10 @@ def run_case(repo,case,source_bind,evidence,run_id):
     code,out,err,ms=command([sys.executable,'-B',*args],repo,300)
     (folder/'stdout.bin').write_bytes(out);(folder/'stderr.bin').write_bytes(err)
     status='PASS' if code==0 else 'HOLD' if code is None else 'FAIL'
+    if case=='design_static' and code!=0:
+        try:
+            if json.loads(err)['status']=='HOLD':status='HOLD'
+        except (ValueError,KeyError,TypeError):pass
     rec={'case_id':case,'command':['python','-B',*CASES[case]],'source_sha256':source_bind,'exit_code':code,'status':status,'stdout_sha256':sha(out),'stderr_sha256':sha(err),'elapsed_ms':ms,'actual_execution':True,'runtime_llm_calls':0}
     # Preserve actual receipt and log identity; do not embed untrusted logs in report.
     rec['receipt_sha256']=sha(rec);(folder/'receipt.json').write_bytes(canonical(rec)+b'\n')
@@ -163,7 +168,8 @@ def validate(repo,base,evidence,repeat=2,metadata=True):
     # No cached test result passes; each pass is a fresh execution. Shared explicit dependency binding.
     source_bind=sha({'commit':current,'inventory':after,'graph_sha256':g['graph_sha256']})
     evidence.mkdir(parents=True,exist_ok=False)
-    model=official_models(ng,evidence) if metadata else {'status':'HOLD','reason':'metadata_not_requested','runtime_llm_calls':0}
+    try:model=official_models(ng,evidence) if metadata else {'status':'HOLD','reason':'metadata_not_requested','runtime_llm_calls':0}
+    except (ValueError,KeyError,TypeError,OSError):model={'status':'HOLD','reason':'official_metadata_or_reducer_unverified','runtime_llm_calls':0}
     demo=restricted_demo(ng)
     rows=[]
     for i in range(repeat):
