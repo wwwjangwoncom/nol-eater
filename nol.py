@@ -710,7 +710,7 @@ def plugin_host_command(args):
 
 
 # Additive locked NOL @R reference language. Existing @G/VM/native and run ABI stay unchanged.
-NOL_REF_PINS = {'nol_ref_parser': '05b053795d97672958cd037a6a529ca35fbdae7a4c79dc563d0fba038bf77284', 'nol_ref_catalog': 'd9ec4523b44d49fe45cba2d539271af97c3df615da549cddfe21cdb9e6711b9a', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': 'f73c67920c53a8e1f80631afd919af0d8e854bca538ecb793d67e177db715168', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': 'dfc2f3a00c767ae27cbfe6a3a47a98eba0982f7c8e9c496badac249e1ab22fba'}
+NOL_REF_PINS = {'nol_ref_parser': '51ff85155eb38a3c20d860f3aa48f2d188651aeb3ec15b0d2618d21b1296d760', 'nol_ref_catalog': 'd9ec4523b44d49fe45cba2d539271af97c3df615da549cddfe21cdb9e6711b9a', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': 'f73c67920c53a8e1f80631afd919af0d8e854bca538ecb793d67e177db715168', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': 'dfc2f3a00c767ae27cbfe6a3a47a98eba0982f7c8e9c496badac249e1ab22fba'}
 _REF_LOCK=threading.RLock()
 _REF_VERIFIED_MODULES=None
 def ref_modules():
@@ -901,17 +901,17 @@ def ref_artifact_modules():
 
 def ref_command(args):
     if args and args[0] in ("compose","compose-run","compose-promote-run","compose-catalog"):return ref_compose_command(args[0],args[1:])
-    if not args or args[0] not in ("compile","format","run","prove","verify","pack","unpack","run-packed","verify-packed"):
-        fail("USAGE","nol ref compile|format|run|prove|verify --source file.nol | pack --source file.nol --artifact file.nolg | unpack|run-packed|verify-packed --artifact file.nolg [--input -] [--attach child.nol]")
+    if not args or args[0] not in ("compile","format","format-pattern","run","prove","verify","pack","unpack","run-packed","verify-packed"):
+        fail("USAGE","nol ref compile|format|format-pattern|run|prove|verify --source file.nol | pack --source file.nol --artifact file.nolg | unpack|run-packed|verify-packed --artifact file.nolg [--input -] [--attach child.nol]")
     action=args[0];rest=args[1:];opts={};attached=[]
     if len(rest)%2:fail("USAGE","Reference command expects option/value pairs")
     for flag,value in zip(rest[::2],rest[1::2]):
         if flag=="--attach":attached.append(value)
         elif flag in ("--source","--input","--workers","--artifact","--proof-sha","--artifact-version","--expected-graph-sha","--expected-artifact-sha","--certificate","--property","--outputs") and flag not in opts:opts[flag]=value
         else:fail("USAGE","Unknown or duplicate reference option")
-    required={"compile":{"--source"},"format":{"--source"},"run":{"--source","--input"},"prove":{"--source","--input"},"verify":{"--source","--input","--certificate"},
+    required={"compile":{"--source"},"format":{"--source"},"format-pattern":{"--source"},"run":{"--source","--input"},"prove":{"--source","--input"},"verify":{"--source","--input","--certificate"},
               "pack":{"--source","--artifact"},"unpack":{"--artifact"},"run-packed":{"--artifact","--input"},"verify-packed":{"--artifact","--source","--input","--certificate"}}[action]
-    optional={"compile":set(),"format":set(),"run":{"--workers"},"prove":{"--property","--outputs"},"verify":{"--property","--outputs"},"pack":{"--proof-sha","--artifact-version"},
+    optional={"compile":set(),"format":set(),"format-pattern":set(),"run":{"--workers"},"prove":{"--property","--outputs"},"verify":{"--property","--outputs"},"pack":{"--proof-sha","--artifact-version"},
               "unpack":{"--expected-graph-sha","--expected-artifact-sha"},
               "run-packed":{"--expected-graph-sha","--expected-artifact-sha","--workers"},"verify-packed":{"--expected-graph-sha","--expected-artifact-sha","--property","--outputs"}}[action]
     if not required<=set(opts) or set(opts)-required-optional or len(attached)>8:
@@ -940,9 +940,13 @@ def ref_command(args):
             result["artifact_codec_source_sha256"]=sha(json.dumps(NOL_ARTIFACT_PINS,sort_keys=True,separators=(",",":")))
             return result
         text=source(opts["--source"]);g=parser.compile_source(text,registry.catalog())
-        if action in ("compile","format"):
+        if action in ("compile","format","format-pattern"):
             result={"status":"COMPILED","graph_sha256":g["graph_sha256"],"graph":g,"runtime_llm_calls":0}
             if action=="format":result["formatted_source"]=parser.format_graph(g)
+            if action=="format-pattern":
+                formatted=parser.format_pattern_graph(g)
+                if parser.compile_source(formatted,registry.catalog())!=g:fail("INTEGRITY","Pattern formatter changed graph")
+                result["formatted_source"]=formatted
         else:
             raw=sys.stdin.buffer.read(2_000_001) if opts["--input"]=="-" else opts["--input"].encode("utf-8")
             if len(raw)>2_000_000:fail("JSON","Reference input too large")

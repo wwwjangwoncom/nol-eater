@@ -4,6 +4,9 @@ Grammar, one statement per line, no surrounding whitespace:
     @R 1 name                               header, first statement
     in name:type                            graph input
     node alias=node.id@1.0.0#<sha256>       locked node reference
+    node prefix[START:COUNT]=id@ver#sha    same pin, unique numeric aliases
+    source>prefix[START:COUNT].port        broadcast to repeated aliases
+    src[START:COUNT].port>dst[START:COUNT].port  equal-count position-wise zip
     source>alias.port                       wire
     source>alias.port?guard                 branch arm, taken when guard is true
     source>alias.port?!guard                branch arm, taken when guard is false
@@ -128,6 +131,93 @@ def _parse_wire(text, line):
     return _Wire(source, to, guard, line, 1, to_col, guard_col)
 
 
+MAX_RANGE_COUNT = 4096
+MAX_RANGE_START = 2147483647
+_RANGE_SPEC = re.compile(r'([A-Za-z][A-Za-z0-9_]{0,63})\[(0|[1-9][0-9]{0,9}):(0|[1-9][0-9]{0,3})\]')
+_NUM_ALIAS = re.compile(r'([A-Za-z][A-Za-z0-9_]*?)(0|[1-9][0-9]*)')
+
+def _parse_range_spec(text, line, col):
+    m = _RANGE_SPEC.fullmatch(text)
+    if not m:
+        raise NolDiagnostic('E_RANGE', 'invalid range spec %r; expected prefix[START:COUNT]' % text, line, col)
+    prefix, start_s, count_s = m.groups()
+    _check_name(prefix, line, col, 'alias')
+    start, count = int(start_s), int(count_s)
+    if count <= 0 or count > MAX_RANGE_COUNT:
+        raise NolDiagnostic('E_RANGE', 'range count %d out of bounds (1..%d)' % (count, MAX_RANGE_COUNT), line, col)
+    if start + count - 1 > MAX_RANGE_START:
+        raise NolDiagnostic('E_RANGE', 'range start %d exceeds %d' % (start, MAX_RANGE_START), line, col)
+    _check_name(prefix + str(start + count - 1), line, col, 'alias')
+    return prefix, start, count
+
+def _charge_range(text, count, budget, line):
+    # Alias substitution has at most two decimal suffixes (10 digits each).
+    # This deliberately conservative bound applies before allocating expansions.
+    size = len(text.encode("utf8")) + 1
+    budget[0] += count * (size + 20) - size
+    if budget[0] > MAX_BYTES:
+        raise NolDiagnostic("E_SIZE", "expanded source exceeds %d bytes" % MAX_BYTES, line, 1)
+
+
+def _expand_node_range(text, line, nodes, wires, fixed, budget):
+    form = 'node prefix[START:COUNT]=node.id@version#sha256'
+    spec, rest, _ = _split(text[5:], '=', line, 6, form)
+    prefix, start, count = _parse_range_spec(spec, line, 6)
+    if fixed + len(nodes) + len(wires) + count > MAX_LINES:
+        raise NolDiagnostic('E_SIZE', 'expanded graph exceeds %d lines' % MAX_LINES, line, 1)
+    _charge_range(text, count, budget, line)
+    # Parse immutable pin exactly once. Preserve the source columns and each
+    # generated alias independently, never concatenate or duplicate internals.
+    probe = {}
+    shift = len(spec) - 1
+    try:
+        _parse_node('node a=' + rest, line, probe)
+    except NolDiagnostic as exc:
+        raise NolDiagnostic(exc.code, exc.message, line, exc.column + shift) from None
+    ref = probe['a']
+    ref = ref._replace(id_col=ref.id_col+shift, version_col=ref.version_col+shift, sha_col=ref.sha_col+shift)
+    for i in range(count):
+        alias = '%s%d' % (prefix, start + i)
+        _unique(nodes, alias, line, 6, 'alias')
+        nodes[alias] = ref
+
+def _expand_wire_range(text, line, nodes, wires, fixed, budget):
+    source, rest, to_col = _split(text, '>', line, 1, 'in, node, emit or source>target statement')
+    to, question, guard = rest.partition('?')
+    guard_col = to_col + len(to) + 1
+    if '[' in guard:
+        raise NolDiagnostic('E_RANGE', 'range syntax is not allowed in guard', line, guard_col)
+    if '[' not in to:
+        if '[' in source:
+            raise NolDiagnostic('E_RANGE', 'range source requires a range target', line, 1)
+        if fixed + len(nodes) + len(wires) + 1 > MAX_LINES:
+            raise NolDiagnostic('E_SIZE', 'expanded graph exceeds %d lines' % MAX_LINES, line, 1)
+        wires.append(_parse_wire(text, line))
+        return
+    to_alias, dot, to_port = to.partition('.')
+    if not dot:
+        raise NolDiagnostic('E_REF', 'wire target must be alias.port, got %r' % to, line, to_col)
+    to_prefix, to_start, to_count = _parse_range_spec(to_alias, line, to_col)
+    if fixed + len(nodes) + len(wires) + to_count > MAX_LINES:
+        raise NolDiagnostic('E_SIZE', 'expanded graph exceeds %d lines' % MAX_LINES, line, 1)
+    _charge_range(text, to_count, budget, line)
+    suffix = ('?' + guard) if question else ''
+    if '[' in source:
+        if source.startswith('$'):
+            raise NolDiagnostic('E_RANGE', 'range syntax is not allowed on input %r' % source, line, 1)
+        src_alias, sdot, src_port = source.partition('.')
+        if not sdot:
+            raise NolDiagnostic('E_REF', 'wire source must be $input or alias.port, got %r' % source, line, 1)
+        src_prefix, src_start, src_count = _parse_range_spec(src_alias, line, 1)
+        if src_count != to_count:
+            raise NolDiagnostic('E_RANGE', 'range source count %d does not match target count %d' % (src_count, to_count), line, 1)
+        for i in range(to_count):
+            wires.append(_parse_wire('%s%d.%s>%s%d.%s%s' % (src_prefix, src_start + i, src_port, to_prefix, to_start + i, to_port, suffix), line))
+    else:
+        for i in range(to_count):
+            wires.append(_parse_wire('%s>%s%d.%s%s' % (source, to_prefix, to_start + i, to_port, suffix), line))
+
+
 def _parse(source):
     if not isinstance(source, str):
         raise NolDiagnostic('E_SOURCE', 'source must be a string')
@@ -140,6 +230,7 @@ def _parse(source):
     lines = source.split('\n')
     if len(lines) > MAX_LINES:
         raise NolDiagnostic('E_SIZE', 'source exceeds %d lines' % MAX_LINES, MAX_LINES + 1)
+    budget = [size]
     name, header_line = None, 1
     inputs, nodes, wires, outputs = {}, {}, [], {}
     for line, text in enumerate(lines, 1):
@@ -150,6 +241,7 @@ def _parse(source):
         if name is None:
             name, header_line = _parse_header(text, line), line
         elif text.startswith('in '):
+            if len(inputs) + len(outputs) + len(nodes) + len(wires) + 2 > MAX_LINES: raise NolDiagnostic('E_SIZE', 'expanded graph exceeds %d lines' % MAX_LINES, line, 1)
             field, kind, kind_col = _split(text[3:], ':', line, 4, 'in name:type')
             _check_name(field, line, 4, 'input')
             if kind not in TYPES:
@@ -157,15 +249,22 @@ def _parse(source):
             _unique(inputs, field, line, 4, 'input')
             inputs[field] = _Input(kind, line)
         elif text.startswith('node '):
-            _parse_node(text, line, nodes)
+            fixed = len(inputs) + len(outputs) + 1
+            if '[' in text.partition('=')[0]:
+                _expand_node_range(text, line, nodes, wires, fixed, budget)
+            else:
+                if fixed + len(nodes) + len(wires) + 1 > MAX_LINES:
+                    raise NolDiagnostic('E_SIZE', 'expanded graph exceeds %d lines' % MAX_LINES, line, 1)
+                _parse_node(text, line, nodes)
         elif text.startswith('emit '):
+            if len(inputs) + len(outputs) + len(nodes) + len(wires) + 2 > MAX_LINES: raise NolDiagnostic('E_SIZE', 'expanded graph exceeds %d lines' % MAX_LINES, line, 1)
             field, ref, ref_col = _split(text[5:], '=', line, 6, 'emit name=alias.port')
             _check_name(field, line, 6, 'output')
             _check_ref(ref, line, ref_col, 'emit source', False)
             _unique(outputs, field, line, 6, 'output')
             outputs[field] = _Output(ref, line, ref_col)
         else:
-            wires.append(_parse_wire(text, line))
+            _expand_wire_range(text, line, nodes, wires, len(inputs) + len(outputs) + 1, budget)
     if name is None:
         raise NolDiagnostic('E_HEADER', 'missing header: @R 1 name')
     return _Parsed(name, header_line, inputs, nodes, wires, outputs)
@@ -348,3 +447,76 @@ def format_graph(graph):
     except (AttributeError, KeyError, TypeError, ValueError, RecursionError) as exc:
         raise NolDiagnostic('E_GRAPH', 'malformed graph: %s' % exc) from exc
     return text
+
+
+def format_pattern_graph(graph):
+    '''Render a compiled graph using compact range syntax when exact, else canonical.'''
+    try:
+        body = {k: v for k, v in graph.items() if k != 'graph_sha256'}
+        if graph['graph_sha256'] != digest(body):
+            raise NolDiagnostic('E_GRAPH', 'graph_sha256 does not match graph body')
+        expected = canonical({k: v for k, v in body.items() if k != 'contract_sha256'})
+        lines = ['@R 1 ' + body['name']]
+        lines += ['in %s:%s' % item for item in sorted(body['inputs'].items())]
+        node_groups = {}
+        solo_nodes = []
+        for alias, info in sorted(body['nodes'].items()):
+            m = _NUM_ALIAS.fullmatch(alias)
+            if m:
+                key = (m.group(1), info['node_id'], info['version'], info['source_sha256'])
+                node_groups.setdefault(key, []).append((int(m.group(2)), alias))
+            else:
+                solo_nodes.append((alias, info))
+        node_lines = ['node %s=%s@%s#%s' % (a, i['node_id'], i['version'], i['source_sha256']) for a, i in solo_nodes]
+        for (prefix, node_id, version, sha), items in sorted(node_groups.items()):
+            items.sort()
+            i = 0
+            while i < len(items):
+                j = i + 1
+                while j < len(items) and items[j][0] == items[j - 1][0] + 1:
+                    j += 1
+                count = j - i
+                if count >= 2 and count <= MAX_RANGE_COUNT and items[j-1][0] <= MAX_RANGE_START:
+                    node_lines.append('node %s[%d:%d]=%s@%s#%s' % (prefix, items[i][0], count, node_id, version, sha))
+                else:
+                    for _, a in items[i:j]:
+                        node_lines.append('node %s=%s@%s#%s' % (a, node_id, version, sha))
+                i = j
+        lines += sorted(node_lines)
+        bcast_groups = {}
+        raw_wires = []
+        for w in body['wires']:
+            if w['guard'] is None:
+                to_alias, dot, to_port = w['to'].partition('.')
+                m = _NUM_ALIAS.fullmatch(to_alias) if dot else None
+                if m:
+                    bcast_groups.setdefault((w['source'], m.group(1), to_port), []).append((int(m.group(2)), w))
+                    continue
+            raw_wires.append(w['source'] + '>' + w['to'] + ('' if w['guard'] is None else '?' + w['guard']))
+        for (src, prefix, port), items in sorted(bcast_groups.items()):
+            items.sort(key=lambda pair: pair[0])
+            i = 0
+            while i < len(items):
+                j = i + 1
+                while j < len(items) and items[j][0] == items[j - 1][0] + 1:
+                    j += 1
+                count = j - i
+                if count >= 2 and count <= MAX_RANGE_COUNT and items[j-1][0] <= MAX_RANGE_START:
+                    raw_wires.append('%s>%s[%d:%d].%s' % (src, prefix, items[i][0], count, port))
+                else:
+                    for _, w in items[i:j]:
+                        raw_wires.append(w['source'] + '>' + w['to'])
+                i = j
+        lines += sorted(raw_wires)
+        lines += ['emit %s=%s' % item for item in sorted(body['outputs'].items())]
+        text = '\n'.join(lines) + '\n'
+        try:
+            if canonical(_body(_parse(text))) == expected:
+                return text
+        except NolDiagnostic:
+            pass  # A legal ordinary graph can have a non-compressible alias or expansion budget.
+    except NolDiagnostic:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError, RecursionError) as exc:
+        raise NolDiagnostic('E_GRAPH', 'malformed graph: %s' % exc) from exc
+    return format_graph(graph)
