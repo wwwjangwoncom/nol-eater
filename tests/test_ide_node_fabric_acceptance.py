@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -38,7 +39,7 @@ ACTIONS = {
     "debugger/command": "continue step_in step_over stop",
     "session-state": "save clear",
     "language": "format definition",
-    "lsp": "status definition references completion diagnostics rename_preview refresh",
+    "lsp": "status definition references completion diagnostics rename_preview refresh format_preview",
 }
 READ = "GET file"
 WRITE = "POST file"
@@ -79,7 +80,12 @@ class Acceptance(unittest.TestCase):
         self.file = self.root / FILE
         self.file.write_bytes(MARK.encode())
         shell = self._testMethodName in {"test_processes", "test_debugger"}
-        s = self.server = Server(self.root, 0, allow_shell=shell)
+        self.rustfmt=None
+        if self._testMethodName=="test_actual_rustfmt_preview_or_explicit_hold" and shutil.which("rustup"):
+            probe=subprocess.run(["rustup","which","rustfmt"],capture_output=True,text=True,timeout=10)
+            if probe.returncode==0 and Path(probe.stdout.strip()).is_file():self.rustfmt=probe.stdout.strip()
+        options=(None,None,None,None,self.rustfmt) if self.rustfmt else None
+        s = self.server = Server(self.root, 0, allow_shell=shell,lsp_options=options)
         s.terminal.timeout_s = 12
         self.addCleanup(s.state.cleanup)
         self.addCleanup(s.server_close)
@@ -160,6 +166,22 @@ class Acceptance(unittest.TestCase):
         for op in ops:
             self.assertTrue(any(e["address"] == registry[op][0] for e in events), "missing invocation edge for " + op)
         return registry, events
+
+    def test_actual_rustfmt_preview_or_explicit_hold(self):
+        p=self.root/"format_probe76321.rs";source="fn main(){let a=1;}\n"
+        p.write_bytes(source.encode());self.private.extend([p.name,source])
+        reg,_,_=self.graph();address=reg["POST lsp format_preview"][0]
+        r=self.http("lsp",dict(action="format_preview",path=p.name,text=source),node=address)
+        if self.rustfmt:
+            self.assertEqual(r["status"],"OK")
+            self.assertTrue(r["preview_only"])
+            self.assertNotEqual(r["text"],source)
+            self.assertEqual(p.read_bytes(),source.encode())
+            print(json.dumps({"actual_rustfmt_preview":"PASS","file_mutated":False}))
+        else:
+            self.assertEqual(r["status"],"HOLD")
+            print(json.dumps({"actual_rustfmt_preview":"HOLD_EXTERNAL","reason":"explicit installed rustfmt unavailable"}))
+        self.witnessed("POST lsp format_preview")
 
     def test_static_source_inventory(self):
         test_source_inventory()
