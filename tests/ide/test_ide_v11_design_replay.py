@@ -13,7 +13,7 @@ STATES=("welcome","palette","file_open","terminal","git","innovations","design",
         "extensions_catalog","extensions_consent_hold","extensions_run_result","extensions_detached",
         "lsp_commands","lsp_diagnostics","lsp_definition","lsp_references","lsp_completion","lsp_rename_preview",
         "ts_definition","ts_diagnostics","js_definition","js_references","css_diagnostics","html_completion","rust_definition",
-        "js_debugger_describe","js_debugger_paused","js_debugger_step","js_debugger_stopped","nol_format","nol_diagnostic")
+        "js_debugger_describe","js_debugger_paused","js_debugger_step","js_debugger_stopped","nol_format","nol_diagnostic","rust_debugger_describe","rust_debugger_paused","rust_debugger_step","rust_debugger_finished")
 sys.path.insert(0,str(ROOT/"tools"))
 from design_dynamic_replay import measurement_script,contrast
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -40,9 +40,13 @@ def main():
     p.add_argument("--lsp-pyright-tarball",default=os.environ.get("NOL_LSP_PYRIGHT_TARBALL") or str(pathlib.Path.home()/"nol-lsp-tools-pyright-1.1.414"/"pyright-1.1.414.tgz"))
     p.add_argument("--lsp-web-tools",default=os.environ.get("NOL_LSP_WEB_TOOLS") or str(pathlib.Path.home()/"nol-lsp-tools-web-20270102"))
     p.add_argument("--lsp-rust-analyzer",default=os.environ.get("NOL_LSP_RUST_ANALYZER") or str(pathlib.Path.home()/"nol-lsp-tools-rust-analyzer-20261228"/"rust-analyzer.exe"))
+    p.add_argument("--dap-adapter",default=os.environ.get("NOL_DAP_EXTERNAL_ADAPTER"))
+    p.add_argument("--dap-adapter-sha256",default=os.environ.get("NOL_DAP_EXTERNAL_ADAPTER_SHA256"))
     args=p.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
     if not args.lsp_node or not pathlib.Path(args.lsp_node).is_file() or not pathlib.Path(args.lsp_pyright_tarball).is_file() or not (pathlib.Path(args.lsp_web_tools)/"package-lock.json").is_file() or not pathlib.Path(args.lsp_rust_analyzer).is_file():
         (out/"receipt.json").write_text(json.dumps({"status":"HOLD_EXTERNAL","reason":"Verified local Node/Pyright/web-language tools and Rust Analyzer required for actual LSP states; no state skipped or fabricated","expected_states":len(STATES)*10}),encoding="utf-8");return 2
+    if not args.dap_adapter or not pathlib.Path(args.dap_adapter).is_file() or not args.dap_adapter_sha256 or sha(pathlib.Path(args.dap_adapter).read_bytes())!=args.dap_adapter_sha256 or not shutil.which("rustc"):
+        (out/"receipt.json").write_text(json.dumps({"status":"HOLD_EXTERNAL","reason":"Explicit SHA-pinned CodeLLDB adapter and local Rust compiler required for real debugger states; no state skipped or fabricated","expected_states":len(STATES)*10}),encoding="utf-8");return 2
     result={"lsp_node_sha256":sha(pathlib.Path(args.lsp_node).read_bytes()),"lsp_pyright_tarball_sha256":sha(pathlib.Path(args.lsp_pyright_tarball).read_bytes()),"lsp_web_tools_lock_sha256":sha((pathlib.Path(args.lsp_web_tools)/"package-lock.json").read_bytes()),"lsp_rust_analyzer_sha256":sha(pathlib.Path(args.lsp_rust_analyzer).read_bytes()),"scope":"fixed actual IDE next-wave shell, session/project/debugger/extensions/multi-provider LSP states, two themes, five emulated viewports, observed states only","rows":[],"errors":[]}
     paths=subprocess.check_output(["git","ls-files","src/ide"],cwd=ROOT,text=True).splitlines()
     assert paths, "no registered IDE web files"
@@ -62,21 +66,30 @@ def main():
         (ws/"b.py").write_bytes(b"from a import greet\nvalue = greet(42)\ngre\n")
         (ws/"a.ts").write_bytes(b'export function greet(name: string): string { return "Hi " + name; }\n')
         (ws/"b.ts").write_bytes(b'import { greet } from "./a";\nconst value = greet(42);\ngre\n')
-        (ws/"a.js").write_bytes(b'export function greet(name) { return name; }\n')
-        (ws/"b.js").write_bytes(b'import { greet } from "./a.js";\nconst value = greet(42);\n')
+        # Distinct JS base names avoid TypeScript module substitution to a.ts when both a.ts and a.js exist.
+        # Initial 62c7cb2 actual diagnostic stopped at JS definition with same-basename fixture; preserve that receipt.
+        (ws/"js_source.js").write_bytes(b'export function greet(name) { return name; }\n')
+        (ws/"js_use.js").write_bytes(b'import { greet } from "./js_source";\nconst value = greet(42);\n')
         (ws/"lsp_sample.css").write_bytes(b"a { color: #ggg; unknown-prop:1; }\n")
         (ws/"lsp_sample.html").write_bytes(b"<div><")
         (ws/"src").mkdir(exist_ok=True)
         (ws/"src/lib.rs").write_bytes(b"mod util;\npub fn call()->i32 { util::greet() }\n")
         (ws/"src/util.rs").write_bytes(b"pub fn greet()->i32 { 42 }\n")
-        lsp_original={x:(ws/x).read_bytes() for x in ("a.py","b.py","a.ts","b.ts","a.js","b.js","lsp_sample.css","lsp_sample.html","src/lib.rs","src/util.rs")}
+        lsp_original={x:(ws/x).read_bytes() for x in ("a.py","b.py","a.ts","b.ts","js_source.js","js_use.js","lsp_sample.css","lsp_sample.html","src/lib.rs","src/util.rs")}
         (ws/"sample.js").write_bytes(b"let value = 3;\nvalue += 2;\nvalue += 4;\nsetInterval(() => {}, 1000);\n")
         nol_original=(ROOT/"examples/nol-ref/selfhost.nol").read_bytes()
         nol_bad=nol_original.decode("utf-8").splitlines();nol_i=next(i for i,x in enumerate(nol_bad) if x.startswith("node "));nol_bad[nol_i]=nol_bad[nol_i][:-64]+"0"*64
         (ws/"selfhost.nol").write_bytes(nol_original);(ws/"broken.nol").write_bytes(("\n".join(nol_bad)+"\n").encode())
         calc_original=(ws/"calc.py").read_bytes()
+        rust_main=ws/"main.rs";rust_bin=ws/("main.exe" if os.name=="nt" else "main")
+        rust_main.write_bytes(b"fn main() {\n    let mut n = 41i32;\n    n += 1;\n    std::hint::black_box(n);\n}\n")
+        build=subprocess.run(["rustc","-g","-C","opt-level=0",str(rust_main),"-o",str(rust_bin)],cwd=ws,capture_output=True,timeout=60)
+        if build.returncode!=0:
+            (out/"receipt.json").write_text(json.dumps({"status":"HOLD_EXTERNAL","reason":"Local synthetic Rust debug binary build failed","compiler_exit":build.returncode,"expected_states":len(STATES)*10}),encoding="utf-8");return 2
+        result["dap_adapter_sha256"]=args.dap_adapter_sha256;result["dap_program_sha256"]=sha(rust_bin.read_bytes());result["dap_source_sha256"]=sha(rust_main.read_bytes())
+        env=dict(os.environ,NOL_DAP_EXTERNAL_TRANSPORT="codelldb-reverse",NOL_DAP_EXTERNAL_ADAPTER=args.dap_adapter,NOL_DAP_EXTERNAL_ADAPTER_SHA256=args.dap_adapter_sha256,NOL_DAP_EXTERNAL_PROGRAM=str(rust_bin),NOL_DAP_EXTERNAL_PROGRAM_SHA256=result["dap_program_sha256"])
         q=queue.Queue();stderr_path=pathlib.Path(td)/"server.stderr";err=stderr_path.open("wb");secret=""
-        host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--allow-lsp","--lsp-node",args.lsp_node,"--lsp-pyright-tarball",args.lsp_pyright_tarball,"--lsp-web-tools",args.lsp_web_tools,"--lsp-rust-analyzer",args.lsp_rust_analyzer,"--no-browser"],stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
+        host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--allow-lsp","--lsp-node",args.lsp_node,"--lsp-pyright-tarball",args.lsp_pyright_tarball,"--lsp-web-tools",args.lsp_web_tools,"--lsp-rust-analyzer",args.lsp_rust_analyzer,"--no-browser"],env=env,stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
         def reader():
             for line in host.stdout:
                 try:
@@ -230,6 +243,26 @@ def main():
                                 dbg.get_by_role("button",name="Stop",exact=True).click()
                                 expect(dbg.get_by_role("status")).to_contain_text("stopped",timeout=15000)
                                 grab("js_debugger_stopped",dbg.get_by_role("status"))
+                                # Same synthetic Rust source compiled locally and separately SHA-pinned for real CodeLLDB.
+                                dbg.get_by_label("Script path").fill("main.rs")
+                                dbg.get_by_label("Breakpoint lines (comma separated positive integers)").fill("3")
+                                with page.expect_response(lambda r:r.url.endswith("/api/debugger/describe") and r.ok) as described:dbg.get_by_role("button",name="Describe").click()
+                                d=described.value.json();assert d["backend"]=="external" and d.get("provider_ready") and d["source_sha256"]==sha(rust_main.read_bytes())
+                                expect(dbg.locator(".nol-pin")).to_contain_text("CodeLLDB")
+                                grab("rust_debugger_describe",dbg.get_by_role("group",name="Source pin"))
+                                dbg.get_by_role("checkbox").check();dbg.get_by_role("button",name="Launch with approval").click()
+                                expect(dbg.get_by_role("status")).to_contain_text("paused",timeout=20000)
+                                expect(dbg.get_by_text("main.rs:3",exact=True).first).to_be_visible()
+                                expect(dbg.locator(".nol-locals").first).to_contain_text("41")
+                                grab("rust_debugger_paused",dbg.locator(".nol-event").first)
+                                dbg.get_by_role("button",name="Step over",exact=True).click()
+                                expect(dbg.get_by_text("main.rs:4",exact=True).first).to_be_visible(timeout=20000)
+                                expect(dbg.locator(".nol-locals").first).to_contain_text("42")
+                                grab("rust_debugger_step",dbg.locator(".nol-event").first)
+                                dbg.get_by_role("button",name="Continue",exact=True).click()
+                                expect(dbg.get_by_role("status")).to_contain_text("finished",timeout=20000)
+                                expect(dbg.get_by_text("Cleanup confirmed:",exact=False).first).to_be_visible()
+                                grab("rust_debugger_finished",dbg.get_by_role("status"))
                                 # Actual bundled-only extension catalog/consent/lifecycle, no downloads or AI.
                                 page.locator("#extensions-toggle").click()
                                 ext=page.locator("#extensions-panel");expect(ext).to_be_visible()
@@ -311,11 +344,11 @@ def main():
                                 d=lsp_command("diagnostics","diagnostics");assert d["engine"]=="typescript" and d.get("diagnostics")
                                 expect(page.locator("#palette-results button").first).to_be_visible(timeout=15000)
                                 grab("ts_diagnostics",page.locator("#palette-results button").first);page.keyboard.press("Escape")
-                                provider_file("b.js",2,15)
-                                d=lsp_command("cross-file definition","definition");assert any(i["path"]=="a.js" for i in d.get("locations",[]))
-                                expect(page.locator("#active-file")).to_contain_text("a.js",timeout=20000)
+                                provider_file("js_use.js",2,15)
+                                d=lsp_command("cross-file definition","definition");assert any(i["path"]=="js_source.js" for i in d.get("locations",[]))
+                                expect(page.locator("#active-file")).to_contain_text("js_source.js",timeout=20000)
                                 grab("js_definition",lsp_editor)
-                                provider_file("b.js",2,15)
+                                provider_file("js_use.js",2,15)
                                 d=lsp_command("find references","references");assert len(d.get("locations",[]))>=2
                                 expect(page.locator("#palette-results button").first).to_be_visible(timeout=15000)
                                 grab("js_references",page.locator("#palette-results button").first);page.keyboard.press("Escape")
