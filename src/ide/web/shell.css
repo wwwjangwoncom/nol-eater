@@ -159,6 +159,7 @@ select.field { inline-size: auto; }
   border-inline-end: var(--nol-spacing-01) solid var(--nol-shell-border-subtle-01);
 }
 .main-col { min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; }
+@media (min-width: 801px) { .main-col { overflow: auto; } }
 .innovations {
   inline-size: 20rem; max-inline-size: 100%; overflow: auto;
   background: var(--nol-shell-layer-01);
@@ -206,7 +207,7 @@ select.field { inline-size: auto; }
 }
 .tabs > .active { background: var(--nol-shell-background); color: var(--nol-shell-text-primary); border-block-end-color: var(--nol-shell-link-primary); }
 .tabs > .dirty::after { content: " \2022"; color: var(--nol-shell-link-text); }
-.tabbar > .btn { border-block-width: 0; border-inline-width: 0; }
+.tabbar > .btn { border-block-width: 0; border-inline-width: 0; flex: 0 0 auto; white-space: nowrap; }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: var(--nol-spacing-03); align-items: center; padding: var(--nol-spacing-03) var(--nol-spacing-04); background: var(--nol-shell-layer-01); border-block-end: var(--nol-spacing-01) solid var(--nol-shell-border-subtle-01); }
 .active-file { flex: 1 1 10rem; min-inline-size: 0; font-family: var(--mono); color: var(--nol-shell-text-secondary); }
