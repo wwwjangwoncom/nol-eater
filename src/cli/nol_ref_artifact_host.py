@@ -5,7 +5,6 @@ import json
 import os
 import stat
 import sys
-import subprocess
 import tempfile
 import time
 from pathlib import Path
@@ -81,7 +80,7 @@ def _metrics(graph,data,catalog,parser,loaded,attached,code_paths):
             "illustrative_graph_plus_used_metadata_sources_runtime_bytes":len(data)+used_bytes+leaf_bytes+child_source_bytes+runtime_bytes,
             "scope":"shared artifact requires matching trusted catalog and attached child references; illustrative bundle excludes interpreter, installed dependencies and other host imports"}
 
-def execute(action,opts,source,registry,parser,runtime,codec,loaded,attached,code_paths,verify_codec,attached_paths=()):
+def execute(action,opts,source,registry,parser,runtime,codec,loaded,attached,code_paths,verify_codec,attached_paths=(),*,native_verify=None,child_graphs=()):
     cat=registry.catalog()
     if action=="pack":
         text=source(opts["--source"]);g=parser.compile_source(text,cat)
@@ -115,22 +114,52 @@ def execute(action,opts,source,registry,parser,runtime,codec,loaded,attached,cod
             if address is None:raise ValueError("artifact has no proof certificate address")
             cert=runtime._decode(_read(opts["--certificate"],4*1024*1024,".json"))
             if type(cert) is not dict or cert.get("certificate_sha256")!=address:raise ValueError("certificate address mismatch")
-            if "certificate" in cert and (type(cert["certificate"]) is not dict or cert["certificate"].get("certificate_sha256")!=address):raise ValueError("certificate wrapper address mismatch")
-            if parser.compile_source(source(opts["--source"]),cat)!=g:raise ValueError("proof source graph differs from packed graph")
+            if "certificate" in cert:
+                if type(cert["certificate"]) is not dict or cert["certificate"].get("certificate_sha256")!=address:raise ValueError("certificate wrapper address mismatch")
+                cert=cert["certificate"]
+            text=source(opts["--source"])
+            if parser.compile_source(text,cat)!=g:raise ValueError("proof source graph differs from packed graph")
+            src_sha=hashlib.sha256(text.encode("utf8")).hexdigest()
+            if (cert.get("graph_sha256")!=g["graph_sha256"] or
+                cert.get("contract_sha256")!=g["contract_sha256"] or
+                cert.get("source_sha256")!=src_sha):
+                raise ValueError("certificate semantic binding mismatch")
             raw=sys.stdin.buffer.read(2_000_001) if opts["--input"]=="-" else opts["--input"].encode("utf8")
             if len(raw)>2_000_000:raise ValueError("proof input bound")
-            argv=[sys.executable,"-B",str(code_paths[0]),"ref","verify","--source",opts["--source"],"--input","-","--certificate",opts["--certificate"]]
-            for flag in ("--property","--outputs"):
-                if flag in opts:argv.extend((flag,opts[flag]))
-            for path in attached_paths:argv.extend(("--attach",path))
+            payload=runtime._decode(raw)
+            in_sha=runtime._sha(runtime._encode(payload))
+            if cert.get("input_sha256")!=in_sha:raise ValueError("certificate input binding mismatch")
+            before_cert=runtime._encode(cert)
+            if not callable(native_verify):
+                return {"status":"HOLD","reason":"native explicit proof verifier unavailable","proof_verified":False,"proof_certificate_sha256":address,"runtime_llm_calls":0,"external_actions":0}
+            req_out=tuple(opts["--outputs"].split(",")) if "--outputs" in opts else None
+            prop_id=opts.get("--property")
             verify_codec()
-            proc=subprocess.run(argv,input=raw,capture_output=True,timeout=120,shell=False)
-            if proc.returncode or len(proc.stdout)>4*1024*1024:
-                return {"status":"HOLD","reason":"existing explicit proof verifier unavailable or certificate rejected","proof_verified":False,"proof_certificate_sha256":address,"runtime_llm_calls":0,"external_actions":0}
-            proof=runtime._decode(proc.stdout)
-            if type(proof) is not dict or proof.get("status")!="VERIFIED_BOUNDED" or proof.get("certificate_sha256")!=address or proof.get("runtime_llm_calls")!=0:
-                return {"status":"HOLD","reason":"existing proof verification did not match artifact address","proof_verified":False,"proof_certificate_sha256":address,"runtime_llm_calls":0,"external_actions":0}
-            result["status"]="VERIFIED_BOUNDED";result["verification"]=proof;result["proof_verified"]=True
+            recomputed=native_verify(cert,text,payload,registry,child_graphs=tuple(child_graphs),requested_outputs=req_out,property_id=prop_id)
+            if (type(recomputed) is not dict or
+                runtime._encode(recomputed)!=before_cert or
+                recomputed.get("certificate_sha256")!=address or
+                recomputed.get("graph_sha256")!=g["graph_sha256"] or
+                recomputed.get("source_sha256")!=src_sha or
+                recomputed.get("contract_sha256")!=g["contract_sha256"] or
+                type(recomputed.get("runtime_llm_calls")) is not int or recomputed["runtime_llm_calls"]!=0 or
+                type(recomputed.get("external_actions")) is not int or recomputed["external_actions"]!=0):
+                return {"status":"HOLD","reason":"native proof verification did not match bound artifact","proof_verified":False,"proof_certificate_sha256":address,"runtime_llm_calls":0,"external_actions":0}
+            out_sha=recomputed.get("output_sha256")
+            if recomputed.get("input_sha256")!=in_sha or not runtime._matches(out_sha,"sha256"):
+                return {"status":"HOLD","reason":"native proof receipt missing bound input/output digest","proof_verified":False,"proof_certificate_sha256":address,"runtime_llm_calls":0,"external_actions":0}
+            result["status"]="VERIFIED_BOUNDED"
+            result["verification"]={
+                "status":"VERIFIED_BOUNDED",
+                "certificate_sha256":address,
+                "graph_sha256":g["graph_sha256"],
+                "contract_sha256":g["contract_sha256"],
+                "source_sha256":src_sha,
+                "input_sha256":in_sha,
+                "output_sha256":out_sha,
+                "runtime_llm_calls":0,"external_actions":0,
+            }
+            result["proof_verified"]=True
     else:raise ValueError("invalid artifact action")
     result["metrics"]=_metrics(g,data,cat,parser,loaded,attached,code_paths)
     if action=="pack":_write(opts["--artifact"],data)

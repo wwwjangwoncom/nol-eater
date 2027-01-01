@@ -156,6 +156,63 @@ class ArtifactTests(unittest.TestCase):
                 self.assertEqual(result["verification"]["certificate_sha256"],address)
                 self.assertEqual(result["verification"]["output_sha256"],proof["certificate"]["output_sha256"])
             print(json.dumps({"test":"proof_address_lookup","actual_status":expected,"certificate_sha256":address,"artifact_bytes":packed["metrics"]["artifact_bytes"],"proof_verified":result["proof_verified"]}))
+    def test_verify_packed_binds_exact_parent_bytes_and_graph(self):
+        # Real A/B certificates: identical outputs, different graph names and SHA.
+        # The old host passed mutable paths to a child verifier; replacing A
+        # with B immediately before spawn falsely marked the A artifact proved.
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td).resolve(strict=True);src=root/"race.nol";cert=root/"race.json";artifact=root/"race.nolg"
+            raw=INPUT.read_bytes();text_a=self.source
+            text_b=text_a.replace(text_a.splitlines()[0],"@R 1 race_other",1)
+            ga=self.p.compile_source(text_a,self.cat);gb=self.p.compile_source(text_b,self.cat)
+            self.assertNotEqual(ga["graph_sha256"],gb["graph_sha256"])
+            def issue(text):
+                src.write_bytes(text.encode("utf8"))
+                code,r=invoke(["prove","--source",str(src),"--input","-"],raw)
+                self.assertEqual(code,0,r);return r["certificate"]
+            a=issue(text_a);b=issue(text_b)
+            self.assertEqual(a["output_sha256"],b["output_sha256"])
+            self.assertNotEqual(a["certificate_sha256"],b["certificate_sha256"])
+            loaded,check=nol.ref_artifact_modules();host=loaded["nol_ref_artifact_host"];codec=loaded["nol_ref_artifact"]
+            pmod=nol.ref_proof_module()
+            paths=[ROOT/"nol.py",ROOT/"src/cli/nol_ref_artifact_host.py"]
+            registry=self.modules["nol_ref_registry"].GraphRegistry(self.cat,type(self).runner,verify_sources=type(self).verify)
+            opts={"--artifact":str(artifact),"--source":str(src),"--certificate":str(cert),"--input":raw.decode()}
+            src.write_bytes(text_a.encode());cert.write_text(json.dumps(b),encoding="utf8")
+            artifact.write_bytes(self.pack(ga,proof=b["certificate_sha256"]))
+            calls=[]
+            def swap_and_verify(certificate,text,payload,reg,**kwargs):
+                calls.append(text)
+                # Swap BOTH externally visible paths after the host has read
+                # them. Actual pinned verification receives the captured values.
+                src.write_bytes(text_b.encode());cert.write_text(json.dumps(b),encoding="utf8")
+                return pmod.verify_certificate(certificate,text,payload,reg,**kwargs)
+            def execute(verifier):
+                return host.execute("verify-packed",opts,lambda path:Path(path).read_bytes().decode(),registry,self.p,self.modules["nol_ref_runtime"],codec,self.loaded,{},paths,check,native_verify=verifier)
+            with self.assertRaises(ValueError):execute(swap_and_verify)
+            self.assertEqual(calls,[])
+            # Normal A certificate/graph continues to verify A from its
+            # captured bytes even when the original source and certificate race.
+            src.write_bytes(text_a.encode());cert.write_text(json.dumps(a),encoding="utf8")
+            artifact.write_bytes(self.pack(ga,proof=a["certificate_sha256"]))
+            r=execute(swap_and_verify)
+            self.assertEqual(calls,[text_a]);self.assertTrue(r["proof_verified"],r)
+            self.assertEqual(r["verification"]["graph_sha256"],ga["graph_sha256"])
+            self.assertEqual(r["verification"]["source_sha256"],a["source_sha256"])
+            self.assertEqual(r["verification"]["input_sha256"],a["input_sha256"])
+            self.assertEqual(r["verification"]["output_sha256"],a["output_sha256"])
+            self.assertEqual(r["verification"]["certificate_sha256"],a["certificate_sha256"])
+            self.assertEqual(src.read_bytes().decode(),text_b)
+            # Corrupt trusted verifier receipt in the test harness, ensuring
+            # host-side explicit binding rejects inconsistent output/graph.
+            for field in ("graph_sha256","contract_sha256","source_sha256","input_sha256","output_sha256","certificate_sha256"):
+                src.write_bytes(text_a.encode());cert.write_text(json.dumps(a),encoding="utf8")
+                def wrong(certificate,text,payload,reg,**kwargs):
+                    verified=pmod.verify_certificate(certificate,text,payload,reg,**kwargs)
+                    return {**verified,field:"0"*64}
+                rejected=execute(wrong)
+                self.assertEqual(rejected["status"],"HOLD");self.assertFalse(rejected["proof_verified"])
+            print(json.dumps({"test":"proof_race_binding","artifact_graph_A":ga["graph_sha256"],"certificate_graph_B":gb["graph_sha256"],"wrong_B_rejected_before_verifier":True,"captured_A_verified_after_path_swap":True,"mismatched_verifier_fields_rejected":6,"certificate_sha256":r["verification"]["certificate_sha256"],"output_sha256":r["verification"]["output_sha256"]}))
     def test_malformed_and_detached(self):
         good=self.pack();body=good[:-32];bad=[good[:-1],good+b"x",b"",b"x"*262145]
         # Corrected checksum mutations exercise parser, not just checksum gate.

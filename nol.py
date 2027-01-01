@@ -883,7 +883,7 @@ def ref_proof_module():
         exec(compile(text,str(file),'exec'),m.__dict__);_REF_PROOF_MODULE=m
         return m
 
-NOL_ARTIFACT_PINS = {'nol_ref_artifact': 'b1938d9cf0a28a9bbfba0b99a6fb09e7648e45f4bf70a03d255914b09d028238', 'nol_ref_artifact_host': '12a76cd9c9f7d76a18c7866808db2b0923f69f97172ff3bf39839385457c3340'}
+NOL_ARTIFACT_PINS = {'nol_ref_artifact': 'b1938d9cf0a28a9bbfba0b99a6fb09e7648e45f4bf70a03d255914b09d028238', 'nol_ref_artifact_host': '2f2658b2e8ab38a1b6e27fa85731eff906c1824be2e5ee32c84360de8cc6b85b'}
 def ref_artifact_modules():
     import types
     def verify():
@@ -936,7 +936,8 @@ def ref_command(args):
             code_paths=[ROOT/"nol.py",*[ROOT/"src"/"cli"/(name+".py") for name in (*NOL_REF_PINS,*NOL_ARTIFACT_PINS)]]
             if action=="verify-packed":code_paths.append(ROOT/"src"/"cli"/"nol_ref_proof.py")
             result=artifacts["nol_ref_artifact_host"].execute(action,opts,source,registry,parser,modules["nol_ref_runtime"],
-                artifacts["nol_ref_artifact"],loaded,attached_info,code_paths,verify_artifact,attached)
+                artifacts["nol_ref_artifact"],loaded,attached_info,code_paths,verify_artifact,attached,
+                native_verify=ref_proof_module().verify_certificate if action=="verify-packed" else None,child_graphs=tuple(child_graphs))
             result["artifact_codec_source_sha256"]=sha(json.dumps(NOL_ARTIFACT_PINS,sort_keys=True,separators=(",",":")))
             return result
         text=source(opts["--source"]);g=parser.compile_source(text,registry.catalog())
