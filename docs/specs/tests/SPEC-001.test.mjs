@@ -57,6 +57,9 @@ test('MCP batch rejects invalid arguments, empty/oversized batches, and unsuppor
   [{node_id,items:[item],backend,extra:true},-32602],
   [{node_id,items:[],backend},'SCHEMA'],
   [{node_id,items:Array.from({length:10001},()=>item),backend},'SCHEMA'],
+  [{node_id,items:Array.from({length:500},()=>({task:'lead',text:'x'.repeat(5000)})),backend},'SCHEMA','Canonical batch input exceeds 2MB'],
+  [{node_id,items:['not an object'],backend},'SCHEMA'],
+  [{node_id:'does.not.exist.v1',items:[item],backend},'UNSUPPORTED'],
   [{node_id:'demo.double.v1',items:[item],backend},'UNSUPPORTED']
  ];
  const req=cases.map(([args],id)=>({jsonrpc:'2.0',id,method:'tools/call',params:{name:'nol_run_batch',arguments:args}}));
@@ -65,6 +68,6 @@ test('MCP batch rejects invalid arguments, empty/oversized batches, and unsuppor
  for(const [i,row] of rows.entries()){
   assert.equal(row.id,i);const code=cases[i][1];
   if(typeof code==='number')assert.equal(row.error.code,code);
-  else {assert.equal(row.result.isError,true);assert.equal(row.result.structuredContent.error.code,code);}
+  else {assert.equal(row.result.isError,true);assert.equal(row.result.structuredContent.error.code,code);if(cases[i][2])assert.equal(row.result.structuredContent.error.message,cases[i][2]);}
  }
 });
