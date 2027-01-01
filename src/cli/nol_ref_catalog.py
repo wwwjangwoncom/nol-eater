@@ -3,6 +3,10 @@ Only these already verified node roles are available to NOL reference graphs.
 The runtime never authorizes host effects, CLI models, network or test execution.
 """
 BASE_PORTS={
+ 'primitive.order_select_text.v1':({'order': 'number', 'lower': 'string', 'equal': 'string', 'higher': 'string'}, {'outcome': 'string'}),
+ 'primitive.u32_compare.v1':({'left': 'number', 'right': 'number'}, {'order': 'number'}),
+ 'primitive.u32_increment.v1':({'value': 'number'}, {'incremented': 'number'}),
+ 'primitive.u32_multiply.v1':({'left': 'number', 'right': 'number'}, {'product': 'number'}),
  'agent.catalog_refresh_diff.v1':({'as_of':'epoch_ms','prior':'array','current':'array'},{'providers':'array','result_sha256':'sha256'}),
  'repo.graph_index.v1':({'files':'array'},{'status':'string','graph_sha256':'sha256','files':'array'}),
  'repo.snapshot_delta.v1':({'prior':'array','prior_sha256':'sha256','event_status':'string','events':'array'},{'status':'string','snapshot':'array','snapshot_sha256':'sha256'}),
@@ -12,6 +16,10 @@ BASE_PORTS={
 }
 # Frozen legacy contracts bind to the known source identity as well.
 BASE_PINS={
+ 'primitive.order_select_text.v1':('checked_primitives', 'fa49a5eeee20baa59eb0e5b11d7bd21fdb39a6a8ae508564d5197277cd5374d5'),
+ 'primitive.u32_compare.v1':('checked_primitives', 'fa49a5eeee20baa59eb0e5b11d7bd21fdb39a6a8ae508564d5197277cd5374d5'),
+ 'primitive.u32_increment.v1':('checked_primitives', 'fa49a5eeee20baa59eb0e5b11d7bd21fdb39a6a8ae508564d5197277cd5374d5'),
+ 'primitive.u32_multiply.v1':('checked_primitives', 'fa49a5eeee20baa59eb0e5b11d7bd21fdb39a6a8ae508564d5197277cd5374d5'),
  'agent.catalog_refresh_diff.v1':('agent_catalog_refresh','8ceff9249bc94d3eb46e9d4ec56f8ffef8eeee8ce82e8fdcfdad4ee2a3ea02e3'),
  'repo.graph_index.v1':('repo_dag','6aa69f38935a9b09adc6a5231168c26742b43686346af13979ec064fbc95a3dc'),
  'repo.snapshot_delta.v1':('repo_snapshot_delta','e8516ce0f6c62f40633f3f5edb973ddaf8254db82e354db735eac8fb55b6035c'),

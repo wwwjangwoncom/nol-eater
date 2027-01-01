@@ -5,7 +5,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import nol
-NEW={"task.eta_progress.v1","launch.post_monitor.v1","search.snapshot_query.v1"}
+NEW={"rust.module_file_graph.v1","rust.module_impact.v1","task.eta_progress.v1","launch.post_monitor.v1","search.snapshot_query.v1","primitive.u32_compare.v1","primitive.u32_increment.v1","primitive.u32_multiply.v1","primitive.order_select_text.v1"}
 def c(kind,unit,role):return {"type":kind,"unit":unit,"role":role}
 def canonical(v):return json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
 def cli(*args,data=None):
@@ -30,7 +30,7 @@ class UniverseCatalogDiscovery(unittest.TestCase):
         inv=out["inventory"];self.assertEqual(set(inv["nodes"]),discovered)
         self.assertEqual(inv["discovered"],len(discovered))
         eligible={k for k,v in inv["nodes"].items() if v["status"]=="ELIGIBLE"}
-        self.assertEqual(eligible,set(out["catalog"]));self.assertEqual(len(eligible),11);self.assertTrue(NEW<=eligible)
+        self.assertEqual(eligible,set(out["catalog"]));self.assertEqual(len(eligible),15);self.assertTrue(NEW<=eligible)
         self.assertGreater(inv["counts"]["HOLD"],0)
         self.assertEqual(sum(inv["counts"].values()),len(discovered))
         for node,row in inv["nodes"].items():
@@ -70,7 +70,7 @@ class UniverseCatalogDiscovery(unittest.TestCase):
             out=session("compose-run",req);self.assertEqual(out["status"],"EXECUTED",out)
             self.assertNotIn(out["graph_sha256"],seen);seen.add(out["graph_sha256"])
             self.assertEqual(len(out["execution"]["outputs"]["hits"]),2)
-        self.assertEqual(len(session("compose-catalog",{})["catalog"]),11)
+        self.assertEqual(len(session("compose-catalog",{})["catalog"]),15)
         huge=search_request();huge["values"]["query"]="x"*2_000_001
         self.assertEqual(session("compose-run",huge)["status"],"HOLD")
         # New discovered role must execute through the ordinary @R run route too.
@@ -103,11 +103,13 @@ class UniverseCatalogDiscovery(unittest.TestCase):
             return result+b"\n# tamper" if path.name=="launch_phase2a.py" else result
         with patch.object(Path,"read_bytes",tamper_eta_dep):
             with self.assertRaises(nol.CLIError):session("compose-run",search_request())
+        expected_without_lod={k for k,v in nol.automation_registry().items() if v[0].__name__!="lod_media_nodes"}
         changed=dict(nol.AUTOMATION_PINS);del changed["lod_media_nodes.py"]
         with patch.object(nol,"AUTOMATION_PINS",changed):
             fallback=nol.ref_compose_session();cat=fallback("compose-catalog",{})
             self.assertEqual(cat["registry_load"],"full_dynamic_registry")
-            self.assertLess(cat["inventory"]["discovered"],84)
+            self.assertEqual(set(cat["inventory"]["nodes"]),expected_without_lod)
+            self.assertEqual(cat["inventory"]["discovered"],len(expected_without_lod))
             self.assertEqual(fallback("compose-run",search_request())["status"],"EXECUTED")
     def test_missing_role_is_proposed_not_guessed(self):
         req={k:v for k,v in eta_request("task.eta.unregistered").items() if k!="values"}

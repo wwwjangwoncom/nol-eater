@@ -27,6 +27,7 @@ CPP_AUTOMATION_PIN = "bb5c3d353c123085ebab3af0d329a25a2acb2094e74761eb2614e8eb9b
 RUST_AUTOMATION_FILE = ROOT / "src/cli/automation_native_rust.py"
 RUST_AUTOMATION_PIN = "fc4be59e46f979dc1e6aa3db1596de432019ec41e23e65c362159cc98681dc43"
 AUTOMATION_PINS = {
+    "checked_primitives.py": "fa49a5eeee20baa59eb0e5b11d7bd21fdb39a6a8ae508564d5197277cd5374d5",
     "search_snapshot_query.py": "ab715d20823873535e70e5ddf6c6a280f9cbea28d76f91076a60651d2e9fa5bc",
     "patec_3way.py": "5a638c36604613adc308e227c36959fde89db05f6a0de0858a469588b809b6ca",
     "patec_v31_stage_nodes.py": "37808a30228747e56b5e6e5e62463743736e5659a4bc2aa9a20e4874d2958e10",
@@ -630,7 +631,9 @@ def run(node_id, data, backend=None):
                 backend=backend + "-pinned", extra_llm_calls=0)
 
 
-def parse_json(value):
+CHECKED_PRIMITIVE_IDS = frozenset({"primitive.u32_compare.v1","primitive.u32_increment.v1","primitive.u32_multiply.v1","primitive.order_select_text.v1"})
+
+def parse_json(value, *, exact_int=False):
     def reject_constant(_):
         raise ValueError("Non-JSON constant")
     def unique_keys(pairs):
@@ -642,7 +645,7 @@ def parse_json(value):
         return result
     try:
         if len(value)>2_000_000: raise ValueError('Input too large')
-        return json.loads(value, parse_int=float, parse_float=float, parse_constant=reject_constant, object_pairs_hook=unique_keys)
+        return json.loads(value, parse_int=int if exact_int else float, parse_float=float, parse_constant=reject_constant, object_pairs_hook=unique_keys)
     except ValueError:
         fail("JSON", "Input must be valid JSON")
 
@@ -713,7 +716,7 @@ def plugin_host_command(args):
 
 
 # Additive locked NOL @R reference language. Existing @G/VM/native and run ABI stay unchanged.
-NOL_REF_PINS = {'nol_ref_parser': 'af90611fcef5c67f790a23a8d62a87eb8fcf9c227e380c53874f40383b6c38df', 'nol_ref_catalog': '98f14e25eafabf10d4bbbc72f0640af17a2de2b8297ce08b3c784f583bd56b43', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': '55644ef595ddd470902fd055a0c1d8d4f94577d534ac638bd59f1cf2ff9068f2', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': '31727dbf640b00c60375f2bb4faa24cda990ddb9e80b939c33159bd41f761c0e'}
+NOL_REF_PINS = {'nol_ref_parser': 'af90611fcef5c67f790a23a8d62a87eb8fcf9c227e380c53874f40383b6c38df', 'nol_ref_catalog': '44af2926cb07409302a36b4d58e4b7eabc9e007e283340c356a0a92181cd142b', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': '55644ef595ddd470902fd055a0c1d8d4f94577d534ac638bd59f1cf2ff9068f2', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': '31727dbf640b00c60375f2bb4faa24cda990ddb9e80b939c33159bd41f761c0e'}
 _REF_LOCK=threading.RLock()
 _REF_VERIFIED_MODULES=None
 def ref_modules():
@@ -804,7 +807,7 @@ def ref_leaf(args):
     if len(raw)>2_000_000:fail('SCHEMA','Reference leaf input too large')
     return run(args[0],runtime._decode(raw))
 
-NOL_COMPOSER_PINS = {'nol_ref_composer': 'bbb624a5183d7c27cee7dfa03d6e0f32b419820973709d31e29de321d2b4c078', 'nol_ref_composer_host': '91e6afdc075998f46340c40730ac6c3ca63eb8fc610a724f3ea997de714b5df1', 'nol_composer_selected_count': 'af471e0e05dd37e8eaac803f0258c4e6f547e262feef3a555ce9b22819387949'}
+NOL_COMPOSER_PINS = {'nol_ref_composer': '69c2be0d65a07bc6a6f288ce63065b929c54d03e63936c34d3be7d779eb69324', 'nol_ref_composer_host': 'a860ab26302f9397965223f2c4d7609a998f15b58fa21dfb5a79dabc5f7a1878', 'nol_composer_selected_count': 'af471e0e05dd37e8eaac803f0258c4e6f547e262feef3a555ce9b22819387949'}
 def ref_compose_session():
     """Load the verified catalog once. Each fresh graph still verifies source boundaries."""
     import types
@@ -819,12 +822,12 @@ def ref_compose_session():
         if sha(text)!=pin:fail("INTEGRITY","First-build composer source changed")
         module=types.ModuleType("_nol_verified_composer."+name);module.__file__=str(path)
         exec(compile(text,str(path),"exec"),module.__dict__);loaded_composer[name]=module
-    # The exact pin manifest below was fully inventoried (86 distinct IDs), so
+    # The exact pin manifest below was fully inventoried (90 distinct IDs), so
     # only reviewed eligible sources + their audited dependency need importing.
     # Every source byte is still checked before any execution. Changed manifests
     # use full registration (including duplicate-ID validation), not stale metadata.
     pin_manifest_sha=sha(json.dumps(AUTOMATION_PINS,sort_keys=True,separators=(",",":")))
-    certified_manifest="b5b0deee7ef3c8b72345167d5dc7e7cac20e55f1f2a8bdd4d3be639b71347ca9"
+    certified_manifest="0509475ec77c56211ef9672e18c4e46a2cd59b0187653018f12ac3dadabb71c5"
     catalog_module=modules["nol_ref_catalog"]
     selected_files={v[0]+".py" for v in (*catalog_module.BASE_PINS.values(),*catalog_module.ADAPTERS.values())}|{"launch_phase2a.py"}
     selective=pin_manifest_sha==certified_manifest
@@ -1096,9 +1099,9 @@ def main(args):
                 try:
                     raw=sys.stdin.buffer.read(2_000_001)
                     if len(raw)>2_000_000: fail("JSON","Input too large")
-                    data=parse_json(raw.decode("utf-8","strict"))
+                    data=parse_json(raw.decode("utf-8","strict"),exact_int=args[1] in CHECKED_PRIMITIVE_IDS)
                 except UnicodeError: fail("JSON","Input must be valid UTF-8 JSON")
-            else: data=parse_json(args[3])
+            else: data=parse_json(args[3],exact_int=args[1] in CHECKED_PRIMITIVE_IDS)
             if "--workflow" in opts:
                 return run_with_workflow(args[1],data,backend,parse_json(opts["--workflow"]))
             return run(args[1],data,backend)

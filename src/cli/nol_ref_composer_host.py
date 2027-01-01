@@ -91,6 +91,8 @@ def execute(action,request,composer,leaf,leaf_pin,modules,cat,runner,verify,veri
             if value.get("status")!="READY_MODULE_SCOPE" or value.get("full_semantic_impact_status")!="HOLD":raise parser.NolDiagnostic("E_NODE_HOLD","Rust semantic dependency scope incomplete")
             scopes[node_id]="module_file_only_not_full_rust_semantic_impact"
         elif node_id in informational:scopes[node_id]=informational[node_id]
+        elif node_id in {"primitive.u32_compare.v1","primitive.u32_increment.v1","primitive.u32_multiply.v1","primitive.order_select_text.v1"}:
+            scopes[node_id]="pure_checked_integer_or_printable_text_contract"
         elif node_id not in expected and node_id not in {"task.eta_progress.v1","launch.post_monitor.v1"}:
             raise parser.NolDiagnostic("E_NODE_HOLD","node result interpretation unavailable")
         if ((node_id in expected and value.get("status")!=expected[node_id]) or (node_id=="task.eta_progress.v1" and value.get("status") not in {"ESTIMATED","COMPLETE"}) or (node_id=="launch.post_monitor.v1" and (value.get("status")!="READY" or value.get("observations_incomplete") is not False))):
