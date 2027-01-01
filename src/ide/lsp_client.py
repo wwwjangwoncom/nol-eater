@@ -23,6 +23,9 @@ else:
 PYRIGHT_VERSION = "1.1.414"
 PYRIGHT_SRI = "sha512-FPZZb51jepDX4eP7TEYDeNFtmE3WgwkkEcJpvH3/QmUSsj0EAy3LXu+xB4T/FWDejtsXlCfFr/rbWFjwuwuXww=="
 MAX_TAR_BYTES = 100 * 1024 * 1024
+# Installed Node executables may exceed the archive extraction limit on Linux.
+# Keep the bounded streaming executable hash separate from archive trust limits.
+MAX_NODE_BYTES = 256 * 1024 * 1024
 MAX_TAR_FILES = 20_000
 ALLOWED_ACTIONS = frozenset({"status", "definition", "references", "completion", "diagnostics", "rename_preview", "format_preview"})
 ENV_ALLOW = frozenset({"SYSTEMROOT", "WINDIR", "PATH", "PATHEXT", "COMSPEC", "TEMP", "TMP", "HOME", "USERPROFILE", "LANG", "LC_ALL"})
@@ -81,7 +84,7 @@ def _resolve_node(node_exe: str | Path, workspace: Path) -> tuple[Path, str]:
         raise ValueError("node_exe basename must be node or node.exe")
     if resolved.is_relative_to(workspace.resolve()) or raw.is_symlink():
         raise ValueError("node_exe must reside outside workspace")
-    return resolved, _sha512_b64(resolved, MAX_TAR_BYTES)
+    return resolved, _sha512_b64(resolved, MAX_NODE_BYTES)
 
 
 def _trusted_node_for_launch(node_path: Path, expected: str) -> Path:
@@ -90,7 +93,7 @@ def _trusted_node_for_launch(node_path: Path, expected: str) -> Path:
     # Windows native image into a short-lived directory leaves antivirus/image
     # handles that can prevent deterministic cleanup. All provider JS remains
     # copied and pinned in the private session; Node must stay owner-controlled.
-    if _sha512_b64(node_path)!=expected:raise HoldError("Node executable changed")
+    if _sha512_b64(node_path, MAX_NODE_BYTES)!=expected:raise HoldError("Node executable changed")
     return node_path
 
 
