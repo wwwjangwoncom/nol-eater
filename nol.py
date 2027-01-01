@@ -41,6 +41,7 @@ AUTOMATION_PINS = {
     "agent_model_constellation.py": "15dbe748316771b169883a04b70df8905ba96ff77b15ef07552b2ce7dc944a4d",
     "repo_dag.py": "6aa69f38935a9b09adc6a5231168c26742b43686346af13979ec064fbc95a3dc",
     "repo_checkout_integrity.py": "3a31a28f41d629555d4d7523c7a3d0708af81cc8413283a6b525f748e2f2b88c",
+    "git_push_transport.py": "1e584d420a5cac9124f0afaf5fa82c6f074ae6e7da2368a14d2de5261a2cb506",
     "plugin_manifest.py": "e6d46a38d3e87e841eb649e613e57bacd383c65e309fbc5485a9fa9a6fe6cd81",
     "dev_multilang_orchestrate.py": "1a4caf649fb5843da8a0dd62ad3cef3b5c21e6e85a6778190b756b5b8ba17b88",
     "agent_cli_probe.py": "970e563f8cf6af40e3ae6acbfaef7a8a6e6250b49d002ded1b24b08c91ba2c90",

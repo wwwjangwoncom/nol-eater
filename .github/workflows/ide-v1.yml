@@ -30,6 +30,7 @@ jobs:
       - run: python -B -X utf8 tests/test_ide_languages.py
       - run: python -B -X utf8 tests/ide/test_innovation_service.py
       - run: python -B -X utf8 tests/test_ide_v1_design_registry.py
+      - run: python -B -X utf8 tests/test_git_push_transport_preflight.py
       - name: Actual local IDE replay; hosted CI excludes subscribed live AI
         run: python -B -X utf8 tools/ide_v1_design_registry.py replay --project . --out verification/ide-v1
       - uses: actions/upload-artifact@v4
