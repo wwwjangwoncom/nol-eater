@@ -42,7 +42,7 @@ python3 -B nol.py run design.system_suite.v1 --input "$(cat fixtures/design_syst
 python3 -B tests/test_design_systems_nodes.py
 ```
 
-Historical fixture results before the provenance corrections (`result_sha256` of the output object, `python-automation`, `extra_llm_calls: 0`); re-run fixtures for the current bundle:
+Verified fixture results on the corrected bundle (`result_sha256` of the output object, `python-automation`, `extra_llm_calls: 0`): independent audit-hook run denied socket and process launches; all seven succeeded with zero attempted socket/process events. Six fixture hashes are unchanged; suite hash changes with the new manifest pin.
 
 | Node / fixture | Key output | `result_sha256` |
 |---|---|---|
@@ -52,12 +52,12 @@ Historical fixture results before the provenance corrections (`result_sha256` of
 | `design.component_select.v1` `component_select.json` | `text-field` #1 (`score 15`), `total_matches: 12`, anti-patterns included | `d6e4566df4c781c258e85941799ff598a8a1ea73eb61b4f7b99195f29a464c73` |
 | `design.a11y_audit.v1` `a11y_audit.json` | `#FFFFFF/#1677FF → 4.10` AA FAIL(본문), `#000000/#FFFFFF → 21.0` PASS AAA, `#CCCCCC/#FFFFFF(ui) → 1.61` FAIL, `overall: "FAIL"` | `218c1d77f81946dc62d24eae20ac80a4bd044af16d5475939b0e7d8e798ad9f4` |
 | `design.responsive_audit.v1` `responsive_audit.json` | Carbon 800px → `md` (8열, 마진 16, 거터 32), 5 findings all PASS | `b9793627dca992ffa0198a94e2ff9ecd3e6c9a7cb7fae7f8b2e3f2bb9df15be4` |
-| `design.system_suite.v1` `system_suite.json` | 6 leaf refs, 6-step plan, `suite_kind: "reference-only"`, `manifest_sha256` pin | `a67254890b9c501d0424772574d668e7f87d864481dbc924e8f84e0d5f2bcf12` |
+| `design.system_suite.v1` `system_suite.json` | 6 leaf refs, 6-step plan, `suite_kind: "reference-only"`, `manifest_sha256` pin | `57511d9bc4530e96c02fde799db8036b9ba0c3d84edf43571bd083acfd151669` |
 
 Test run output:
 
 ```json
-{"status": "PASS", "test_groups": 9, "assertions": 419, "nodes": 7, "runtime_extra_llm_calls": 0, "network_calls": 0}
+{"status": "PASS", "test_groups": 9, "assertions": 436, "nodes": 7, "runtime_extra_llm_calls": 0, "network_calls": 0}
 ```
 
 ## Bundle contents and provenance
@@ -77,4 +77,4 @@ Upstream license copies, pinned source URLs and license scope: [Third-party sour
 - `nol.py` pins this module. On first access, the module verifies the manifest's length and SHA-256; each requested data file is then checked against the manifest's length and SHA-256 before decoding. Reads are bounded by the pinned length plus one byte. Only the files used by that operation are verified at runtime, and verified in-process snapshots are reused without re-reading disk. Returned data is detached from cached snapshots. A pure accessibility calculation does not read the bundle. The suite is a reference-only manifest description, not a whole-bundle integrity receipt. For an independent check of every file, run the bundle assertions in `tests/test_design_systems_nodes.py`.
 - Responsive verdicts cover only the supplied properties and available factual rules. `FAIL` means a checked constraint failed; `HOLD` means at least one supplied property lacked a factual rule (`NOT_CHECKED`), or no check could be made. Apple size-class `INFO` is explanatory and does not invalidate a separately checked target size. `PASS` is not a full layout inspection or a screenshot-level accessibility certification.
 - No existing UI/engine/grader/historical-audit files were modified; `src/grader/grader_worker.mjs` SHA-256 stays `16bfda02…b21208`.
-- The 419-assertion suite and provenance/boundary tests are explicit cross-platform CI gates. The public CI subset is not a substitute for full regression verification.
+- The 436-assertion suite and provenance/boundary tests are explicit cross-platform CI gates. The public CI subset is not a substitute for full regression verification.
