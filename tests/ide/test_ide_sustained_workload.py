@@ -112,7 +112,7 @@ def main():
      result['before']=mem(proc);result['before_dom_nodes']=page.evaluate('()=>document.getElementsByTagName("*").length');result['before_heap_raw']=heap();result['before_heap_gc']=heap(True)
      idle=page.evaluate("""()=>new Promise(resolve=>{const times=[];const f=t=>{times.push(t);if(times.length>=40)resolve(times.slice(1).map((v,i)=>v-times[i]));else requestAnimationFrame(f)};requestAnimationFrame(f)})""")
      result['idle_frame_ms']=stats(idle);idle_median=statistics.median(idle)
-     page.evaluate("""()=>{window.__benchRAF=[];window.__benchActive=true;const g=window.__benchGeneration=(window.__benchGeneration||0)+1;const f=t=>{if(g!==window.__benchGeneration||!window.__benchActive)return;window.__benchRAF.push(t);requestAnimationFrame(f)};requestAnimationFrame(f)}""")
+     page.evaluate("""()=>{window.__benchRAF=[];window.__benchEntries={longtask:[],event:[]};window.__benchActive=true;const g=window.__benchGeneration=(window.__benchGeneration||0)+1;const record=(entries,kind)=>{if(g!==window.__benchGeneration||!window.__benchActive)return;for(const e of entries)window.__benchEntries[kind].push({name:e.name,duration:e.duration,start:e.startTime,processingStart:e.processingStart,processingEnd:e.processingEnd,interactionId:e.interactionId})};window.__benchObservers=[];for(const kind of ["longtask","event"]){if(PerformanceObserver.supportedEntryTypes.includes(kind)){const o=new PerformanceObserver(list=>record(list.getEntries(),kind));o.observe(kind==="event"?{type:kind,durationThreshold:16}:{type:kind});window.__benchObservers.push([kind,o]);}}window.__benchFlush=()=>{for(const [kind,o] of window.__benchObservers){record(o.takeRecords(),kind);o.disconnect()}return window.__benchEntries};const f=t=>{if(g!==window.__benchGeneration||!window.__benchActive)return;window.__benchRAF.push(t);requestAnimationFrame(f)};requestAnimationFrame(f)}""")
      actions=result['actions'];frame_cursor=0;checkpoint_time=time.perf_counter()
      def action(name,fn):
       t=time.perf_counter();fn();actions.append({'kind':name,'elapsed_ms':round((time.perf_counter()-t)*1000,3)})
@@ -140,23 +140,25 @@ def main():
       action('terminal_size',lambda:page.locator('#terminal-size').select_option(['large','small','medium'][i%3]))
       action('find_next',find)
       if (i+1)%10==0 or i+1==a.cycles:
+       page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+       perf_entries=page.evaluate('()=>window.__benchFlush()')
        times=page.evaluate('()=>window.__benchRAF.slice()')
        intervals=[round(v-u,4) for u,v in zip(times[frame_cursor:],times[frame_cursor+1:]) if v>u];frame_cursor=max(0,len(times)-1)
        metrics=page_metric(page);assert metrics['document']<=metrics['viewport']+1;assert not metrics['targets'],metrics
        # Strict focus evidence by opening then closing palette via keyboard; not counted as workload action.
        page.keyboard.press(MOD+'+k');expect(page.locator('#palette')).to_be_visible();focus=page.evaluate("()=>{const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}");assert focus['tag']!='BODY' and focus['outline']!='none' and focus['width']>0,focus;page.keyboard.press('Escape')
-       m={'operations':len(actions),'wall_ms':round((time.perf_counter()-checkpoint_time)*1000,3),'intervals_ms':intervals,'frame':stats(intervals),'long_frames_gt50ms':sum(d>50 for d in intervals),'estimated_missed_16_667ms_slots':sum(max(0,round(d/16.667)-1) for d in intervals),'estimated_missed_idle_cadence_slots':sum(max(0,round(d/idle_median)-1) for d in intervals),'memory':mem(proc),'heap_raw':heap(),'dom_nodes':page.evaluate('()=>document.getElementsByTagName("*").length'),'metric':metrics,'keyboard_focus':focus}
+       m={'operations':len(actions),'wall_ms':round((time.perf_counter()-checkpoint_time)*1000,3),'intervals_ms':intervals,'frame':stats(intervals),'longtask_entries':perf_entries['longtask'],'event_timing_entries':perf_entries['event'],'long_frames_gt50ms':sum(d>50 for d in intervals),'estimated_missed_16_667ms_slots':sum(max(0,round(d/16.667)-1) for d in intervals),'estimated_missed_idle_cadence_slots':sum(max(0,round(d/idle_median)-1) for d in intervals),'memory':mem(proc),'heap_raw':heap(),'dom_nodes':page.evaluate('()=>document.getElementsByTagName("*").length'),'metric':metrics,'keyboard_focus':focus}
        # Exclude forced-GC instrumentation from timed workload frame samples.
        page.evaluate('()=>{window.__benchActive=false;window.__benchGeneration=(window.__benchGeneration||0)+1}')
        m['heap_post_gc']=heap(True)
-       page.evaluate("""()=>{window.__benchRAF=[];window.__benchActive=true;const g=window.__benchGeneration=(window.__benchGeneration||0)+1;const f=t=>{if(g!==window.__benchGeneration||!window.__benchActive)return;window.__benchRAF.push(t);requestAnimationFrame(f)};requestAnimationFrame(f)}""")
+       page.evaluate("""()=>{window.__benchRAF=[];window.__benchEntries={longtask:[],event:[]};window.__benchActive=true;const g=window.__benchGeneration=(window.__benchGeneration||0)+1;const record=(entries,kind)=>{if(g!==window.__benchGeneration||!window.__benchActive)return;for(const e of entries)window.__benchEntries[kind].push({name:e.name,duration:e.duration,start:e.startTime,processingStart:e.processingStart,processingEnd:e.processingEnd,interactionId:e.interactionId})};window.__benchObservers=[];for(const kind of ["longtask","event"]){if(PerformanceObserver.supportedEntryTypes.includes(kind)){const o=new PerformanceObserver(list=>record(list.getEntries(),kind));o.observe(kind==="event"?{type:kind,durationThreshold:16}:{type:kind});window.__benchObservers.push([kind,o]);}}window.__benchFlush=()=>{for(const [kind,o] of window.__benchObservers){record(o.takeRecords(),kind);o.disconnect()}return window.__benchEntries};const f=t=>{if(g!==window.__benchGeneration||!window.__benchActive)return;window.__benchRAF.push(t);requestAnimationFrame(f)};requestAnimationFrame(f)}""")
        frame_cursor=0
        result['checkpoints'].append(m);print(json.dumps({'checkpoint':len(actions),'frame':m['frame'],'rss':m['memory'],'errors':len(result['errors'])}),flush=True)
      page.evaluate('()=>{window.__benchActive=false;window.__benchGeneration=(window.__benchGeneration||0)+1}')
      result['after']=mem(proc);result['after_dom_nodes']=page.evaluate('()=>document.getElementsByTagName("*").length');result['operations_completed']=len(actions)
      assert len(actions)==a.cycles*10 and not result['errors'] and result['external']==0
      result['per_action']={k:stats([x['elapsed_ms'] for x in actions if x['kind']==k]) for k in sorted({x['kind'] for x in actions})}
-     all_intervals=[v for c in result['checkpoints'] for v in c['intervals_ms']];result['all_frame']=stats(all_intervals);result['long_frames_gt50ms']=sum(v>50 for v in all_intervals)
+     all_intervals=[v for c in result['checkpoints'] for v in c['intervals_ms']];result['all_frame']=stats(all_intervals);result['longtask_count']=sum(len(c['longtask_entries']) for c in result['checkpoints']);result['event_timing']=stats([x['duration'] for c in result['checkpoints'] for x in c['event_timing_entries']]);result['event_timing_note']='Chrome PerformanceEventTiming duration is paint-related and quantized; observer threshold16ms, not all inputs nor a site INP claim';result['long_frames_gt50ms']=sum(v>50 for v in all_intervals)
      result['estimated_missed_16_667ms_slots']=sum(max(0,round(d/16.667)-1) for d in all_intervals)
      result['status']='PASS';page.screenshot(path=str(out/'final-1280.png'),full_page=True);result['final_screenshot_sha256']=sha((out/'final-1280.png').read_bytes());ctx.close()
     finally:browser.close()
@@ -166,6 +168,6 @@ def main():
   finally:
    terminate_owned(proc);err.close();time.sleep(.5)
    (out/'receipt.json').write_bytes((json.dumps(result,indent=2,ensure_ascii=False)+'\n').encode())
- print(json.dumps({k:result[k] for k in ('status','operations_completed','server_ready_ms','page_to_first_editor_ms','launch_to_first_editor_ms','all_frame','estimated_missed_16_667ms_slots','before','after','large_file_bytes')},ensure_ascii=False))
+ print(json.dumps({k:result[k] for k in ('status','operations_completed','server_ready_ms','page_to_first_editor_ms','launch_to_first_editor_ms','all_frame','longtask_count','event_timing','estimated_missed_16_667ms_slots','before','after','large_file_bytes')},ensure_ascii=False))
 if __name__=='__main__':main()
 
