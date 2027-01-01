@@ -94,7 +94,7 @@ class Engine:
                 self.load_mode = 'pinned-prebuilt'
             else:
                 src.write_bytes(source)
-                subprocess.run([rustc, '--edition=2021', '--crate-type=cdylib', '-C', 'opt-level=3', str(src), '-o', str(binary)], capture_output=True, check=True, timeout=60, cwd=d)
+                subprocess.run([rustc, '--edition=2021', '--crate-type=cdylib', '-C', 'opt-level=3', '-C', 'strip=symbols', str(src), '-o', str(binary)], capture_output=True, check=True, timeout=60, cwd=d)
                 if digest(src.read_bytes()) != src_sha:
                     raise NativeIntegrity('native source changed during build')
                 self.load_mode = 'verified-source-build'

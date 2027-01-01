@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "nodes": 100000,
+  "edges": 90000,
+  "backend": "v3.engine.Graph/python",
+  "rounds": 1,
+  "cold": {
+    "p50_ms": 1299.359945,
+    "p95_ms": 1299.359945,
+    "samples_ms": [
+      1299.359945
+    ]
+  },
+  "warm_noop": {
+    "p50_ms": 0.002815,
+    "p95_ms": 0.002815,
+    "samples_ms": [
+      0.002815
+    ]
+  },
+  "warm_affected": {
+    "p50_ms": 162.84433,
+    "p95_ms": 162.84433,
+    "samples_ms": [
+      162.84433
+    ]
+  },
+  "rss_sample_after_cold_bytes": 142311424,
+  "rss_samples_bytes": [
+    142311424
+  ],
+  "memory_scope": "RSS samples after full execution; not process peak",
+  "proof": [
+    {
+      "cold_executed": 100000,
+      "noop_executed": 0,
+      "dirty_executed": 10,
+      "unaffected_reused": 99990,
+      "before_sha256": "d76a65baf0428f1e9df2399630872aa7d6af445c1858bc1e7d1fe28fc97781c2",
+      "after_sha256": "e304f0d394983c4e79518bf6fa0c9bf4923ed6d5b73457ae56407b07011c56bc"
+    }
+  ],
+  "llm_calls": 0
+}
