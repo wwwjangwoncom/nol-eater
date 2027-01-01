@@ -1,6 +1,7 @@
 """Prospective acceptance tests for real NOL demand and worker execution."""
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -246,6 +247,32 @@ class ReferenceGeometryAcceptance(unittest.TestCase):
         self.assertCountEqual(completed, ["left.py", "right.py"])
         self.assertEqual(repaired["cached_aliases"], [])
         self.assertEqual(repaired["executed_aliases"], ["a", "b"])
+
+    def test_verified_boundary_detects_source_drift_before_warm_cache(self):
+        _,graph,data=self.independent_graph()
+        original=nol.ROOT
+        with tempfile.TemporaryDirectory(prefix="nol-geometry-pin-") as td:
+            base=Path(td).resolve(strict=True);dest=base/"src"/"cli";dest.mkdir(parents=True)
+            for name in nol.AUTOMATION_PINS:
+                shutil.copyfile(original/"src"/"cli"/name,dest/name)
+            nol.ROOT=base
+            try:
+                loaded=nol.automation_registry();local_catalog=catalog(loaded)
+                runner,verify=nol.ref_session_runner(loaded,local_catalog)
+                registry=GraphRegistry(local_catalog,runner,verify_sources=verify)
+                first=registry.run(graph,data)
+                self.assertEqual(first["executed_aliases"],["a","b"])
+                warm=registry.run(graph,data)
+                self.assertEqual(warm["cached_aliases"],["a","b"])
+                self.assertEqual(first["output_sha256"],warm["output_sha256"])
+                path=dest/"repo_dag.py";raw=path.read_bytes();path.write_bytes(raw+b" ")
+                with self.assertRaises(nol.CLIError) as caught:registry.run(graph,data)
+                self.assertEqual(caught.exception.code,"INTEGRITY")
+                path.write_bytes(raw)
+                restored=registry.run(graph,data)
+                self.assertEqual(restored["cached_aliases"],["a","b"])
+                self.assertEqual(restored["output_sha256"],first["output_sha256"])
+            finally:nol.ROOT=original
 
     def test_cli_workers_and_honest_fallback(self):
         source, graph, data = self.independent_graph()
