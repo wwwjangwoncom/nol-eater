@@ -558,11 +558,67 @@ async function goDefinition(){
     await openFile(d[0].path||t.path,{line:d[0].line,column:d[0].column});
   }catch(e){notify("Definition: "+e.message,"error");}
 }
+async function lspContext(action,extra={}) {
+  const tab=activeTab(); if(!tab || !/\.pyi?$/i.test(tab.path)) {notify("Open a Python file for trusted LSP","warn");return null;}
+  const text=state.ed.text(), p=state.ed.selection(), row=text.split("\n")[p.line-1]||"";
+  // CodeMirror positions use UTF-16; backend UI offset is Unicode codepoints.
+  const column=Array.from(row.slice(0,Math.max(0,p.column-1))).length+1;
+  const data=await api("/api/lsp",{method:"POST",body:{action,path:tab.path,text,line:p.line,column,...extra}});
+  if(activeTab()!==tab || state.ed.text()!==text){notify("Buffer changed; LSP result discarded","warn");return null;}
+  if(data.status!=="OK"){notify(data.reason||"Local Python LSP unavailable","warn");return null;}
+  return {data,tab,text,p};
+}
+function showLspResults(items){
+  openPalette("lsp-results");state.palette.lspItems=items;renderPalette(items);
+}
+async function lspDefinition(){
+  try{const ctx=await lspContext("definition");if(!ctx)return;
+    const items=ctx.data.locations||[];if(items.length===1){const item=items[0];await openFile(item.path,{line:item.line,column:item.column});}
+    else showLspResults(items.map(i=>({label:i.path+":"+i.line,path:i.path,pos:{line:i.line,column:i.column}})));
+  }catch(e){notify("LSP: "+e.message,"error");}
+}
+async function lspReferences(){
+  try{const ctx=await lspContext("references");if(!ctx)return;
+    showLspResults((ctx.data.locations||[]).map(i=>({label:i.path+":"+i.line,path:i.path,pos:{line:i.line,column:i.column}})));
+  }catch(e){notify("References: "+e.message,"error");}
+}
+async function lspCompletion(){
+  try{const ctx=await lspContext("completion");if(!ctx)return;
+    const rows=ctx.text.split("\n"), line=rows[ctx.p.line-1]||"", col=Math.max(0,ctx.p.column-1);
+    const pre=(line.slice(0,col).match(/[A-Za-z_0-9]*$/)||[""])[0];
+    const start=rows.slice(0,ctx.p.line-1).reduce((a,v)=>a+v.length+1,0)+col-pre.length;
+    showLspResults((ctx.data.items||[]).filter(i=>typeof i.label==="string").map(i=>({label:i.label,
+      action:()=>{if(activeTab()!==ctx.tab||state.ed.text()!==ctx.text)return notify("Completion buffer changed","warn");
+        if(!/^[A-Za-z_][A-Za-z_0-9]*$/.test(i.label))return notify("Completion has unsupported text edit","warn");
+        state.ed.replaceText(ctx.text.slice(0,start)+i.label+ctx.text.slice(start+pre.length));state.ed.goTo(ctx.p.line,col-pre.length+i.label.length+1);}})));
+  }catch(e){notify("Completion: "+e.message,"error");}
+}
+async function lspRenamePreview(name){
+  try{const ctx=await lspContext("rename_preview",{new_name:name});if(!ctx)return;
+    const edits=ctx.data.edits||[];notify("Rename preview: "+edits.length+" file(s). No writes.");
+    showLspResults(edits.map(i=>({label:i.path+" (preview only)",action:()=>{
+      if($("git-panel").hidden)togglePanel("git-toggle");
+      $("git-diff").textContent="Python LSP rename preview (no write)\n"+i.path+"\nExpected SHA-256: "+i.expected_sha256+"\n\n"+i.text;
+    }})));
+  }catch(e){notify("Rename preview: "+e.message,"error");}
+}
+async function lspDiagnose(){
+  try{const ctx=await lspContext("diagnostics");if(!ctx)return;
+    const items=ctx.data.diagnostics||[];notify("Pyright diagnostics: "+items.length);
+    showLspResults(items.map(i=>({label:i.severity+": "+i.message,path:i.path,pos:{line:i.line,column:i.column}})));
+  }catch(e){notify("Diagnostics: "+e.message,"error");}
+}
 /* ---------- palette ---------- */
 const COMMANDS = [
   ["Save file", () => saveActive()],
   ["Format document", () => formatDocument()],
   ["Go to definition", () => goDefinition()],
+  ["Python LSP: cross-file definition", () => lspDefinition()],
+  ["Python LSP: find references", () => lspReferences()],
+  ["Python LSP: completion", () => lspCompletion()],
+  ["Python LSP: diagnostics", () => lspDiagnose()],
+  ["Python LSP: rename preview", () => openPalette("lsp-rename")],
+  ["Python LSP: refresh snapshot", async()=>{ const r=await api("/api/lsp",{method:"POST",body:{action:"refresh"}});notify(r.status==="OK"?"LSP snapshot reset":r.reason||"LSP unavailable");}],
   ["Search symbols (saved file)", () => openPalette("symbols")],
   ["Close tab", () => { if (state.active) closeTab(state.active); }],
   ["Toggle find and replace", () => toggleFind()],
@@ -595,6 +651,8 @@ function closePalette() {
 function updatePalette() {
   const raw = $("palette-query").value; const seq = ++state.palette.seq;
   clearTimeout(state.palette.timer);
+  if(state.palette.mode==="lsp-rename"){const name=raw.trim();renderPalette(name?[{label:"Preview rename to "+name,action:()=>lspRenamePreview(name)}]:[]);return;}
+  if(state.palette.mode==="lsp-results"){renderPalette((state.palette.lspItems||[]).filter(x=>x.label.toLowerCase().includes(raw.toLowerCase())));return;}
   if (raw.startsWith(">")) {
     const term = raw.slice(1).trim().toLowerCase();
     renderPalette(COMMANDS.filter(([n]) => n.toLowerCase().includes(term)).map(([n], i) => ({ label: n, command: COMMANDS.findIndex((c) => c[0] === n) })));
@@ -639,7 +697,7 @@ function highlightPalette() {
 function choosePalette(index) {
   const it = state.palette.items[index]; if (!it) return;
   closePalette();
-  if (it.path) openFile(it.path,it.pos); else COMMANDS[it.command][1]();
+  if (typeof it.action==="function")it.action(); else if (it.path) openFile(it.path,it.pos); else COMMANDS[it.command][1]();
 }
 
 /* ---------- panels / layout ---------- */

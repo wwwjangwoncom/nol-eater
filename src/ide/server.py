@@ -108,7 +108,7 @@ class Terminal:
             return {"output":j["text"][cursor:],"cursor":len(j["text"]),"done":j["done"],"exit_code":j["exit_code"],"diagnostics":j["diagnostics"]}
 class Server(ThreadingHTTPServer):
     daemon_threads=True
-    def __init__(self,root,port,allow_shell):
+    def __init__(self,root,port,allow_shell,lsp_options=None):
         super().__init__(("127.0.0.1",port),Handler)
         self.workspace=Workspace(root);self.root=pathlib.Path(root).resolve()
         self.token=secrets.token_urlsafe(32);self.origin=f"http://127.0.0.1:{self.server_port}"
@@ -119,6 +119,7 @@ class Server(ThreadingHTTPServer):
         self.session_recovery=None;self.session_recovery_lock=threading.RLock()
         self.project_search=None;self.project_tests=None;self.project_tools_lock=threading.RLock()
         self.extension=None;self.extension_lock=threading.RLock()
+        self.lsp_options=lsp_options;self.lsp=None;self.lsp_lock=threading.RLock()
         self.indexing=True
         threading.Thread(target=self._build_index,daemon=True).start()
     def session_store(self):
@@ -177,6 +178,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=="/api/file":result=w.read(q("path"))
                 elif path=="/api/search":result={"results":[],"indexed":0,"indexing":True} if self.server.indexing else w.search(q("q"))
                 elif path=="/api/language":result=w.language(q("path"))
+                elif path=="/api/lsp":result=self.server.lsp.dispatch("status") if self.server.lsp else {"status":"HOLD" if not self.server.lsp_options else "OK","enabled":bool(self.server.lsp_options),"started":False}
                 elif path=="/api/diagnostics":result=w.diagnostics(q("path"))
                 elif path=="/api/terminal/poll":result=self.server.terminal.poll(q("id"),int(q("cursor","0")))
                 elif path=="/api/terminal/capabilities":result=self.server.terminal.capabilities()
@@ -195,6 +197,15 @@ class Handler(BaseHTTPRequestHandler):
                     elif b.get("action")=="clear" and set(b)=={"action","expected_revision"}:
                         result=store.clear(b["expected_revision"])
                     else:raise ValueError("Invalid session action")
+                elif path=="/api/lsp":
+                    if not self.server.lsp_options:result={"status":"HOLD","reason":"Explicit Python LSP trust and pinned tools required at launch"}
+                    else:
+                        from lsp_client import LSPService
+                        with self.server.lsp_lock:
+                            if self.server.lsp is None:
+                                self.server.lsp=LSPService(w,self.server.state.name,*self.server.lsp_options)
+                            action=b.get("action");payload={k:v for k,v in b.items() if k!="action"}
+                            result=self.server.lsp.dispatch(action,payload)
                 elif path=="/api/language":
                     from languages import format_text, definition
                     w.read(b["path"]); txt=b["text"]
@@ -239,11 +250,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):self.run(True)
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("workspace_pos",nargs="?");ap.add_argument("--workspace");ap.add_argument("--port",type=int,default=0);ap.add_argument("--allow-shell",action="store_true");browser=ap.add_mutually_exclusive_group();browser.add_argument("--no-browser",action="store_true");browser.add_argument("--open-browser",action="store_true")
+    ap.add_argument("--allow-lsp",action="store_true",help="Trust Python source-only local language server snapshot")
+    ap.add_argument("--lsp-node");ap.add_argument("--lsp-pyright-tarball")
     a=ap.parse_args();target=a.workspace or a.workspace_pos
+    if a.allow_lsp != bool(a.lsp_node and a.lsp_pyright_tarball) or (not a.allow_lsp and (a.lsp_node or a.lsp_pyright_tarball)):ap.error("LSP needs --allow-lsp and explicit --lsp-node and --lsp-pyright-tarball")
     if not target or (a.workspace and a.workspace_pos):ap.error("Supply one workspace path")
     root=pathlib.Path(target).absolute()
     if not root.is_dir() or root.is_symlink():raise SystemExit("Workspace must be an existing directory")
-    s=Server(root,a.port,a.allow_shell)
+    s=Server(root,a.port,a.allow_shell,(a.lsp_node,a.lsp_pyright_tarball) if a.allow_lsp else None)
     launch={"url":s.origin,"workspace":str(s.root)}
     private_url=s.origin+"/#session="+s.token
     if a.no_browser:launch.update(launch_url=private_url,token=s.token)
@@ -255,5 +269,7 @@ def main():
     print(json.dumps(launch),flush=True)
     try:s.serve_forever()
     except KeyboardInterrupt:pass
-    finally:s.debugger.close();s.terminal.close();s.server_close();s.state.cleanup()
+    finally:
+        if s.lsp:s.lsp.close()
+        s.debugger.close();s.terminal.close();s.server_close();s.state.cleanup()
 if __name__=="__main__":main()
