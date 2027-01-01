@@ -25,6 +25,7 @@ jobs:
       - run: python -m pip install -r v3/requirements.txt
       - run: python -B tests/test_hardening_batch_envelope.py
       - run: python -B tests/test_patec_v32_native_batch.py
+      - run: python -c "from pathlib import Path; Path('verification/hardening-perf').mkdir(parents=True,exist_ok=True)"
       - run: python -B tools/bench_hardening_dag_100k.py --rounds 2 --output verification/hardening-perf/dag.json
       - uses: actions/upload-artifact@v4
         if: always()

@@ -43,4 +43,3 @@ result={'baseline':subprocess.check_output(['git','-C',str(roots['before']),'rev
 if (P/'hardening-proof/full-batch.json').exists():raise FileExistsError('Refusing to overwrite raw receipt')
 (P/'hardening-proof/full-batch.json').write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps({k:v for k,v in result.items() if k not in ('cold','warm')},indent=2))
-
