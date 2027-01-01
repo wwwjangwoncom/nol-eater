@@ -164,6 +164,16 @@ class E2ETests(unittest.TestCase):
         for mutation in (lambda x:x.update(actual_states=79),lambda x:x["rows"].pop(),lambda x:x["contrast"].update(failed_occurrences=1),lambda x:x["contrast"].update(unknown_background_samples=1),lambda x:x.update(below24_states=1),lambda x:x.update(unnamed_states=1),lambda x:x.update(overflow_states=1),lambda x:x.update(reference_commit="b"*40),lambda x:x.update(external_requests=1),lambda x:x["contrast"].update(measured_occurrences=0),lambda x:x.update(theme_body_colors={"light":"same","dark":"same"})):
             r=visual(self.assets,self.head);mutation(r);r.pop("proof_sha256");r["proof_sha256"]=dyn._digest(r)
             with self.assertRaises(dyn.DynamicRegistryError):dyn.validate_visual(r,self.assets,self.head)
+    def test_expanded_tuple_scope_rejects_missing_duplicate_or_wrong_state(self):
+        from ide_expanded_receipt_verify import STATES
+        r=visual(self.assets,self.head);sample=r["rows"][0]
+        r["rows"]=[{**sample,"theme_request":t,"viewport":w,"state":s,"width":w,"scrollWidth":w} for t in ("light","dark") for w in (390,768,800,1280,1440) for s in STATES]
+        count=len(STATES)*10;r["expected_states"]=r["actual_states"]=r["contrast"]["measured_occurrences"]=count
+        def seal(x):x.pop("proof_sha256",None);x["proof_sha256"]=dyn._digest(x);return x
+        self.assertEqual(dyn.validate_visual(seal(r),self.assets,self.head,STATES)["state_count"],count)
+        for change in (lambda x:x["rows"].pop(),lambda x:x["rows"].__setitem__(1,x["rows"][0]),lambda x:x["rows"][0].update(state="unknown_state")):
+            x=json.loads(json.dumps(r));change(x)
+            with self.assertRaises(dyn.DynamicRegistryError):dyn.validate_visual(seal(x),self.assets,self.head,STATES)
     def test_fixed_runner_and_environment(self):
         with patch.dict(os.environ,{"ANTHROPIC_API_KEY":"x","OPENAI_API_KEY":"x","GITHUB_TOKEN":"x"}):
             self.assertFalse(any("KEY" in k or "TOKEN" in k for k in dyn._clean_env()))
