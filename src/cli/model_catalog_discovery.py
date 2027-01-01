@@ -177,6 +177,18 @@ class VerifiedClaudeProbe:
     approval_nonce: str
     auto_fallback: bool=False
 
+@dataclass(frozen=True)
+class RejectedClaudeProbe:
+    """Host-observed terminal unrecognized-model response, not global unavailability."""
+    model: str
+    cli_version: str
+    observed_at: int
+    account_binding_sha256: str
+    executable_sha256: str
+    source_sha256: str
+    approval_nonce: str
+    reason: str="unrecognized_model"
+
 def confirm_claude_probe_result(requested,cli_version,auth,receipt,*,catalog,
                                 account_binding_sha256,executable_sha256,verify_host_receipt,now=None):
     """Return a bound proof only after trusted host provenance verification; None is HOLD.
@@ -197,7 +209,8 @@ def confirm_claude_probe_result(requested,cli_version,auth,receipt,*,catalog,
         or receipt.get("trusted_host_authorized") is not True or receipt.get("no_overage_verified") is not True
         or receipt.get("sanitized_environment_verified") is not True or receipt.get("external_override_present") is not False
         or receipt.get("auto_fallback") is not False or type(receipt.get("exit_code")) is not int or receipt["exit_code"]!=0
-        or receipt.get("result")!=_PROBE_TOKEN):return None
+        or receipt.get("result_type")!="result" or receipt.get("result_subtype")!="success"
+        or receipt.get("is_error") is not False or receipt.get("result")!=_PROBE_TOKEN):return None
     usage=receipt.get("modelUsage")
     if type(usage) is not dict or set(usage)!={requested}:return None
     u=usage[requested]
@@ -214,10 +227,22 @@ def merge_claude_candidates(catalog, auth_ok, confirmed=None, now=None,*,account
     n=int(time.time()) if now is None else now
     if not _catalog_current(catalog,n):return {"models":[],"candidates":[]}
     entries={c["model"]:c for c in catalog["candidates"]}
-    proofs={}
+    proofs={}; rejected={}
     for p in confirmed or ():
-        mid=p.model if type(p) is VerifiedClaudeProbe else p.get("requested",p.get("requested_model",p.get("model"))) if type(p) is dict else None
+        mid=p.model if type(p) in (VerifiedClaudeProbe,RejectedClaudeProbe) else p.get("requested",p.get("requested_model",p.get("model"))) if type(p) is dict else None
         if not is_valid_claude_model_id(mid):continue
+        if type(p) is RejectedClaudeProbe:
+            # Only a fresh verified exact rejection can invalidate a host proof.
+            if (callable(verify_proof) and p.cli_version==catalog["installed_cli_version"]
+                and p.account_binding_sha256==account_binding_sha256 and _sha(account_binding_sha256)
+                and p.executable_sha256==executable_sha256 and _sha(executable_sha256)
+                and p.source_sha256==catalog["source_sha256"] and p.reason=="unrecognized_model"
+                and type(p.approval_nonce) is str and re.fullmatch(r"[A-Za-z0-9_.-]{16,128}",p.approval_nonce)
+                and _is_fresh(p.observed_at,n)):
+                try:
+                    if verify_proof(p) is True:rejected[mid]=max(rejected.get(mid,0),p.observed_at)
+                except Exception:pass
+            continue
         if mid in proofs:proofs[mid]=None
         else:proofs[mid]=p if type(p) is VerifiedClaudeProbe else None
     candidates=[];models=[]
@@ -228,11 +253,11 @@ def merge_claude_candidates(catalog, auth_ok, confirmed=None, now=None,*,account
             and _sha(account_binding_sha256) and p.account_binding_sha256==account_binding_sha256
             and _sha(executable_sha256) and p.executable_sha256==executable_sha256
             and p.source_sha256==catalog["source_sha256"] and p.auto_fallback is False
-            and _is_fresh(p.observed_at,n))
+            and _is_fresh(p.observed_at,n) and p.observed_at>rejected.get(mid,-1))
         if ok:
             try:ok=verify_proof(p) is True
             except Exception:ok=False
-        candidates.append({**entries[mid],"status":"PROBE_CONFIRMED" if ok else "DISCOVERED_NOT_VERIFIED",
+        candidates.append({**entries[mid],"status":"PROBE_CONFIRMED" if ok else "PROBE_REJECTED" if mid in rejected else "DISCOVERED_NOT_VERIFIED",
                            "cli_version":catalog["installed_cli_version"],"quota_windows_verified":False})
         if ok:models.append(mid)
     return {"models":models,"candidates":candidates}

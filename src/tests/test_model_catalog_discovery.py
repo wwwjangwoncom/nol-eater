@@ -66,7 +66,7 @@ class CatalogTests(unittest.TestCase):
              "source_sha256":catalog["source_sha256"],"approval_nonce":"unique-synthetic-approval-1",
              "trusted_host_authorized":True,"no_overage_verified":True,"sanitized_environment_verified":True,
              "external_override_present":False,"auto_fallback":False,"exit_code":0,"timestamp":100,
-             "result":"NOL_MODEL_PROBE_OK","modelUsage":{NEW:{"outputTokens":4}}}
+             "result":"NOL_MODEL_PROBE_OK","result_type":"result","result_subtype":"success","is_error":False,"modelUsage":{NEW:{"outputTokens":4}}}
         def confirm(r=rec,model=NEW,verify=lambda x,b:True):
             return c.confirm_claude_probe_result(model,"3.1.0",AUTH,r,catalog=catalog,
                 account_binding_sha256=a,executable_sha256=e,verify_host_receipt=verify,now=101)
@@ -83,9 +83,57 @@ class CatalogTests(unittest.TestCase):
         for changed in [{"timestamp":-500},{"exit_code":False},{"modelUsage":{NEW:None}},
                         {"modelUsage":{"claude-opus-9-0":{"outputTokens":4}}},
                         {"no_overage_verified":False},{"external_override_present":True},{"cli_version":""},
-                        {"source_sha256":"b"*64},{"auto_fallback":True}]:
+                        {"source_sha256":"b"*64},{"auto_fallback":True},{"result_subtype":"error"},{"is_error":True}]:
             self.assertIsNone(confirm({**rec,**changed}),changed)
         self.assertEqual(c.merge_claude_candidates({**catalog,"official_source":"https://bad.invalid/"},True,[proof],now=101)["models"],[])
+    def test_explicit_probe_receipt_terminal_rejection_and_warning(self):
+        import model_claude_probe as cp
+        from dataclasses import replace
+        import json
+        auth={**AUTH,"email":"synthetic@example.test","orgId":"synthetic"}
+        a=cp.claude_account_binding(auth)
+        cat=c.discover_claude_catalog("3.1.0",now=100,fetch=fixture,cache={})
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp).resolve();exe=root/"claude.exe";exe.write_bytes(b"test")
+            w=root/"workspace";w.mkdir()
+            cfg=router.Provider(str(exe),router.file_sha(exe),{"work":str(w)},True,a)
+            app=cp.ClaudeProbeApproval(NEW,"3.1.0",cat["source_sha256"],a,cfg.executable_sha256,
+                "work","synthetic-approval-0001",100,200,True,True,True,True)
+            seen=[];consumed=set()
+            def consume(a):
+                if a.nonce in consumed:return False
+                consumed.add(a.nonce);return True
+            warning='[claude-code:unrecognized_model] '+json.dumps({"model":NEW,"query_source":"sdk"})
+            def transport(args,**kw):
+                seen.append(args[1:])
+                self.assertNotIn("ANTHROPIC_API_KEY",kw["env"])
+                if args[1:]==["--version"]:return subprocess.CompletedProcess(args,0,"3.1.0 (Claude Code)","")
+                if args[1:]==["auth","status"]:return subprocess.CompletedProcess(args,0,json.dumps(auth),"")
+                self.assertEqual(args[args.index("--model")+1],NEW)
+                self.assertEqual(args[-1],"Reply NOL_MODEL_PROBE_OK exactly.")
+                return subprocess.CompletedProcess(args,0,json.dumps({"result":"NOL_MODEL_PROBE_OK","type":"result","subtype":"success","is_error":False,
+                    "modelUsage":{NEW:{"outputTokens":4}}}),warning)
+            deny=cp.run_approved_claude_probe(cfg,NEW,cat,replace(app,user_approved=False),consume,verify_host_approval=lambda a,b:True,now=101,run=transport)
+            self.assertEqual(deny["status"],"HOLD");self.assertEqual(seen,[])
+            unattested=cp.run_approved_claude_probe(cfg,NEW,cat,app,consume,now=101,run=transport)
+            self.assertEqual(unattested["status"],"HOLD");self.assertEqual(seen,[])
+            valid=cp.run_approved_claude_probe(cfg,NEW,cat,app,consume,verify_host_approval=lambda a,b:True,now=101,run=transport)
+            self.assertEqual(valid["status"],"PROBE_CONFIRMED");self.assertEqual(valid["model_calls"],1)
+            self.assertEqual(len(seen),3) # metadata, metadata, one targeted call
+            dup=cp.run_approved_claude_probe(cfg,NEW,cat,app,consume,verify_host_approval=lambda a,b:True,now=102,run=transport)
+            self.assertEqual(dup["status"],"HOLD");self.assertEqual(len(seen),5) # no second inference
+            def reject(args,**kw):
+                if "--print" in args:
+                    seen.append(args[1:]);return subprocess.CompletedProcess(args,1,"",warning)
+                return transport(args,**kw)
+            r=cp.run_approved_claude_probe(cfg,NEW,cat,replace(app,nonce="synthetic-approval-0002"),consume,verify_host_approval=lambda a,b:True,now=103,run=reject)
+            self.assertEqual(r["status"],"PROBE_REJECTED");self.assertEqual(r["model_calls"],"unknown_no_retry")
+            self.assertEqual(len(seen),8)
+            kw=dict(account_binding_sha256=a,executable_sha256=cfg.executable_sha256,verify_proof=lambda p:True,now=103)
+            self.assertEqual(c.merge_claude_candidates(cat,True,[valid["proof"]],**kw)["models"],[NEW])
+            out=c.merge_claude_candidates(cat,True,[valid["proof"],r["proof"]],**kw)
+            self.assertEqual(out["models"],[]);self.assertEqual(out["candidates"][0]["status"],"PROBE_REJECTED")
+            self.assertFalse(cp._unrecognized(warning,"claude-opus-9-2"))
     def test_auto_scheduler_latest_verified_and_removal(self):
         from test_model_cli_checkpoint import roster,CheckpointTests
         t=CheckpointTests();t.setUp()
