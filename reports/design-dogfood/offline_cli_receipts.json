@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "node": "a11y_audit",
+      "exit": 0,
+      "result_sha256": "218c1d77f81946dc62d24eae20ac80a4bd044af16d5475939b0e7d8e798ad9f4",
+      "extra_llm_calls": 0,
+      "network_or_subprocess_attempts": 0
+    },
+    {
+      "node": "component_select",
+      "exit": 0,
+      "result_sha256": "d6e4566df4c781c258e85941799ff598a8a1ea73eb61b4f7b99195f29a464c73",
+      "extra_llm_calls": 0,
+      "network_or_subprocess_attempts": 0
+    },
+    {
+      "node": "responsive_audit",
+      "exit": 0,
+      "result_sha256": "b9793627dca992ffa0198a94e2ff9ecd3e6c9a7cb7fae7f8b2e3f2bb9df15be4",
+      "extra_llm_calls": 0,
+      "network_or_subprocess_attempts": 0
+    },
+    {
+      "node": "rule_lookup",
+      "exit": 0,
+      "result_sha256": "1d6cf571e07daa12d41f1df1304c898458aacca0f2f353af0e9be224748c047b",
+      "extra_llm_calls": 0,
+      "network_or_subprocess_attempts": 0
+    },
+    {
+      "node": "source_search",
+      "exit": 0,
+      "result_sha256": "3da1f618c59ffc28a90fcaa35b457893b3b7d58b4076cec61cc2b2e3d68d7fff",
+      "extra_llm_calls": 0,
+      "network_or_subprocess_attempts": 0
+    },
+    {
+      "node": "system_suite",
+      "exit": 0,
+      "result_sha256": "a67254890b9c501d0424772574d668e7f87d864481dbc924e8f84e0d5f2bcf12",
+      "extra_llm_calls": 0,
+      "network_or_subprocess_attempts": 0
+    },
+    {
+      "node": "token_lookup",
+      "exit": 0,
+      "result_sha256": "a585ec33113f301f54b3cd0aa34055aa42e37468b53dd8929dcfac9d11328842",
+      "extra_llm_calls": 0,
+      "network_or_subprocess_attempts": 0
+    }
+  ]
+}

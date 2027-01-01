@@ -1,0 +1,1872 @@
+{
+  "system": "ibm-carbon",
+  "receipts": [
+    {
+      "node": "source_search",
+      "input": {
+        "query": {
+          "system": "ibm-carbon",
+          "keyword": "grid"
+        },
+        "limit": 8
+      },
+      "exit": 0,
+      "result_sha256": "00a715cf04fec434c71363282de86e93fd2ce72165fa63b12dd2a6ab43c0af06",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.source_search.v1",
+        "query": {
+          "keyword": "grid",
+          "system": "ibm-carbon",
+          "topic": null
+        },
+        "systems_searched": [
+          "ibm-carbon"
+        ],
+        "total_matches": 3,
+        "returned": 3,
+        "matches": [
+          {
+            "system": "ibm-carbon",
+            "title": "Building Blocks \u00b7 Foundations \u00b7 2X Grid \u00b7 Code",
+            "topic": "grid",
+            "kind": "foundations",
+            "url": "https://www.carbondesignsystem.com/building-blocks/foundations/2x-grid/code",
+            "score": 4
+          },
+          {
+            "system": "ibm-carbon",
+            "title": "Building Blocks \u00b7 Foundations \u00b7 2X Grid \u00b7 Guidelines",
+            "topic": "grid",
+            "kind": "foundations",
+            "url": "https://www.carbondesignsystem.com/building-blocks/foundations/2x-grid/guidelines",
+            "score": 4
+          },
+          {
+            "system": "ibm-carbon",
+            "title": "Building Blocks \u00b7 Foundations \u00b7 2X Grid \u00b7 Overview",
+            "topic": "grid",
+            "kind": "foundations",
+            "url": "https://www.carbondesignsystem.com/building-blocks/foundations/2x-grid/overview",
+            "score": 4
+          }
+        ],
+        "source_archive_retrieved": "2027-01-01",
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "rule_lookup",
+      "input": {
+        "purpose": "ibm-enterprise-console",
+        "platform": "web"
+      },
+      "exit": 0,
+      "result_sha256": "f4a2348ee427ea4d45ef0d6e93ec45e06602e2ee5786d1e9496250f1f0610c09",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.rule_lookup.v1",
+        "matched": true,
+        "query": {
+          "purpose": "ibm-enterprise-console",
+          "platform": "web",
+          "constraints": []
+        },
+        "purpose": {
+          "id": "ibm-enterprise-console",
+          "label": "IBM \ube0c\ub79c\ub4dc/\ucd08\uace0\ubc00\ub3c4 \uc5d4\ud130\ud504\ub77c\uc774\uc988 \ucf58\uc194",
+          "platforms": [
+            "web"
+          ]
+        },
+        "baseSystem": "ibm-carbon",
+        "systemName": "IBM Carbon",
+        "company": "IBM",
+        "fallback": "ant-design",
+        "rationale": "2x \uadf8\ub9ac\ub4dc, 4\ud14c\ub9c8 \uc0c9\uc0c1 \ud1a0\ud070, Carbon MCP\ub85c \ucef4\ud3ec\ub10c\ud2b8\u00b7\ud1a0\ud070\u00b7\uc544\uc774\ucf58 \uc870\ud68c\uae4c\uc9c0 \uacf5\uc2dd \uacbd\ub85c\uac00 \uac16\ucdb0\uc838 \uc788\ub2e4.",
+        "mustFollow": [
+          "16\uc5f4\u00b78px \ubbf8\ub2c8 \uc720\ub2db\u00b732px \uae30\ubcf8 \uac70\ud130",
+          "Carbon \ud3ec\ucee4\uc2a4 \ub9c1 \uc720\uc9c0",
+          "\ud130\uce58 \ucd5c\uc18c 24px, \uae30\ubcf8 44px \uad8c\uc7a5"
+        ],
+        "doNotMix": [
+          "Carbon \ud14c\uc774\ube14\uc5d0 Ant \uc0c9\uc0c1 \ud1a0\ud070\uc744 \ub367\uc785\ud788\uc9c0 \uc54a\ub294\ub2e4"
+        ],
+        "mixingPolicy": {
+          "default": "single-base-system",
+          "forbidden": [
+            "\uc0c9 \ud314\ub808\ud2b8\ub9cc \ub2e4\ub978 \ud68c\uc0ac \ud1a0\ud070\uc73c\ub85c \uce58\ud658\ud558\uae30",
+            "\ubc84\ud2bc/\ud3fc\uc740 A\ud68c\uc0ac, \ud14c\uc774\ube14\u00b7\ub0b4\ube44\uac8c\uc774\uc158\uc740 B\ud68c\uc0ac \ucef4\ud3ec\ub10c\ud2b8 \uc138\ud2b8\ub97c \ud55c \ud654\uba74\uc5d0 \uacf5\uc874\uc2dc\ud0a4\uae30",
+            "\ud68c\uc0ac\ubcc4 \uaddc\uce59\uc744 \uadfc\uac70 \uc5c6\uc774 '\ubcf4\uae30 \uc88b\uc740 \uc870\ud569'\uc73c\ub85c \uc11e\uae30"
+          ],
+          "allowedException": "\uae30\uc900 \uccb4\uacc4\uc758 \ud1a0\ud070\u00b7\ucef4\ud3ec\ub10c\ud2b8\ub85c \ud45c\ud604\ud560 \uc218 \uc5c6\ub294 \uc694\uad6c\uac00 \uc811\uadfc\uc131/\ubc95\ub839/\ud50c\ub7ab\ud3fc \uac15\uc81c \uc0ac\ud56d\uc77c \ub54c\ub9cc, \ucd5c\uc18c \ubc94\uc704\ub85c \uc608\uc678\ub97c \ub450\uace0 source URL\uacfc \ud568\uaed8 \uae30\ub85d\ud55c\ub2e4."
+        },
+        "ambiguityRules": [
+          {
+            "when": "\ub450 \ud6c4\ubcf4\uac00 \ube44\uc2b7\ud558\uba74",
+            "choose": "\uc0ac\uc6a9\uc790\uac00 \uc774\ubbf8 \ub9e4\uc77c \uc4f0\ub294 \uc81c\ud488\uc758 \uccb4\uacc4",
+            "reason": "\ud559\uc2b5 \ube44\uc6a9\uacfc \uc774\uc9c8\uac10 \ucd5c\uc18c\ud654"
+          },
+          {
+            "when": "\ube0c\ub79c\ub4dc \uc544\uc774\ub374\ud2f0\ud2f0\uac00 IBM/Atlassian/Microsoft/Google \uc911 \ud558\ub098\uc5d0 \uc18d\ud558\uba74",
+            "choose": "\ud574\ub2f9 \ud68c\uc0ac \uccb4\uacc4",
+            "reason": "\uc0dd\ud0dc\uacc4 \uc77c\uad00\uc131"
+          },
+          {
+            "when": "\ub124\uc774\ud2f0\ube0c \uc571\uc774\uba74",
+            "choose": "\ud574\ub2f9 OS \uccb4\uacc4(apple-hig \ub610\ub294 material-3)",
+            "reason": "\ud50c\ub7ab\ud3fc \uad00\ub840\uac00 \uc6f9 \ub514\uc790\uc778 \uc2dc\uc2a4\ud15c\ubcf4\ub2e4 \uc6b0\uc120"
+          }
+        ],
+        "accessibilityFloor": {
+          "textContrastAA": "4.5:1",
+          "largeTextContrastAA": "3:1",
+          "nonTextContrastAA": "3:1",
+          "keyboardFocusVisible": true,
+          "touchTargets": {
+            "apple-hig": "44x44 pt (visionOS 60x60 pt)",
+            "material-3": "48x48 dp",
+            "fluent-2": "iOS\u00b7Web 44x44, Android 48x48 px",
+            "ibm-carbon": "WCAG 2.5.8 \ucd5c\uc18c 24x24, Carbon \uae30\ubcf8 44x44 px \uad8c\uc7a5",
+            "atlassian": null,
+            "ant-design": "\uae30\ubcf8 \ucee8\ud2b8\ub864 \ub192\uc774 32px, \ucee4\uc2a4\ud140 \ud0c0\uae43\uc740 WCAG 2.5.8 \ucd5c\uc18c 24px"
+          }
+        },
+        "systemFacts": {
+          "touchTarget": "WCAG 2.5.8 \ucd5c\uc18c 24x24, Carbon \uae30\ubcf8 44x44 px \uad8c\uc7a5",
+          "breakpoints": "sm 320(4\uc5f4) / md 672(8\uc5f4) / lg 1056(16\uc5f4) / xlg 1312(16\uc5f4) / max 1584(16\uc5f4)"
+        },
+        "systemTokenStatus": "@carbon/themes 11.88.0 DTCG JSON \ud574\uc11d \uc644\ub8cc(4\ud14c\ub9c8\u00d7234), @carbon/colors 11.64.0 \ud314\ub808\ud2b8, layout/motion DTCG, type 36\uc2a4\ud0c0\uc77c",
+        "systemLicense": "Apache-2.0 (carbon-design-system/carbon, carbon-mcp)",
+        "systemVersion": "@carbon/themes 11.88.0 / @carbon/colors 11.64.0 / @carbon/type 11.73.0 / @carbon/layout 11.65.0 / @carbon/motion 11.59.0 (carbon@8d12690)",
+        "systemStatus": "verified",
+        "decisionOrder": [
+          "1. \ud0c0\uae43 \ud50c\ub7ab\ud3fc\uc774 \uc560\ud50c \ub124\uc774\ud2f0\ube0c(iOS/iPadOS/macOS/watchOS/tvOS/visionOS)\uc778\uac00 \u2192 apple-hig",
+          "2. \ud0c0\uae43\uc774 Android/Google Material \uc0dd\ud0dc\uacc4\uc774\uac70\ub098 Material 3 \uae30\ubc18 \ud06c\ub85c\uc2a4\ud50c\ub7ab\ud3fc \ubaa8\ubc14\uc77c\uc778\uac00 \u2192 material-3",
+          "3. Microsoft 365/Teams/Windows \uc81c\ud488\uc5d0 \ubd99\uac70\ub098 Fluent \uc0dd\ud0dc\uacc4(React v9)\ub85c \uac1c\ubc1c\ud558\ub294\uac00 \u2192 fluent-2",
+          "4. IBM \ube0c\ub79c\ub4dc/\ud074\ub77c\uc6b0\ub4dc \ucf58\uc194\uc774\uac70\ub098 \ucd08\uace0\ubc00\ub3c4 \ub370\uc774\ud130 \ud14c\uc774\ube14\u00b72x \uadf8\ub9ac\ub4dc \uaddc\uc728\uc774 \ud575\uc2ec\uc778\uac00 \u2192 ibm-carbon",
+          "5. Jira/Confluence/Atlassian \uc81c\ud488\uad70 \ub610\ub294 \uadf8\uc640 \ub098\ub780\ud788 \uc4f0\ub294 \ud611\uc5c5 \ub3c4\uad6c\uc778\uac00 \u2192 atlassian",
+          "6. \uc704\uc5d0 \ud574\ub2f9\ud558\uc9c0 \uc54a\ub294 B2B \uad00\ub9ac \ucf58\uc194\u00b7\ub300\uc2dc\ubcf4\ub4dc\u00b7CRUD \uc911\uc2ec React \uc6f9 \uc571\uc778\uac00 \u2192 ant-design",
+          "7. \uadf8\ub798\ub3c4 \uc560\ub9e4\ud558\uba74: \uc0ac\uc6a9\uc790\uac00 \uc774\ubbf8 \ub9e4\uc77c \uc4f0\ub294 \uc81c\ud488\uc758 \uccb4\uacc4\ub97c \uace0\ub978\ub2e4(\uc804\ud658 \ud559\uc2b5 \ube44\uc6a9 \ucd5c\uc18c\ud654)."
+        ],
+        "extra_llm_calls": 0,
+        "result_sha256": "6e5cc3f5bd341493b8174cc36b4c1471bf9007c84235045d6e02533e7f0bd105"
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "background",
+        "limit": 200,
+        "theme": "g100"
+      },
+      "exit": 0,
+      "result_sha256": "71216986a8bce8fdf8319a432d6824a9a45af67abafac9e0bb987569d2656b10",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "background",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "g100",
+        "count": 21,
+        "returned": 21,
+        "tokens": {
+          "ai-aura-hover-background": "#333333",
+          "ai-popover-background": "#161616",
+          "ai-popover-caret-bottom-background": "#202d45",
+          "ai-popover-caret-bottom-background-actions": "#1e283a",
+          "ai-skeleton-background": "rgba(120, 169, 255, 0.5)",
+          "ai-skeleton-element-background": "rgba(120, 169, 255, 0.3)",
+          "background": "#161616",
+          "background-active": "rgba(141, 141, 141, 0.4)",
+          "background-brand": "#0f62fe",
+          "background-hover": "rgba(141, 141, 141, 0.16)",
+          "background-inverse": "#f4f4f4",
+          "background-inverse-hover": "#e8e8e8",
+          "background-selected": "rgba(141, 141, 141, 0.24)",
+          "background-selected-hover": "rgba(141, 141, 141, 0.32)",
+          "chat-header-background": "#262626",
+          "chat-prompt-background": "#161616",
+          "chat-shell-background": "#262626",
+          "layer-background-01": "#161616",
+          "layer-background-02": "#262626",
+          "layer-background-03": "#393939",
+          "skeleton-background": "#292929"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "layer-01",
+        "limit": 200,
+        "theme": "g100"
+      },
+      "exit": 0,
+      "result_sha256": "7fffeca4c810db86a4f8c95f5eae191d2b103059f8b91763dde663dca8b52729",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "layer-01",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "g100",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "layer-01": "#262626"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "layer-hover-01",
+        "limit": 200,
+        "theme": "g100"
+      },
+      "exit": 0,
+      "result_sha256": "8942b996b993253fcbbde284c5d7f64bbe874112405e1773407b01f16fb9cb97",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "layer-hover-01",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "g100",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "layer-hover-01": "#333333"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "text-primary",
+        "limit": 200,
+        "theme": "g100"
+      },
+      "exit": 0,
+      "result_sha256": "24cc1014b1b7ce938e18c5695eacdb9c499c10a09e0de3e38366d891e69a271d",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "text-primary",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "g100",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "text-primary": "#f4f4f4"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "text-secondary",
+        "limit": 200,
+        "theme": "g100"
+      },
+      "exit": 0,
+      "result_sha256": "d273820e80bfe6b5a0b88fc304ad7212a11e5be32d61f1dbb63b3cf6167f99ef",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "text-secondary",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "g100",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "text-secondary": "#c6c6c6"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "link-primary",
+        "limit": 200,
+        "theme": "g100"
+      },
+      "exit": 0,
+      "result_sha256": "b19cb77530f91cad082397e6e6d0b5dab801359d28fc1a145f1025c74e236888",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "link-primary",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "g100",
+        "count": 2,
+        "returned": 2,
+        "tokens": {
+          "link-primary": "#78a9ff",
+          "link-primary-hover": "#a6c8ff"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "border-subtle-01",
+        "limit": 200,
+        "theme": "g100"
+      },
+      "exit": 0,
+      "result_sha256": "6e4d7539260c40e0160f053f39b1fe69ee9604a84cecd7ef9b6ee487d78e781a",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "border-subtle-01",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "g100",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "border-subtle-01": "#525252"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "border-strong-01",
+        "limit": 200,
+        "theme": "g100"
+      },
+      "exit": 0,
+      "result_sha256": "77d5b0377259c678cd100c629275dee0716b4591bc4155358ef834a7b5360cc9",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "border-strong-01",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "g100",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "border-strong-01": "#6f6f6f"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "focus",
+        "limit": 200,
+        "theme": "g100"
+      },
+      "exit": 0,
+      "result_sha256": "28c1448934bc3214d5e407c136b735b8f5c6ef5c110f76bcc2d809c8a1a7a6e2",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "focus",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "g100",
+        "count": 3,
+        "returned": 3,
+        "tokens": {
+          "focus": "#ffffff",
+          "focus-inset": "#161616",
+          "focus-inverse": "#0f62fe"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "background",
+        "limit": 200,
+        "theme": "white"
+      },
+      "exit": 0,
+      "result_sha256": "871b9cdd47159cc9f7edfe6f8dbbab1b7183163ede34de047d4db2e87467dd78",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "background",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "white",
+        "count": 21,
+        "returned": 21,
+        "tokens": {
+          "ai-aura-hover-background": "#edf5ff",
+          "ai-popover-background": "#ffffff",
+          "ai-popover-caret-bottom-background": "#eaf1ff",
+          "ai-popover-caret-bottom-background-actions": "#e9effa",
+          "ai-skeleton-background": "#d0e2ff",
+          "ai-skeleton-element-background": "#4589ff",
+          "background": "#ffffff",
+          "background-active": "rgba(141, 141, 141, 0.5)",
+          "background-brand": "#0f62fe",
+          "background-hover": "rgba(141, 141, 141, 0.12)",
+          "background-inverse": "#393939",
+          "background-inverse-hover": "#474747",
+          "background-selected": "rgba(141, 141, 141, 0.2)",
+          "background-selected-hover": "rgba(141, 141, 141, 0.32)",
+          "chat-header-background": "#ffffff",
+          "chat-prompt-background": "#ffffff",
+          "chat-shell-background": "#ffffff",
+          "layer-background-01": "#ffffff",
+          "layer-background-02": "#f4f4f4",
+          "layer-background-03": "#ffffff",
+          "skeleton-background": "#e8e8e8"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "layer-01",
+        "limit": 200,
+        "theme": "white"
+      },
+      "exit": 0,
+      "result_sha256": "38a9f793f94217682e84c14e7229629d415dff0a0e78d73f8f45ee148c02dc90",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "layer-01",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "white",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "layer-01": "#f4f4f4"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "layer-hover-01",
+        "limit": 200,
+        "theme": "white"
+      },
+      "exit": 0,
+      "result_sha256": "86f95a0eb88a834ea4a02eb5f393bed0dbb47d7b4522af15fd97def54303001d",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "layer-hover-01",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "white",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "layer-hover-01": "#e8e8e8"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "text-primary",
+        "limit": 200,
+        "theme": "white"
+      },
+      "exit": 0,
+      "result_sha256": "64e1a6d4dfd6eeaa9de09100aac69324e524fe3df72f057ffc85d55093b50e67",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "text-primary",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "white",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "text-primary": "#161616"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "text-secondary",
+        "limit": 200,
+        "theme": "white"
+      },
+      "exit": 0,
+      "result_sha256": "c963a16a77c55d221e661544729276e703557f2f246f43b22ed2215f2d6286ee",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "text-secondary",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "white",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "text-secondary": "#525252"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "link-primary",
+        "limit": 200,
+        "theme": "white"
+      },
+      "exit": 0,
+      "result_sha256": "a1aff1fb96f3c5d1ea5750bbd726ac8d57b76026372eda4999196ea085529b07",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "link-primary",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "white",
+        "count": 2,
+        "returned": 2,
+        "tokens": {
+          "link-primary": "#0f62fe",
+          "link-primary-hover": "#0043ce"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "border-subtle-01",
+        "limit": 200,
+        "theme": "white"
+      },
+      "exit": 0,
+      "result_sha256": "4db98c400fca05415a99f395a994c019d87203e807792a28929154e04be89717",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "border-subtle-01",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "white",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "border-subtle-01": "#c6c6c6"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "border-strong-01",
+        "limit": 200,
+        "theme": "white"
+      },
+      "exit": 0,
+      "result_sha256": "ea44fb1300d63cdd7f940141ab74f42b1dcd1c80cf99d8064aa71ee6131906fe",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "border-strong-01",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "white",
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "border-strong-01": "#8d8d8d"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "focus",
+        "limit": 200,
+        "theme": "white"
+      },
+      "exit": 0,
+      "result_sha256": "8ac877cc40ebffe3b5e7240f5989d5924f7c1779ffec02da29c28dbdf7f4b929",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "color",
+        "name": "focus",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": "white",
+        "count": 3,
+        "returned": 3,
+        "tokens": {
+          "focus": "#0f62fe",
+          "focus-inset": "#ffffff",
+          "focus-inverse": "#ffffff"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-01",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "14d0474e4b3d670d81415d8495414b65b27bf7530795598aa0278c1c97116062",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-01",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "spacing.spacing-01": "0.125rem"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-02",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "48d4ac56d7da11ddcc1ab75558a8d6ee2cdcbaed26e12451744a8f19a60edbac",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-02",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "spacing.spacing-02": "0.25rem"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-03",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "11e42105986552cb7c61bf68fd451c7f08d09cde4b3a4f050f917560411711f7",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-03",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "spacing.spacing-03": "0.5rem"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-04",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "82891b6786934c31b74e85ab9f4abdf8bdfbe092abe3a707942518a49aba1804",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-04",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "spacing.spacing-04": "0.75rem"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-05",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "77f7520f9d9100a998b8d2cb4ab2272d705e7f27f598bb18fce93d2b71c57c2a",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-05",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "spacing.spacing-05": "1rem"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-06",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "c20974490c799a816e5aab8c5ef501c0a83fc35eca507f27f42633c87eb57b85",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-06",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "spacing.spacing-06": "1.5rem"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-07",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "32fe18aab1648aff72d9b217c68db9a34145dbfc4eb0427931cc7a60c7b56cf3",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "spacing.spacing-07",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "spacing.spacing-07": "2rem"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "size.size-md",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "1f700570a6c23f4c4312e55153b54304853d106d8348fd8004ebbf23d9c599a3",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "size.size-md",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "size.size-md": "2.5rem"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "size.size-lg",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "89be43283d1afdf07ba82b9f70ec0e70f68e2a7d313893a061e66ff10f12f67c",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "spacing",
+        "name": "size.size-lg",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "size.size-lg": "3rem"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "radius",
+        "name": "border-radius.border-radius-00",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "34c7d957095c0fad333f0be240f50d28739ce41999764fcf02583b9d62107990",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "radius",
+        "name": "border-radius.border-radius-00",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "border-radius.border-radius-00": "0px"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "typography",
+        "name": "styles.bodyLong01.fontSizeRem",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "15d361378a60266b80b4badb537001990969a51f53b057809f977ed54bc04be0",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "typography",
+        "name": "styles.bodyLong01.fontSizeRem",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "styles.bodyLong01.fontSizeRem": "0.875rem"
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "typography",
+        "name": "styles.bodyLong01.lineHeightRatio",
+        "limit": 200
+      },
+      "exit": 0,
+      "result_sha256": "bd37e6406c90a875333b09c902c6310ee7157c91a54c470ba1c3372a3746c16f",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "typography",
+        "name": "styles.bodyLong01.lineHeightRatio",
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 1,
+        "returned": 1,
+        "tokens": {
+          "styles.bodyLong01.lineHeightRatio": 1.42857
+        },
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "token_lookup",
+      "input": {
+        "system": "ibm-carbon",
+        "kind": "breakpoints",
+        "limit": 10
+      },
+      "exit": 0,
+      "result_sha256": "02386d0490dd672189e0992f0e4ea17d712ec5557b48f95c95d7ff693382bc11",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.token_lookup.v1",
+        "system": "ibm-carbon",
+        "kind": "breakpoints",
+        "name": null,
+        "systemStatus": "verified",
+        "license": "Apache-2.0",
+        "theme": null,
+        "count": 5,
+        "returned": 5,
+        "tokens": [
+          {
+            "name": "sm",
+            "minPx": 320,
+            "columns": 4,
+            "marginPx": 0,
+            "gutterPx": 32
+          },
+          {
+            "name": "md",
+            "minPx": 672,
+            "columns": 8,
+            "marginPx": 16,
+            "gutterPx": 32
+          },
+          {
+            "name": "lg",
+            "minPx": 1056,
+            "columns": 16,
+            "marginPx": 16,
+            "gutterPx": 32
+          },
+          {
+            "name": "xlg",
+            "minPx": 1312,
+            "columns": 16,
+            "marginPx": 16,
+            "gutterPx": 32
+          },
+          {
+            "name": "max",
+            "minPx": 1584,
+            "columns": 16,
+            "marginPx": 24,
+            "gutterPx": 32
+          }
+        ],
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "component_select",
+      "input": {
+        "need": "button navigation input tooltip",
+        "system": "ibm-carbon",
+        "limit": 8
+      },
+      "exit": 0,
+      "result_sha256": "22cdbea8f937f90ca534215b71bb1e2132412386b092f7aa3a080b8f71023ebe",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.component_select.v1",
+        "need": "button navigation input tooltip",
+        "platform": null,
+        "resolvedSystems": [
+          "ibm-carbon"
+        ],
+        "rolesDetected": [
+          "action",
+          "input",
+          "navigation",
+          "overlay"
+        ],
+        "total_matches": 24,
+        "returned": 8,
+        "matches": [
+          {
+            "system": "ibm-carbon",
+            "id": "button",
+            "name": "Button",
+            "role": "action",
+            "category": "core",
+            "url": "https://www.carbondesignsystem.com/building-blocks/core/components/button/guidelines",
+            "summary": "",
+            "score": 7
+          },
+          {
+            "system": "ibm-carbon",
+            "id": "menu-buttons",
+            "name": "Menu Buttons",
+            "role": "action",
+            "category": "core",
+            "url": "https://www.carbondesignsystem.com/building-blocks/core/components/menu-buttons/guidelines",
+            "summary": "",
+            "score": 7
+          },
+          {
+            "system": "ibm-carbon",
+            "id": "number-input",
+            "name": "Number Input",
+            "role": "input",
+            "category": "core",
+            "url": "https://www.carbondesignsystem.com/building-blocks/core/components/number-input/guidelines",
+            "summary": "",
+            "score": 7
+          },
+          {
+            "system": "ibm-carbon",
+            "id": "radio-button",
+            "name": "Radio Button",
+            "role": "action",
+            "category": "core",
+            "url": "https://www.carbondesignsystem.com/building-blocks/core/components/radio-button/guidelines",
+            "summary": "",
+            "score": 7
+          },
+          {
+            "system": "ibm-carbon",
+            "id": "text-input",
+            "name": "Text Input",
+            "role": "input",
+            "category": "core",
+            "url": "https://www.carbondesignsystem.com/building-blocks/core/components/text-input/guidelines",
+            "summary": "",
+            "score": 7
+          },
+          {
+            "system": "ibm-carbon",
+            "id": "tooltip",
+            "name": "Tooltip",
+            "role": "overlay",
+            "category": "core",
+            "url": "https://www.carbondesignsystem.com/building-blocks/core/components/tooltip/guidelines",
+            "summary": "",
+            "score": 7
+          },
+          {
+            "system": "ibm-carbon",
+            "id": "breadcrumb",
+            "name": "Breadcrumb",
+            "role": "navigation",
+            "category": "core",
+            "url": "https://www.carbondesignsystem.com/building-blocks/core/components/breadcrumb/guidelines",
+            "summary": "",
+            "score": 3
+          },
+          {
+            "system": "ibm-carbon",
+            "id": "checkbox",
+            "name": "Checkbox",
+            "role": "input",
+            "category": "core",
+            "url": "https://www.carbondesignsystem.com/building-blocks/core/components/checkbox/guidelines",
+            "summary": "",
+            "score": 3
+          }
+        ],
+        "antiPatterns": [
+          {
+            "system": "ibm-carbon",
+            "rule": "Carbon \ud3ec\ucee4\uc2a4 \ub9c1\uc744 \uc81c\uac70\ud558\uc9c0 \uc54a\ub294\ub2e4(:focus \uc2a4\ud0c0\uc77c \ub36e\uc5b4\uc4f0\uae30 \uae08\uc9c0).",
+            "source": "carbon-mcp accessibility-rules.md (Focus visibility, WCAG 2.4.7)"
+          },
+          {
+            "system": "ibm-carbon",
+            "rule": "Modal\uc5d0 role=\"dialog\"\ub97c \uc218\ub3d9\uc73c\ub85c \ub367\ubd99\uc774\uac70\ub098 \ub0b4\ubd80 \uc694\uc18c tabIndex\ub97c \ub36e\uc5b4\uc4f0\uc9c0 \uc54a\ub294\ub2e4.",
+            "source": "carbon-mcp accessibility-rules.md"
+          },
+          {
+            "system": "ibm-carbon",
+            "rule": "\uc778\ud130\ub799\ud2f0\ube0c \ud0c0\uae43\uc740 \ucd5c\uc18c 24x24 CSS px, \uac00\ub2a5\ud558\uba74 Carbon \uae30\ubcf8 44x44px \ud06c\uae30\ub97c \uc4f4\ub2e4.",
+            "source": "carbon-mcp accessibility-rules.md (WCAG 2.5.8)"
+          },
+          {
+            "system": "ibm-carbon",
+            "rule": "\ucee4\uc2a4\ud140 \uadf8\ub9ac\ub4dc\ub294 \uae30\ubcf8 32px \uac70\ud130(16\uc5f4) \uaddc\uce59\uc744 \ub530\ub974\uace0, \uc881\uc740 \uac04\uaca9\uc5d0\ub294 narrow(16px)\u00b7condensed(0) \ubcc0\ud615\uc744 \uba85\uc2dc\ud55c\ub2e4.",
+            "source": "carbon-mcp grid-system.md"
+          }
+        ],
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "a11y_audit",
+      "input": {
+        "checks": [
+          {
+            "id": "g100-text-primary",
+            "foreground": "#f4f4f4",
+            "background": "#161616",
+            "textSize": "normal"
+          },
+          {
+            "id": "g100-text-secondary",
+            "foreground": "#c6c6c6",
+            "background": "#161616",
+            "textSize": "normal"
+          },
+          {
+            "id": "g100-link-primary",
+            "foreground": "#78a9ff",
+            "background": "#161616",
+            "textSize": "normal"
+          },
+          {
+            "id": "g100-button",
+            "foreground": "#f4f4f4",
+            "background": "#262626",
+            "textSize": "normal"
+          },
+          {
+            "id": "white-text-primary",
+            "foreground": "#161616",
+            "background": "#ffffff",
+            "textSize": "normal"
+          },
+          {
+            "id": "white-text-secondary",
+            "foreground": "#525252",
+            "background": "#ffffff",
+            "textSize": "normal"
+          },
+          {
+            "id": "white-link-primary",
+            "foreground": "#0f62fe",
+            "background": "#ffffff",
+            "textSize": "normal"
+          },
+          {
+            "id": "white-button",
+            "foreground": "#161616",
+            "background": "#f4f4f4",
+            "textSize": "normal"
+          }
+        ]
+      },
+      "exit": 0,
+      "result_sha256": "0127c0b49a9d7968654e92e239bb2a35dcfc5465359df3c648893533e522104d",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.a11y_audit.v1",
+        "standard": "WCAG 2.2 (1.4.3/1.4.6 contrast, 1.4.11 non-text contrast, 2.5.8/2.5.5 target size)",
+        "colorPairs": [
+          {
+            "id": "g100-text-primary",
+            "foreground": "#f4f4f4",
+            "background": "#161616",
+            "textSize": "normal",
+            "ratio": 16.45,
+            "ratioExact": 16.453096,
+            "basis": "WCAG 1.4.3 normal text AA 4.5:1 / 1.4.6 AAA 7:1",
+            "requiredAA": 4.5,
+            "passAA": true,
+            "requiredAAA": 7.0,
+            "passAAA": true
+          },
+          {
+            "id": "g100-text-secondary",
+            "foreground": "#c6c6c6",
+            "background": "#161616",
+            "textSize": "normal",
+            "ratio": 10.59,
+            "ratioExact": 10.594238,
+            "basis": "WCAG 1.4.3 normal text AA 4.5:1 / 1.4.6 AAA 7:1",
+            "requiredAA": 4.5,
+            "passAA": true,
+            "requiredAAA": 7.0,
+            "passAAA": true
+          },
+          {
+            "id": "g100-link-primary",
+            "foreground": "#78a9ff",
+            "background": "#161616",
+            "textSize": "normal",
+            "ratio": 7.68,
+            "ratioExact": 7.684686,
+            "basis": "WCAG 1.4.3 normal text AA 4.5:1 / 1.4.6 AAA 7:1",
+            "requiredAA": 4.5,
+            "passAA": true,
+            "requiredAAA": 7.0,
+            "passAAA": true
+          },
+          {
+            "id": "g100-button",
+            "foreground": "#f4f4f4",
+            "background": "#262626",
+            "textSize": "normal",
+            "ratio": 13.76,
+            "ratioExact": 13.759422,
+            "basis": "WCAG 1.4.3 normal text AA 4.5:1 / 1.4.6 AAA 7:1",
+            "requiredAA": 4.5,
+            "passAA": true,
+            "requiredAAA": 7.0,
+            "passAAA": true
+          },
+          {
+            "id": "white-text-primary",
+            "foreground": "#161616",
+            "background": "#ffffff",
+            "textSize": "normal",
+            "ratio": 18.1,
+            "ratioExact": 18.096212,
+            "basis": "WCAG 1.4.3 normal text AA 4.5:1 / 1.4.6 AAA 7:1",
+            "requiredAA": 4.5,
+            "passAA": true,
+            "requiredAAA": 7.0,
+            "passAAA": true
+          },
+          {
+            "id": "white-text-secondary",
+            "foreground": "#525252",
+            "background": "#ffffff",
+            "textSize": "normal",
+            "ratio": 7.81,
+            "ratioExact": 7.813883,
+            "basis": "WCAG 1.4.3 normal text AA 4.5:1 / 1.4.6 AAA 7:1",
+            "requiredAA": 4.5,
+            "passAA": true,
+            "requiredAAA": 7.0,
+            "passAAA": true
+          },
+          {
+            "id": "white-link-primary",
+            "foreground": "#0f62fe",
+            "background": "#ffffff",
+            "textSize": "normal",
+            "ratio": 5.0,
+            "ratioExact": 5.001743,
+            "basis": "WCAG 1.4.3 normal text AA 4.5:1 / 1.4.6 AAA 7:1",
+            "requiredAA": 4.5,
+            "passAA": true,
+            "requiredAAA": 7.0,
+            "passAAA": false
+          },
+          {
+            "id": "white-button",
+            "foreground": "#161616",
+            "background": "#f4f4f4",
+            "textSize": "normal",
+            "ratio": 16.45,
+            "ratioExact": 16.453096,
+            "basis": "WCAG 1.4.3 normal text AA 4.5:1 / 1.4.6 AAA 7:1",
+            "requiredAA": 4.5,
+            "passAA": true,
+            "requiredAAA": 7.0,
+            "passAAA": true
+          }
+        ],
+        "summary": {
+          "pairs": 8,
+          "passAA": 8,
+          "failAA": 0,
+          "failAAA": 1,
+          "uiChecks": 0,
+          "uiFail": 0
+        },
+        "uiChecks": [],
+        "overall": "PASS",
+        "note": "\ubcf8 \uac80\uc218\ub294 \uacc4\uc0b0\u00b7\uaddc\uce59 \uae30\ubc18\uc774\uba70 \uc2e4\uc81c \ud654\uba74 \ub80c\ub354\ub9c1\u00b7\uc2a4\ud06c\ub9b0\ub9ac\ub354 \uc218\ub3d9 \uac80\uc99d\uc744 \ub300\uccb4\ud558\uc9c0 \uc54a\ub294\ub2e4.",
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "responsive_audit",
+      "input": {
+        "system": "ibm-carbon",
+        "viewportWidth": 390
+      },
+      "exit": 0,
+      "result_sha256": "6b3544de3b8841305780123141bd62e0c8e55da104c4287db5f24a5a14e9c1e2",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.responsive_audit.v1",
+        "system": "ibm-carbon",
+        "viewportWidth": 390.0,
+        "breakpoint": {
+          "name": "sm",
+          "minPx": 320,
+          "columns": 4,
+          "marginPx": 0,
+          "gutterPx": 32
+        },
+        "grid": {
+          "miniUnitPx": 8,
+          "maxColumns": 16,
+          "guttersPx": {
+            "default": 32,
+            "narrow": 16,
+            "condensed": 0
+          },
+          "source": "https://github.com/carbon-design-system/carbon/blob/8d12690183204c70a3dbcad291e1871f3fe7bb37/packages/layout/src/index.ts; carbon-mcp carbon-builder grid-system.md"
+        },
+        "findings": [
+          {
+            "check": "breakpoint",
+            "status": "PASS",
+            "active": "sm",
+            "range": [
+              320,
+              null
+            ],
+            "columns": 4,
+            "detail": "390.0px \u2192 sm \uad6c\uac04"
+          }
+        ],
+        "overall": "PASS",
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "responsive_audit",
+      "input": {
+        "system": "ibm-carbon",
+        "viewportWidth": 768
+      },
+      "exit": 0,
+      "result_sha256": "409ed229a5cd37cf852ffc1a7ac438bbab621cf85c6ea206e989156570992bf5",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.responsive_audit.v1",
+        "system": "ibm-carbon",
+        "viewportWidth": 768.0,
+        "breakpoint": {
+          "name": "md",
+          "minPx": 672,
+          "columns": 8,
+          "marginPx": 16,
+          "gutterPx": 32
+        },
+        "grid": {
+          "miniUnitPx": 8,
+          "maxColumns": 16,
+          "guttersPx": {
+            "default": 32,
+            "narrow": 16,
+            "condensed": 0
+          },
+          "source": "https://github.com/carbon-design-system/carbon/blob/8d12690183204c70a3dbcad291e1871f3fe7bb37/packages/layout/src/index.ts; carbon-mcp carbon-builder grid-system.md"
+        },
+        "findings": [
+          {
+            "check": "breakpoint",
+            "status": "PASS",
+            "active": "md",
+            "range": [
+              672,
+              null
+            ],
+            "columns": 8,
+            "detail": "768.0px \u2192 md \uad6c\uac04"
+          }
+        ],
+        "overall": "PASS",
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "responsive_audit",
+      "input": {
+        "system": "ibm-carbon",
+        "viewportWidth": 800
+      },
+      "exit": 0,
+      "result_sha256": "03f95531fe627f35b26e349bb0a190773e1c7451100b874e02964f16e0dcdfc8",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.responsive_audit.v1",
+        "system": "ibm-carbon",
+        "viewportWidth": 800.0,
+        "breakpoint": {
+          "name": "md",
+          "minPx": 672,
+          "columns": 8,
+          "marginPx": 16,
+          "gutterPx": 32
+        },
+        "grid": {
+          "miniUnitPx": 8,
+          "maxColumns": 16,
+          "guttersPx": {
+            "default": 32,
+            "narrow": 16,
+            "condensed": 0
+          },
+          "source": "https://github.com/carbon-design-system/carbon/blob/8d12690183204c70a3dbcad291e1871f3fe7bb37/packages/layout/src/index.ts; carbon-mcp carbon-builder grid-system.md"
+        },
+        "findings": [
+          {
+            "check": "breakpoint",
+            "status": "PASS",
+            "active": "md",
+            "range": [
+              672,
+              null
+            ],
+            "columns": 8,
+            "detail": "800.0px \u2192 md \uad6c\uac04"
+          }
+        ],
+        "overall": "PASS",
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "responsive_audit",
+      "input": {
+        "system": "ibm-carbon",
+        "viewportWidth": 1280
+      },
+      "exit": 0,
+      "result_sha256": "1156711b8e482d4fa09fd803e471e62473856eb3c1cf9041fdc60432ca651ef5",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.responsive_audit.v1",
+        "system": "ibm-carbon",
+        "viewportWidth": 1280.0,
+        "breakpoint": {
+          "name": "lg",
+          "minPx": 1056,
+          "columns": 16,
+          "marginPx": 16,
+          "gutterPx": 32
+        },
+        "grid": {
+          "miniUnitPx": 8,
+          "maxColumns": 16,
+          "guttersPx": {
+            "default": 32,
+            "narrow": 16,
+            "condensed": 0
+          },
+          "source": "https://github.com/carbon-design-system/carbon/blob/8d12690183204c70a3dbcad291e1871f3fe7bb37/packages/layout/src/index.ts; carbon-mcp carbon-builder grid-system.md"
+        },
+        "findings": [
+          {
+            "check": "breakpoint",
+            "status": "PASS",
+            "active": "lg",
+            "range": [
+              1056,
+              null
+            ],
+            "columns": 16,
+            "detail": "1280.0px \u2192 lg \uad6c\uac04"
+          }
+        ],
+        "overall": "PASS",
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "responsive_audit",
+      "input": {
+        "system": "ibm-carbon",
+        "viewportWidth": 1440
+      },
+      "exit": 0,
+      "result_sha256": "74512fa9b8b5e145ff564f58ec462d4b763e4d550c133208275eba6f9189d7d1",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.responsive_audit.v1",
+        "system": "ibm-carbon",
+        "viewportWidth": 1440.0,
+        "breakpoint": {
+          "name": "xlg",
+          "minPx": 1312,
+          "columns": 16,
+          "marginPx": 16,
+          "gutterPx": 32
+        },
+        "grid": {
+          "miniUnitPx": 8,
+          "maxColumns": 16,
+          "guttersPx": {
+            "default": 32,
+            "narrow": 16,
+            "condensed": 0
+          },
+          "source": "https://github.com/carbon-design-system/carbon/blob/8d12690183204c70a3dbcad291e1871f3fe7bb37/packages/layout/src/index.ts; carbon-mcp carbon-builder grid-system.md"
+        },
+        "findings": [
+          {
+            "check": "breakpoint",
+            "status": "PASS",
+            "active": "xlg",
+            "range": [
+              1312,
+              null
+            ],
+            "columns": 16,
+            "detail": "1440.0px \u2192 xlg \uad6c\uac04"
+          }
+        ],
+        "overall": "PASS",
+        "extra_llm_calls": 0
+      }
+    },
+    {
+      "node": "system_suite",
+      "input": {
+        "action": "plan"
+      },
+      "exit": 0,
+      "result_sha256": "a67254890b9c501d0424772574d668e7f87d864481dbc924e8f84e0d5f2bcf12",
+      "extra_llm_calls": 0,
+      "network_calls": null,
+      "value": {
+        "node": "design.system_suite.v1",
+        "schema": "design-node-suite/1",
+        "suite_kind": "reference-only",
+        "action": "plan",
+        "detachable": true,
+        "nodes": [
+          {
+            "id": "design.source_search.v1",
+            "role": "source_search",
+            "description": "\uacf5\uc2dd \ub514\uc790\uc778 \uc2dc\uc2a4\ud15c \ucd9c\ucc98 \uac80\uc0c9 (\uc2dc\uc2a4\ud15c\u00b7\uc8fc\uc81c\u00b7\ud0a4\uc6cc\ub4dc \u2192 \uacf5\uc2dd URL\u00b7\ucd08\ub85d)",
+            "detachable": true,
+            "kind": "leaf-node-reference"
+          },
+          {
+            "id": "design.rule_lookup.v1",
+            "role": "rule_lookup",
+            "description": "\ud504\ub85c\uc81d\ud2b8 \ubaa9\uc801\ubcc4 \ub2e8\uc77c \uae30\uc900 \uccb4\uacc4 \uc120\ud0dd \uaddc\uce59 \uc870\ud68c (\ud63c\uc6a9 \uae08\uc9c0\u00b7\uc811\uadfc\uc131 \ud558\ud55c \ud3ec\ud568)",
+            "detachable": true,
+            "kind": "leaf-node-reference"
+          },
+          {
+            "id": "design.token_lookup.v1",
+            "role": "token_lookup",
+            "description": "\ub514\uc790\uc778 \ud1a0\ud070 \uc870\ud68c (\uc0c9\uc0c1\u00b7\ud0c0\uc774\ud3ec\u00b7\uac04\uaca9\u00b7\ubaa8\uc591\u00b7\ubaa8\uc158\u00b7\uadf8\ub9ac\ub4dc\u00b7\ube0c\ub808\uc774\ud06c\ud3ec\uc778\ud2b8)",
+            "detachable": true,
+            "kind": "leaf-node-reference"
+          },
+          {
+            "id": "design.component_select.v1",
+            "role": "component_select",
+            "description": "\uc6a9\ub3c4\u00b7\ud50c\ub7ab\ud3fc\ubcc4 \ucef4\ud3ec\ub10c\ud2b8 \uc120\ud0dd\uacfc \uc548\ud2f0\ud328\ud134 \uc870\ud68c",
+            "detachable": true,
+            "kind": "leaf-node-reference"
+          },
+          {
+            "id": "design.a11y_audit.v1",
+            "role": "a11y_audit",
+            "description": "\uc811\uadfc\uc131 \uac80\uc218 (WCAG AA/AAA \uba85\uc554\ube44 \uacc4\uc0b0\u00b7\ud3ec\ucee4\uc2a4\u00b7\ud0a4\ubcf4\ub4dc\u00b7ARIA\u00b7\ud130\uce58 \ud0c0\uae43)",
+            "detachable": true,
+            "kind": "leaf-node-reference"
+          },
+          {
+            "id": "design.responsive_audit.v1",
+            "role": "responsive_audit",
+            "description": "\ubc18\uc751\ud615 \uac80\uc218 (\ube0c\ub808\uc774\ud06c\ud3ec\uc778\ud2b8\u00b7\uadf8\ub9ac\ub4dc \uc5f4\u00b7\uac70\ud130\u00b7\ub9c8\uc9c4\u00b7\ud130\uce58 \ud0c0\uae43)",
+            "detachable": true,
+            "kind": "leaf-node-reference"
+          }
+        ],
+        "graph": {
+          "format": "nol-design-suite-graph/1",
+          "edges": [
+            {
+              "from": "design.source_search.v1",
+              "to": "design.rule_lookup.v1"
+            },
+            {
+              "from": "design.rule_lookup.v1",
+              "to": "design.token_lookup.v1"
+            },
+            {
+              "from": "design.token_lookup.v1",
+              "to": "design.component_select.v1"
+            },
+            {
+              "from": "design.component_select.v1",
+              "to": "design.a11y_audit.v1"
+            },
+            {
+              "from": "design.a11y_audit.v1",
+              "to": "design.responsive_audit.v1"
+            }
+          ]
+        },
+        "detachPolicy": "suite\ub294 \uac1c\ubcc4 \ub178\ub4dc ID\ub97c \ucc38\uc870\ub9cc \ub098\uc5f4\ud558\uba70 \uac80\uc0c9\u00b7\ud1a0\ud070\u00b7\uac80\uc218 \ub85c\uc9c1\uc744 \ub2e4\uc2dc \uad6c\ud604\ud558\uc9c0 \uc54a\ub294\ub2e4. \uc5b4\ub5a4 leaf \ub178\ub4dc\ub97c \ubd84\ub9ac\ud574\ub3c4 \ub098\uba38\uc9c0 \ub178\ub4dc\ub294 \ub3c5\ub9bd\uc801\uc73c\ub85c \ub3d9\uc791\ud55c\ub2e4.",
+        "dataBundle": {
+          "schema": "design-node-bundle/1",
+          "manifest_sha256": "e3ff7b0dc48a6043dc291307d69b60abc274447fc4d75423b115035bce2e1c24",
+          "retrieved": "2027-01-01",
+          "systems": {
+            "apple-hig": {
+              "name": "Apple Human Interface Guidelines (HIG)",
+              "version": "\uc0c1\uc2dc \uac31\uc2e0(\uacf5\uc2dd \ubc84\uc804 \ubc88\ud638 \uc5c6\uc74c), metadata.availableLanguages: en-US\u00b7zh-CN\u00b7ja-JP\u00b7ko-KR",
+              "license": "Apple \ub3c5\uc810 \ubb38\uc11c \u2014 \uc7ac\ubc30\ud3ec \uae08\uc9c0(\uc778\ub371\uc2a4 \uba54\ud0c0\ub370\uc774\ud130\u00b7\uc0ac\uc2e4 \uaddc\uce59\ub9cc \uc218\ub85d)",
+              "status": "restricted"
+            },
+            "material-3": {
+              "name": "Google Material Design 3",
+              "version": "@material/web 2.5.0 (material-components/material-web@86a9ab8), \ud1a0\ud070 \uae30\uc900 v0.192, material-color-utilities 0.4.0",
+              "license": "Apache-2.0",
+              "status": "verified"
+            },
+            "fluent-2": {
+              "name": "Microsoft Fluent 2",
+              "version": "@fluentui/tokens 1.0.0-alpha.25 (microsoft/fluentui@95441fe), \uc0ac\uc774\ud2b8 2027-01-01 \uc870\ud68c",
+              "license": "MIT",
+              "status": "verified"
+            },
+            "ibm-carbon": {
+              "name": "IBM Carbon Design System",
+              "version": "@carbon/themes 11.88.0 / @carbon/colors 11.64.0 / @carbon/type 11.73.0 / @carbon/layout 11.65.0 / @carbon/motion 11.59.0 (carbon@8d12690)",
+              "license": "Apache-2.0",
+              "status": "verified"
+            },
+            "atlassian": {
+              "name": "Atlassian Design System (ADS)",
+              "version": "@atlaskit/tokens 20.18.0 \u00b7 @atlaskit/ads-mcp 3.0.11 (npm latest, 2027-01-01)",
+              "license": "Apache-2.0",
+              "status": "verified"
+            },
+            "ant-design": {
+              "name": "Ant Design",
+              "version": "antd 6.7.5 (ant-design/ant-design@89c9b70), design.md version: alpha (Ant Design v6 \uae30\ubcf8 \ub77c\uc774\ud2b8 \ud14c\ub9c8)",
+              "license": "MIT",
+              "status": "verified"
+            }
+          }
+        },
+        "extra_llm_calls": 0,
+        "steps": [
+          {
+            "step": 1,
+            "node": "design.source_search.v1",
+            "exampleInput": {
+              "query": {
+                "keyword": "color",
+                "system": "material-3"
+              },
+              "limit": 3
+            }
+          },
+          {
+            "step": 2,
+            "node": "design.rule_lookup.v1",
+            "exampleInput": {
+              "purpose": "b2b-admin-console-react"
+            }
+          },
+          {
+            "step": 3,
+            "node": "design.token_lookup.v1",
+            "exampleInput": {
+              "system": "ant-design",
+              "kind": "color",
+              "limit": 10
+            }
+          },
+          {
+            "step": 4,
+            "node": "design.component_select.v1",
+            "exampleInput": {
+              "need": "\ud655\uc778 \ubc84\ud2bc",
+              "system": "ant-design",
+              "limit": 3
+            }
+          },
+          {
+            "step": 5,
+            "node": "design.a11y_audit.v1",
+            "exampleInput": {
+              "checks": [
+                {
+                  "foreground": "#1677FF",
+                  "background": "#FFFFFF"
+                }
+              ]
+            }
+          },
+          {
+            "step": 6,
+            "node": "design.responsive_audit.v1",
+            "exampleInput": {
+              "system": "ant-design",
+              "viewportWidth": 1440,
+              "layout": {
+                "columns": 24,
+                "gutterPx": 16
+              }
+            }
+          }
+        ],
+        "result_sha256": "abe9a00a40b67b4231e4a831b70c71590ccdd1a1d5d9cae9a9c04ad2a82d75af"
+      }
+    }
+  ]
+}

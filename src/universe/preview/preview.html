@@ -3,7 +3,242 @@
 <style>
 :root{color-scheme:dark;--ink:#e8f5ff;--muted:#a0b6cd;--cyan:#82f5e8;--gold:#ffd28b;--bg:#060b15;font:16px "Segoe UI",Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header{height:96px;padding:18px 30px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #274056;background:linear-gradient(110deg,#101d30,#08111e 60%,#141b2c)}h1{font-size:28px;letter-spacing:.12em;margin:0}header small{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#a0b6cd}nav{display:flex;flex-wrap:wrap;gap:8px}button{background:#142b3b;color:#edf8ff;border:1px solid #3b667e;padding:12px 17px;font:600 15px "Segoe UI",sans-serif;border-radius:10px;cursor:pointer}button:hover,button:focus-visible{background:#21495b;border-color:#87f5e9;outline:none}main{display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:calc(100vh - 148px)}#stage{position:relative;min-height:700px;background:radial-gradient(ellipse at 49% 51%,#142c47 0%,#081725 35%,#060b15 80%);overflow:hidden}#graph{display:block;width:100%;height:calc(100vh - 148px);min-height:700px}#stageBadge{position:absolute;top:18px;left:24px;padding:10px 16px;background:#0b1b2be8;border:1px solid #2c5470;border-radius:100px;color:var(--cyan);font-size:14px;font-weight:700;letter-spacing:.08em;pointer-events:none}#stageLegend{position:absolute;bottom:15px;left:24px;color:#9eb7ce;font-size:13px;pointer-events:none}aside{padding:24px;background:linear-gradient(145deg,#122234,#0a1727);border-left:1px solid #293e57;overflow-wrap:anywhere}aside .eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.16em}h2{font-size:30px;line-height:1.12;margin:14px 0}h3{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:#8ce8dc;margin:20px 0 5px}#status{font-size:15px;color:#afc5d8;line-height:1.55;margin:8px 0 16px}pre{font:16px/1.45 Consolas,monospace;white-space:pre-wrap;background:#06111e;padding:14px;border:1px solid #2f4f65;border-radius:11px;color:#e1f4ff;margin:8px 0}#sha{font:12px/1.5 Consolas,monospace;color:#a5dce5;display:block}#result{color:var(--gold);font-size:23px}#actions{display:flex;gap:7px;flex-wrap:wrap}footer{height:52px;padding:15px 30px;border-top:1px solid #27384b;color:#b4c6d6;font:13px Consolas,monospace;background:#0b1422}svg text{font-family:"Segoe UI",Arial,sans-serif;pointer-events:none}.orbit{fill:none;stroke:#355b7b;stroke-width:1.2;stroke-dasharray:5 10;opacity:.6}.containment{stroke:#406d90;stroke-width:1.1;stroke-dasharray:3 7;opacity:.48}.domain{cursor:pointer}.domain rect{fill:#132d41;stroke:#56a9b9;stroke-width:1.5;rx:13}.domain:hover rect{stroke:#b8fff0;fill:#21465a}.domain .name{fill:#eafcff;font-size:19px;font-weight:700;text-anchor:middle}.domain .number{fill:#9ccacb;font-size:12px;text-anchor:middle}.hub circle{fill:#173d50;stroke:#84e7d9;stroke-width:2}.hub text{fill:#c5fff0;text-anchor:middle;font-size:21px;font-weight:800}.hub .sub{font-size:10px;letter-spacing:1.2px;fill:#b0d4e2}.leaf-node{cursor:pointer}.leaf-node circle{fill:#1e575e;stroke:#90f5e8;stroke-width:1.6}.leaf-node text{fill:#dbf9f9;font-size:13px;text-anchor:middle;font-weight:600;paint-order:stroke;stroke:#071320;stroke-width:4px;stroke-linejoin:round}.label-leader{stroke:#75cfc8;stroke-width:1.2;stroke-dasharray:2 3;opacity:.75;pointer-events:none}.leaf-node[data-selected=true] circle{stroke:#ffe1a5;stroke-width:3.5;fill:#5c5b3e}.graph-edge{stroke:#84f5dc;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px #52e6cd)}.tile{cursor:pointer}.tile rect{fill:#173046;stroke:#7dcfce;rx:10}.tile text{fill:#edfbff;text-anchor:middle;font-size:16px}
 @media(max-width:1100px){main{grid-template-columns:1fr}#graph{height:700px}aside{border-left:0;border-top:1px solid #293e57}header{height:auto;min-height:96px;gap:14px;flex-wrap:wrap}}
-.graph-edge[data-relation=catalog_contains],.graph-edge[data-relation=CONTAINS_REFERENCE]{stroke:#58b7b1;stroke-width:2;stroke-dasharray:4 7;filter:none}.leaf-node[data-role=provider] circle{fill:#c9a856;stroke:#ffdeb0}.leaf-node[data-role=model] circle{fill:#277b7c}.leaf-node[data-role=resource] circle{fill:#516ba8;stroke:#a7c4ff}#status{white-space:pre-wrap}</style></head>
-<body><header><div><h1>NOL-EATER</h1><small>Early LOD preview · read-only recorded proof</small></div><nav><button id="overview">01 · Universe</button><button id="demoZoom">02 · Zoom to domain</button><button id="pluginZoom">03 · Connect & Run</button><button id="detailZoom">04 · Inspect function</button><button id="modelZoom">05 | AI model domain</button></nav></header>
+.graph-edge[data-relation=catalog_contains],.graph-edge[data-relation=CONTAINS_REFERENCE]{stroke:#58b7b1;stroke-width:2;stroke-dasharray:4 7;filter:none}.leaf-node[data-role=provider] circle{fill:#c9a856;stroke:#ffdeb0}.leaf-node[data-role=model] circle{fill:#277b7c}.leaf-node[data-role=resource] circle{fill:#516ba8;stroke:#a7c4ff}#status{white-space:pre-wrap}
+/* Generated by tools/design_dogfood_tokens.py; IBM Carbon g100/white shell. */
+:root {
+  --nol-color-g100-background: #161616;
+  --nol-color-g100-layer-01: #262626;
+  --nol-color-g100-layer-hover-01: #333333;
+  --nol-color-g100-text-primary: #f4f4f4;
+  --nol-color-g100-text-secondary: #c6c6c6;
+  --nol-color-g100-link-primary: #78a9ff;
+  --nol-color-g100-border-subtle-01: #525252;
+  --nol-color-g100-border-strong-01: #6f6f6f;
+  --nol-color-g100-focus: #ffffff;
+  --nol-color-white-background: #ffffff;
+  --nol-color-white-layer-01: #f4f4f4;
+  --nol-color-white-layer-hover-01: #e8e8e8;
+  --nol-color-white-text-primary: #161616;
+  --nol-color-white-text-secondary: #525252;
+  --nol-color-white-link-primary: #0f62fe;
+  --nol-color-white-border-subtle-01: #c6c6c6;
+  --nol-color-white-border-strong-01: #8d8d8d;
+  --nol-color-white-focus: #0f62fe;
+  --nol-spacing-01: 0.125rem;
+  --nol-spacing-02: 0.25rem;
+  --nol-spacing-03: 0.5rem;
+  --nol-spacing-04: 0.75rem;
+  --nol-spacing-05: 1rem;
+  --nol-spacing-06: 1.5rem;
+  --nol-spacing-07: 2rem;
+  --nol-size-md: 2.5rem;
+  --nol-size-lg: 3rem;
+  --nol-radius-square: 0px;
+  --nol-typography-body: 0.875rem;
+  --nol-typography-line: 1.42857;
+}
+/* Carbon shell only. Geometry, graph status and chart category colors remain
+   intentionally separate legacy visualization surfaces. Neither theme claims
+   complete visual-system conformance. */
+.nol-theme-toggle, header button, header select, header input:not([type="checkbox"]),
+header .gh-star, header .nav-link, .studio-nav a, .nav-links a, .scene-nav button,
+.nol-shell-action, #app > header button {
+  box-sizing: border-box;
+  min-block-size: var(--nol-size-md);
+  min-inline-size: var(--nol-size-md);
+  border-radius: var(--nol-radius-square);
+  font-size: var(--nol-typography-body);
+  line-height: var(--nol-typography-line);
+}
+.nol-theme-toggle {
+  display: inline-flex; align-items: center;
+  gap: var(--nol-spacing-03);
+  padding-inline: var(--nol-spacing-03);
+  cursor: pointer;
+  white-space: nowrap;
+  border: var(--nol-spacing-01) solid var(--nol-color-g100-border-strong-01);
+  background: var(--nol-color-g100-layer-01);
+  color: var(--nol-color-g100-text-primary);
+}
+.nol-theme-toggle input {
+  inline-size: var(--nol-spacing-05);
+  block-size: var(--nol-spacing-05);
+  flex-shrink: 0;
+  accent-color: var(--nol-color-g100-link-primary);
+}
+:root:not([data-contrast="high"]) :is(.topbar,.nav-header,.studio-header,#app > header,body > header,.nol-shell-panel) {
+  background: var(--nol-color-g100-background);
+  color: var(--nol-color-g100-text-primary);
+  border-color: var(--nol-color-g100-border-subtle-01);
+}
+:root:not([data-contrast="high"]) :is(header .brand,header .studio-brand,header h1,header .brand span,header .studio-brand span) {
+  color: var(--nol-color-g100-text-primary);
+}
+:root:not([data-contrast="high"]) :is(header .subhead,header small,header .pill) {
+  color: var(--nol-color-g100-text-secondary);
+}
+:root:not([data-contrast="high"]) :is(header button,header input:not([type="checkbox"]),header select,header .gh-star,.nol-shell-action) {
+  background: var(--nol-color-g100-layer-01);
+  color: var(--nol-color-g100-text-primary);
+  border-color: var(--nol-color-g100-border-strong-01);
+}
+:root:not([data-contrast="high"]) :is(header .nav-link,.studio-nav a,.nav-links a, .nol-shell-panel a) {
+  color: var(--nol-color-g100-link-primary);
+}
+:root:not([data-contrast="high"]) :is(header button:hover,header .gh-star:hover,.nol-shell-action:hover) {
+  background: var(--nol-color-g100-layer-hover-01);
+  color: var(--nol-color-g100-text-primary);
+}
+:root:not([data-contrast="high"]) :is(header a,header button,header input,header select,.nol-theme-toggle input,.nol-shell-action):focus-visible {
+  outline: var(--nol-spacing-01) solid var(--nol-color-g100-focus) !important;
+  outline-offset: 0;
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) :is(.topbar,.nav-header,.studio-header,#app > header,body > header,.nol-shell-panel) {
+  background: var(--nol-color-white-background);
+  color: var(--nol-color-white-text-primary);
+  border-color: var(--nol-color-white-border-subtle-01);
+  color-scheme: light;
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) :is(header .brand,header .studio-brand,header h1,header .brand span,header .studio-brand span) {
+  color: var(--nol-color-white-text-primary);
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) :is(header .subhead,header small,header .pill) {
+  color: var(--nol-color-white-text-secondary);
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) :is(.nol-theme-toggle,header button,header input:not([type="checkbox"]),header select,header .gh-star,.nol-shell-action) {
+  background: var(--nol-color-white-layer-01);
+  color: var(--nol-color-white-text-primary);
+  border-color: var(--nol-color-white-border-strong-01);
+  color-scheme: light;
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) :is(header .nav-link,.studio-nav a,.nav-links a,.nol-shell-panel a) {
+  color: var(--nol-color-white-link-primary);
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) :is(header button:hover,header .gh-star:hover,.nol-shell-action:hover) {
+  background: var(--nol-color-white-layer-hover-01);
+  color: var(--nol-color-white-text-primary);
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) :is(header a,header button,header input,header select,.nol-theme-toggle input,.nol-shell-action):focus-visible {
+  outline: var(--nol-spacing-01) solid var(--nol-color-white-focus) !important;
+  outline-offset: 0;
+}
+.nol-shell-panel { padding: var(--nol-spacing-03); }
+.nav-header,.topbar,.studio-header { gap: var(--nol-spacing-03); }
+:is(.nav-utils,.util-btns,.studio-utils,.top-actions) { flex-wrap: wrap; max-inline-size: 100%; }
+:is(.nav-links,.studio-nav,.scene-nav) a { display: inline-flex; align-items: center; }
+@media (max-width: 671px) {
+  :is(.nav-links,.studio-nav,.scene-nav) {
+    flex-wrap: nowrap; max-inline-size: 100%; overflow-x: auto;
+    scrollbar-width: thin; gap: var(--nol-spacing-03);
+  }
+  :is(.nav-links,.studio-nav,.scene-nav) > * { flex: 0 0 auto; white-space: nowrap; }
+  :is(header button,header .gh-star,header .nav-link,.studio-nav a,.scene-nav button,.nol-theme-toggle,.nol-shell-action) {
+    min-block-size: var(--nol-size-lg);
+    min-inline-size: var(--nol-size-lg);
+  }
+  #app { grid-template-rows: auto minmax(0,1fr); }
+  #app > header { flex-wrap: wrap; }
+}
+/* Keep dense layouts bounded instead of clipping controls. */
+#app { grid-template-rows: auto minmax(0,1fr); }
+#app > header { flex-wrap: wrap; }
+#app > main > *, .guide-layout > *, .sections-stack, .doc-section { min-inline-size: 0; }
+.doc-section, .ref-table td, .ref-table code, body[data-design-surface="debug-replay"] { overflow-wrap: anywhere; }
+.nol-shell-action, #onboardingHost button, .hero-ctas > a, .hero-ctas > button { min-block-size: var(--nol-size-md); }
+@media (max-width: 1055px) {
+  :root:has(#app), body:has(#app) { overflow-y: auto; height: auto; }
+  #app { height: auto; min-height: 100vh; display: flex; flex-direction: column; }
+  #app > main { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto; }
+  #chatPane { min-block-size: 56vh; }
+  #rightPane { min-block-size: 70vh; }
+}
+@media (max-width: 671px) {
+  .guide-layout { grid-template-columns: minmax(0,1fr); }
+  .ref-table { table-layout: fixed; }
+  :is(#onboardingHost button,.hero-ctas > a,.hero-ctas > button) { min-block-size: var(--nol-size-lg); }
+  body[data-design-surface="split-replay"] { font-size: var(--nol-typography-body); line-height: var(--nol-typography-line); }
+  body[data-design-surface="split-replay"] section { grid-template-columns: minmax(0,1fr); gap: var(--nol-spacing-05); }
+  body[data-design-surface="split-replay"] :is(header,footer,nav) { flex-wrap: wrap; }
+  body[data-design-surface="split-replay"] :is(b,small,button,code,span,footer) { font-size: var(--nol-typography-body); line-height: var(--nol-typography-line); overflow-wrap: anywhere; }
+  body[data-design-surface="split-replay"] h1 { font-size: 1.5rem; }
+  body[data-design-surface="split-replay"] strong { font-size: 1.25rem; }
+}
+
+/* Landing: actual full-page neutral Carbon layers; preserve graph/receipt logic.
+   Graph-led other interfaces retain their legacy canvas and content colors. */
+body[data-design-surface="split-replay"] nav button {
+  min-block-size: var(--nol-size-md); min-inline-size: var(--nol-size-md);
+}
+@media (max-width: 671px) {
+  body[data-design-surface="split-replay"] nav button {
+    min-block-size: var(--nol-size-lg); min-inline-size: var(--nol-size-lg);
+  }
+}
+:root:not([data-contrast="high"]) body:has(> .nav-header) {
+  background: var(--nol-color-g100-background);
+  color: var(--nol-color-g100-text-primary);
+}
+:root:not([data-contrast="high"]) body:has(> .nav-header) :is(.metric-card,.code-card,.ex-card,.ex-receipt,.ex-io-box,.ex-chain code,.ex-pill,.copy-btn,.cta-secondary) {
+  background: var(--nol-color-g100-layer-01);
+  border-color: var(--nol-color-g100-border-subtle-01);
+  color: var(--nol-color-g100-text-primary);
+  border-radius: var(--nol-radius-square);
+}
+:root:not([data-contrast="high"]) body:has(> .nav-header) :is(.hero-sub,.gallery-sub,.metric-card p,.mb-row,.ex-card p,.site-footer) { color: var(--nol-color-g100-text-secondary); }
+:root:not([data-contrast="high"]) body:has(> .nav-header) :is(.eyebrow,.m-eyebrow,.metric-card strong,.ex-tag,.ex-nodes,.ex-pill,.ex-open-btn,.ex-sha span,.ex-io-label,.mb-row em.cyan,.site-footer a) { color: var(--nol-color-g100-link-primary); }
+:root:not([data-contrast="high"]) body:has(> .nav-header) :is(.code-card pre,.ex-io-box pre,.ex-sha code) {
+  background: var(--nol-color-g100-background); color: var(--nol-color-g100-text-primary);
+  border-color: var(--nol-color-g100-border-subtle-01); border-radius: var(--nol-radius-square);
+}
+:root:not([data-contrast="high"]) body:has(> .nav-header) .cta-primary {
+  background: var(--nol-color-g100-link-primary); color: var(--nol-color-g100-background);
+  border-color: var(--nol-color-g100-link-primary); border-radius: var(--nol-radius-square);
+}
+:root:not([data-contrast="high"]) body:has(> .nav-header) .site-footer { background: var(--nol-color-g100-layer-01); border-color: var(--nol-color-g100-border-subtle-01); }
+:root:not([data-contrast="high"]) body:has(> .nav-header) .mb-track { background: var(--nol-color-g100-background); border-color: var(--nol-color-g100-border-strong-01); }
+:root:not([data-contrast="high"]) body:has(> .nav-header) .mb-base { background: var(--nol-color-g100-border-strong-01); }
+:root:not([data-contrast="high"]) body:has(> .nav-header) .mb-fast { background: var(--nol-color-g100-link-primary); }
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) body:has(> .nav-header) {
+  background: var(--nol-color-white-background);
+  color: var(--nol-color-white-text-primary);
+  color-scheme: light;
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) body:has(> .nav-header) :is(.metric-card,.code-card,.ex-card,.ex-receipt,.ex-io-box,.ex-chain code,.ex-pill,.copy-btn,.cta-secondary) {
+  background: var(--nol-color-white-layer-01);
+  border-color: var(--nol-color-white-border-subtle-01);
+  color: var(--nol-color-white-text-primary);
+  border-radius: var(--nol-radius-square);
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) body:has(> .nav-header) :is(.hero-sub,.gallery-sub,.metric-card p,.mb-row,.ex-card p,.site-footer) { color: var(--nol-color-white-text-secondary); }
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) body:has(> .nav-header) :is(.eyebrow,.m-eyebrow,.metric-card strong,.ex-tag,.ex-nodes,.ex-pill,.ex-open-btn,.ex-sha span,.ex-io-label,.mb-row em.cyan,.site-footer a) { color: var(--nol-color-white-link-primary); }
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) body:has(> .nav-header) :is(.code-card pre,.ex-io-box pre,.ex-sha code) {
+  background: var(--nol-color-white-background); color: var(--nol-color-white-text-primary);
+  border-color: var(--nol-color-white-border-subtle-01); border-radius: var(--nol-radius-square);
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) body:has(> .nav-header) .cta-primary {
+  background: var(--nol-color-white-link-primary); color: var(--nol-color-white-background);
+  border-color: var(--nol-color-white-link-primary); border-radius: var(--nol-radius-square);
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) body:has(> .nav-header) .site-footer { background: var(--nol-color-white-layer-01); border-color: var(--nol-color-white-border-subtle-01); }
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) body:has(> .nav-header) .mb-track { background: var(--nol-color-white-background); border-color: var(--nol-color-white-border-strong-01); }
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) body:has(> .nav-header) .mb-base { background: var(--nol-color-white-border-strong-01); }
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) body:has(> .nav-header) .mb-fast { background: var(--nol-color-white-link-primary); }
+
+/* Measured white-shell failures: old green pill and workflow eyebrow
+   were visible over their old layers. Both now use matched Carbon pairs. */
+:root:not([data-contrast="high"]) #app > header .pill {
+  background: var(--nol-color-g100-layer-01);
+  color: var(--nol-color-g100-text-secondary);
+  border-color: var(--nol-color-g100-border-subtle-01);
+}
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) #app > header .pill {
+  background: var(--nol-color-white-layer-01);
+  color: var(--nol-color-white-text-secondary);
+  border-color: var(--nol-color-white-border-subtle-01);
+}
+:root:not([data-contrast="high"]) header.nol-shell-panel > p:first-child { color: var(--nol-color-g100-link-primary); }
+:root:not([data-contrast="high"]):has(.nol-theme-toggle input:checked) header.nol-shell-panel > p:first-child { color: var(--nol-color-white-link-primary); }
+</style></head>
+<body><header><div><h1>NOL-EATER</h1><small>Early LOD preview · read-only recorded proof</small></div><nav><button id="overview">01 · Universe</button><button id="demoZoom">02 · Zoom to domain</button><button id="pluginZoom">03 · Connect & Run</button><button id="detailZoom">04 · Inspect function</button><button id="modelZoom">05 | AI model domain</button></nav><label class="nol-theme-toggle"><input type="checkbox"> Light shell</label></header>
 <main><section id="stage"><svg id="graph" viewBox="0 0 1280 860" aria-label="Actual registered node universe"></svg><div id="stageBadge">UNIVERSE OVERVIEW</div><div id="stageLegend">Dashed spokes = visual containment, not execution</div></section>
 <aside><div class="eyebrow">EXPLORABLE GEOMETRY</div><h2 id="feature">Select a domain</h2><p id="status"></p><div id="actions"><button id="showPorts" hidden>Ports</button><button id="showCode" hidden>Code</button><button id="showResult" hidden>Result proof</button></div><section id="ports" hidden><h3>Verified ports</h3><pre id="portsValue"></pre></section><section id="code" hidden><h3>Public node source</h3><pre id="codeValue"></pre></section><section id="output" hidden><h3>Verified result · synthetic input</h3><pre id="result"></pre><small id="sha"></small></section></aside></main><footer id="metrics"></footer><script type="module" src="preview_app.mjs"></script></body></html>

@@ -1,0 +1,6145 @@
+{
+  "phase": "before",
+  "browser": "Chromium headless, local HTTP; no external requests permitted",
+  "rows": [
+    {
+      "surface": "docs/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 11,
+      "below24": [
+        {
+          "label": "Demo v3",
+          "width": 57,
+          "height": 21.7
+        },
+        {
+          "label": "Guide",
+          "width": 37.5,
+          "height": 21.7
+        },
+        {
+          "label": "nol-hub",
+          "width": 50.6,
+          "height": 21.7
+        },
+        {
+          "label": "Replay",
+          "width": 42.3,
+          "height": 21.7
+        },
+        {
+          "label": "ROI",
+          "width": 23.3,
+          "height": 21.7
+        },
+        {
+          "label": "Benchmarks",
+          "width": 77.1,
+          "height": 21.7
+        },
+        {
+          "label": "Deck",
+          "width": 31.4,
+          "height": 21.7
+        }
+      ],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 157.4,
+          "height": 31
+        },
+        {
+          "label": "Demo v3",
+          "width": 57,
+          "height": 21.7
+        },
+        {
+          "label": "Guide",
+          "width": 37.5,
+          "height": 21.7
+        },
+        {
+          "label": "nol-hub",
+          "width": 50.6,
+          "height": 21.7
+        },
+        {
+          "label": "Replay",
+          "width": 42.3,
+          "height": 21.7
+        },
+        {
+          "label": "ROI",
+          "width": 23.3,
+          "height": 21.7
+        },
+        {
+          "label": "Benchmarks",
+          "width": 77.1,
+          "height": 21.7
+        },
+        {
+          "label": "Deck",
+          "width": 31.4,
+          "height": 21.7
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 40.1,
+          "height": 30
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "width": 41,
+          "height": 30
+        },
+        {
+          "label": "Star NOL-EATER on GitHub",
+          "width": 142.1,
+          "height": 33
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "screenshot": "reports/design-dogfood/before/docs-index-390.png",
+      "screenshot_sha256": "1686889b0504200dd32c4bc19a7629a7cb4d1d61ce0922d8cc0872f3893dd649",
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 11,
+      "below24": [
+        {
+          "label": "Demo v3",
+          "width": 57,
+          "height": 21.7
+        },
+        {
+          "label": "Guide",
+          "width": 37.5,
+          "height": 21.7
+        },
+        {
+          "label": "nol-hub",
+          "width": 50.6,
+          "height": 21.7
+        },
+        {
+          "label": "Replay",
+          "width": 42.3,
+          "height": 21.7
+        },
+        {
+          "label": "ROI",
+          "width": 23.3,
+          "height": 21.7
+        },
+        {
+          "label": "Benchmarks",
+          "width": 77.1,
+          "height": 21.7
+        },
+        {
+          "label": "Deck",
+          "width": 31.4,
+          "height": 21.7
+        }
+      ],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 157.4,
+          "height": 31
+        },
+        {
+          "label": "Demo v3",
+          "width": 57,
+          "height": 21.7
+        },
+        {
+          "label": "Guide",
+          "width": 37.5,
+          "height": 21.7
+        },
+        {
+          "label": "nol-hub",
+          "width": 50.6,
+          "height": 21.7
+        },
+        {
+          "label": "Replay",
+          "width": 42.3,
+          "height": 21.7
+        },
+        {
+          "label": "ROI",
+          "width": 23.3,
+          "height": 21.7
+        },
+        {
+          "label": "Benchmarks",
+          "width": 77.1,
+          "height": 21.7
+        },
+        {
+          "label": "Deck",
+          "width": 31.4,
+          "height": 21.7
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 40.1,
+          "height": 30
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "width": 41,
+          "height": 30
+        },
+        {
+          "label": "Star NOL-EATER on GitHub",
+          "width": 142.1,
+          "height": 33
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 11,
+      "below24": [
+        {
+          "label": "Demo v3",
+          "width": 57,
+          "height": 21.7
+        },
+        {
+          "label": "Guide",
+          "width": 37.5,
+          "height": 21.7
+        },
+        {
+          "label": "nol-hub",
+          "width": 50.6,
+          "height": 21.7
+        },
+        {
+          "label": "Replay",
+          "width": 42.3,
+          "height": 21.7
+        },
+        {
+          "label": "ROI",
+          "width": 23.3,
+          "height": 21.7
+        },
+        {
+          "label": "Benchmarks",
+          "width": 77.1,
+          "height": 21.7
+        },
+        {
+          "label": "Deck",
+          "width": 31.4,
+          "height": 21.7
+        }
+      ],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 157.4,
+          "height": 31
+        },
+        {
+          "label": "Demo v3",
+          "width": 57,
+          "height": 21.7
+        },
+        {
+          "label": "Guide",
+          "width": 37.5,
+          "height": 21.7
+        },
+        {
+          "label": "nol-hub",
+          "width": 50.6,
+          "height": 21.7
+        },
+        {
+          "label": "Replay",
+          "width": 42.3,
+          "height": 21.7
+        },
+        {
+          "label": "ROI",
+          "width": 23.3,
+          "height": 21.7
+        },
+        {
+          "label": "Benchmarks",
+          "width": 77.1,
+          "height": 21.7
+        },
+        {
+          "label": "Deck",
+          "width": 31.4,
+          "height": 21.7
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 40.1,
+          "height": 30
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "width": 41,
+          "height": 30
+        },
+        {
+          "label": "Star NOL-EATER on GitHub",
+          "width": 142.1,
+          "height": 33
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 11,
+      "below24": [
+        {
+          "label": "Demo v3",
+          "width": 57,
+          "height": 21.7
+        },
+        {
+          "label": "Guide",
+          "width": 37.5,
+          "height": 21.7
+        },
+        {
+          "label": "nol-hub",
+          "width": 50.6,
+          "height": 21.7
+        },
+        {
+          "label": "Replay",
+          "width": 42.3,
+          "height": 21.7
+        },
+        {
+          "label": "ROI",
+          "width": 23.3,
+          "height": 21.7
+        },
+        {
+          "label": "Benchmarks",
+          "width": 77.1,
+          "height": 21.7
+        },
+        {
+          "label": "Deck",
+          "width": 31.4,
+          "height": 21.7
+        }
+      ],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 157.4,
+          "height": 31
+        },
+        {
+          "label": "Demo v3",
+          "width": 57,
+          "height": 21.7
+        },
+        {
+          "label": "Guide",
+          "width": 37.5,
+          "height": 21.7
+        },
+        {
+          "label": "nol-hub",
+          "width": 50.6,
+          "height": 21.7
+        },
+        {
+          "label": "Replay",
+          "width": 42.3,
+          "height": 21.7
+        },
+        {
+          "label": "ROI",
+          "width": 23.3,
+          "height": 21.7
+        },
+        {
+          "label": "Benchmarks",
+          "width": 77.1,
+          "height": 21.7
+        },
+        {
+          "label": "Deck",
+          "width": 31.4,
+          "height": 21.7
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 40.1,
+          "height": 30
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "width": 41,
+          "height": 30
+        },
+        {
+          "label": "Star NOL-EATER on GitHub",
+          "width": 142.1,
+          "height": 33
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 11,
+      "below24": [
+        {
+          "label": "Demo v3",
+          "width": 57,
+          "height": 21.7
+        },
+        {
+          "label": "Guide",
+          "width": 37.5,
+          "height": 21.7
+        },
+        {
+          "label": "nol-hub",
+          "width": 50.6,
+          "height": 21.7
+        },
+        {
+          "label": "Replay",
+          "width": 42.3,
+          "height": 21.7
+        },
+        {
+          "label": "ROI",
+          "width": 23.3,
+          "height": 21.7
+        },
+        {
+          "label": "Benchmarks",
+          "width": 77.1,
+          "height": 21.7
+        },
+        {
+          "label": "Deck",
+          "width": 31.4,
+          "height": 21.7
+        }
+      ],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 157.4,
+          "height": 31
+        },
+        {
+          "label": "Demo v3",
+          "width": 57,
+          "height": 21.7
+        },
+        {
+          "label": "Guide",
+          "width": 37.5,
+          "height": 21.7
+        },
+        {
+          "label": "nol-hub",
+          "width": 50.6,
+          "height": 21.7
+        },
+        {
+          "label": "Replay",
+          "width": 42.3,
+          "height": 21.7
+        },
+        {
+          "label": "ROI",
+          "width": 23.3,
+          "height": 21.7
+        },
+        {
+          "label": "Benchmarks",
+          "width": 77.1,
+          "height": 21.7
+        },
+        {
+          "label": "Deck",
+          "width": 31.4,
+          "height": 21.7
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 40.1,
+          "height": 30
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "width": 41,
+          "height": 30
+        },
+        {
+          "label": "Star NOL-EATER on GitHub",
+          "width": 142.1,
+          "height": 33
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "screenshot": "reports/design-dogfood/before/docs-index-1440.png",
+      "screenshot_sha256": "e06430d7eba4d3653ebdd967f4b86942b0a49ddccb8d9eaea885511f25d6482c",
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/demo/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 13,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 302.4,
+          "height": 29
+        },
+        {
+          "label": "01 \u00b7 Universe",
+          "width": 83.2,
+          "height": 27
+        },
+        {
+          "label": "02 \u00b7 AI Models",
+          "width": 92.6,
+          "height": 27
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "width": 118.1,
+          "height": 27
+        },
+        {
+          "label": "04 \u00b7 Agent Domain",
+          "width": 115.9,
+          "height": 27
+        },
+        {
+          "label": "05 \u00b7 Resources",
+          "width": 92,
+          "height": 27
+        },
+        {
+          "label": "Live Wire Lab",
+          "width": 87.7,
+          "height": 27
+        },
+        {
+          "label": "Before vs After",
+          "width": 95.6,
+          "height": 27
+        },
+        {
+          "label": "100K LOD",
+          "width": 67.8,
+          "height": 27
+        },
+        {
+          "label": "Open Command Palette",
+          "width": 37.9,
+          "height": 28
+        },
+        {
+          "label": "Toggle language",
+          "width": 32.8,
+          "height": 27
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "width": 33.6,
+          "height": 27
+        },
+        {
+          "label": "Star NOL-EATER on GitHub",
+          "width": 123.6,
+          "height": 27
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "01 \u00b7 Universe",
+          "foreground": "#eaf6ff",
+          "background": "#1d4458"
+        },
+        {
+          "label": "02 \u00b7 AI Models",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "04 \u00b7 Agent Domain",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "05 \u00b7 Resources",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Live Wire Lab",
+          "foreground": "#eaf6ff",
+          "background": "#10323e"
+        },
+        {
+          "label": "Before vs After",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "100K LOD",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Open Command Palette",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle language",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 2,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "screenshot": "reports/design-dogfood/before/docs-demo-index-390.png",
+      "screenshot_sha256": "ea247a9d137301fbc81475616c6b437a154b2a32c48f49deab765c1cbd9da763",
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/demo/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 13,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 302.4,
+          "height": 29
+        },
+        {
+          "label": "01 \u00b7 Universe",
+          "width": 83.2,
+          "height": 27
+        },
+        {
+          "label": "02 \u00b7 AI Models",
+          "width": 92.6,
+          "height": 27
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "width": 118.1,
+          "height": 27
+        },
+        {
+          "label": "04 \u00b7 Agent Domain",
+          "width": 115.9,
+          "height": 27
+        },
+        {
+          "label": "05 \u00b7 Resources",
+          "width": 92,
+          "height": 27
+        },
+        {
+          "label": "Live Wire Lab",
+          "width": 87.7,
+          "height": 27
+        },
+        {
+          "label": "Before vs After",
+          "width": 95.6,
+          "height": 27
+        },
+        {
+          "label": "100K LOD",
+          "width": 67.8,
+          "height": 27
+        },
+        {
+          "label": "Open Command Palette",
+          "width": 37.9,
+          "height": 28
+        },
+        {
+          "label": "Toggle language",
+          "width": 32.8,
+          "height": 27
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "width": 33.6,
+          "height": 27
+        },
+        {
+          "label": "Star NOL-EATER on GitHub",
+          "width": 123.6,
+          "height": 27
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "01 \u00b7 Universe",
+          "foreground": "#eaf6ff",
+          "background": "#1d4458"
+        },
+        {
+          "label": "02 \u00b7 AI Models",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "04 \u00b7 Agent Domain",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "05 \u00b7 Resources",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Live Wire Lab",
+          "foreground": "#eaf6ff",
+          "background": "#10323e"
+        },
+        {
+          "label": "Before vs After",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "100K LOD",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Open Command Palette",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle language",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 2,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/demo/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 13,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 302.4,
+          "height": 29
+        },
+        {
+          "label": "01 \u00b7 Universe",
+          "width": 83.2,
+          "height": 27
+        },
+        {
+          "label": "02 \u00b7 AI Models",
+          "width": 92.6,
+          "height": 27
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "width": 118.1,
+          "height": 27
+        },
+        {
+          "label": "04 \u00b7 Agent Domain",
+          "width": 115.9,
+          "height": 27
+        },
+        {
+          "label": "05 \u00b7 Resources",
+          "width": 92,
+          "height": 27
+        },
+        {
+          "label": "Live Wire Lab",
+          "width": 87.7,
+          "height": 27
+        },
+        {
+          "label": "Before vs After",
+          "width": 95.6,
+          "height": 27
+        },
+        {
+          "label": "100K LOD",
+          "width": 67.8,
+          "height": 27
+        },
+        {
+          "label": "Open Command Palette",
+          "width": 37.9,
+          "height": 28
+        },
+        {
+          "label": "Toggle language",
+          "width": 32.8,
+          "height": 27
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "width": 33.6,
+          "height": 27
+        },
+        {
+          "label": "Star NOL-EATER on GitHub",
+          "width": 123.6,
+          "height": 27
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "01 \u00b7 Universe",
+          "foreground": "#eaf6ff",
+          "background": "#1d4458"
+        },
+        {
+          "label": "02 \u00b7 AI Models",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "04 \u00b7 Agent Domain",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "05 \u00b7 Resources",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Live Wire Lab",
+          "foreground": "#eaf6ff",
+          "background": "#10323e"
+        },
+        {
+          "label": "Before vs After",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "100K LOD",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Open Command Palette",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle language",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 2,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/demo/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 13,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 302.4,
+          "height": 29
+        },
+        {
+          "label": "01 \u00b7 Universe",
+          "width": 92.8,
+          "height": 30
+        },
+        {
+          "label": "02 \u00b7 AI Models",
+          "width": 103.1,
+          "height": 30
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "width": 130.8,
+          "height": 30
+        },
+        {
+          "label": "04 \u00b7 Agent Domain",
+          "width": 128.4,
+          "height": 30
+        },
+        {
+          "label": "05 \u00b7 Resources",
+          "width": 102.4,
+          "height": 30
+        },
+        {
+          "label": "Live Wire Lab",
+          "width": 97.8,
+          "height": 30
+        },
+        {
+          "label": "Before vs After",
+          "width": 106.4,
+          "height": 30
+        },
+        {
+          "label": "100K LOD",
+          "width": 76.1,
+          "height": 30
+        },
+        {
+          "label": "Open Command Palette",
+          "width": 43.6,
+          "height": 31
+        },
+        {
+          "label": "Toggle language",
+          "width": 38.1,
+          "height": 30
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "width": 39,
+          "height": 30
+        },
+        {
+          "label": "Star NOL-EATER on GitHub",
+          "width": 134.6,
+          "height": 30
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "01 \u00b7 Universe",
+          "foreground": "#eaf6ff",
+          "background": "#1d4458"
+        },
+        {
+          "label": "02 \u00b7 AI Models",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "04 \u00b7 Agent Domain",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "05 \u00b7 Resources",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Live Wire Lab",
+          "foreground": "#eaf6ff",
+          "background": "#10323e"
+        },
+        {
+          "label": "Before vs After",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "100K LOD",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Open Command Palette",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle language",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 2,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/demo/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 13,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 302.4,
+          "height": 29
+        },
+        {
+          "label": "01 \u00b7 Universe",
+          "width": 92.8,
+          "height": 30
+        },
+        {
+          "label": "02 \u00b7 AI Models",
+          "width": 103.1,
+          "height": 30
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "width": 130.8,
+          "height": 30
+        },
+        {
+          "label": "04 \u00b7 Agent Domain",
+          "width": 128.4,
+          "height": 30
+        },
+        {
+          "label": "05 \u00b7 Resources",
+          "width": 102.4,
+          "height": 30
+        },
+        {
+          "label": "Live Wire Lab",
+          "width": 97.8,
+          "height": 30
+        },
+        {
+          "label": "Before vs After",
+          "width": 106.4,
+          "height": 30
+        },
+        {
+          "label": "100K LOD",
+          "width": 76.1,
+          "height": 30
+        },
+        {
+          "label": "Open Command Palette",
+          "width": 43.6,
+          "height": 31
+        },
+        {
+          "label": "Toggle language",
+          "width": 38.1,
+          "height": 30
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "width": 39,
+          "height": 30
+        },
+        {
+          "label": "Star NOL-EATER on GitHub",
+          "width": 134.6,
+          "height": 30
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "01 \u00b7 Universe",
+          "foreground": "#eaf6ff",
+          "background": "#1d4458"
+        },
+        {
+          "label": "02 \u00b7 AI Models",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "04 \u00b7 Agent Domain",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "05 \u00b7 Resources",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Live Wire Lab",
+          "foreground": "#eaf6ff",
+          "background": "#10323e"
+        },
+        {
+          "label": "Before vs After",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "100K LOD",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Open Command Palette",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle language",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast accessibility mode",
+          "foreground": "#eaf6ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 2,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "screenshot": "reports/design-dogfood/before/docs-demo-index-1440.png",
+      "screenshot_sha256": "cae93d35e89e6c2b8da9cf06eb522b81b950e336b8911714511f5c96865348f1",
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/demo/quick-arithmetic.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 1,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [
+        {
+          "label": "Run verified node",
+          "foreground": "#ffffff",
+          "background": "#286d69"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/demo/quick-arithmetic.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 1,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [
+        {
+          "label": "Run verified node",
+          "foreground": "#ffffff",
+          "background": "#286d69"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/demo/quick-arithmetic.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 1,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [
+        {
+          "label": "Run verified node",
+          "foreground": "#ffffff",
+          "background": "#286d69"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/demo/quick-arithmetic.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 1,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [
+        {
+          "label": "Run verified node",
+          "foreground": "#ffffff",
+          "background": "#286d69"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/demo/quick-arithmetic.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 1,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [
+        {
+          "label": "Run verified node",
+          "foreground": "#ffffff",
+          "background": "#286d69"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/benchmarks/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/benchmarks/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/benchmarks/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/benchmarks/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/benchmarks/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/debug-node-replay/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 600,
+      "controls": 0,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/debug-node-replay/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 0,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/debug-node-replay/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 0,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/debug-node-replay/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 0,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/debug-node-replay/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 0,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/deck/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 12,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Print or export PDF",
+          "width": 49.5,
+          "height": 31
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Print or export PDF",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/deck/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 12,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Print or export PDF",
+          "width": 49.5,
+          "height": 31
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Print or export PDF",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/deck/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 12,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Print or export PDF",
+          "width": 49.5,
+          "height": 31
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Print or export PDF",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/deck/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 12,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Print or export PDF",
+          "width": 49.5,
+          "height": 31
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Print or export PDF",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/deck/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 12,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Print or export PDF",
+          "width": 49.5,
+          "height": 31
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Print or export PDF",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/guide/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 822,
+      "controls": 15,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        },
+        {
+          "label": "1. 5-Minute Quickstart",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "2. CLI Reference",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "3. MCP Stdio Integration",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "4. 4-Language Deterministic Architecture",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "5. Security Model & Trust Boundary",
+          "width": 766.2,
+          "height": 36
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "1. 5-Minute Quickstart",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "2. CLI Reference",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "3. MCP Stdio Integration",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "4. 4-Language Deterministic Architecture",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "5. Security Model & Trust Boundary",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        }
+      ],
+      "skippedColorControls": 8,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/guide/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 832,
+      "controls": 15,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        },
+        {
+          "label": "1. 5-Minute Quickstart",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "2. CLI Reference",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "3. MCP Stdio Integration",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "4. 4-Language Deterministic Architecture",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "5. Security Model & Trust Boundary",
+          "width": 766.2,
+          "height": 36
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "1. 5-Minute Quickstart",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "2. CLI Reference",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "3. MCP Stdio Integration",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "4. 4-Language Deterministic Architecture",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "5. Security Model & Trust Boundary",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        }
+      ],
+      "skippedColorControls": 8,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/guide/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 832,
+      "controls": 15,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        },
+        {
+          "label": "1. 5-Minute Quickstart",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "2. CLI Reference",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "3. MCP Stdio Integration",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "4. 4-Language Deterministic Architecture",
+          "width": 766.2,
+          "height": 36
+        },
+        {
+          "label": "5. Security Model & Trust Boundary",
+          "width": 766.2,
+          "height": 36
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "1. 5-Minute Quickstart",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "2. CLI Reference",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "3. MCP Stdio Integration",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "4. 4-Language Deterministic Architecture",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "5. Security Model & Trust Boundary",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        }
+      ],
+      "skippedColorControls": 8,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/guide/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 15,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        },
+        {
+          "label": "1. 5-Minute Quickstart",
+          "width": 238,
+          "height": 36
+        },
+        {
+          "label": "2. CLI Reference",
+          "width": 238,
+          "height": 36
+        },
+        {
+          "label": "3. MCP Stdio Integration",
+          "width": 238,
+          "height": 36
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "1. 5-Minute Quickstart",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "2. CLI Reference",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "3. MCP Stdio Integration",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "4. 4-Language Deterministic Architecture",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "5. Security Model & Trust Boundary",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        }
+      ],
+      "skippedColorControls": 8,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/guide/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 15,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        },
+        {
+          "label": "1. 5-Minute Quickstart",
+          "width": 238,
+          "height": 36
+        },
+        {
+          "label": "2. CLI Reference",
+          "width": 238,
+          "height": 36
+        },
+        {
+          "label": "3. MCP Stdio Integration",
+          "width": 238,
+          "height": 36
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "1. 5-Minute Quickstart",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "2. CLI Reference",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "3. MCP Stdio Integration",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "4. 4-Language Deterministic Architecture",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        },
+        {
+          "label": "5. Security Model & Trust Boundary",
+          "foreground": "#9eb8cf",
+          "background": "#0c192b"
+        }
+      ],
+      "skippedColorControls": 8,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/hub/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 10,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 8,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/hub/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 10,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 8,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/hub/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 10,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 8,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/hub/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 10,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 8,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/hub/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 10,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 8,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/investor/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 7,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL / EATER",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Dataroom",
+          "width": 77.6,
+          "height": 29.6
+        }
+      ],
+      "sampledColors": [],
+      "skippedColorControls": 7,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/investor/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 7,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL / EATER",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Dataroom",
+          "width": 77.6,
+          "height": 29.6
+        }
+      ],
+      "sampledColors": [],
+      "skippedColorControls": 7,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/investor/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 7,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL / EATER",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Dataroom",
+          "width": 77.6,
+          "height": 29.6
+        }
+      ],
+      "sampledColors": [],
+      "skippedColorControls": 7,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/investor/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 7,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL / EATER",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Dataroom",
+          "width": 77.6,
+          "height": 29.6
+        }
+      ],
+      "sampledColors": [],
+      "skippedColorControls": 7,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/investor/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 7,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL / EATER",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Dataroom",
+          "width": 77.6,
+          "height": 29.6
+        }
+      ],
+      "sampledColors": [],
+      "skippedColorControls": 7,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/press/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 6,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL / EATER",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "Dataroom",
+          "width": 77.6,
+          "height": 29.6
+        },
+        {
+          "label": "Press Kit",
+          "width": 68,
+          "height": 29.6
+        }
+      ],
+      "sampledColors": [],
+      "skippedColorControls": 6,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/press/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 6,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL / EATER",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "Dataroom",
+          "width": 77.6,
+          "height": 29.6
+        },
+        {
+          "label": "Press Kit",
+          "width": 68,
+          "height": 29.6
+        }
+      ],
+      "sampledColors": [],
+      "skippedColorControls": 6,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/press/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 6,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL / EATER",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "Dataroom",
+          "width": 77.6,
+          "height": 29.6
+        },
+        {
+          "label": "Press Kit",
+          "width": 68,
+          "height": 29.6
+        }
+      ],
+      "sampledColors": [],
+      "skippedColorControls": 6,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/press/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 6,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL / EATER",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "Dataroom",
+          "width": 77.6,
+          "height": 29.6
+        },
+        {
+          "label": "Press Kit",
+          "width": 68,
+          "height": 29.6
+        }
+      ],
+      "sampledColors": [],
+      "skippedColorControls": 6,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/press/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 6,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL / EATER",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "Dataroom",
+          "width": 77.6,
+          "height": 29.6
+        },
+        {
+          "label": "Press Kit",
+          "width": 68,
+          "height": 29.6
+        }
+      ],
+      "sampledColors": [],
+      "skippedColorControls": 6,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/replay/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/replay/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/replay/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/replay/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/replay/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/roi/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/roi/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/roi/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/roi/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "docs/roi/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 11,
+      "below24": [],
+      "below44": [
+        {
+          "label": "NOL-EATER home",
+          "width": 141.6,
+          "height": 28.8
+        },
+        {
+          "label": "Landing",
+          "width": 65.2,
+          "height": 29.6
+        },
+        {
+          "label": "Demo v3",
+          "width": 70.9,
+          "height": 29.6
+        },
+        {
+          "label": "Guide",
+          "width": 52.1,
+          "height": 29.6
+        },
+        {
+          "label": "nol-hub",
+          "width": 64.8,
+          "height": 29.6
+        },
+        {
+          "label": "Replay",
+          "width": 56.8,
+          "height": 29.6
+        },
+        {
+          "label": "ROI",
+          "width": 38.4,
+          "height": 29.6
+        },
+        {
+          "label": "Benchmarks",
+          "width": 90.3,
+          "height": 29.6
+        },
+        {
+          "label": "Deck",
+          "width": 46.3,
+          "height": 29.6
+        },
+        {
+          "label": "Toggle language EN / KR",
+          "width": 42.7,
+          "height": 31
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "width": 43.6,
+          "height": 31
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Toggle language EN / KR",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        },
+        {
+          "label": "Toggle high contrast mode",
+          "foreground": "#ecf7ff",
+          "background": "#12283a"
+        }
+      ],
+      "skippedColorControls": 9,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "demo-split/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 3,
+      "below24": [
+        {
+          "label": "Play",
+          "width": 23.1,
+          "height": 12.1
+        },
+        {
+          "label": "Pause",
+          "width": 25.8,
+          "height": 12.1
+        },
+        {
+          "label": "Reset",
+          "width": 25.8,
+          "height": 12.1
+        }
+      ],
+      "below44": [
+        {
+          "label": "Play",
+          "width": 23.1,
+          "height": 12.1
+        },
+        {
+          "label": "Pause",
+          "width": 25.8,
+          "height": 12.1
+        },
+        {
+          "label": "Reset",
+          "width": 25.8,
+          "height": 12.1
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Play",
+          "foreground": "#081723",
+          "background": "#60efce"
+        },
+        {
+          "label": "Pause",
+          "foreground": "#ffffff",
+          "background": "#1a2a40"
+        },
+        {
+          "label": "Reset",
+          "foreground": "#ffffff",
+          "background": "#1a2a40"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "demo-split/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 3,
+      "below24": [
+        {
+          "label": "Play",
+          "width": 43.5,
+          "height": 22
+        },
+        {
+          "label": "Pause",
+          "width": 48.9,
+          "height": 22
+        },
+        {
+          "label": "Reset",
+          "width": 48.9,
+          "height": 22
+        }
+      ],
+      "below44": [
+        {
+          "label": "Play",
+          "width": 43.5,
+          "height": 22
+        },
+        {
+          "label": "Pause",
+          "width": 48.9,
+          "height": 22
+        },
+        {
+          "label": "Reset",
+          "width": 48.9,
+          "height": 22
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Play",
+          "foreground": "#081723",
+          "background": "#60efce"
+        },
+        {
+          "label": "Pause",
+          "foreground": "#ffffff",
+          "background": "#1a2a40"
+        },
+        {
+          "label": "Reset",
+          "foreground": "#ffffff",
+          "background": "#1a2a40"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "demo-split/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 3,
+      "below24": [
+        {
+          "label": "Play",
+          "width": 45.2,
+          "height": 23.4
+        },
+        {
+          "label": "Pause",
+          "width": 50.8,
+          "height": 23.4
+        },
+        {
+          "label": "Reset",
+          "width": 50.8,
+          "height": 23.4
+        }
+      ],
+      "below44": [
+        {
+          "label": "Play",
+          "width": 45.2,
+          "height": 23.4
+        },
+        {
+          "label": "Pause",
+          "width": 50.8,
+          "height": 23.4
+        },
+        {
+          "label": "Reset",
+          "width": 50.8,
+          "height": 23.4
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Play",
+          "foreground": "#081723",
+          "background": "#60efce"
+        },
+        {
+          "label": "Pause",
+          "foreground": "#ffffff",
+          "background": "#1a2a40"
+        },
+        {
+          "label": "Reset",
+          "foreground": "#ffffff",
+          "background": "#1a2a40"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "demo-split/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 3,
+      "below24": [],
+      "below44": [
+        {
+          "label": "Play",
+          "width": 71.2,
+          "height": 36.6
+        },
+        {
+          "label": "Pause",
+          "width": 80.2,
+          "height": 36.6
+        },
+        {
+          "label": "Reset",
+          "width": 80.2,
+          "height": 36.6
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Play",
+          "foreground": "#081723",
+          "background": "#60efce"
+        },
+        {
+          "label": "Pause",
+          "foreground": "#ffffff",
+          "background": "#1a2a40"
+        },
+        {
+          "label": "Reset",
+          "foreground": "#ffffff",
+          "background": "#1a2a40"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "demo-split/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 3,
+      "below24": [],
+      "below44": [
+        {
+          "label": "Play",
+          "width": 79.9,
+          "height": 40.7
+        },
+        {
+          "label": "Pause",
+          "width": 90,
+          "height": 40.7
+        },
+        {
+          "label": "Reset",
+          "width": 90,
+          "height": 40.7
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "Play",
+          "foreground": "#081723",
+          "background": "#60efce"
+        },
+        {
+          "label": "Pause",
+          "foreground": "#ffffff",
+          "background": "#1a2a40"
+        },
+        {
+          "label": "Reset",
+          "foreground": "#ffffff",
+          "background": "#1a2a40"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/universe/preview/preview.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 5,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [
+        {
+          "label": "01 \u00b7 Universe",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "02 \u00b7 Zoom to domain",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "04 \u00b7 Inspect function",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "05 | AI model domain",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/universe/preview/preview.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 5,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [
+        {
+          "label": "01 \u00b7 Universe",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "02 \u00b7 Zoom to domain",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "04 \u00b7 Inspect function",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "05 | AI model domain",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/universe/preview/preview.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 5,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [
+        {
+          "label": "01 \u00b7 Universe",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "02 \u00b7 Zoom to domain",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "04 \u00b7 Inspect function",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "05 | AI model domain",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/universe/preview/preview.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 5,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [
+        {
+          "label": "01 \u00b7 Universe",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "02 \u00b7 Zoom to domain",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "04 \u00b7 Inspect function",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "05 | AI model domain",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/universe/preview/preview.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 5,
+      "below24": [],
+      "below44": [],
+      "sampledColors": [
+        {
+          "label": "01 \u00b7 Universe",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "02 \u00b7 Zoom to domain",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "03 \u00b7 Connect & Run",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "04 \u00b7 Inspect function",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        },
+        {
+          "label": "05 | AI model domain",
+          "foreground": "#edf8ff",
+          "background": "#142b3b"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/ui/index.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 1315,
+      "controls": 18,
+      "below24": [],
+      "below44": [
+        {
+          "label": "Open",
+          "width": 53.6,
+          "height": 30.8
+        },
+        {
+          "label": "Save",
+          "width": 48.5,
+          "height": 30.8
+        },
+        {
+          "label": "Import",
+          "width": 60.8,
+          "height": 30.8
+        },
+        {
+          "label": "AutoParts",
+          "width": 77.7,
+          "height": 30.8
+        },
+        {
+          "label": "Switch to Korean",
+          "width": 41.7,
+          "height": 68.5
+        },
+        {
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "\ud83d\udcca Analyze average and highest scores",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "+ New node",
+          "width": 87.9,
+          "height": 29.4
+        },
+        {
+          "label": "\u25b6 Send",
+          "width": 68.8,
+          "height": 30.8
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "\ud83d\udcc1 Choose folder",
+          "foreground": "#6ce1d4",
+          "background": "#183d38"
+        },
+        {
+          "label": "Import folder",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "New universe",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Open",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Node lab",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Save",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Import",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83c\udf10 Open source",
+          "foreground": "#6ce1d4",
+          "background": "#183d38"
+        },
+        {
+          "label": "\ud83c\udf19 Optimize",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "AutoParts",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83d\udee1\ufe0f Safe mode",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "AI and keys",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Switch to Korean",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "\ud83d\udcca Analyze average and highest scores",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "+ New node",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\u25b6 Send",
+          "foreground": "#0c1c16",
+          "background": "#c2fa62"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "screenshot": "reports/design-dogfood/before/src-ui-index-390.png",
+      "screenshot_sha256": "7baab7ac8ace204e59192fd672720a4a5264a08096753e39f03c49dd765381cd",
+      "page_errors": [
+        "HTTP 404"
+      ],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/ui/index.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 1315,
+      "controls": 18,
+      "below24": [],
+      "below44": [
+        {
+          "label": "Open",
+          "width": 53.6,
+          "height": 30.8
+        },
+        {
+          "label": "Save",
+          "width": 48.5,
+          "height": 30.8
+        },
+        {
+          "label": "Import",
+          "width": 60.8,
+          "height": 30.8
+        },
+        {
+          "label": "AutoParts",
+          "width": 77.7,
+          "height": 30.8
+        },
+        {
+          "label": "Switch to Korean",
+          "width": 41.7,
+          "height": 68.5
+        },
+        {
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "\ud83d\udcca Analyze average and highest scores",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "+ New node",
+          "width": 87.9,
+          "height": 29.4
+        },
+        {
+          "label": "\u25b6 Send",
+          "width": 68.8,
+          "height": 30.8
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "\ud83d\udcc1 Choose folder",
+          "foreground": "#6ce1d4",
+          "background": "#183d38"
+        },
+        {
+          "label": "Import folder",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "New universe",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Open",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Node lab",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Save",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Import",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83c\udf10 Open source",
+          "foreground": "#6ce1d4",
+          "background": "#183d38"
+        },
+        {
+          "label": "\ud83c\udf19 Optimize",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "AutoParts",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83d\udee1\ufe0f Safe mode",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "AI and keys",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Switch to Korean",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "\ud83d\udcca Analyze average and highest scores",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "+ New node",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\u25b6 Send",
+          "foreground": "#0c1c16",
+          "background": "#c2fa62"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [
+        "HTTP 404"
+      ],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/ui/index.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 1315,
+      "controls": 18,
+      "below24": [],
+      "below44": [
+        {
+          "label": "Open",
+          "width": 53.6,
+          "height": 30.8
+        },
+        {
+          "label": "Save",
+          "width": 48.5,
+          "height": 30.8
+        },
+        {
+          "label": "Import",
+          "width": 60.8,
+          "height": 30.8
+        },
+        {
+          "label": "AutoParts",
+          "width": 77.7,
+          "height": 30.8
+        },
+        {
+          "label": "Switch to Korean",
+          "width": 41.7,
+          "height": 68.5
+        },
+        {
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "\ud83d\udcca Analyze average and highest scores",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "+ New node",
+          "width": 87.9,
+          "height": 29.4
+        },
+        {
+          "label": "\u25b6 Send",
+          "width": 68.8,
+          "height": 30.8
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "\ud83d\udcc1 Choose folder",
+          "foreground": "#6ce1d4",
+          "background": "#183d38"
+        },
+        {
+          "label": "Import folder",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "New universe",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Open",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Node lab",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Save",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Import",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83c\udf10 Open source",
+          "foreground": "#6ce1d4",
+          "background": "#183d38"
+        },
+        {
+          "label": "\ud83c\udf19 Optimize",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "AutoParts",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83d\udee1\ufe0f Safe mode",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "AI and keys",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Switch to Korean",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "\ud83d\udcca Analyze average and highest scores",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "+ New node",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\u25b6 Send",
+          "foreground": "#0c1c16",
+          "background": "#c2fa62"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [
+        "HTTP 404"
+      ],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/ui/index.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1315,
+      "controls": 18,
+      "below24": [],
+      "below44": [
+        {
+          "label": "Open",
+          "width": 53.6,
+          "height": 30.8
+        },
+        {
+          "label": "Save",
+          "width": 48.5,
+          "height": 30.8
+        },
+        {
+          "label": "Import",
+          "width": 60.8,
+          "height": 30.8
+        },
+        {
+          "label": "AutoParts",
+          "width": 77.7,
+          "height": 30.8
+        },
+        {
+          "label": "Switch to Korean",
+          "width": 41.7,
+          "height": 68.5
+        },
+        {
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "\ud83d\udcca Analyze average and highest scores",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "+ New node",
+          "width": 87.9,
+          "height": 29.4
+        },
+        {
+          "label": "\u25b6 Send",
+          "width": 68.8,
+          "height": 30.8
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "\ud83d\udcc1 Choose folder",
+          "foreground": "#6ce1d4",
+          "background": "#183d38"
+        },
+        {
+          "label": "Import folder",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "New universe",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Open",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Node lab",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Save",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Import",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83c\udf10 Open source",
+          "foreground": "#6ce1d4",
+          "background": "#183d38"
+        },
+        {
+          "label": "\ud83c\udf19 Optimize",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "AutoParts",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83d\udee1\ufe0f Safe mode",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "AI and keys",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Switch to Korean",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "\ud83d\udcca Analyze average and highest scores",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "+ New node",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\u25b6 Send",
+          "foreground": "#0c1c16",
+          "background": "#c2fa62"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [
+        "HTTP 404"
+      ],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/ui/index.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 18,
+      "below24": [],
+      "below44": [
+        {
+          "label": "Open",
+          "width": 53.6,
+          "height": 30.8
+        },
+        {
+          "label": "Save",
+          "width": 48.5,
+          "height": 30.8
+        },
+        {
+          "label": "Import",
+          "width": 60.8,
+          "height": 30.8
+        },
+        {
+          "label": "AutoParts",
+          "width": 77.7,
+          "height": 30.8
+        },
+        {
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "\ud83d\udcca Analyze average and highest scores",
+          "width": 311.3,
+          "height": 36.8
+        },
+        {
+          "label": "+ New node",
+          "width": 87.9,
+          "height": 29.4
+        },
+        {
+          "label": "\u25b6 Send",
+          "width": 68.8,
+          "height": 30.8
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "\ud83d\udcc1 Choose folder",
+          "foreground": "#6ce1d4",
+          "background": "#183d38"
+        },
+        {
+          "label": "Import folder",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "New universe",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Open",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Node lab",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Save",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Import",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83c\udf10 Open source",
+          "foreground": "#6ce1d4",
+          "background": "#183d38"
+        },
+        {
+          "label": "\ud83c\udf19 Optimize",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "AutoParts",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83d\udee1\ufe0f Safe mode",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "AI and keys",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "Switch to Korean",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\ud83d\udcb0 Run a 15% discount calculator (0 tokens)",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "\ud83c\udf21\ufe0f Create a temperature converter (AI)",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "\ud83d\udcca Analyze average and highest scores",
+          "foreground": "#e8f4ef",
+          "background": "#142822"
+        },
+        {
+          "label": "+ New node",
+          "foreground": "#e8f4ef",
+          "background": "#162822"
+        },
+        {
+          "label": "\u25b6 Send",
+          "foreground": "#0c1c16",
+          "background": "#c2fa62"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "screenshot": "reports/design-dogfood/before/src-ui-index-1440.png",
+      "screenshot_sha256": "81d3198aaa0757b6d044e9073f8891c42e40e256fea0489ae36b274dffcbd5e5",
+      "page_errors": [
+        "HTTP 404"
+      ],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/ui/workflow.html",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "controls": 1,
+      "below24": [],
+      "below44": [
+        {
+          "label": "\uc2e4\ud589",
+          "width": 52,
+          "height": 41
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "\uc2e4\ud589",
+          "foreground": "#ebf3f8",
+          "background": "#147960"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "screenshot": "reports/design-dogfood/before/src-ui-workflow-390.png",
+      "screenshot_sha256": "ae29ac7df112d26802796ecf340942f06b01ec21201f416ce57919e7e3e065eb",
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/ui/workflow.html",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "controls": 1,
+      "below24": [],
+      "below44": [
+        {
+          "label": "\uc2e4\ud589",
+          "width": 52,
+          "height": 41
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "\uc2e4\ud589",
+          "foreground": "#ebf3f8",
+          "background": "#147960"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/ui/workflow.html",
+      "width": 800,
+      "viewport": 800,
+      "scrollWidth": 800,
+      "controls": 1,
+      "below24": [],
+      "below44": [
+        {
+          "label": "\uc2e4\ud589",
+          "width": 52,
+          "height": 41
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "\uc2e4\ud589",
+          "foreground": "#ebf3f8",
+          "background": "#147960"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/ui/workflow.html",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "controls": 1,
+      "below24": [],
+      "below44": [
+        {
+          "label": "\uc2e4\ud589",
+          "width": 52,
+          "height": 41
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "\uc2e4\ud589",
+          "foreground": "#ebf3f8",
+          "background": "#147960"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "page_errors": [],
+      "external_attempts": 0
+    },
+    {
+      "surface": "src/ui/workflow.html",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "controls": 1,
+      "below24": [],
+      "below44": [
+        {
+          "label": "\uc2e4\ud589",
+          "width": 52,
+          "height": 41
+        }
+      ],
+      "sampledColors": [
+        {
+          "label": "\uc2e4\ud589",
+          "foreground": "#ebf3f8",
+          "background": "#147960"
+        }
+      ],
+      "skippedColorControls": 0,
+      "theme": null,
+      "tokenBackground": "",
+      "http_status": 200,
+      "screenshot": "reports/design-dogfood/before/src-ui-workflow-1440.png",
+      "screenshot_sha256": "e5f939a5bdb6753c76c6cd0c0cbf073204e6d91fb8b74447c74ea5bd81e3aeac",
+      "page_errors": [],
+      "external_attempts": 0
+    }
+  ]
+}
