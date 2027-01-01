@@ -826,7 +826,7 @@ def ref_compose_command(action,args):
     except (OSError,ValueError,UnicodeError,TypeError,KeyError,subprocess.SubprocessError):
         return {"status":"HOLD","reason":"composer input or execution rejected","runtime_llm_calls":0,"external_actions":0}
 
-NOL_PROOF_PIN = '9eccb323c2cbf32e84943214881e2a82bbee83a87616eb26cce675c10e9662b0'
+NOL_PROOF_PIN = '473792abdc3a86df2635752cd0ec0e8515c9d7ad21f888bf1ddf84acc72920e9'
 _REF_PROOF_MODULE=None
 def ref_proof_module():
     import types

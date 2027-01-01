@@ -95,6 +95,7 @@ def _verify_static(graph: dict[str, Any], catalog: dict[str, Any], child_by_id: 
             cg = child_by_id[nid]
             _require(cg["graph_sha256"] == nd["source_sha256"], "CHILD_PIN", f"child sha mismatch for {nid}")
             _require(cg["inputs"] == spec["inputs"], "CHILD_INPUT_TYPE", f"child inputs mismatch for {nid}")
+            _require(not any(pin["node_id"].startswith("graph.") for pin in cg["nodes"].values()),"UNSUPPORTED_CHILD_LEVEL","existing registry supports one child graph level")
             base={k:v for k,v in catalog.items() if not k.startswith('graph.')}
             rebuilt=compile_source(format_graph(cg),base)
             _require(_encode(rebuilt)==_encode(cg),'CHILD_GRAPH_INTEGRITY','child graph differs from recompiled trusted graph')
@@ -184,7 +185,9 @@ def _normalize_receipt(receipt: Any, graph: dict[str, Any], catalog: dict[str, A
     _require(receipt["contract_sha256"] == graph["contract_sha256"], "RECEIPT_CONTRACT_SHA", "receipt contract_sha256 mismatch")
     if expected_inputs is not None:
         _require(receipt["input_sha256"] == _json_sha(expected_inputs), "RECEIPT_INPUT_SHA", "receipt input_sha256 mismatch")
-    req = list(receipt["requested_outputs"])
+    _require(type(receipt['requested_outputs']) is list and all(type(x) is str for x in receipt['requested_outputs']),'RECEIPT_REQ_OUTPUTS','requested outputs must be labels')
+    req = _requested(graph['outputs'],receipt['requested_outputs'])
+    _require(req==receipt['requested_outputs'],'RECEIPT_REQ_OUTPUTS','requested output order mismatch')
     if expected_req is not None:
         _require(req == expected_req, "RECEIPT_REQ_OUTPUTS", "receipt requested_outputs mismatch")
     outputs = receipt["outputs"]
@@ -195,7 +198,11 @@ def _normalize_receipt(receipt: Any, graph: dict[str, Any], catalog: dict[str, A
     _require(_is_zero_int(ext), "NON_PURE_EXT", "external_actions must be integer zero")
     _require(all(_matches(outputs[label],_resolve_ref(graph,catalog,graph['outputs'][label])[0]) for label in req),'RECEIPT_OUTPUT_TYPE','output type mismatch')
     all_aliases = set(graph["nodes"].keys())
-    exec_set, cache_set, dorm_set = set(receipt["executed_aliases"]), set(receipt["cached_aliases"]), set(receipt["dormant_aliases"])
+    def checked_aliases(field):
+        seq=receipt[field]
+        _require(type(seq) is list and all(type(a) is str for a in seq) and seq==sorted(set(seq)),'RECEIPT_ALIASES','malformed/duplicate aliases')
+        return set(seq)
+    exec_set,cache_set,dorm_set=(checked_aliases(x) for x in ('executed_aliases','cached_aliases','dormant_aliases'))
     demanded_set = exec_set | cache_set
     _require(not exec_set & cache_set,'RECEIPT_ALIASES','executed and cached overlap')
     node_receipts=receipt['node_receipts']
@@ -206,6 +213,34 @@ def _normalize_receipt(receipt: Any, graph: dict[str, Any], catalog: dict[str, A
     _require((demanded_set | dorm_set) == all_aliases and not (demanded_set & dorm_set), "RECEIPT_ALIASES", "invalid alias partition")
     if allowed_ancestors is not None:
         _require(demanded_set <= allowed_ancestors, "RECEIPT_CLOSURE", "demanded alias outside static closure")
+    # Independently reconstruct the realized dependency closure from the exact
+    # requested outputs and reported choices; verify all source/guard dependencies.
+    choices=receipt['active_branch_choices']
+    _require(type(choices) is dict,'RECEIPT_BRANCH','invalid branch choice object')
+    incoming={}
+    for wire in graph['wires']:incoming.setdefault(wire['to'],[]).append(wire)
+    observed=set();expected_choices=set();todo=[graph['outputs'][label].split('.')[0] for label in req]
+    while todo:
+        alias=todo.pop()
+        if alias in observed:continue
+        _require(alias in graph['nodes'],'RECEIPT_CLOSURE','unknown realized alias')
+        observed.add(alias)
+        for port in catalog[graph['nodes'][alias]['node_id']]['inputs']:
+            key=alias+'.'+port;arms=incoming[key]
+            if len(arms)==1:wire=arms[0]
+            else:
+                expected_choices.add(key);choice=choices.get(key)
+                _require(type(choice) is dict and set(choice)=={'guard','selected_source'},'RECEIPT_BRANCH','missing or malformed branch choice')
+                matches=[w for w in arms if w['guard']==choice['guard'] and w['source']==choice['selected_source']]
+                _require(len(matches)==1,'RECEIPT_BRANCH','branch choice not a declared connection')
+                wire=matches[0]
+                guard=wire['guard'];neg=guard.startswith('!');ref=guard[1:] if neg else guard
+                if ref.startswith('$') and expected_inputs is not None:
+                    flag=expected_inputs.get(ref[1:]);_require(type(flag) is bool and flag!=neg,'RECEIPT_BRANCH','guard disagrees with exact input')
+                elif not ref.startswith('$'):todo.append(ref.split('.')[0])
+            if not wire['source'].startswith('$'):todo.append(wire['source'].split('.')[0])
+    _require(set(choices)==expected_choices,'RECEIPT_BRANCH','extra or missing branch choices')
+    _require(observed==demanded_set,'RECEIPT_CLOSURE','realized dependency closure mismatch')
     raw_nested = receipt["nested_graph_receipts"]
     nested_norm: Any
     if isinstance(raw_nested, dict):
@@ -214,6 +249,7 @@ def _normalize_receipt(receipt: Any, graph: dict[str, Any], catalog: dict[str, A
             _require(alias in graph["nodes"], "BAD_NESTED_ALIAS", f"unknown nested alias {alias}")
             nid = graph["nodes"][alias]["node_id"]
             _require(nid in child_by_id, "MISSING_CHILD", f"missing child graph {nid}")
+            _require(type(cr) is dict and _RECEIPT_KEYS<=set(cr),"BAD_NESTED_RECEIPT","malformed nested receipt")
             cg=child_by_id[nid]
             _,_,child_req,child_closure=_verify_static(cg,catalog,child_by_id,cr['requested_outputs'],frozenset())
             _require(cr['input_sha256']==node_receipts[alias]['input_sha256'] and cr['output_sha256']==node_receipts[alias]['result_sha256'],'RECEIPT_CHILD_PIN','parent child commitment mismatch')
@@ -267,7 +303,7 @@ def _run_finite_property(property_id: str | None, property_runner: Any, property
             "expected_selected": expected,
             "observed_selected": sorted(obs),
         })
-    return {"property_id": FINITE_PROPERTY_ID, "node_id": "dev.test_selection.v1", "node_pin": property_pin, "scope": "finite_exhaustive_4_masks", "cases": records, "runtime_llm_calls":0,"external_actions":0}
+    return {"property_id": FINITE_PROPERTY_ID, "node_id": "dev.test_selection.v1", "node_pin": property_pin, "scope": "finite_exhaustive_4_masks", "source_pin_verification":"trusted host checks actual source before every case; runner receipt binds node ID and result digest", "cases": records, "runtime_llm_calls":0,"external_actions":0}
 
 
 def issue_certificate(source: str, inputs: dict[str, Any], registry: Any, child_graphs: Any = (), requested_outputs: Any = None, property_id: str | None = None) -> dict[str, Any]:

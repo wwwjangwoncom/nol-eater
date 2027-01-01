@@ -7,7 +7,7 @@ from src.cli.nol_ref_catalog import catalog
 from src.cli.nol_ref_parser import compile_source,NolDiagnostic
 from src.cli.nol_ref_registry import GraphRegistry
 from src.cli.nol_ref_runtime import _encode,_sha
-from src.cli.nol_ref_proof import issue_certificate,verify_certificate,_run_finite_property
+from src.cli.nol_ref_proof import issue_certificate,verify_certificate,_run_finite_property,_normalize_receipt,_verify_static
 SAMPLE=ROOT/'examples/nol-ref/selfhost.nol';PARENT=ROOT/'examples/nol-ref/parent.nol';INPUT=ROOT/'examples/nol-ref/selfhost-input.synthetic.json';PROPERTY='selected_cases_exact_finite.v1'
 class Proof(unittest.TestCase):
  def setUp(self):
@@ -41,12 +41,31 @@ class Proof(unittest.TestCase):
   for text in (self.source.replace('$prior>index.files','$as_of>index.files'),self.source.replace('$prior>index.files',''),self.source.replace('$prior>index.files','index.files>index.files')):
    self.assertNotEqual(text,self.source)
    with self.assertRaises((ValueError,KeyError,TypeError)):issue_certificate(text,self.payload,self.reg)
+ def test_actual_receipt_fault_injection_rejected(self):
+  g=compile_source(self.source,self.cat);raw=self.reg.run(g,self.payload)
+  _,_,req,closure=_verify_static(g,self.cat,{},None,frozenset())
+  def normalized(receipt):return _normalize_receipt(receipt,g,self.cat,{}, {},self.payload,req,closure)
+  self.assertTrue(normalized(raw))
+  for mutation in ('duplicate','malformed_alias','bad_branch','missing_node','external'):
+   bad=copy.deepcopy(raw)
+   if mutation=='duplicate':bad['executed_aliases'].append(bad['executed_aliases'][0])
+   elif mutation=='malformed_alias':bad['executed_aliases']='build'
+   elif mutation=='bad_branch':bad['active_branch_choices']['build.after']['selected_source']='$catalog_prior'
+   elif mutation=='missing_node':bad['node_receipts'].pop(next(iter(bad['node_receipts'])))
+   else:bad['external_actions']=[]
+   with self.assertRaises((ValueError,KeyError,TypeError)):normalized(bad)
  def test_nested_reference_and_demand(self):
   child=compile_source(self.source,self.cat);self.reg.attach(child);parent=PARENT.read_text(encoding='utf-8')
   cert=issue_certificate(parent,self.payload,self.reg,child_graphs=[child],requested_outputs=['parity']);self.assertEqual(cert['output_sha256'],'f19427b4a5655c98a7cc755a56b552ea469cb0ccbdcd7d700b0c833d7bd520f7')
   self.assertTrue(verify_certificate(cert,parent,self.payload,self.reg,child_graphs=[child],requested_outputs=['parity']))
   self.reg.detach('graph.selfhost.v1')
   with self.assertRaises((ValueError,KeyError,TypeError)):verify_certificate(cert,parent,self.payload,self.reg,child_graphs=[child],requested_outputs=['parity'])
+ def test_guarded_demand_and_exact_epoch_unit(self):
+  true=issue_certificate(self.source,self.payload,self.reg,requested_outputs=['parity'])
+  other=dict(self.payload,apply_change=False);false=issue_certificate(self.source,other,self.reg,requested_outputs=['parity'])
+  self.assertEqual(true['semantic_receipt']['demanded_aliases'],['build','delta']);self.assertEqual(false['semantic_receipt']['demanded_aliases'],['build'])
+  self.assertIn('delta',false['static_proof']['static_requested_ancestors']);self.assertIn('delta',false['semantic_receipt']['dormant_aliases'])
+  with self.assertRaises((ValueError,KeyError,TypeError)):issue_certificate(self.source,dict(self.payload,as_of=0.0),self.reg,requested_outputs=['parity'])
  def test_cli_actual_lock_prove_verify(self):
   code,r=self.call('prove','--source',str(SAMPLE),'--input','-','--property',PROPERTY,raw=INPUT.read_bytes());self.assertEqual(code,0,r);cert=r['certificate']
   with tempfile.TemporaryDirectory() as d:
