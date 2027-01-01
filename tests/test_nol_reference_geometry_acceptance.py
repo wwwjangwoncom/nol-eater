@@ -277,8 +277,15 @@ class ReferenceGeometryAcceptance(unittest.TestCase):
     def test_cli_workers_and_honest_fallback(self):
         source, graph, data = self.independent_graph()
         with tempfile.TemporaryDirectory() as directory:
-            fixture = Path(directory) / "fixture.nol"
+            # Test-owned temporary roots may have a platform alias (Windows junction).
+            fixture = Path(directory).resolve(strict=True) / "fixture.nol"
             fixture.write_text(source, encoding="utf-8")
+            # Noncanonical input must still fail under the production guard.
+            sub = fixture.parent / "sub"
+            sub.mkdir()
+            code, rejected = cli(sub / ".." / fixture.name, data, "--workers", "2")
+            self.assertNotEqual(code, 0, rejected)
+            self.assertEqual(rejected["error"]["code"], "SCHEMA")
             code, parallel = cli(fixture, data, "--workers", "2")
             self.assertEqual(code, 0, parallel)
             self.assertEqual(parallel["status"], "EXECUTED_DETERMINISTIC")
