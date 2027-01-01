@@ -370,12 +370,17 @@ async function openFile(path, pos) {
   await ensureSession().catch(() => {});
   showWorkspace();
   let tab = state.tabs.get(path);
-  if (!tab) {
+  if (pos?.connection && tab && (tab.dirty || tab.saving || tabText(tab)!==tab.saved)) { notify('Verified snapshot jump held: unsaved buffer','warn'); return null; }
+  if (!tab || pos?.connection) {
     try {
-      const d = await api(`/api/file?path=${q(path)}`);
+      const connected=pos?.connection;
+      const d = await api(`/api/file?path=${q(path)}`+(connected?`&line=${q(pos.line)}&column=${q(pos.column)}`:''),connected?{headers:{'X-NOL-Connection':connected}}:{});
+      if(tab && connected && tab.sha!==d.sha256){notify('Verified snapshot jump held: open buffer differs from verified source','warn');return null;}
+      if(!tab){
       tab = { path: d.path || path, text: d.text ?? "", saved: d.text ?? "", sha: d.sha256 || "", dirty: false, conflict: false, saving: false, language: state.ed.langName(path) };
       state.tabs.set(tab.path, tab);
       path = tab.path;
+      }
     } catch (e) { notify(`Cannot open ${path}: ${e.message}`, "error"); return null; }
   }
   activate(path);
@@ -790,7 +795,7 @@ async function startWorkspace(openInnovations) {
 async function mountProjectTools() {
   const host=$("project-tools-host"); if(!host || host.dataset.mounted) return;
   host.dataset.mounted="true";
-  try {const mod=await import("./project_tools.js");mod.installProjectTools({host,api,onJump:(path,line,column)=>openFile(path,{line,column}),notify});}
+  try {const mod=await import("./project_tools.js");mod.installProjectTools({host,api,onJump:(path,line,column,connection)=>openFile(path,{line,column,connection}),notify});}
   catch(_e){host.textContent="Project tools unavailable";}
 }
 
@@ -823,6 +828,8 @@ async function mountInnovations() {
       await extension.mountExtensions(panel, (action,payload) => api("/api/extensions/"+action,{method:"POST",body:JSON.stringify(payload)}));
       $("extensions-toggle").disabled=false;
     } catch (_e) { notify("Extension Center unavailable", "warn"); }
+    try { const fabric=await import("./node_fabric.js"); await fabric.mountNodeFabric($("innovations-panel"),api); }
+    catch (_e) { notify("Node fabric unavailable","warn"); }
     if(state.openInnovationsRequested&&$("innovations-panel").hidden)togglePanel("innovations-toggle");
   } catch (_e) {
     state.innovations = null; $("innovations-toggle").disabled = true;

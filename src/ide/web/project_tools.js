@@ -50,9 +50,9 @@ export function installProjectTools({ host, api, onJump, notify }) {
   function show(node, message) {
     node.textContent = bounded(message);
   }
-  async function post(path, payload, statusNode, fallback) {
+  async function post(path, payload, statusNode, fallback, connection) {
     try {
-      const response = await api(path, { method: 'POST', body: JSON.stringify(payload) });
+      const response = await api(path, { method: 'POST', body: JSON.stringify(payload), ...(connection?{headers:{'X-NOL-Connection':connection}}:{}) });
       if (!response || typeof response !== 'object' || Array.isArray(response)) {
         throw new Error('Invalid API response');
       }
@@ -146,8 +146,8 @@ export function installProjectTools({ host, api, onJump, notify }) {
   const candidates = element('ul');
   candidates.setAttribute('aria-label', 'Snapshot candidates');
   let snapshotId = null;
-  async function snapshotPost(action, payload, success) {
-    const response = await post('/api/project-snapshot/' + action, payload, snapshotStatus, success);
+  async function snapshotPost(action, payload, success, connection) {
+    const response = await post('/api/project-snapshot/' + action, payload, snapshotStatus, success, connection);
     if (response?.status === 'OK') show(snapshotStatus, success);
     return response;
   }
@@ -177,13 +177,14 @@ export function installProjectTools({ host, api, onJump, notify }) {
     renderRows(candidates, response.matches, hit =>
       button([hit.path, hit.line, hit.column].join(':'), () => projectAction(async () => {
         if (submitted !== query.input.value) return show(snapshotStatus, 'HOLD — Search query changed.');
-        const verified = await snapshotPost('verify', { hit, query: submitted, snapshot_id: id }, 'Verified');
+        const connection=response.fabric_connections?.[response.matches.indexOf(hit)];
+        const verified = await snapshotPost('verify', { hit, query: submitted, snapshot_id: id }, 'Verified',connection);
         if (!verified || verified.status !== 'OK') {
           if (!verified) show(snapshotStatus, 'HOLD — Candidate verification failed.');
           return;
         }
         if (submitted !== query.input.value) return show(snapshotStatus, 'HOLD — Search query changed.');
-        onJump(hit.path, hit.line, hit.column);
+        onJump(hit.path, hit.line, hit.column, verified.fabric_open_connection);
       })));
   }));
   const refreshSnapshot = button('Refresh changed files', () => projectAction(async () => {

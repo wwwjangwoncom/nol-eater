@@ -4,6 +4,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from socketserver import TCPServer
 from urllib.parse import urlsplit, parse_qs, unquote
 from workspace import Workspace
+from node_fabric import NodeFabric
 
 WEB=pathlib.Path(__file__).resolve().parent/"web"
 MAX=2_000_000
@@ -144,6 +145,7 @@ class Server(ThreadingHTTPServer):
         self.project_search=None;self.project_snapshot=None;self.project_tests=None;self.project_tools_lock=threading.RLock()
         self.extension=None;self.extension_lock=threading.RLock()
         self.lsp_options=lsp_options;self.lsp=None;self.lsp_lock=threading.RLock()
+        self.fabric=NodeFabric(pathlib.Path(__file__).resolve().parent)
         self.indexing=True
         threading.Thread(target=self._build_index,daemon=True).start()
     def session_store(self):
@@ -256,6 +258,7 @@ class Handler(BaseHTTPRequestHandler):
         }
 
     def run(self,post):
+        ticket=None
         try:
             u=urlsplit(self.path);path=u.path;qs=parse_qs(u.query,keep_blank_values=True)
             q=lambda key,default="":qs.get(key,[default])[0]
@@ -271,6 +274,14 @@ class Handler(BaseHTTPRequestHandler):
             bootstrap=path=="/api/session" and not post
             self.guard(post,False);w=self.server.workspace
             if bootstrap:return self.respond(200,{"token":self.server.token,"workspace":str(self.server.root)})
+            if path=="/api/fabric" and not post:
+                if self.headers.get("X-NOL-Node") is not None:raise ValueError("Operation address mismatch")
+                return self.respond(200,self.server.fabric.view())
+            b=self.json_body() if post else None
+            try:ticket=self.server.fabric.begin('POST' if post else 'GET',path,b,qs,self.headers.get('X-NOL-Node'),self.headers.get('X-NOL-Connection'))
+            except ValueError as e:
+                if str(e)=='Unknown API operation':return self.respond(404,{'error':'Unknown API'})
+                raise
             if not post:
                 if path=="/api/tree":result=w.tree(q("path"))
                 elif path=="/api/file":result=w.read(q("path"))
@@ -283,7 +294,6 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=="/api/session-state":result=self.server.session_store().load()
                 else:return self.respond(404,{"error":"Unknown API"})
             else:
-                b=self.json_body()
                 if path=="/api/file":result=w.write(b["path"],b["text"],b["expected_sha256"])
                 elif path=="/api/terminal/start":result=self.server.terminal.start(b["command"],b.get("shell"))
                 elif path=="/api/terminal/cancel":result=self.server.terminal.cancel(b["id"])
@@ -345,11 +355,18 @@ class Handler(BaseHTTPRequestHandler):
                         if self.server.innovation is None:self.server.innovation=InnovationService(self.server.root,self.server.state_root)
                         result=self.server.innovation.dispatch(path.rsplit("/",1)[-1],b)
                 else:return self.respond(404,{"error":"Unknown API"})
-            if path=="/api/session-state" and result.get("status")=="conflict":return self.respond(409,result)
-            self.respond(200,result)
-        except PermissionError as e:self.respond(403,{"error":str(e)})
-        except (ValueError,KeyError,TypeError,OSError,RuntimeError) as e:self.respond(400,{"error":str(e)[:200]})
-        except ImportError:self.respond(503,{"error":"Optional capability unavailable"})
+            code=409 if path=="/api/session-state" and result.get("status")=="conflict" else 200
+            result=self.server.fabric.finish(ticket,result,code,b,qs);ticket=None
+            self.respond(code,result)
+        except PermissionError as e:
+            if ticket is not None:self.server.fabric.fail(ticket,403)
+            self.respond(403,{"error":str(e)})
+        except (ValueError,KeyError,TypeError,OSError,RuntimeError) as e:
+            if ticket is not None:self.server.fabric.fail(ticket,400)
+            self.respond(400,{"error":str(e)[:200]})
+        except ImportError:
+            if ticket is not None:self.server.fabric.fail(ticket,503)
+            self.respond(503,{"error":"Optional capability unavailable"})
     def do_GET(self):self.run(False)
     def do_POST(self):self.run(True)
 def main():
