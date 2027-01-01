@@ -63,6 +63,7 @@ jobs:
       - run: python -B -X utf8 tests/test_nol_universe_catalog_discovery.py -v
       - run: python -B -X utf8 tests/test_nol_ref_proof.py -v
       - run: python -B -X utf8 tests/test_nol_ref_artifact.py -v
+      - run: python -B -X utf8 tests/test_nol_ref_patterns.py -v
       - run: python -B -X utf8 tests/test_nol_reference_acceptance.py -v
       - run: python -B -X utf8 tests/ide/test_nol_ref_browser.py
       - name: Install exact web language server dependencies without lifecycle scripts
