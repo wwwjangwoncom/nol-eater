@@ -94,7 +94,8 @@ let animating = false;
 const base = el('g', { id: 'baseLayer' });
 const edges = el('g', { id: 'edgeLayer' });
 const nodes = el('g', { id: 'nodeLayer' });
-svg.append(base, edges, nodes);
+const overviewCaptions=el('g',{id:'overviewCaptionLayer'});
+svg.append(base, edges, nodes, overviewCaptions);
 const dom = new Map();
 const edgedom = new Map();
 
@@ -135,6 +136,7 @@ function camera(target, duration = 460) {
   const t0 = performance.now();
   const seq = ++animation;
   animating = true;
+  overviewCaptions.setAttribute('display','none');
   function step(t) {
     if (seq !== animation) return;
     const u = Math.min(1, (t - t0) / duration);
@@ -145,6 +147,7 @@ function camera(target, duration = 460) {
     else {
       animating = false;
       if (window.demoState) window.demoState.animation_state = 'settled';
+      layoutOverviewCaptions();
     }
   }
   requestAnimationFrame(step);
@@ -156,6 +159,7 @@ function clearScene() {
   base.replaceChildren();
   edges.replaceChildren();
   nodes.replaceChildren();
+  overviewCaptions.replaceChildren();
   dom.clear();
   edgedom.clear();
   current = null;
@@ -176,10 +180,10 @@ function overviewScene() {
   }
   const hub = el('g', { class: 'hub' });
   hub.append(
-    el('circle', { cx, cy, r: 72 }),
-    el('text', { x: cx, y: cy - 3 }, 'NOL'),
-    el('text', { x: cx, y: cy + 20, class: 'sub' }, registryGraph.nodes.length + ' SOURCE NODES')
+    el('title', {}, 'NOL: ' + registryGraph.nodes.length + ' source nodes'),
+    el('circle', { cx, cy, r: 72 })
   );
+  addOverviewCaption('NOL', cx, cy, null);
   base.append(hub);
   for (const g of domains) {
     const d = el('g', {
@@ -192,16 +196,71 @@ function overviewScene() {
     });
     const shortName = g.group.length > 15 ? g.group.slice(0, 15).toUpperCase() + '...' : g.group.toUpperCase();
     d.append(
-      el('title', {}, g.group),
-      el('rect', { x: -66, y: -26, width: 132, height: 52, 'data-overview-label': 'true' }),
-      el('text', { class: 'name', x: 0, y: -7 }, shortName),
-      el('text', { class: 'number', x: 0, y: 16 }, g.count + ' node' + (g.count === 1 ? '' : 's'))
+      el('title', {}, g.group + ': ' + g.count + ' nodes'),
+      el('rect', { x: -66, y: -26, width: 132, height: 52, 'data-overview-label': 'true' })
     );
     d.addEventListener('click', () => enterDomain(g));
     d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterDomain(g); } });
     nodes.append(d);
+    addOverviewCaption(shortName,g.x,g.y,g);
   }
 }
+
+function addOverviewCaption(name,x,y,domain) {
+  const g=el('g',{class:'overview-caption','aria-hidden':'true','data-x':x,'data-y':y,'data-caption-id':domain?.id??'hub'});
+  g.append(el('rect',{class:'overview-caption-plate'}),el('text',{class:'overview-caption-name',x:0,y:0},name));
+  if(domain){g.classList.add('overview-caption-action');g.addEventListener('click',()=>enterDomain(domain))}
+  overviewCaptions.append(g);
+}
+
+// 38 overview clusters only. No computation on detail/LOD mode or animation frames.
+// Size labels in actual screen CSS pixels, paint them above links and shapes, and
+// cull collisions instead of shrinking text to unreadable tiny glyphs. The original
+// shape role/button and native domain chooser retain every ID and keyboard route.
+function layoutOverviewCaptions() {
+  if(!overview||scene!=='overview'||activeMode!=='universe'||animating)return;
+  const m=svg.getScreenCTM(),area=svg.getBoundingClientRect();
+  if(!m||m.a<=0||Math.abs(m.b)>1e-6||Math.abs(m.c)>1e-6||area.width<=0||area.height<=0)return;
+  const scale=m.a, px=12, padX=4, padY=3, gap=3;
+  overviewCaptions.removeAttribute('display');
+  const labels=[...overviewCaptions.children];
+  const obstacles=[...nodes.querySelectorAll('.domain')].map(d=>({id:d.dataset.domainId,r:d.getBoundingClientRect()}));
+  const placed=[];
+  const intersects=(a,b,p=0)=>a.left<b.right+p&&a.right>b.left-p&&a.top<b.bottom+p&&a.bottom>b.top-p;
+  // Read back all exact text bounds only after writing the font sizes.
+  for(const g of labels){g.removeAttribute('display');g.querySelector('text').style.fontSize=(px/scale)+'px';}
+  const measured=labels.map(g=>({g,b:g.querySelector('text').getBBox()}));
+  for(const {g,b} of measured){
+    const id=g.dataset.captionId,x=Number(g.dataset.x),y=Number(g.dataset.y);
+    // Center text geometry, including font ascenders/descenders, on its anchor.
+    const bx=b.x*scale,by=b.y*scale,w=b.width*scale,h=b.height*scale;
+    const origin=new DOMPoint(x,y).matrixTransform(m);
+    const offsets=id==='hub'?[[0,0]]:[[0,0],[0,-20],[0,20],[0,-36],[0,36],[-24,-17],[24,-17],[-24,17],[24,17]];
+    let picked=null;
+    for(const [dx,dy] of offsets){
+      const r={left:origin.x+dx-w/2-padX,right:origin.x+dx+w/2+padX,
+               top:origin.y+dy-h/2-padY,bottom:origin.y+dy+h/2+padY};
+      if(r.left<area.left+gap||r.right>area.right-gap||r.top<area.top+gap||r.bottom>area.bottom-gap)continue;
+      if(placed.some(q=>intersects(r,q,gap)))continue;
+      if(id!=='hub'&&obstacles.some(q=>q.id!==id&&intersects(r,q.r,1)))continue;
+      picked={r,dx,dy};break;
+    }
+    if(!picked){g.setAttribute('display','none');continue}
+    const {r,dx,dy}=picked;
+    const tx=x+(dx-bx-w/2)/scale,ty=y+(dy-by-h/2)/scale;
+    g.setAttribute('transform',`translate(${tx} ${ty})`);
+    const plate=g.querySelector('rect');
+    plate.setAttribute('x',String(b.x-padX/scale));plate.setAttribute('y',String(b.y-padY/scale));
+    plate.setAttribute('width',String(b.width+2*padX/scale));plate.setAttribute('height',String(b.height+2*padY/scale));
+    placed.push(r);
+  }
+}
+let overviewResizePending=false;
+const overviewResize=new ResizeObserver(()=>{
+  if(overviewResizePending)return;
+  overviewResizePending=true;requestAnimationFrame(()=>{overviewResizePending=false;layoutOverviewCaptions()});
+});
+overviewResize.observe(svg);
 
 function setInspectorPayload(title, statusText, role, shaVal, timeMs, countVal, jsonObj) {
   $('feature').textContent = title;
@@ -485,7 +544,7 @@ function render(animate = false) {
     };
     const targetBox = cameraBox(bounds);
     if (animate) { camera(targetBox); window.demoState.animation_state = 'moving'; }
-    else if (!animating) { view = targetBox; svg.setAttribute('viewBox', view.join(' ')); }
+    else if (!animating) { view = targetBox; svg.setAttribute('viewBox', view.join(' ')); layoutOverviewCaptions(); }
   } else {
     if (scene !== 'detail') { clearScene(); scene = 'detail'; }
     const delta = current ? viewDelta(current, next) : { items: { upsert: next.items, remove: [] }, edges: { upsert: next.edges, remove: [] } };

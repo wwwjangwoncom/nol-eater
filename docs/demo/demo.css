@@ -485,3 +485,9 @@ html body .nol-theme-toggle input { inline-size: var(--nol-spacing-07); block-si
 .domain-access-actions summary { cursor:pointer; }
 .domain-access-actions label { display:grid; gap:var(--nol-spacing-02,4px); }
 .domain-access-actions select,.domain-access-actions button { color:var(--nol-color-g100-text-primary,var(--ink)); background:var(--nol-color-g100-layer-01,var(--panel)); }
+
+/* Topmost overview captions use the existing Carbon g100 layer/text pair.
+   Rectangle is opaque; no border crosses the text. Original node targets remain. */
+.overview-caption-plate { fill: var(--nol-color-g100-layer-01,var(--panel)); stroke: none; }
+.overview-caption-name { fill: var(--nol-color-g100-text-primary,var(--ink)); font-weight: 700; text-anchor: start; pointer-events: none; }
+.overview-caption-action { cursor: pointer; }
