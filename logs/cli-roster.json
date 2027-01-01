@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at_utc": "2027-01-01T10:06:30Z",
+  "scope": "Windows PC, standard PATH discovery plus installed npm Codex CLI package; no credentials accessed, no account change, no inference requests made by this roster audit.",
+  "base_commit": "7db4de6bb21df52cb623bd064dd82685f019be15",
+  "provider_model_listing_not_proof_of_successful_invocation": true,
+  "cli": [
+    {
+      "name": "Antigravity",
+      "command": "agy",
+      "version": "1.6.7",
+      "availability": "READY",
+      "auth_status": "ACCOUNT_MODEL_QUOTA_LISTS_SUCCEEDED",
+      "commands": [
+        {
+          "command": "agy --version",
+          "exit_code": 0
+        },
+        {
+          "command": "agy --help",
+          "exit_code": 0
+        },
+        {
+          "command": "agy models --help",
+          "exit_code": 0
+        },
+        {
+          "command": "agy usage --help",
+          "exit_code": 0
+        },
+        {
+          "command": "agy models",
+          "exit_code": 0
+        },
+        {
+          "command": "agy usage",
+          "exit_code": 0
+        }
+      ],
+      "models": [
+        {
+          "id": "gemini-4-neon-high",
+          "label": "Gemini Neon (High)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-4-neon-xhigh",
+          "label": "Gemini Neon (XHigh)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-4-neon-medium",
+          "label": "Gemini Neon (Medium)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-4-neon-low",
+          "label": "Gemini Neon (Low)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-4-carbon-medium",
+          "label": "Gemini Carbon (Medium)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-4-carbon-high",
+          "label": "Gemini Carbon (High)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-4-carbon-low",
+          "label": "Gemini Carbon (Low)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-helium-high",
+          "label": "Gemini Helium (High)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-helium-xhigh",
+          "label": "Gemini Helium (XHigh)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-helium-medium",
+          "label": "Gemini Helium (Medium)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-helium-low",
+          "label": "Gemini Helium (Low)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-4-hydrogen-high",
+          "label": "Gemini Hydrogen (High)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-4-hydrogen-xhigh",
+          "label": "Gemini Hydrogen (XHigh)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-4-hydrogen-medium",
+          "label": "Gemini Hydrogen (Medium)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-4-hydrogen-low",
+          "label": "Gemini Hydrogen (Low)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-pro-orchestrator-neon",
+          "label": "Orchestrator (Neon)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gemini-pro-orchestrator",
+          "label": "Orchestrator (Carbon)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "claude-opus-5-5-low",
+          "label": "Claude Opus 5.5 (Low)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "claude-opus-5-5-medium",
+          "label": "Claude Opus 5.5 (Medium)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "claude-opus-5-5-high",
+          "label": "Claude Opus 5.5 (High)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "claude-sonnet-5-5-low",
+          "label": "Claude Sonnet 5.5 (Low)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "claude-sonnet-5-5-medium",
+          "label": "Claude Sonnet 5.5 (Medium)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "claude-sonnet-5-5-high",
+          "label": "Claude Sonnet 5.5 (High)",
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        }
+      ],
+      "usage": [
+        {
+          "group": "Gemini Models",
+          "remaining_weekly_percent": 89,
+          "weekly_reset_utc": "2027-01-04T00:36:57Z",
+          "remaining_five_hour_percent": 99,
+          "five_hour_reset_utc": "2027-01-01T15:01:05Z"
+        },
+        {
+          "group": "Claude and GPT models",
+          "remaining_weekly_percent": 100,
+          "weekly_reset_utc": null,
+          "remaining_five_hour_percent": 100,
+          "five_hour_reset_utc": null
+        }
+      ],
+      "note": "One shared quota group can be listed even if individual model invocation is not established; no GPT model was returned by the model listing."
+    },
+    {
+      "name": "Claude Code",
+      "command": "claude",
+      "version": "2.1.334",
+      "availability": "BLOCKED_AUTH",
+      "auth_status": "loggedIn=false; authMethod=none; apiProvider=firstParty",
+      "commands": [
+        {
+          "command": "claude --version",
+          "exit_code": 0
+        },
+        {
+          "command": "claude auth status",
+          "exit_code": 1
+        }
+      ],
+      "models": [],
+      "quota": null,
+      "note": "No authenticated model or quota proof. Do not use paid API fallback or re-authenticate without authorization."
+    },
+    {
+      "name": "Codex",
+      "command": "codex",
+      "version": "0.178.0 (installed npm metadata; not executable verification)",
+      "availability": "BLOCKED_LAUNCHER",
+      "auth_status": "UNVERIFIED",
+      "commands": [
+        {
+          "command": "Get-Command codex",
+          "result": "NOT_PATH"
+        },
+        {
+          "command": "node [installed npm @openai/codex]/bin/codex.js --version",
+          "exit_code": 1,
+          "error": "Missing optional dependency @openai/codex-win32-x64"
+        },
+        {
+          "command": "[installed optional binary] codex.exe --version",
+          "exit_code": 1,
+          "result": "No version output; stopped after not responding."
+        },
+        {
+          "command": "Get-AppxPackage -Name '*Codex*'",
+          "exit_code": 1,
+          "result": "ACCESS_DENIED"
+        }
+      ],
+      "models": [],
+      "quota": null,
+      "note": "No model or auth claim. Do not attempt to bypass sandbox or reinstall."
+    }
+  ],
+  "other_path_discovery": {
+    "command": "Get-Command for each named executable",
+    "not_found": [
+      "antigravity",
+      "gemini",
+      "copilot",
+      "opencode",
+      "aider",
+      "qwen",
+      "kimi",
+      "cursor-agent",
+      "ollama"
+    ],
+    "non_inference_helpers_found": [
+      "gh",
+      "node",
+      "python"
+    ]
+  },
+  "recommendation": "For available-model routing choose listed Antigravity models with independent roles and record actual invocation receipt; direct Claude and Codex remain blocked. Model listing is not a guarantee of execution, billing, or future availability.",
+  "privacy": "No account IDs, computer names, full user paths, credentials, secret values or chat histories are included."
+}
