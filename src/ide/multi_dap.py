@@ -573,6 +573,32 @@ class MultiDAPService:
         if len(s.events) == s.events.maxlen:s.dropped += 1
         s.sequence += 1;s.events.append(dict(event, seq=s.sequence))
 
+    @staticmethod
+    def _posix_cleanup(proc):
+        # Darwin killpg may return EPERM when a group contains only a zombie.
+        # Initial signaling is not proof of either containment or its failure.
+        # Only a reaped direct child AND a definitive final absent group count.
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+            signal_status = 'sent'
+        except ProcessLookupError:
+            signal_status = 'esrch'
+        except OSError as exc:
+            signal_status = 'errno:'+str(exc.errno) if exc.errno is not None else 'oserror'
+        except Exception:
+            signal_status = 'error'
+        try:proc.kill()
+        except OSError:pass
+        child_reaped = False
+        try:
+            proc.wait(timeout=3)
+            child_reaped = proc.poll() is not None
+        except Exception:pass
+        try:group_empty = DebuggerService._posix_group_empty(proc.pid)
+        except Exception:group_empty = False
+        return child_reaped and group_empty, {'initial_signal_status':signal_status,
+            'direct_child_reaped':child_reaped,'process_group_absent':group_empty}
+
     def _finish(self, s, state, reason=None):
         with self.lock:
             if s.done:return
@@ -581,22 +607,22 @@ class MultiDAPService:
             try:s.commands.put_nowait(None)
             except queue.Full:pass
         confirmed = True
+        cleanup_detail = None
         try:
             if s.proc:
                 if s.client and not s.client.error and state in ('stopped', 'finished') and threading.current_thread() is not s.client.thread:
                     try:s.client.request('disconnect', {'terminateDebuggee': True}, 0.5)  # best effort; containment below is authoritative
                     except Exception:pass
-                try:
-                    if os.name == 'nt':
-                        s.job.terminate();confirmed = DebuggerService._windows_job_empty(s.job)
-                    else:os.killpg(s.proc.pid, signal.SIGKILL)
-                except ProcessLookupError:pass
-                except Exception:confirmed = False
-                try:s.proc.kill()
-                except OSError:pass
-                try:s.proc.wait(timeout=3)
-                except subprocess.TimeoutExpired:confirmed = False
-                if os.name != 'nt':confirmed = DebuggerService._posix_group_empty(s.proc.pid) and confirmed
+                if os.name == 'nt':
+                    try:s.job.terminate();confirmed = DebuggerService._windows_job_empty(s.job)
+                    except ProcessLookupError:pass
+                    except Exception:confirmed = False
+                    try:s.proc.kill()
+                    except OSError:pass
+                    try:s.proc.wait(timeout=3)
+                    except subprocess.TimeoutExpired:confirmed = False
+                else:
+                    confirmed,cleanup_detail = self._posix_cleanup(s.proc)
             if s.job:
                 try:s.job.close()
                 except Exception:confirmed = False
@@ -614,6 +640,7 @@ class MultiDAPService:
                 s.state = state
                 ev = {'type': state, 'cleanup_confirmed': confirmed,
                       'cleanup_scope': 'Windows Job active process count' if os.name == 'nt' else 'POSIX process group only; escaped processes excluded'}
+                if cleanup_detail is not None:ev['cleanup_detail'] = cleanup_detail
                 if reason:ev['reason'] = reason
                 if s.exit_code is not None:ev['exit_code'] = s.exit_code
                 self._event(s, ev);s.ended.set()

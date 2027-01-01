@@ -226,6 +226,47 @@ class FakeProvider:
                                contract={'program': str(program), 'cwd': str(cwd), 'sourceSha256': digest}), None
 
 
+class PosixCleanupTests(unittest.TestCase):
+    # Portable modeled XNU errno sequence; no signal sent to any real PID here.
+    def _case(self,initial,final,wait_timeout=False):
+        proc=unittest.mock.Mock()
+        proc.pid=12345
+        proc.poll.return_value=None if wait_timeout else 0
+        if wait_timeout:proc.wait.side_effect=subprocess.TimeoutExpired('fixture',3)
+        else:proc.wait.return_value=0
+        calls=[]
+        def killpg(pid,sig):
+            self.assertEqual(pid,proc.pid);calls.append(sig)
+            error=initial if sig else final
+            if error:raise error
+        with unittest.mock.patch.object(multi_dap.os,'killpg',side_effect=killpg,create=True), \
+             unittest.mock.patch.object(multi_dap.signal,'SIGKILL',9,create=True), \
+             unittest.mock.patch.object(multi_dap.time,'monotonic',side_effect=[0,0,4]), \
+             unittest.mock.patch.object(multi_dap.time,'sleep'):
+            confirmed,detail=MultiDAPService._posix_cleanup(proc)
+        self.assertEqual(calls[0],9);self.assertIn(0,calls)
+        proc.wait.assert_called_once_with(timeout=3)
+        proc.kill.assert_called_once()
+        return confirmed,detail
+
+    def test_exit_race_eperm_then_reaped_esrch(self):
+        import errno
+        confirmed,detail=self._case(PermissionError(errno.EPERM,'fixture'),ProcessLookupError(errno.ESRCH,'fixture'))
+        self.assertTrue(confirmed);self.assertEqual(detail,{'initial_signal_status':'errno:'+str(errno.EPERM),'direct_child_reaped':True,'process_group_absent':True})
+
+    def test_persistent_permission_or_live_group_not_confirmed(self):
+        import errno
+        for final in (PermissionError(errno.EPERM,'fixture'),None):
+            with self.subTest(final=type(final).__name__):
+                confirmed,detail=self._case(PermissionError(errno.EPERM,'fixture'),final)
+                self.assertFalse(confirmed);self.assertTrue(detail['direct_child_reaped']);self.assertFalse(detail['process_group_absent'])
+
+    def test_child_wait_timeout_not_confirmed_even_if_group_absent(self):
+        import errno
+        confirmed,detail=self._case(ProcessLookupError(errno.ESRCH,'fixture'),ProcessLookupError(errno.ESRCH,'fixture'),wait_timeout=True)
+        self.assertFalse(confirmed);self.assertFalse(detail['direct_child_reaped']);self.assertTrue(detail['process_group_absent'])
+
+
 class ServiceTests(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.TemporaryDirectory();self.addCleanup(self.d.cleanup)
