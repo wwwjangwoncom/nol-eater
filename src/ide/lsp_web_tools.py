@@ -1,6 +1,7 @@
 """Offline integrity verification for locally provisioned npm node_modules."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -60,27 +61,30 @@ def _safe_rel(raw: str) -> str:
     return "/".join(parts)
 
 
-def _pkg_digest(pkg_dir: Path, state: list[int], destination: Path | None = None) -> str:
-    if _is_link(pkg_dir) or not pkg_dir.is_dir():
-        raise ValueError(f"Invalid package dir: {pkg_dir}")
-    h = hashlib.sha256()
-    entries: list[str] = []
-    for root, dirs, files in os.walk(pkg_dir, followlinks=False):
-        rpath = Path(root)
-        dirs[:] = sorted(d for d in dirs if d != "node_modules")
+def _pkg_digest(pkg_dir: Path,state: list[int],destination: Path | None=None) -> str:
+    if _is_link(pkg_dir) or not pkg_dir.is_dir():raise ValueError("invalid package directory")
+    h=hashlib.sha256();files=[];estimated=0
+    for root,dirs,names in os.walk(pkg_dir,followlinks=False):
+        rpath=Path(root);dirs[:]=sorted(d for d in dirs if d!="node_modules")
         for d in dirs:
-            if _is_link(rpath / d):
-                raise ValueError(f"Symlink dir rejected: {rpath / d}")
-        for name in sorted(files):
-            fp = rpath / name
-            digest, size = _copy_and_hash(fp,destination/fp.relative_to(pkg_dir) if destination else None)
-            state[0] += 1
-            state[1] += size
-            if state[0] > MAX_FILES or state[1] > MAX_BYTES:
-                raise ValueError("Package file or byte limit exceeded")
-            entries.append(f"{fp.relative_to(pkg_dir).as_posix()}|{digest}|{size}\n")
-    for line in sorted(entries):
-        h.update(line.encode("utf-8"))
+            if _is_link(rpath/d):raise ValueError("linked package directory")
+        for name in sorted(names):
+            fp=rpath/name;st=fp.lstat()
+            if not stat.S_ISREG(st.st_mode) or _is_link(fp):raise ValueError("nonregular package file")
+            files.append(fp);estimated+=st.st_size
+            if state[0]+len(files)>MAX_FILES or state[1]+estimated>MAX_BYTES:raise ValueError("package size cap")
+    def work(fp):
+        rel=fp.relative_to(pkg_dir)
+        digest,size=_copy_and_hash(fp,destination/rel if destination else None)
+        return f"{rel.as_posix()}|{digest}|{size}\n",size
+    # Independent fixed files can be read/copied concurrently while digest order
+    # remains canonical and resource limits remain fail-closed.
+    entries=[]
+    with ThreadPoolExecutor(max_workers=min(8,max(1,len(files)))) as executor:
+        for line,size in executor.map(work,files):
+            entries.append(line);state[0]+=1;state[1]+=size
+            if state[0]>MAX_FILES or state[1]>MAX_BYTES:raise ValueError("package size cap")
+    for line in sorted(entries):h.update(line.encode("utf8"))
     return h.hexdigest()
 
 
@@ -127,12 +131,15 @@ def verify_tools(tool_dir: str | Path, workspace_root: str | Path, expected_mani
     exp_lock_sha, _ = _sha256_file(Path(expected_lock_path).resolve())
     if exp_manifest.get("lock_sha256") != exp_lock_sha:
         raise ValueError("Expected lock SHA mismatch")
-    actual = build_manifest(tdir)
-    if actual != exp_manifest:
-        raise ValueError("Tool directory manifest verification failed")
-    if private_copy is None:return tdir/"node_modules"
+    if private_copy is None:
+        if build_manifest(tdir)!=exp_manifest:raise ValueError("Tool directory manifest verification failed")
+        return tdir/"node_modules"
+    # Copy/hash source bytes in one traversal; independently verify the private copy.
+    # Avoid a redundant full source read before copying 5K+ installed module files.
+    _scan_node_modules(tdir,set(exp_manifest["packages"]),tdir/"node_modules")
     dest=Path(private_copy);dest.mkdir(mode=0o700,parents=True,exist_ok=False)
-    _copy_and_hash(tdir/"package-lock.json",dest/"package-lock.json")
+    copied_lock,_=_copy_and_hash(tdir/"package-lock.json",dest/"package-lock.json")
+    if copied_lock!=exp_lock_sha:raise ValueError("source lock mismatch")
     state=[0,0]
     for rel,expected in exp_manifest["packages"].items():
         if _pkg_digest(tdir/_safe_rel(rel),state,dest/_safe_rel(rel))!=expected:

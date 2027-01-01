@@ -258,9 +258,9 @@ class LSPService:
 
 
 class ExternalLSPService(LSPService):
-    def __init__(self,workspace,state_dir,engine,node_exe=None,web_tools=None,rust_executable=None):
+    def __init__(self,workspace,state_dir,engine,node_exe=None,web_tools=None,rust_executable=None,web_bundle=None):
         super().__init__(workspace,state_dir,node_exe,None)
-        self.engine=engine;self.web_tools=web_tools;self.rust_executable=rust_executable
+        self.engine=engine;self.web_tools=web_tools;self.rust_executable=rust_executable;self.web_bundle=web_bundle
         if engine=="typescript":
             self.version="6.1.0 / TypeScript 5.9.3"
             self.language_ids={".js":"javascript",".jsx":"javascriptreact",".mjs":"javascript",".cjs":"javascript",".ts":"typescript",".tsx":"typescriptreact"}
@@ -279,7 +279,7 @@ class ExternalLSPService(LSPService):
         else:from lsp_web_tools import verify_tools
         node_path,self._node_hash=_resolve_node(self.node_exe,self.root)
         pins=Path(__file__).resolve().parent/"lsp_data"/"web-tools"
-        nm=verify_tools(self.web_tools,self.root,pins/"manifest.json",pins/"package-lock.json",private/"pinned-web")
+        nm=self.web_bundle() if self.web_bundle else verify_tools(self.web_tools,self.root,pins/"manifest.json",pins/"package-lock.json",private/"pinned-web")
         node_path=_trusted_node_for_launch(node_path,self._node_hash)
         if self.engine=="typescript":
             if __package__:from .lsp_ts_provider import build_ts_provider_spec
@@ -293,6 +293,17 @@ class MultiLanguageLSP:
     def __init__(self,workspace,state_dir,node_exe=None,pyright_tarball=None,web_tools=None,rust_executable=None):
         self.workspace=workspace;self.state_dir=state_dir;self.node=node_exe;self.pyright=pyright_tarball
         self.web=web_tools;self.rust=rust_executable;self.services={}
+        self._web_private=None;self._web_nm=None
+    def _shared_web_bundle(self):
+        if self._web_nm is not None:return self._web_nm
+        if __package__:from .lsp_web_tools import verify_tools
+        else:from lsp_web_tools import verify_tools
+        pins=Path(__file__).resolve().parent/"lsp_data"/"web-tools"
+        private=tempfile.TemporaryDirectory(prefix="nol-lsp-web-bundle-",dir=self.state_dir)
+        try:
+            self._web_nm=verify_tools(self.web,self.workspace.root,pins/"manifest.json",pins/"package-lock.json",Path(private.name)/"pinned-web")
+            self._web_private=private;return self._web_nm
+        except Exception:private.cleanup();raise
     def dispatch(self,action,payload=None):
         if action=="status":return {"status":"OK","enabled":True,"providers":{
             "python":bool(self.node and self.pyright),"javascript_typescript":bool(self.node and self.web),
@@ -311,8 +322,10 @@ class MultiLanguageLSP:
         else:return {"status":"HOLD","reason":"no verified LSP provider for extension"}
         if not enabled:return {"status":"HOLD","reason":"explicit pinned "+engine+" tool not configured"}
         if engine not in self.services:
-            self.services[engine]=LSPService(self.workspace,self.state_dir,self.node,self.pyright) if engine=="pyright" else ExternalLSPService(self.workspace,self.state_dir,engine,self.node,self.web,self.rust)
+            self.services[engine]=LSPService(self.workspace,self.state_dir,self.node,self.pyright) if engine=="pyright" else ExternalLSPService(self.workspace,self.state_dir,engine,self.node,self.web,self.rust,self._shared_web_bundle)
         return self.services[engine].dispatch(action,payload)
     def close(self):
         for k,service in list(self.services.items()):
             service.close();del self.services[k]
+        if self._web_private is not None:
+            self._web_private.cleanup();self._web_private=None;self._web_nm=None

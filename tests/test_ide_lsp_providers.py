@@ -38,22 +38,23 @@ class ProviderSafety(unittest.TestCase):
 def live(node,web,rust):
     fixtures={
       'typescript':{'a.ts':'export function greet(name: string): string { return "hi " + name; }\n','b.ts':'import { greet } from "./a";\nconst value = greet(42);\n'},
-      'javascript':{'a.js':'export function greet(name) { return name; }\n','b.js':'import { greet } from "./a";\nconst value = greet(42);\n'},
+      'javascript':{'js_source.js':'export function greet(name) { return name; }\n','js_use.js':'import { greet } from "./js_source";\nconst value = greet(42);\n'},
       'html':{'a.html':'<div><'},
       'css':{'a.css':'a { color: #ggg; unknown-prop:1; }\n'},
       'rust':{'src/lib.rs':'mod util;\npub fn call()->i32 { util::greet() }\n','src/util.rs':'pub fn greet()->i32 { 42 }\n'},
     }
     receipts=[]
-    for language,files in fixtures.items():
-        if language=='rust' and rust=='-':
-            receipts.append({'language':'rust','status':'HOLD','reason':'explicit pinned Windows standalone unavailable'})
-            continue
-        with tempfile.TemporaryDirectory() as w,tempfile.TemporaryDirectory() as p:
-            root=pathlib.Path(w).resolve();state=pathlib.Path(p).resolve()
-            for name,text in files.items():
-                f=root/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(text,encoding='utf8',newline='\n')
-            svc=MultiLanguageLSP(Workspace(root),state,node,None,web,None if rust=='-' else rust)
-            try:
+    with tempfile.TemporaryDirectory() as w,tempfile.TemporaryDirectory() as p:
+        root=pathlib.Path(w).resolve();state=pathlib.Path(p).resolve()
+        for group in fixtures.values():
+            for name,text in group.items():
+                f=root/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(text,encoding="utf8",newline="\n")
+        svc=MultiLanguageLSP(Workspace(root),state,node,None,web,None if rust=='-' else rust)
+        try:
+            for language,files in fixtures.items():
+                if language=="rust" and rust=="-":
+                    receipts.append({"language":"rust","status":"HOLD","reason":"explicit pinned host archive unavailable"})
+                    continue
                 path=list(files)[-1] if language in ('typescript','javascript') else list(files)[0]
                 text=files[path];start=time.monotonic()
                 def req(action,**kw):
@@ -96,8 +97,8 @@ def live(node,web,rust):
                 assert all((root/name).read_text(encoding='utf8')==txt for name,txt in files.items())
                 evidence['source_unchanged']=True
                 evidence['wall_s']=round(time.monotonic()-start,3)
-                receipts.append({'language':language,'status':'PASS','evidence':evidence})
-            finally:svc.close()
+                receipts.append({'language':language,'status':'PASS','evidence':evidence});print(json.dumps(receipts[-1],sort_keys=True),flush=True)
+        finally:svc.close()
     print(json.dumps(receipts,sort_keys=True))
     return 2 if any(r['status']=='HOLD' for r in receipts) else 0
 
