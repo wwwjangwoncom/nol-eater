@@ -349,6 +349,7 @@ function closeTab(path) {
 
 /* ---------- save / conflict ---------- */
 const AUTOSAVE_MS = 600;
+const validSha = value => typeof value==="string" && /^[a-f0-9]{64}$/.test(value);
 /* Current buffer of any tab: live editor if active, else its captured CM state / stored text. */
 function tabText(tab) {
   if (tab.path === state.active) return state.ed.text();
@@ -388,13 +389,19 @@ async function saveTab(tab, auto) {
       if (!(e.status === 409 || /conflict|sha|changed|modified/i.test(e.message))) throw e;
       tab.conflict = true; refreshToolbar();
       if (auto) { notify(`Autosave paused: ${tab.path} changed on disk. Draft kept; press Save to resolve.`, "error"); return false; }
-      if (window.confirm(`${tab.path} changed on disk since you opened it.\nOK = overwrite the disk version with your draft.\nCancel = other options.`)) {
+      // Bind any explicit overwrite decision to the exact observed disk revision.
+      const observed = await api(`/api/file?path=${q(tab.path)}`);
+      if (!validSha(observed?.sha256)) throw new Error("Disk revision receipt missing or invalid");
+      if (state.tabs.get(tab.path)!==tab || tabText(tab)!==text) {
+        notify(`Conflict: ${tab.path} draft changed before review. New edits retained.`,"warn"); return false;
+      }
+      if (window.confirm(`${tab.path} changed on disk since you opened it.\nOK = overwrite the reviewed disk revision with your draft.\nCancel = other options.`)) {
+        if(state.tabs.get(tab.path)!==tab || tabText(tab)!==text) { notify("Overwrite canceled: new draft retained","warn"); return false; }
+        res = await postSave(tab, text, observed.sha256);
+      } else if (window.confirm("Reload the reviewed disk version and discard your draft? Cancel keeps your draft unsaved.")) {
         const disk = await api(`/api/file?path=${q(tab.path)}`);
-        res = await postSave(tab, text, disk.sha256);
-      } else if (window.confirm("Reload the disk version and discard your draft? Cancel keeps your draft unsaved.")) {
-        const disk = await api(`/api/file?path=${q(tab.path)}`);
-        if (state.tabs.get(tab.path) !== tab || tabText(tab) !== text) {
-          notify(`Reload canceled: ${tab.path} draft changed during the request. New edits retained.`, "warn");
+        if (state.tabs.get(tab.path) !== tab || tabText(tab) !== text || disk?.sha256 !== observed.sha256) {
+          notify(`Reload canceled: ${tab.path} disk or draft changed during review. New edits retained.`, "warn");
           return false;
         }
         tab.text = disk.text ?? ""; tab.saved = tab.text; tab.sha = disk.sha256 || ""; tab.cm = null; tab.dirty = false; tab.conflict = false;
@@ -404,9 +411,9 @@ async function saveTab(tab, auto) {
         notify(`Reloaded ${tab.path} from disk`, "warn"); return false;
       } else { notify(`Conflict on ${tab.path}: draft kept, not saved`, "error"); return false; }
     }
-    let sha = res && res.sha256;
-    if (!sha) { const d = await api(`/api/file?path=${q(tab.path)}`); sha = d.sha256; }
-    tab.sha = sha || tab.sha; tab.saved = text; tab.conflict = false;
+    const sha = res?.sha256;
+    if (!validSha(sha)) { tab.conflict=true; refreshToolbar(); throw new Error("Save receipt SHA missing or invalid; review disk before retry"); }
+    tab.sha = sha; tab.saved = text; tab.conflict = false;
     tab.dirty = isDirty(tab);
     ok = true;
     renderTabs(); markTree(); refreshToolbar();
