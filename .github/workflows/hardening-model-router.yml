@@ -24,4 +24,5 @@ jobs:
       - run: node src/tests/test_workflow_reuse.mjs
       - run: python -B src/tests/test_model_cli_checkpoint.py
       - run: python -B src/tests/test_model_cli_router.py
+      - run: python -B src/tests/test_model_catalog_discovery.py
       - run: python -B src/tests/test_agent_cli_probe.py
