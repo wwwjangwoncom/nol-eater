@@ -1,4 +1,6 @@
 import json,os,pathlib,subprocess,sys,tempfile,time,unittest,urllib.request,urllib.error
+import http.client,threading
+from unittest.mock import patch
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 _CATEGORIES=("PermissionError","ValueError","ModuleNotFoundError","ImportError","SyntaxError","FileNotFoundError","OSError","KeyError","TypeError")
 def launch_diagnostic(p,line):
@@ -12,6 +14,27 @@ def read_launch(p):
     line=p.stdout.readline()
     try:return json.loads(line)
     except ValueError:raise AssertionError(launch_diagnostic(p,line)) from None
+class NoReverseDNS(unittest.TestCase):
+    def test_actual_loopback_bind_without_reverse_dns(self):
+        sys.path.insert(0,str(ROOT/"src/ide"))
+        from server import Server
+        with tempfile.TemporaryDirectory(prefix="nol-loopback-bind-") as d:
+            workspace=pathlib.Path(d).resolve(strict=True)
+            with patch("socket.getfqdn",side_effect=AssertionError("Unexpected reverse lookup")) as lookup:
+                start=time.perf_counter();server=Server(workspace,0,False);elapsed=(time.perf_counter()-start)*1000
+                lookup.assert_not_called()
+            host,port=server.server_address[:2]
+            self.assertEqual(host,"127.0.0.1");self.assertGreater(port,0)
+            self.assertEqual(server.server_name,host);self.assertEqual(server.server_port,port)
+            worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
+            try:
+                connection=http.client.HTTPConnection(host,port,timeout=5)
+                try:
+                    connection.request("GET","/api/session",headers={"X-NOL-Session":server.token,"Origin":server.origin})
+                    response=connection.getresponse();self.assertEqual(response.status,200);self.assertIn("workspace",json.loads(response.read()))
+                finally:connection.close()
+                print(json.dumps({"loopback_bind_ms":round(elapsed,3),"reverse_dns_calls":lookup.call_count,"authenticated_HTTP":200}))
+            finally:server.shutdown();worker.join(5);server.server_close();server.state.cleanup()
 class HTTPProof(unittest.TestCase):
     def test_real_loopback(self):
         with tempfile.TemporaryDirectory() as tmp:

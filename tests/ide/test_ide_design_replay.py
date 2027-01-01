@@ -42,8 +42,11 @@ def main():
         ws=td/"fixture";shutil.copytree(ROOT/"examples/ide-v1-sample",ws)
         q=queue.Queue();stderr_path=td/"server.stderr";err=stderr_path.open("wb");secret=""
         host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--no-browser"],stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
+        readiness_started=time.perf_counter();readiness_lines=0
         def reader():
+            nonlocal readiness_lines
             for line in host.stdout:
+                readiness_lines+=1
                 try:
                     x=json.loads(line)
                     if isinstance(x,dict) and "url" in x:q.put(x)
@@ -53,6 +56,7 @@ def main():
         threading.Thread(target=reader,daemon=True).start()
         try:
             info=q.get(timeout=15)
+            result["readiness"]={"elapsed_ms":round((time.perf_counter()-readiness_started)*1000,3),"stdout_lines":readiness_lines,"child_exit":host.poll()}
             if info is None:raise EOFError
             base=info["url"].rstrip("/")+"/";secret=info["token"];launch=info["launch_url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/",base) and launch==base+"#session="+secret and re.fullmatch(r"[A-Za-z0-9_-]{40,80}",secret)
             with sync_playwright() as pw:
@@ -125,7 +129,7 @@ def main():
         except Exception as e:
             errors.append(type(e).__name__)
             if info is None:
-                result["launch_error"]={"type":type(e).__name__,"exit_code":host.poll(),"stderr_bytes":stderr_path.stat().st_size}
+                result["launch_error"]={"type":type(e).__name__,"exit_code":host.poll(),"stderr_bytes":stderr_path.stat().st_size,"elapsed_ms":round((time.perf_counter()-readiness_started)*1000,3),"stdout_lines":readiness_lines}
         finally:
             stop_owned_tree(host)
             err.close()

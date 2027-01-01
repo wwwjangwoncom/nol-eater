@@ -44,8 +44,11 @@ def main():
         start=time.perf_counter()
         p=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell","--no-browser"],stdout=subprocess.PIPE,stderr=stderr,text=True,encoding="utf-8")
         q=queue.Queue()
+        readiness_started=time.perf_counter();readiness_lines=0
         def collect():
+            nonlocal readiness_lines
             for line in p.stdout:
+                readiness_lines+=1
                 try:
                     obj=json.loads(line)
                     if isinstance(obj,dict) and "url" in obj:q.put(obj)
@@ -55,6 +58,7 @@ def main():
         t=threading.Thread(target=collect,daemon=True);t.start()
         try:
             info=q.get(timeout=15)
+            receipt["readiness"]={"elapsed_ms":round((time.perf_counter()-readiness_started)*1000,3),"stdout_lines":readiness_lines,"child_exit":p.poll()}
             if info is None:raise EOFError
             server_ms=(time.perf_counter()-start)*1000;url=info["url"];secret=info["token"];launch=info["launch_url"];assert re.fullmatch(r"http://127\.0\.0\.1:\d+/?",url) and launch==url.rstrip("/")+"/#session="+secret and re.fullmatch(r"[A-Za-z0-9_-]{40,80}",secret)
             with sync_playwright() as pw:
@@ -218,7 +222,7 @@ def main():
         except Exception as e:
             cases["harness"]={"status":"FAIL","error":safe_error(e)}
             if info is None:
-                receipt["launch_error"]={"type":type(e).__name__,"exit_code":p.poll(),"stderr_bytes":stderr_path.stat().st_size}
+                receipt["launch_error"]={"type":type(e).__name__,"exit_code":p.poll(),"stderr_bytes":stderr_path.stat().st_size,"elapsed_ms":round((time.perf_counter()-readiness_started)*1000,3),"stdout_lines":readiness_lines}
         finally:
             stop_owned_tree(p)
             stderr.close()
