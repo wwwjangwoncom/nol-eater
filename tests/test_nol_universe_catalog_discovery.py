@@ -30,7 +30,7 @@ class UniverseCatalogDiscovery(unittest.TestCase):
         inv=out["inventory"];self.assertEqual(set(inv["nodes"]),discovered)
         self.assertEqual(inv["discovered"],len(discovered))
         eligible={k for k,v in inv["nodes"].items() if v["status"]=="ELIGIBLE"}
-        self.assertEqual(eligible,set(out["catalog"]));self.assertEqual(len(eligible),9);self.assertTrue(NEW<=eligible)
+        self.assertEqual(eligible,set(out["catalog"]));self.assertEqual(len(eligible),11);self.assertTrue(NEW<=eligible)
         self.assertGreater(inv["counts"]["HOLD"],0)
         self.assertEqual(sum(inv["counts"].values()),len(discovered))
         for node,row in inv["nodes"].items():
@@ -70,7 +70,7 @@ class UniverseCatalogDiscovery(unittest.TestCase):
             out=session("compose-run",req);self.assertEqual(out["status"],"EXECUTED",out)
             self.assertNotIn(out["graph_sha256"],seen);seen.add(out["graph_sha256"])
             self.assertEqual(len(out["execution"]["outputs"]["hits"]),2)
-        self.assertEqual(len(session("compose-catalog",{})["catalog"]),9)
+        self.assertEqual(len(session("compose-catalog",{})["catalog"]),11)
         huge=search_request();huge["values"]["query"]="x"*2_000_001
         self.assertEqual(session("compose-run",huge)["status"],"HOLD")
         # New discovered role must execute through the ordinary @R run route too.
@@ -107,7 +107,7 @@ class UniverseCatalogDiscovery(unittest.TestCase):
         with patch.object(nol,"AUTOMATION_PINS",changed):
             fallback=nol.ref_compose_session();cat=fallback("compose-catalog",{})
             self.assertEqual(cat["registry_load"],"full_dynamic_registry")
-            self.assertLess(cat["inventory"]["discovered"],82)
+            self.assertLess(cat["inventory"]["discovered"],84)
             self.assertEqual(fallback("compose-run",search_request())["status"],"EXECUTED")
     def test_missing_role_is_proposed_not_guessed(self):
         req={k:v for k,v in eta_request("task.eta.unregistered").items() if k!="values"}

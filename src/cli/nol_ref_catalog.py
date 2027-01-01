@@ -25,6 +25,12 @@ BASE_PINS={
 # only always-present, never-null result fields (the runtime accepts a declared subset and
 # checks each declared field's exact type).
 ADAPTERS={
+ 'rust.module_file_graph.v1':('rust_module_graph','e3c88b7bea50471ce3c89a8e7380018a65d0223c070f89ab40d139c9a6e95298',
+  {'observations':'array','roots':'array','configuration':'object'},
+  {'status':'string','graph':'object','graph_sha256':'sha256','full_semantic_impact_status':'string'}),
+ 'rust.module_impact.v1':('rust_module_graph','e3c88b7bea50471ce3c89a8e7380018a65d0223c070f89ab40d139c9a6e95298',
+  {'before':'object','after':'object'},
+  {'status':'string','coverage_known':'bool','known_affected':'array','safe_affected':'array','unchanged':'array','impact_sha256':'sha256','full_semantic_impact_status':'string'}),
  'task.eta_progress.v1':('launch_eta_progress','39219869ce02223cbc6df233b50e5897c02281b26d61c2b94a3645f82f60aeb6',
   {'stages':'array'},
   {'status':'string','stage_count':'number','progress_basis_points':'number','stages':'array','result_sha256':'sha256'}),

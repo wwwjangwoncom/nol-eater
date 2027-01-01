@@ -85,7 +85,7 @@ class ComposeTests(unittest.TestCase):
         p=subprocess.run([sys.executable,"-B",str(ROOT/"nol.py"),"ref","compose-catalog"],capture_output=True,timeout=30)
         self.assertEqual(p.returncode,0,p.stdout);catalog=json.loads(p.stdout)
         self.assertEqual(catalog["status"],"READY")
-        self.assertEqual(len(catalog["catalog"]),9)
+        self.assertEqual(len(catalog["catalog"]),11)
         self.assertNotIn("composer.selected_count.v1",catalog["catalog"])
         self.assertEqual(set(catalog["catalog"]),set(catalog["port_roles"]))
     def test_all_input_output_permutations(self):

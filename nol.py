@@ -69,6 +69,7 @@ AUTOMATION_PINS = {
     "launch_publish.py": "2d2328208e6c6a6fc4bb2e5883fd9e477e88f390d55a5e601727022643c2d881",
     "design_systems_nodes.py": "ce1405fa6e1bd8afb6c066918241f671542764c185b7bcd97fcf0044ce726efa",
     "agent_dispatch_lifecycle.py": "bb626379d31d46474e924e95fc6b304b1182cc85d5f1415a8a434b334646817d",
+    "rust_module_graph.py": "e3c88b7bea50471ce3c89a8e7380018a65d0223c070f89ab40d139c9a6e95298",
     "ci_runner_observation.py": "dffe5e23f5d76413bc15e3d1e87d4e3147d11bfcfb9545e3cd9077185812c78e"
 }
 
@@ -712,7 +713,7 @@ def plugin_host_command(args):
 
 
 # Additive locked NOL @R reference language. Existing @G/VM/native and run ABI stay unchanged.
-NOL_REF_PINS = {'nol_ref_parser': 'af90611fcef5c67f790a23a8d62a87eb8fcf9c227e380c53874f40383b6c38df', 'nol_ref_catalog': 'd9ec4523b44d49fe45cba2d539271af97c3df615da549cddfe21cdb9e6711b9a', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': '55644ef595ddd470902fd055a0c1d8d4f94577d534ac638bd59f1cf2ff9068f2', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': '31727dbf640b00c60375f2bb4faa24cda990ddb9e80b939c33159bd41f761c0e'}
+NOL_REF_PINS = {'nol_ref_parser': 'af90611fcef5c67f790a23a8d62a87eb8fcf9c227e380c53874f40383b6c38df', 'nol_ref_catalog': '98f14e25eafabf10d4bbbc72f0640af17a2de2b8297ce08b3c784f583bd56b43', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': '55644ef595ddd470902fd055a0c1d8d4f94577d534ac638bd59f1cf2ff9068f2', 'nol_ref_sealed': 'c88a5558170386bf657eefd4fa4107b2301f748b3e7937d3e1e0bef86204a45d', 'nol_ref_registry': '31727dbf640b00c60375f2bb4faa24cda990ddb9e80b939c33159bd41f761c0e'}
 _REF_LOCK=threading.RLock()
 _REF_VERIFIED_MODULES=None
 def ref_modules():
@@ -803,7 +804,7 @@ def ref_leaf(args):
     if len(raw)>2_000_000:fail('SCHEMA','Reference leaf input too large')
     return run(args[0],runtime._decode(raw))
 
-NOL_COMPOSER_PINS = {'nol_ref_composer': '73403caf0320bf85576e3505ab5e44ef4c6fa7febfdf778b40a3541912bb47a9', 'nol_ref_composer_host': 'cc41ce3a4878ea1579ace50abea033b094c5613b683c930c321470817346ec60', 'nol_composer_selected_count': 'af471e0e05dd37e8eaac803f0258c4e6f547e262feef3a555ce9b22819387949'}
+NOL_COMPOSER_PINS = {'nol_ref_composer': 'bbb624a5183d7c27cee7dfa03d6e0f32b419820973709d31e29de321d2b4c078', 'nol_ref_composer_host': '91e6afdc075998f46340c40730ac6c3ca63eb8fc610a724f3ea997de714b5df1', 'nol_composer_selected_count': 'af471e0e05dd37e8eaac803f0258c4e6f547e262feef3a555ce9b22819387949'}
 def ref_compose_session():
     """Load the verified catalog once. Each fresh graph still verifies source boundaries."""
     import types
@@ -818,12 +819,12 @@ def ref_compose_session():
         if sha(text)!=pin:fail("INTEGRITY","First-build composer source changed")
         module=types.ModuleType("_nol_verified_composer."+name);module.__file__=str(path)
         exec(compile(text,str(path),"exec"),module.__dict__);loaded_composer[name]=module
-    # The exact pin manifest below was fully inventoried (84 distinct IDs), so
+    # The exact pin manifest below was fully inventoried (86 distinct IDs), so
     # only reviewed eligible sources + their audited dependency need importing.
     # Every source byte is still checked before any execution. Changed manifests
     # use full registration (including duplicate-ID validation), not stale metadata.
     pin_manifest_sha=sha(json.dumps(AUTOMATION_PINS,sort_keys=True,separators=(",",":")))
-    certified_manifest="4091efba81776c4eb3d83f2a5044d0dbc50a9116271d8a824f3fead3e217283e"
+    certified_manifest="b5b0deee7ef3c8b72345167d5dc7e7cac20e55f1f2a8bdd4d3be639b71347ca9"
     catalog_module=modules["nol_ref_catalog"]
     selected_files={v[0]+".py" for v in (*catalog_module.BASE_PINS.values(),*catalog_module.ADAPTERS.values())}|{"launch_phase2a.py"}
     selective=pin_manifest_sha==certified_manifest
@@ -932,7 +933,43 @@ def ref_geometry_command(args):
     except (ValueError,TypeError,KeyError,UnicodeError,OSError,RecursionError):
         return {"status":"HOLD","reason":"graph geometry contract or transaction rejected","runtime_llm_calls":0,"external_actions":0}
 
+RUST_IMPORT_PINS = {'src/cli/rust_ast_facts.py':'b96d55b324104ec40a01a88c1095c774e38c51b0ff77e866341b437986e5c5c4','src/cli/rust_import_host.py':'3429b0576c77ad8cbfb3c438f5594b5fb1a19066fffd3022ea6b3e72d8278268','src/cli/rust_project_snapshot.py':'89dde704b72852c0b6f0c907426db1ae33b6b7bd2f7edd8ae0cd4c4f941a0fb5','src/ide/lsp_rust_provider.py':'da56c13c7b58b3049e1f8f8f0b5bcdbe794e1464c984d8eb01f10a88798d1d4a','src/ide/workspace.py':'e6965bc4127c7a1bea064ab7d43f3f394674a8ebf7c2fc318807b2a99600cf1a'}
+def rust_import_command(args):
+    usage="nol ref rust-import --project absolute-path --tool pinned-absolute-path [--cache-in file --cache-sha256 trusted-sha] [--cache-out new-file]"
+    if len(args)%2:fail("USAGE",usage)
+    opts={}
+    for k,v in zip(args[::2],args[1::2]):
+        if k not in {"--project","--tool","--cache-in","--cache-sha256","--cache-out"} or k in opts:fail("USAGE",usage)
+        opts[k]=v
+    if not {"--project","--tool"}<=set(opts) or ("--cache-in" in opts)!=("--cache-sha256" in opts):fail("USAGE",usage)
+    try:
+        for rel,pin in RUST_IMPORT_PINS.items():
+            p=ROOT/rel
+            if p.is_symlink() or not p.is_file() or sha(p.read_bytes().decode("utf8").replace("\r\n","\n"))!=pin:fail("INTEGRITY","Rust import adapter source changed")
+        from src.cli.rust_import_host import RustImportSession
+        with RustImportSession(opts["--tool"],opts["--project"]) as session:
+            if "--cache-in" in opts:
+                p=Path(opts["--cache-in"])
+                if not p.is_absolute() or p.is_symlink() or p.resolve()!=p or not p.is_file():raise ValueError("invalid cache path")
+                with p.open("rb") as stream:raw=stream.read(32*1024*1024+1)
+                if len(raw)>32*1024*1024 or hashlib.sha256(raw).hexdigest()!=opts["--cache-sha256"]:raise ValueError("cache too large or trusted digest mismatch")
+                cached=json.loads(raw.decode("utf8"))
+                if raw!=json.dumps(cached,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode():raise ValueError("noncanonical cache")
+                session.load_cache(cached,opts["--cache-sha256"])
+            result=session.index_project(opts["--project"])
+            if "--cache-out" in opts:
+                p=Path(opts["--cache-out"])
+                if not p.is_absolute() or p.is_symlink() or p.resolve()!=p or p.parent.resolve()!=p.parent or not p.parent.is_dir():raise ValueError("invalid cache path")
+                raw=json.dumps(session.export_cache(),sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode()
+                with p.open("xb") as stream:stream.write(raw)
+                result["cache_sha256"]=sha(raw.decode("ascii"))
+                result["cache_bytes"]=len(raw)
+            return result
+    except (ValueError,TypeError,OSError,RuntimeError,UnicodeError,RecursionError):
+        return {"status":"HOLD","reason":"Rust module import rejected or unsupported","runtime_llm_calls":0,"external_actions":0,"full_semantic_impact_status":"HOLD"}
+
 def ref_command(args):
+    if args and args[0]=="rust-import":return rust_import_command(args[1:])
     if args and args[0]=="geometry":return ref_geometry_command(args[1:])
     if args and args[0] in ("compose","compose-run","compose-promote-run","compose-catalog"):return ref_compose_command(args[0],args[1:])
     if not args or args[0] not in ("compile","format","format-pattern","run","prove","verify","pack","unpack","run-packed","verify-packed"):

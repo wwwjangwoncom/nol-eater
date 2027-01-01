@@ -87,6 +87,9 @@ def execute(action,request,composer,leaf,leaf_pin,modules,cat,runner,verify,veri
             if value.get("candidate_snapshot") is not True or value.get("live_complete") is not False or value.get("freshness")!="unknown":
                 raise parser.NolDiagnostic("E_NODE_HOLD","snapshot candidate scope mismatch")
             scopes[node_id]="supplied_snapshot_candidate_only_not_live_complete"
+        elif node_id in {"rust.module_file_graph.v1","rust.module_impact.v1"}:
+            if value.get("status")!="READY_MODULE_SCOPE" or value.get("full_semantic_impact_status")!="HOLD":raise parser.NolDiagnostic("E_NODE_HOLD","Rust semantic dependency scope incomplete")
+            scopes[node_id]="module_file_only_not_full_rust_semantic_impact"
         elif node_id in informational:scopes[node_id]=informational[node_id]
         elif node_id not in expected and node_id not in {"task.eta_progress.v1","launch.post_monitor.v1"}:
             raise parser.NolDiagnostic("E_NODE_HOLD","node result interpretation unavailable")
