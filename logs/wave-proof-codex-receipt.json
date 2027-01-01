@@ -1,0 +1,21 @@
+{
+  "requested_model": "gpt-6.2-sol",
+  "exit": 0,
+  "wall_ms": 18925,
+  "event_types": [
+    "item.completed",
+    "item.started",
+    "thread.started",
+    "turn.completed",
+    "turn.started"
+  ],
+  "provider_usage": [
+    {
+      "input_tokens": 76101,
+      "cached_input_tokens": 68437,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 321,
+      "reasoning_output_tokens": 0
+    }
+  ]
+}

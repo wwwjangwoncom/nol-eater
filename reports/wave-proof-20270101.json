@@ -1,0 +1,163 @@
+{
+  "comparability": "Baseline and verified recovery process the same synthetic cases against the same literal goldens. Elapsed values are scripted machine times only; they are NOT comparable to human time. Verified recovery includes verification, so extra machine time is expected.",
+  "deterministic": {
+    "checks": {
+      "cleanroom_identical_and_ok": true,
+      "cleanroom_value_42": true,
+      "hold_on_ambiguity": true,
+      "known_sha_not_mismatch": true,
+      "loopback_probe_pass": true,
+      "verified_all_correct": true
+    },
+    "cleanroom": {
+      "identical_and_ok": true,
+      "known_sha_status": "MATCH",
+      "result_sha256": [
+        "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+        "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+      ],
+      "returncodes": [
+        0,
+        0
+      ],
+      "value_is_42": true
+    },
+    "loopback_probe": {
+      "fault_cases": 8,
+      "result_sha256": "e53c1de08b09fd96eb3ab0ce8bd383698ae5edae60b0a9077c568cdfd8f35980",
+      "silent_corruption": 0,
+      "verdict": "PASS"
+    },
+    "repair_semantics": {
+      "baseline_correct": 5,
+      "baseline_silent_corruption": 2,
+      "cases": 7,
+      "rows": [
+        {
+          "baseline": "correct",
+          "case": "schema_key",
+          "golden": {
+            "schema": 1,
+            "value": "x"
+          },
+          "verified": "correct",
+          "verified_status": "OK"
+        },
+        {
+          "baseline": "correct",
+          "case": "selector",
+          "golden": "9",
+          "verified": "correct",
+          "verified_status": "OK"
+        },
+        {
+          "baseline": "correct",
+          "case": "env_config",
+          "golden": {
+            "PORT": "8080"
+          },
+          "verified": "correct",
+          "verified_status": "OK"
+        },
+        {
+          "baseline": "correct",
+          "case": "json_missing_brace",
+          "golden": {
+            "schema": 1,
+            "value": "x"
+          },
+          "verified": "correct",
+          "verified_status": "OK"
+        },
+        {
+          "baseline": "silent_corruption",
+          "case": "json_truncated_value",
+          "golden": "HOLD",
+          "verified": "correct",
+          "verified_status": "HOLD"
+        },
+        {
+          "baseline": "correct",
+          "case": "type",
+          "golden": {
+            "schema": 1,
+            "value": "x"
+          },
+          "verified": "correct",
+          "verified_status": "OK"
+        },
+        {
+          "baseline": "silent_corruption",
+          "case": "ambiguity",
+          "golden": "HOLD",
+          "verified": "correct",
+          "verified_status": "HOLD"
+        }
+      ],
+      "verified_correct": 7,
+      "verified_false_hold": 0,
+      "verified_silent_corruption": 0
+    }
+  },
+  "holds": [
+    "HOLD_EXTERNAL: human repair time not measured; no human participated.",
+    "HOLD_EXTERNAL: external paid user and price not tested."
+  ],
+  "measurements": {
+    "cleanroom_measurements": {
+      "raw_stdout_sha256": [
+        "deec0ae2cd3e63cb24e547e94cea627ede0932490398a3f4545d3956c9371f9d",
+        "deec0ae2cd3e63cb24e547e94cea627ede0932490398a3f4545d3956c9371f9d"
+      ],
+      "run_ms": [
+        572.4553,
+        578.5956
+      ],
+      "setup_ms": [
+        1612.1911,
+        1677.0037
+      ]
+    },
+    "loopback_probe_wall_ms": 1078.4411,
+    "python": "3.13.13",
+    "repair_timing": {
+      "median_ms": {
+        "scripted_baseline": 0.019544,
+        "verified_recovery": 0.031678000000000005
+      },
+      "raw_ms": {
+        "scripted_baseline": [
+          0.019544,
+          0.0251595,
+          0.015714,
+          0.0209085,
+          0.01543,
+          0.016142,
+          0.022682,
+          0.019398,
+          0.023997
+        ],
+        "verified_recovery": [
+          0.047850000000000004,
+          0.07556,
+          0.027491500000000002,
+          0.027229999999999997,
+          0.027743000000000004,
+          0.028891,
+          0.031678000000000005,
+          0.0318645,
+          0.0345805
+        ]
+      },
+      "reps": 200,
+      "rounds": 9,
+      "unit": "ms per pass over all cases, scripted machine time (not human)"
+    },
+    "wall_ms": 6802.5824
+  },
+  "provenance": {
+    "commit": "a355e8b915415ba6acd40da5164457359ad659d1"
+  },
+  "result_sha256": "d54f654d606674692722eb14dc7fa2add38b5ee1c3994e366c709008af4597f3",
+  "verdict": "PASS"
+}
