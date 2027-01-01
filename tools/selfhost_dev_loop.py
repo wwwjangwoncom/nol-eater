@@ -1,0 +1,191 @@
+"""NOL self-host local validation graph driver: host effects explicit, leaf logic locked.
+Only fixed reviewed tests and official metadata commands. No model turns, push or merge.
+"""
+from __future__ import annotations
+import argparse, concurrent.futures, hashlib, json, os, re, subprocess, sys, tempfile, time
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+GRAPH=Path(__file__).with_name('selfhost_dev_graph.json')
+HEX=re.compile(r'[0-9a-f]{40}\Z')
+PATH=re.compile(r'[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\Z')
+def canonical(x):return json.dumps(x,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf-8')
+def sha(x):return hashlib.sha256(x if isinstance(x,bytes) else canonical(x)).hexdigest()
+def check(ok,msg):
+    if not ok:raise ValueError(msg)
+def command(args,cwd,timeout=120):
+    t=time.monotonic()
+    env={k:v for k,v in os.environ.items() if k.upper() in {'PATH','SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','TEMP','TMP','HOME','USERPROFILE','APPDATA','LOCALAPPDATA','PROGRAMFILES','PROGRAMFILES(X86)','XDG_CACHE_HOME','XDG_CONFIG_HOME','LANG','LC_ALL','CODEX_HOME'}}
+    env.update(PYTHONUTF8='1',PYTHONIOENCODING='utf-8',GIT_TERMINAL_PROMPT='0')
+    try:
+        p=subprocess.run(args,cwd=cwd,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,shell=False,env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        return p.returncode,p.stdout,p.stderr,round((time.monotonic()-t)*1000,3)
+    except subprocess.TimeoutExpired as e:
+        return None,e.stdout or b'',e.stderr or b'',round((time.monotonic()-t)*1000,3)
+def git(repo,*args):
+    code,out,err,_=command(['git','--no-optional-locks','-C',str(repo),*args],repo,30)
+    check(code==0,'git_read_failed');return out
+def path(p):return type(p) is str and len(p)<=240 and PATH.fullmatch(p) and all(q not in ('.','..') and not q.startswith('.') for q in p.split('/'))
+def head(repo):return git(repo,'rev-parse','HEAD').decode('ascii').strip()
+def clean(repo):return not git(repo,'status','--porcelain=v1','--untracked-files=all')
+def tree(repo,rev):
+    check(HEX.fullmatch(rev),'commit_sha_required')
+    rows={}
+    for row in git(repo,'ls-tree','-r','-z',rev).split(b'\0'):
+        if not row:continue
+        meta,p=row.split(b'\t',1);mode,kind,obj=meta.decode('ascii').split();name=p.decode('utf-8')
+        rows[name]=(mode,kind,obj)
+    return rows
+def manifest(repo,m,paths):
+    result=[]
+    for p in sorted(paths):
+        if p not in m:continue
+        check(path(p),'unsupported_changed_path')
+        mode,kind,obj=m[p];check(kind=='blob' and mode in ('100644','100755'),'unsupported_git_object')
+        raw=git(repo,'cat-file','blob',obj)
+        check(len(raw)<=20_000_000,'blob_bound')
+        result.append({'path':p,'sha256':sha(raw)})
+    return result
+def actual(repo,rows):
+    for row in rows:
+        p=repo.joinpath(*row['path'].split('/'))
+        check(p.is_file() and not p.is_symlink() and p.resolve()==p and sha(p.read_bytes())==row['sha256'],'checkout_source_mismatch')
+def load_graph():
+    g=json.loads(GRAPH.read_text(encoding='utf-8'))
+    expected=g.pop('graph_sha256');check(sha(g)==expected,'graph_reference_hash_mismatch')
+    g['graph_sha256']=expected
+    check(g['schema']=='nol.dev-validation-graph.v1' and g['host_driver_sha256']==sha(Path(__file__).read_bytes()),'graph_contract')
+    return g
+
+class NodeGraph:
+    def __init__(self,graph):
+        self.graph=graph;self.cache={};self.events=[];self.pins={r['node_id']:r['source_sha256'] for r in graph['node_references']}
+        for node,pin in self.pins.items():
+            code,out,_,_=command([sys.executable,'-B',str(ROOT/'nol.py'),'inspect',node],ROOT)
+            check(code==0 and json.loads(out)['source_sha256']==pin,'locked_node_reference_mismatch')
+    def run(self,node,inp,cached=False):
+        check(node in self.pins,'unknown_graph_reference')
+        key=sha({'domain':'nol.pure-dev-cache.v1','graph':self.graph['graph_sha256'],'node':node,'pin':self.pins[node],'input':inp})
+        if cached and key in self.cache:
+            value,result_hash=self.cache[key]
+            check(sha(value)==result_hash,'pure_cache_integrity')
+            self.events.append({'node_id':node,'input_sha256':sha(inp),'result_sha256':result_hash,'mode':'verified_pure_cache_reuse','runtime_llm_calls':0})
+            return json.loads(canonical(value))
+        body=canonical(inp).decode()
+        check(len(body)<26_000,'cli_input_bound')
+        code,out,err,ms=command([sys.executable,'-B',str(ROOT/'nol.py'),'run',node,'--input',body],ROOT)
+        check(code==0,'locked_node_execution_failed')
+        row=json.loads(out);value=row['result']['value']
+        check(row['node_id']==node and row['extra_llm_calls']==0 and row['result_sha256']==sha(value),'invalid_node_receipt')
+        result_hash=sha(value)
+        self.events.append({'node_id':node,'input_sha256':sha(inp),'result_sha256':result_hash,'nol_result_sha256':row['result_sha256'],'execution_ms':ms,'mode':'actual_nol_cli','runtime_llm_calls':0})
+        if cached:self.cache[key]=(json.loads(canonical(value)),result_hash)
+        return value
+
+# Role boundaries: graph specifies source dependencies; host maps fixed case ID to
+# reviewed, non-network synthetic tests. No shell/commands accepted from callers.
+CASES={
+  'debugger_service':['tests/ide/test_debugger_service.py'],
+  'debugger_browser':['tests/ide/test_debugger_browser.py','--out','{out}'],
+  'project_search':['tests/test_ide_project_search.py'],
+  'project_tests':['tests/test_ide_project_tests.py'],
+  'project_browser':['tests/test_ide_project_tools_browser.py'],
+  'session_restore':['tests/test_ide_session_restore.py'],
+  'session_browser':['tests/test_ide_session_restore_browser.py'],
+  'design_static':['tools/design_gate.py','check-projects','--project','{repo}','--require-browser'],
+  'design_dynamic':['tests/ide/test_ide_design_replay.py','--out','{out}'],
+  'node_selection':['tests/test_dev_test_selection.py'],
+  'repo_dag':['tests/test_repo_dag.py'],
+}
+def run_case(repo,case,source_bind,evidence,run_id):
+    check(case in CASES,'unknown_test_case')
+    folder=evidence/run_id/case;folder.mkdir(parents=True,exist_ok=False)
+    args=[str(folder/'artifacts') if x=='{out}' else str(repo) if x=='{repo}' else x for x in CASES[case]]
+    # Actual fixed trusted local tests; never use cached prior test PASS.
+    code,out,err,ms=command([sys.executable,'-B',*args],repo,300)
+    (folder/'stdout.bin').write_bytes(out);(folder/'stderr.bin').write_bytes(err)
+    status='PASS' if code==0 else 'HOLD' if code is None else 'FAIL'
+    rec={'case_id':case,'command':['python','-B',*CASES[case]],'source_sha256':source_bind,'exit_code':code,'status':status,'stdout_sha256':sha(out),'stderr_sha256':sha(err),'elapsed_ms':ms,'actual_execution':True,'runtime_llm_calls':0}
+    # Preserve actual receipt and log identity; do not embed untrusted logs in report.
+    rec['receipt_sha256']=sha(rec);(folder/'receipt.json').write_bytes(canonical(rec)+b'\n')
+    return rec
+
+def restricted_demo(graph):
+    from tempfile import TemporaryDirectory
+    sys.path.insert(0,str(ROOT/'src'/'cli'))
+    from repo_dag import make_source
+    from repo_dag_host import stable_snapshot
+    paths=['leaf.py','consumer.py','independent.py']
+    with TemporaryDirectory(prefix='nol-selfhost-dag-') as t:
+        root=Path(t)
+        for p,n,deps in [('leaf.py',3,[]),('consumer.py',7,['leaf.py']),('independent.py',11,[])]:
+            (root/p).write_text(make_source('python',n,deps),encoding='utf-8',newline='\n')
+        before=stable_snapshot(root,paths)
+        ix=graph.run('repo.graph_index.v1',{'files':before},cached=True);check(ix['status']=='READY','restricted_index')
+        repeat=graph.run('repo.graph_index.v1',{'files':before},cached=True);check(ix==repeat,'pure_reuse_mismatch')
+        # Two actual disk writes/readbacks, then literal NOL snapshot and build nodes.
+        changed=make_source('python',5,[]);(root/'leaf.py').write_text(changed,encoding='utf-8',newline='\n')
+        after=stable_snapshot(root,paths)
+        delta=graph.run('repo.snapshot_delta.v1',{'prior':before,'prior_sha256':sha(before),'event_status':'controlled_transaction','events':[{'op':'upsert','path':'leaf.py','source':changed}]})
+        check(delta['status']=='READY' and delta['snapshot']==after,'snapshot_delta_mismatch')
+        warm=graph.run('build.incremental_dag.v1',{'before':before,'after':before},cached=True)
+        inc=graph.run('build.incremental_dag.v1',{'before':before,'after':after},cached=True)
+        verify=graph.run('build.incremental_dag.v1',{'before':before,'after':after},cached=True)
+        check(inc==verify and inc['parity'] and inc['incremental']['executed']==['leaf.py','consumer.py'] and inc['incremental']['cache_hits']==['independent.py'],'selective_build_mismatch')
+        check(warm['incremental']['executed']==[],'warm_cache_mismatch')
+        return {'scope':'actual files, restricted NOL-DEPS arithmetic only','same_input_sha256':ix['result_sha256'],'delta_snapshot_sha256':delta['snapshot_sha256'],'warm_hits':warm['incremental']['cache_hits'],'changed_executed':inc['incremental']['executed'],'changed_cache_hits':inc['incremental']['cache_hits'],'cold_parity':inc['parity'],'changed_output_sha256':inc['incremental']['output_sha256']}
+
+def official_models(graph,evidence):
+    code,out,err,ms=command([sys.executable,'-B','src/cli/agent_catalog_host.py','--approved-metadata-refresh'],ROOT,120)
+    if code!=0:return {'status':'HOLD','reason':'official_metadata_unavailable','exit_code':code,'runtime_llm_calls':0}
+    d=json.loads(out);snapshots=d['snapshots'];now=d['result']['as_of']
+    # The independently locked catalog reducer is called by the actual CLI too.
+    result=graph.run('agent.catalog_refresh_diff.v1',{'as_of':now,'prior':[],'current':snapshots})
+    check(result==d['result'],'catalog_reducer_parity')
+    r={'status':'OBSERVED_METADATA_ONLY','providers':[{'provider':p['provider'],'models':len(p['models']),'authenticated':p['authenticated'],'catalog_complete':p['catalog_complete'],'overage_disabled':p['overage_disabled']} for p in snapshots],'catalog_result_sha256':sha(result),'elapsed_ms':ms,'runtime_llm_calls':0,'dispatch_authorized':False}
+    (evidence/'model-roster-sanitized.json').write_bytes(canonical({'snapshots':snapshots,'result':result})+b'\n')
+    return r
+
+def validate(repo,base,evidence,repeat=2,metadata=True):
+    check(repo.is_dir() and repo.resolve()==repo,'repository_path')
+    check(clean(repo),'validation_requires_clean_disposable_checkout')
+    g=load_graph();ng=NodeGraph(g)
+    check(1<=repeat<=2,'repeat_bound')
+    current=head(repo);old=tree(repo,base);new=tree(repo,current)
+    changed={p for p in set(old)|set(new) if old.get(p)!=new.get(p)}
+    depmap=g['tests'];paths=changed|{p for t in depmap for p in t['dependency_paths']}
+    before=manifest(repo,old,paths);after=manifest(repo,new,paths);actual(repo,after)
+    payload={'before':before,'after':after,'tests':depmap}
+    pure=ng.run('dev.test_selection.v1',payload,cached=True)
+    repeated=ng.run('dev.test_selection.v1',payload,cached=True);check(pure==repeated,'selection_cache_mismatch')
+    selected=pure['selected_cases'];selected=[x['case_id'] if isinstance(x,dict) else x for x in selected]
+    check(all(c in CASES for c in selected),'unexpected_case')
+    # No cached test result passes; each pass is a fresh execution. Shared explicit dependency binding.
+    source_bind=sha({'commit':current,'inventory':after,'graph_sha256':g['graph_sha256']})
+    evidence.mkdir(parents=True,exist_ok=False)
+    model=official_models(ng,evidence) if metadata else {'status':'HOLD','reason':'metadata_not_requested','runtime_llm_calls':0}
+    demo=restricted_demo(ng)
+    rows=[]
+    for i in range(repeat):
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            fresh=list(pool.map(lambda c:run_case(repo,c,source_bind,evidence,'run-'+str(i+1)),selected))
+        actual(repo,after);check(head(repo)==current and clean(repo),'source_changed_during_tests')
+        expected=[{'node_id':'dev.test_selection.v1','backend':'python','case_id':c} for c in selected]
+        observed=[{'node_id':'dev.test_selection.v1','backend':'python','case_id':r['case_id'],'status':r['status'],'evidence_sha256':r['receipt_sha256']} for r in fresh]
+        agg=ng.run('qa.test_result_aggregate.v1',{'expected':expected,'observed':observed}) if expected else None
+        rows.append({'actual_test_runs':fresh,'aggregate':agg,'no_cached_test_pass':True})
+    overall='PASS_SCOPED' if pure['status']=='READY' and selected and all(r['aggregate']['totals']['status']=='PASS' for r in rows) else 'FAIL' if any(x['status']=='FAIL' for r in rows for x in r['actual_test_runs']) else 'HOLD'
+    branch=git(repo,'branch','--show-current').decode('utf-8').strip()
+    plan={'status':'REVIEW_ONLY' if overall=='PASS_SCOPED' and branch.startswith('feat/') else 'HOLD','source_commit':current,'base_commit':base,'branch':branch,'target':'main','remote_push_authorized':False,'merge_authorized':False,'force_authorized':False}
+    report={'schema':'nol.selfhost-dev-receipt.v1','status':overall,'graph_sha256':g['graph_sha256'],'source_sha256':source_bind,'source_commit':current,'base_commit':base,'pure_selection':pure,'model_roster':model,'restricted_dag':demo,'runs':rows,'node_execution_receipts':ng.events,'branch_plan':plan,'runtime_llm_calls':0,'external_write_actions':0,'scope':'declared source-to-test dependency map; not complete arbitrary code dependency or release certification; official metadata read only'}
+    report['receipt_sha256']=sha(report);(evidence/'receipt.json').write_bytes(canonical(report)+b'\n');return report
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--repo',type=Path,required=True);ap.add_argument('--base',required=True);ap.add_argument('--evidence',type=Path,required=True);ap.add_argument('--repeat',type=int,default=2);ap.add_argument('--no-model-metadata',action='store_true');a=ap.parse_args()
+    try:
+        repo=a.repo.resolve();out=a.evidence.resolve();check(not out.is_relative_to(repo) and not out.is_relative_to(ROOT),'evidence_outside_source')
+        r=validate(repo,a.base,out,a.repeat,not a.no_model_metadata)
+        print(json.dumps({k:r[k] for k in ('status','graph_sha256','source_commit','receipt_sha256','branch_plan','runtime_llm_calls')},ensure_ascii=True));return 0 if r['status']=='PASS_SCOPED' else 1 if r['status']=='FAIL' else 2
+    except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
+        print(json.dumps({'status':'HOLD','reason':str(e) if isinstance(e,ValueError) else type(e).__name__}));return 2
+if __name__=='__main__':raise SystemExit(main())

@@ -54,6 +54,7 @@ AUTOMATION_PINS = {
     "agent_dispatch_status.py": "67ed20d9eca7e17d7fffbcc77e2cd6bfc0d6b8db41153229df72af5e61dee58b",
     "agent_catalog_refresh.py": "8ceff9249bc94d3eb46e9d4ec56f8ffef8eeee8ce82e8fdcfdad4ee2a3ea02e3",
     "debug_node_replay.py": "d1b16b09a202df1476e8189b8b593d57016da355650f066080f14c702dc1bcee",
+    "dev_test_selection.py": "00f37328fa8fed71a0c1e9be828b4b6a4c7ffb7a11b4cbd1b19100524c03888c",
     "repo_snapshot_delta.py": "e8516ce0f6c62f40633f3f5edb973ddaf8254db82e354db735eac8fb55b6035c",
     "launch_phase1.py": "79463594686f6a7f6bbab363d1af3669018074749db9b5040910b49dc4f5ab3f",
     "launch_phase2a.py": "ce0660f14a67d82c62caf063157f27db66f36297d20b76d9103bc160230b329c",
