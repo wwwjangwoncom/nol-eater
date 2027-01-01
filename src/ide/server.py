@@ -169,10 +169,16 @@ def main():
     if not target or (a.workspace and a.workspace_pos):ap.error("Supply one workspace path")
     root=pathlib.Path(target).absolute()
     if not root.is_dir() or root.is_symlink():raise SystemExit("Workspace must be an existing directory")
-    s=Server(root,a.port,a.allow_shell);print(json.dumps({"url":s.origin,"launch_url":s.origin+"/#session="+s.token,"token":s.token,"workspace":str(s.root)}),flush=True)
-    if a.open_browser:
+    s=Server(root,a.port,a.allow_shell)
+    launch={"url":s.origin,"workspace":str(s.root)}
+    private_url=s.origin+"/#session="+s.token
+    if a.no_browser:launch.update(launch_url=private_url,token=s.token)
+    else:
         import webbrowser
-        webbrowser.open(s.origin+"/#session="+s.token)
+        opened=webbrowser.open(private_url)
+        launch["browser_opened"]=bool(opened)
+        if not opened:launch["launch_url"]=private_url
+    print(json.dumps(launch),flush=True)
     try:s.serve_forever()
     except KeyboardInterrupt:pass
     finally:s.terminal.close();s.server_close();s.state.cleanup()
