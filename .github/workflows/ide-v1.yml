@@ -42,7 +42,7 @@ jobs:
       - run: python -B -X utf8 tests/ide/test_ide_node_fabric_browser.py -v
       - run: python -B -X utf8 tests/test_ide_project_snapshot_browser.py
       - run: python -B -X utf8 tests/ide/test_ide_keyboard_focus.py
-      - run: python -B -X utf8 tests/test_ide_dap_ci_fixture.py
+      - run: python -B -X utf8 -m unittest discover -s tests -p test_ide_dap_ci_fixture.py -v
       - run: python -B -X utf8 tests/test_ide_session_restore.py
       - run: python -B -X utf8 tests/test_ide_project_search.py
       - run: python -B -X utf8 tests/test_ide_project_tests.py
