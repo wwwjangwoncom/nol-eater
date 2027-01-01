@@ -1,0 +1,109 @@
+"""Actual fixed-scope IDE browser design replay; unknown/AA/target failures stay FAIL."""
+import argparse,copy,hashlib,json,os,pathlib,queue,re,shutil,subprocess,sys,tempfile,threading,time
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+ROOT=pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/"tools"))
+from design_dynamic_replay import measurement_script,contrast
+def sha(b):return hashlib.sha256(b).hexdigest()
+def main():
+    p=argparse.ArgumentParser();p.add_argument("--out",type=pathlib.Path,required=True);args=p.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
+    result={"scope":"fixed actual IDE shell, two themes, five emulated viewports, observed states only","rows":[],"errors":[]}
+    paths=subprocess.check_output(["git","ls-files","src/ide/web"],cwd=ROOT,text=True).splitlines()
+    assert paths, "no registered IDE web files"
+    assets={}
+    for name in paths:
+        expected=subprocess.check_output(["git","show","HEAD:"+name],cwd=ROOT)
+        assert (ROOT/name).read_bytes()==expected, "source differs from commit"
+        assets[name]=sha(expected)
+    result["reference_commit"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+    result["assets"]=assets;result["source_sha256"]=sha(json.dumps(assets,sort_keys=True,separators=(",",":")).encode())
+    rows=result["rows"];external=[];errors=result["errors"];colors={}
+    with tempfile.TemporaryDirectory(prefix="nol-ide-ui-replay-") as td:
+        ws=pathlib.Path(td)/"fixture";shutil.copytree(ROOT/"examples/ide-v1-sample",ws)
+        q=queue.Queue();err=(out/"server.stderr.txt").open("wb")
+        host=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide","--workspace",str(ws),"--port","0","--allow-shell"],stdout=subprocess.PIPE,stderr=err,text=True,encoding="utf-8")
+        def reader():
+            for line in host.stdout:
+                try:
+                    x=json.loads(line)
+                    if isinstance(x,dict) and "url" in x:q.put(x)
+                except ValueError:pass
+        threading.Thread(target=reader,daemon=True).start()
+        try:
+            base=q.get(timeout=15)["url"].rstrip("/")+"/"; assert re.fullmatch(r"http://127\.0\.0\.1:\d+/",base)
+            with sync_playwright() as pw:
+                chrome=os.environ.get("NOL_CHROMIUM",r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+                opts={"headless":True,"args":["--disable-background-networking","--disable-sync","--disable-extensions"],"env":{k:v for k,v in os.environ.items() if k.upper() in {"SYSTEMROOT","WINDIR","TEMP","TMP","TMPDIR","PATH","USERPROFILE","HOME","LOCALAPPDATA","APPDATA","LANG","LC_ALL"}}}
+                if pathlib.Path(chrome).exists():opts["executable_path"]=chrome
+                browser=pw.chromium.launch(**opts)
+                result["browser_version"]=browser.version
+                try:
+                    for theme in ("light","dark"):
+                        for w,h in ((390,844),(768,1024),(800,900),(1280,720),(1440,900)):
+                            ctx=browser.new_context(viewport={"width":w,"height":h},color_scheme=theme,service_workers="block")
+                            def route(r):
+                                u=urlsplit(r.request.url);v=urlsplit(base)
+                                if (u.scheme,u.netloc)==(v.scheme,v.netloc):r.continue_()
+                                else:external.append("external_request");r.abort()
+                            ctx.route("**/*",route)
+                            ctx.route_web_socket("**/*",lambda r:r.close(code=1008,reason="blocked"))
+                            page=ctx.new_page();page.on("pageerror",lambda e:errors.append("pageerror"))
+                            def grab(state):
+                                page.wait_for_timeout(80)
+                                m=page.evaluate(measurement_script());m["state"]=state;m["theme_request"]=theme;m["viewport"]=w
+                                shot=out/f"{theme}-{w}-{state}.png";page.screenshot(path=str(shot));m["screenshot_sha256"]=sha(shot.read_bytes())
+                                rows.append(m)
+                            try:
+                                page.goto(base);page.locator("#welcome-screen").wait_for(state="visible")
+                                # Measure actual theme rather than treating a media preference as a change.
+                                colors.setdefault(theme,page.locator("body").evaluate("(e)=>getComputedStyle(e).backgroundColor"))
+                                for path,expected in assets.items():
+                                    rel=path.removeprefix("src/ide/web/")
+                                    r=page.request.get(base+rel)
+                                    assert r.ok and sha(r.body())==expected, "served source mismatch: "+rel
+                                page.keyboard.press("Tab");focus=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
+                                assert focus["tag"]!="BODY" and focus["visible"] and focus["outline"]!="none" and focus["width"]>0, "welcome keyboard focus"
+                                grab("welcome")
+                                page.locator("#open-workspace").click();page.locator("#workspace").wait_for(state="visible")
+                                page.locator("#open-palette").click();page.locator("#palette-query").fill("calc.py");page.locator('#palette-results [data-path="calc.py"]').wait_for(state="visible");grab("palette")
+                                page.locator('#palette-results [data-path="calc.py"]').click();page.locator("#active-file").wait_for(state="visible");grab("file_open")
+                                if not page.locator("#terminal-panel").is_visible():page.locator("#terminal-toggle").click()
+                                page.locator("#terminal-panel").wait_for(state="visible");grab("terminal")
+                                if not page.locator("#git-panel").is_visible():page.locator("#git-toggle").click()
+                                page.locator("#git-panel").wait_for(state="visible");grab("git")
+                                if not page.locator("#innovations-panel").is_visible():page.locator("#innovations-toggle").click()
+                                page.locator("#innovations-panel").wait_for(state="visible");grab("innovations")
+                                # Both innovation feature sections must be actually reachable, not just markup.
+                                panel=page.locator("#innovations-panel"); 
+                                for state,label in (("design",re.compile("design",re.I)),("ai",re.compile("AI.*(?:capture|task)|capture.*AI",re.I))):
+                                    entry=panel.get_by_text(label).first;entry.scroll_into_view_if_needed();assert entry.is_visible();grab(state)
+                                page.keyboard.press("Tab")
+                                kb=page.evaluate("() => {const e=document.activeElement,s=getComputedStyle(e);return {tag:e.tagName,visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)}}")
+                                assert kb["tag"]!="BODY" and kb["visible"] and kb["outline"]!="none" and kb["width"]>0,"workspace keyboard focus"
+                            except Exception as e:errors.append(f"{theme}/{w}: {type(e).__name__}: {str(e)[:120]}")
+                            finally:ctx.close()
+                finally:browser.close()
+        except Exception as e:errors.append(type(e).__name__+": "+str(e)[:150])
+        finally:
+            host.terminate()
+            try:host.wait(timeout=5)
+            except subprocess.TimeoutExpired:host.kill();host.wait(timeout=5)
+            err.close()
+    result["theme_body_colors"]=colors;result["external_requests"]=len(external)
+    if len(colors)!=2 or len(set(colors.values()))!=2:errors.append("distinct theme backgrounds unproven")
+    result["expected_states"]=80;result["actual_states"]=len(rows)
+    if rows:
+        result["contrast"]=contrast(copy.deepcopy(rows))
+        result["overflow_states"]=sum(r["scrollWidth"]>r["width"] for r in rows)
+        result["below24_states"]=sum(r["below24"]>0 for r in rows)
+        result["unnamed_states"]=sum(r["unnamedControls"]>0 for r in rows)
+    c=result.get("contrast",{})
+    passed=len(rows)==80 and not errors and not external and c.get("failed_occurrences")==0 and c.get("unknown_background_samples")==0 and result["overflow_states"]==result["below24_states"]==result["unnamed_states"]==0
+    result["status"]="PASS_SCOPED_DYNAMIC_UI" if passed else "FAIL"
+    result["physical_mobile"]="HOLD_EXTERNAL";result["runtime_llm_calls"]=0
+    result["proof_sha256"]=sha(json.dumps(result,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode())
+    (out/"receipt.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps({k:v for k,v in result.items() if k not in ("rows","assets","contrast")},ensure_ascii=False))
+    return 0 if passed else 1
+if __name__=="__main__":sys.exit(main())
