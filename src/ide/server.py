@@ -118,6 +118,7 @@ class Server(ThreadingHTTPServer):
         self.innovation=None;self.innovation_lock=threading.RLock();self.state=tempfile.TemporaryDirectory(prefix="nol-ide-state-")
         self.session_recovery=None;self.session_recovery_lock=threading.RLock()
         self.project_search=None;self.project_tests=None;self.project_tools_lock=threading.RLock()
+        self.extension=None;self.extension_lock=threading.RLock()
         self.indexing=True
         threading.Thread(target=self._build_index,daemon=True).start()
     def session_store(self):
@@ -216,6 +217,12 @@ class Handler(BaseHTTPRequestHandler):
                     action=path.rsplit("/",1)[-1]
                     if action=="launch" and not self.server.debugger_enabled:raise PermissionError("Debugger launch requires --allow-shell and explicit trusted-script approval")
                     result=self.server.debugger.dispatch(action,b)
+                elif path in {"/api/extensions/list","/api/extensions/connect","/api/extensions/verify","/api/extensions/run","/api/extensions/disconnect"}:
+                    from extensions import ExtensionService
+                    with self.server.extension_lock:
+                        if pathlib.Path(self.server.state.name).resolve().is_relative_to(self.server.root):raise PermissionError("Private state cannot be inside workspace")
+                        if self.server.extension is None:self.server.extension=ExtensionService(pathlib.Path(self.server.state.name))
+                        result=self.server.extension.dispatch(path.rsplit("/",1)[-1],b)
                 elif path in {"/api/innovation/ai-capture","/api/innovation/ai-reuse","/api/innovation/design","/api/innovation/impact","/api/ai-capture","/api/ai-reuse"}:
                     from innovations import InnovationService
                     with self.server.innovation_lock:

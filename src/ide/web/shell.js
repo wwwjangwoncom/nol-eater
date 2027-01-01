@@ -647,7 +647,7 @@ function togglePanel(btnId) {
   const btn = $(btnId); const panel = $(btn.getAttribute("aria-controls"));
   if (btnId === "innovations-toggle" && panel.hidden && !state.innovations) { notify("Innovations module unavailable", "warn"); return; }
   if(btnId==="innovations-toggle"){
-    const dbg=$("debugger-panel"),inno=$("innovations-panel").querySelector(".nol-innovations:not(#debugger-panel)");
+    const dbg=$("debugger-panel"),ext=$("extensions-panel"),inno=$("innovations-panel").querySelector(".nol-innovations:not(#debugger-panel)");if(ext)ext.hidden=false;
     if(dbg&&!dbg.hidden&&!panel.hidden){dbg.hidden=true;if(inno)inno.hidden=false;$("debugger-open").setAttribute("aria-expanded","false");btn.setAttribute("aria-expanded","true");return;}
     if(dbg)dbg.hidden=true;if(inno)inno.hidden=false;$("debugger-open").setAttribute("aria-expanded","false");
   }
@@ -695,9 +695,9 @@ async function openDebugger() {
   await mountInnovations();
   const panel=$("debugger-panel");
   if(!panel){notify("Debugger unavailable","warn");return;}
-  const host=$("innovations-panel"),inno=host.querySelector(".nol-innovations:not(#debugger-panel)");
-  if(!host.hidden&&!panel.hidden){host.hidden=true;panel.hidden=true;if(inno)inno.hidden=false;$("debugger-open").setAttribute("aria-expanded","false");return;}
-  host.hidden=false;panel.hidden=false;if(inno)inno.hidden=true;
+  const host=$("innovations-panel"),ext=$("extensions-panel"),inno=host.querySelector(".nol-innovations:not(#debugger-panel)");
+  if(!host.hidden&&!panel.hidden){host.hidden=true;panel.hidden=true;if(inno)inno.hidden=false;if(ext)ext.hidden=false;$("debugger-open").setAttribute("aria-expanded","false");return;}
+  host.hidden=false;panel.hidden=false;if(inno)inno.hidden=true;if(ext)ext.hidden=true;
   $("innovations-toggle").setAttribute("aria-expanded","false");$("debugger-open").setAttribute("aria-expanded","true");
   host.scrollTop=0;panel.querySelector("input")?.focus();
 }
@@ -712,6 +712,14 @@ async function mountInnovations() {
     try {
       const dbg=await import("./debugger.js");const el=document.createElement("div");el.id="debugger-panel";el.className="nol-innovations";el.hidden=true;$("innovations-panel").append(el);dbg.mountDebugger(el,api);$("debugger-open").disabled=false;
     } catch(_err) { $("debugger-open").disabled=true; }
+    try {
+      const extension = await import("./extensions.js");
+      const panel = document.createElement("section");
+      panel.id = "extensions-panel"; panel.setAttribute("aria-label","Extensions");
+      $("innovations-panel").append(panel);
+      await extension.mountExtensions(panel, (action,payload) => api("/api/extensions/"+action,{method:"POST",body:JSON.stringify(payload)}));
+      $("extensions-toggle").disabled=false;
+    } catch (_e) { notify("Extension Center unavailable", "warn"); }
     if(state.openInnovationsRequested&&$("innovations-panel").hidden)togglePanel("innovations-toggle");
   } catch (_e) {
     state.innovations = null; $("innovations-toggle").disabled = true;
@@ -864,6 +872,11 @@ function wire() {
 
   $("debugger-open").addEventListener("click",()=>openDebugger());
   ["explorer-toggle", "git-toggle", "terminal-toggle", "innovations-toggle"].forEach((id) => $(id).addEventListener("click", () => togglePanel(id)));
+  $("extensions-toggle").addEventListener("click", () => {
+    if ($("innovations-panel").hidden || ($("debugger-panel") && !$("debugger-panel").hidden)) togglePanel("innovations-toggle");
+    $("extensions-panel")?.scrollIntoView({block:"start"});
+    $("extensions-panel")?.querySelector("button,select,input")?.focus();
+  });
   $("sidebar-size").addEventListener("change", (e) => setSize("side", e.target.value));
   $("terminal-size").addEventListener("change", (e) => setSize("term", e.target.value));
   $("open-palette").addEventListener("click", () => openPalette("commands"));
