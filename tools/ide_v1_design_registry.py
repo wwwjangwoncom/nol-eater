@@ -162,10 +162,41 @@ def _receipt(output):
     except (UnicodeDecodeError,json.JSONDecodeError):raise DynamicRegistryError("e2e_report_invalid_json") from None
 
 
+def _visual_failure_summary(output):
+    """Allowlisted diagnostic counters only: no raw logs, exception messages or tokens."""
+    try:
+        report=_receipt(output)
+        if type(report) is not dict:return {"receipt":"invalid"}
+    except (DynamicRegistryError,OSError,ValueError,TypeError):
+        return {"receipt":"unavailable"}
+    summary={"receipt":"present"}
+    for k in ("expected_states","actual_states","overflow_states","below24_states","unnamed_states","external_requests"):
+        n=report.get(k)
+        if type(n) is int and 0<=n<=1000000:summary[k]=n
+    contrast=report.get("contrast")
+    if type(contrast) is dict:
+        summary["contrast"]={k:contrast[k] for k in ("measured_occurrences","failed_occurrences","unknown_background_samples") if type(contrast.get(k)) is int and 0<=contrast[k]<=1000000}
+    phases={"bootstrap","asset_parity","welcome_focus","workspace_open","unauth_session_probe","palette","file_open","terminal","git","innovations","design","ai","workspace_focus"}
+    kinds={"connection_refused","connection_reset","assertion","timeout","other"}
+    details=report.get("error_details")
+    if type(details) is list:
+        summary["errors"]=[]
+        for d in details[:10]:
+            if (type(d) is dict and type(d.get("theme")) is str and d["theme"] in {"light","dark"} and
+                type(d.get("viewport")) is int and d["viewport"] in {390,768,800,1280,1440} and
+                type(d.get("phase")) is str and d["phase"] in phases and type(d.get("kind")) is str and
+                d["kind"] in kinds and type(d.get("host_alive")) is bool):
+                summary["errors"].append({k:d[k] for k in ("theme","viewport","phase","kind","host_alive")})
+    return summary
+
+
 def _command(root,runner,output,rc):
     try:p=subprocess.run([sys.executable,"-B","-X","utf8",runner,"--out",str(output)],cwd=str(root),env=_clean_env(),capture_output=True,timeout=TIMEOUT,check=False)
     except subprocess.TimeoutExpired:raise DynamicRegistryError("e2e_timeout") from None
-    need(p.returncode==rc,f"e2e_returncode:{runner}:{p.returncode}")
+    if p.returncode!=rc:
+        reason=f"e2e_returncode:{runner}:{p.returncode}"
+        if runner==VISUAL_RUNNER:reason+=":"+json.dumps(_visual_failure_summary(output),sort_keys=True,separators=(",",":"))
+        raise DynamicRegistryError(reason)
     return _receipt(output)
 
 

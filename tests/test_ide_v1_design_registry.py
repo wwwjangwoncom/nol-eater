@@ -186,6 +186,23 @@ class E2ETests(unittest.TestCase):
         with self.assertRaises(dyn.DynamicRegistryError):dyn._receipt(self.r)
         with patch.object(dyn.subprocess,"run",return_value=subprocess.CompletedProcess([],0)):
             with self.assertRaises(dyn.DynamicRegistryError):dyn._command(self.r,dyn.RUNNER,self.r,2)
+    def test_actual_failed_subprocess_retains_only_allowlisted_diagnostics(self):
+        # Exercise a real benign failing assertion, including adversarial fields that must never escape.
+        put(self.r,dyn.VISUAL_RUNNER,b"""import json, pathlib, sys
+out=pathlib.Path(sys.argv[-1]);out.mkdir()
+try:assert False, 'private-fixture-secret'
+except AssertionError:
+    (out/'receipt.json').write_text(json.dumps({'actual_states':1,'expected_states':80,'errors':['private-fixture-secret'],'error_details':[{'theme':'light','viewport':800,'phase':'unauth_session_probe','kind':'assertion','host_alive':True,'raw':'private-fixture-secret'},{'theme':'private-fixture-secret','viewport':800,'phase':'private-fixture-secret','kind':'other','host_alive':True}]}))
+    sys.exit(1)
+""")
+        with self.assertRaises(dyn.DynamicRegistryError) as ctx:
+            dyn._command(self.r,dyn.VISUAL_RUNNER,self.r/'failed-actual',0)
+        reason=str(ctx.exception)
+        self.assertIn('e2e_returncode:'+dyn.VISUAL_RUNNER+':1:',reason)
+        self.assertNotIn('private-fixture-secret',reason)
+        summary=json.loads(reason.split(':1:',1)[1]);self.assertEqual(summary['actual_states'],1)
+        self.assertEqual(summary['errors'],[{'theme':'light','viewport':800,'phase':'unauth_session_probe','kind':'assertion','host_alive':True}])
+
     def test_root_mismatch(self):
         with tempfile.TemporaryDirectory() as other:
             with self.assertRaises(dyn.DynamicRegistryError):dyn.run_e2e(Path(other).resolve(),self.rows,self.r,ws.linked)
