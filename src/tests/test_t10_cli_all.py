@@ -7,7 +7,7 @@ FIX={k:ROOT/"fixtures/automation_priority"/(v+".json") for k,v in PRI.items()}
 FIX.update({p.stem:p for p in sorted((ROOT/"fixtures/automation_secondary").glob("*.json"))})
 FIX["agent.cli_route.v1"]=ROOT/"fixtures/cli_route/synthetic.json"
 def call(*args,expected=0):
-    p=subprocess.run([sys.executable,str(ROOT/"nol.py"),*args],env={**os.environ,"PATH":""},cwd=ROOT,capture_output=True,text=True,timeout=10)
+    p=subprocess.run([sys.executable,str(ROOT/"nol.py"),*args],env={**os.environ,"PATH":""},cwd=ROOT,capture_output=True,encoding="utf-8",timeout=10)
     data=json.loads(p.stdout)
     assert p.returncode==expected,(args,p.returncode,data)
     return data,p.returncode
@@ -17,7 +17,7 @@ def main():
     rows=[]
     for node,fi in sorted(FIX.items()):
         desc,_=call("inspect",node);assert desc["id"]==node and not any(desc["capabilities"].values())
-        payload=fi.read_text()
+        payload=fi.read_text(encoding="utf-8")
         a,code=call("run",node,"--input",payload)
         b,_=call("run",node,"--input",payload)
         assert a["extra_llm_calls"]==0 and a["backend"]=="python-automation"

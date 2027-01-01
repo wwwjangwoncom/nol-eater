@@ -9,7 +9,7 @@ def call(args,data=None,ok=True):
     calls+=1
     cmd=[sys.executable,str(ROOT/"nol.py"),*args]
     if data is not None:cmd+=["--input",json.dumps(data,ensure_ascii=False)]
-    p=subprocess.run(cmd,env={**os.environ,"PATH":""},capture_output=True,text=True,cwd=ROOT,timeout=10)
+    p=subprocess.run(cmd,env={**os.environ,"PATH":""},capture_output=True,encoding="utf-8",cwd=ROOT,timeout=10)
     row=json.loads(p.stdout)
     if ok:
         assert p.returncode==0,row
@@ -26,7 +26,7 @@ def run(k,d,ok=True):
 def val(k,d):return run(k,d)["result"]["value"]
 def mark(name):tests.append(name)
 def clone(k):return copy.deepcopy(DATA[k])
-DATA={k:json.loads((ROOT/"fixtures/automation_priority"/(k+".json")).read_text()) for k in NODES}
+DATA={k:json.loads((ROOT/"fixtures/automation_priority"/(k+".json")).read_text(encoding="utf-8")) for k in NODES}
 all_nodes=call(["list","--automation"])["nodes"]
 assert all(any(n["id"]==i and not any(n["capabilities"].values()) for n in all_nodes) for i in NODES.values());mark("all four registered, no capabilities")
 hashes={}

@@ -5,7 +5,7 @@ COUNT=0
 def sha(x): return hashlib.sha256(json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
 def cli(*args, good=True):
     global COUNT
-    p=subprocess.run([sys.executable,"nol.py",*args],capture_output=True,text=True,timeout=15)
+    p=subprocess.run([sys.executable,"nol.py",*args],capture_output=True,encoding="utf-8",timeout=15)
     j=json.loads(p.stdout)
     assert (p.returncode==0)==good,j
     if not good: assert "error" in j,j

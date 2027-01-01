@@ -7,7 +7,7 @@ import {IDS,run,describe} from '../cli/automation_secondary.mjs';
 import {pyHash} from '../cli/automation_js_canonical.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const load=id=>JSON.parse(fs.readFileSync(path.join(root,'fixtures/automation_secondary',id+'.json'),'utf8'));
-const python=process.env.PYTHON||'python3';
+const python=process.env.PYTHON||(process.platform==='win32'?'python':'python3');
 let calls=0,checks=0,negatives=0;const hashes={};
 const clone=structuredClone;
 function oracle(id,v){
