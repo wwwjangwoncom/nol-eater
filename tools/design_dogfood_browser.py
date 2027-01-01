@@ -45,7 +45,11 @@ JS = r"""() => {
     if(bg&&f&&f[3]===1&&!unknown){samples.push({label:(e.getAttribute("aria-label")||e.textContent||e.id||e.tagName).trim().slice(0,60),foreground:hex(f),background:hex(bg)});}
   }
   const sizes=controls.map(e=>({label:(e.getAttribute("aria-label")||e.textContent||e.id||e.tagName).trim().slice(0,60),width:Math.round(e.getBoundingClientRect().width*10)/10,height:Math.round(e.getBoundingClientRect().height*10)/10}));
-  return {viewport:innerWidth,scrollWidth:Math.max(root.scrollWidth,body.scrollWidth),controls:sizes.length,below24:sizes.filter(s=>s.width<24||s.height<24),below44:sizes.filter(s=>s.width<44||s.height<44),sampledColors:samples,sampledTextColors:textSamples,skippedTextColors:textElements.length-textSamples.length,skippedColorControls:Math.min(20,controls.length)-samples.length,theme:document.querySelector(".nol-theme-toggle input")?.checked?"white":"g100",tokenBackground:getComputedStyle(root).getPropertyValue("--nol-color-g100-background").trim()};
+  const navRegions=[...document.querySelectorAll(".nav-links,.studio-nav,.scene-nav,.top-actions,.nav-utils,.studio-utils,.util-btns")].filter(visible).map(e=>{
+    const r=e.getBoundingClientRect(), children=[...e.children].filter(visible), clipped=children.filter(c=>{const b=c.getBoundingClientRect();return b.left<r.left-1||b.right>r.right+1||b.left< -1||b.right>innerWidth+1;});
+    return {classes:e.className,clientWidth:e.clientWidth,scrollWidth:e.scrollWidth,children:children.length,clipped:clipped.map(c=>(c.textContent||c.id||c.tagName).trim().slice(0,60)),overflow:e.scrollWidth>e.clientWidth+1||clipped.length>0};
+  });
+  return {viewport:innerWidth,scrollWidth:Math.max(root.scrollWidth,body.scrollWidth),navRegions,controls:sizes.length,below24:sizes.filter(s=>s.width<24||s.height<24),below44:sizes.filter(s=>s.width<44||s.height<44),sampledColors:samples,sampledTextColors:textSamples,skippedTextColors:textElements.length-textSamples.length,skippedColorControls:Math.min(20,controls.length)-samples.length,theme:document.querySelector(".nol-theme-toggle input")?.checked?"white":"g100",tokenBackground:getComputedStyle(root).getPropertyValue("--nol-color-g100-background").trim()};
 }"""
 class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
@@ -57,7 +61,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     phase = sys.argv[1]
-    assert phase in {"before", "after"}
+    assert phase in {"before", "after", "nav-before", "nav-after"}
     out=OUT / phase
     out.mkdir(parents=True,exist_ok=True)
     server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(ROOT)))
@@ -66,6 +70,8 @@ def main():
     rows=[]
     only_native = "--native-only" in sys.argv
     pages = [x for x in PAGES if x.startswith("src/ui/")] if only_native else PAGES
+    if phase.startswith("nav-"):
+        pages=[x for x in PAGES if any(mark in (ROOT/x).read_text(encoding="utf-8") for mark in ("nav-links","studio-nav","scene-nav"))]
     workflow = subprocess.Popen(["node",str(ROOT/"nol-workflow-ui.mjs"),"0"],cwd=ROOT,
                                 stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding="utf-8",
                                 creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
@@ -124,6 +130,6 @@ def main():
         rows=[r for r in old["rows"] if r["surface"] not in pages]+rows
     result={"phase":phase,"browser":"Chromium headless, local HTTP; no external requests permitted","rows":rows}
     (out/"browser_receipts.json").write_text(json.dumps(result,indent=2,ensure_ascii=True),encoding="utf-8")
-    print(json.dumps({"phase":phase,"surfaces":len(PAGES),"rows":len(rows),"errors":sum(bool(r.get("error") or r["page_errors"] or r.get("http_status")!=200) for r in rows),"overflow":sum(r.get("scrollWidth",0)>r["width"] for r in rows),"small_touch24":sum(len(r.get("below24",[])) for r in rows),"small_touch44":sum(len(r.get("below44",[])) for r in rows),"screenshot_count":sum("screenshot" in r for r in rows)},ensure_ascii=True))
+    print(json.dumps({"phase":phase,"surfaces":len({r["surface"] for r in rows}),"rows":len(rows),"nav_overflow_rows":sum(any(n["overflow"] for n in r.get("navRegions",[])) for r in rows),"errors":sum(bool(r.get("error") or r["page_errors"] or r.get("http_status")!=200) for r in rows),"overflow":sum(r.get("scrollWidth",0)>r["width"] for r in rows),"small_touch24":sum(len(r.get("below24",[])) for r in rows),"small_touch44":sum(len(r.get("below44",[])) for r in rows),"screenshot_count":sum("screenshot" in r for r in rows)},ensure_ascii=True))
 
 if __name__=="__main__": main()

@@ -56,6 +56,45 @@
       "physical_mobile": false
     }
   },
-  "shared_css_sha256": "4780a769e976688c73534bca7837b24912a7a16434af0313b65c4ba3879d01d4",
-  "embedded_copy_sha_match": 5
+  "shared_css_sha256": "a6b6a07bf4fa78dc350bbd6b4cebf398af8bf63af8bfba1912d0b13f1380b1fe",
+  "embedded_copy_sha_match": 5,
+  "nav_followup": {
+    "base_commit": "6c381ca2865137afe4abe572fcafe2f93dc89f2f",
+    "before": {
+      "rows": 65,
+      "surfaces": 13,
+      "nav_overflow_rows": 10,
+      "document_overflow_rows": 0,
+      "controls_under24": 0,
+      "controls_under44": 451
+    },
+    "after": {
+      "rows": 65,
+      "surfaces": 13,
+      "nav_overflow_rows": 0,
+      "document_overflow_rows": 0,
+      "controls_under24": 0,
+      "controls_under44": 451
+    },
+    "actual_visible_opaque_text_AA": {
+      "unique_pairs": 52,
+      "measured_occurrences": 1572,
+      "passAA_occurrences": 1572,
+      "failAA_occurrences": 0,
+      "unknown_background_samples": 332
+    },
+    "regression": {
+      "test_live_demo_acceptance.py": {
+        "exit": 0,
+        "passed": 12,
+        "failed": 0,
+        "100_run_hashes": 1,
+        "mobile_touch": true
+      }
+    },
+    "before_receipts": "reports/design-dogfood/nav-before/browser_receipts.json",
+    "after_receipts": "reports/design-dogfood/nav-after/browser_receipts.json",
+    "contrast_receipt": "reports/design-dogfood/nav_contrast.json",
+    "tradeoff": "All nav links visible at 390px; taller mobile header may place graph below first viewport. Graph pan is unaffected."
+  }
 }

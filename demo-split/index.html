@@ -125,12 +125,19 @@ header .gh-star, header .nav-link, .studio-nav a, .nav-links a, .scene-nav butto
 .nav-header,.topbar,.studio-header { gap: var(--nol-spacing-03); }
 :is(.nav-utils,.util-btns,.studio-utils,.top-actions) { flex-wrap: wrap; max-inline-size: 100%; }
 :is(.nav-links,.studio-nav,.scene-nav) a { display: inline-flex; align-items: center; }
-@media (max-width: 671px) {
+/* All primary navigation stays visible, with wrapping rather than a
+   horizontally scrolling rail at narrow/tablet widths. Graph pan is separate. */
+@media (max-width: 800px) {
   :is(.nav-links,.studio-nav,.scene-nav) {
-    flex-wrap: nowrap; max-inline-size: 100%; overflow-x: auto;
-    scrollbar-width: thin; gap: var(--nol-spacing-03);
+    flex: 1 1 100%; min-inline-size: 0; max-inline-size: 100%;
+    flex-wrap: wrap; overflow-x: visible; gap: var(--nol-spacing-03);
   }
-  :is(.nav-links,.studio-nav,.scene-nav) > * { flex: 0 0 auto; white-space: nowrap; }
+  :is(.nav-links,.studio-nav,.scene-nav) > * {
+    flex: 0 1 auto; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
+  }
+  .top-actions { flex: 1 1 100%; min-inline-size: 0; }
+}
+@media (max-width: 671px) {
   :is(header button,header .gh-star,header .nav-link,.studio-nav a,.scene-nav button,.nol-theme-toggle,.nol-shell-action) {
     min-block-size: var(--nol-size-lg);
     min-inline-size: var(--nol-size-lg);

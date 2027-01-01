@@ -703,7 +703,7 @@
   },
   "evidenceScope": "declared-css-and-screens",
   "evidenceFiles": [
-    "reports/design-dogfood/after/docs-index-390.png",
-    "reports/design-dogfood/after/docs-index-1440.png"
+    "reports/design-dogfood/nav-after/docs-index-390.png",
+    "reports/design-dogfood/nav-after/docs-index-1440.png"
   ]
 }

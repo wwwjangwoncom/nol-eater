@@ -3,7 +3,9 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 REPORT=ROOT/"reports/design-dogfood"
 def main():
-    rows=json.loads((REPORT/"after/browser_receipts.json").read_text(encoding="utf-8"))["rows"]
+    phase=sys.argv[1] if len(sys.argv)>1 else "after"
+    assert phase in ("after","nav-after")
+    rows=json.loads((REPORT/phase/"browser_receipts.json").read_text(encoding="utf-8"))["rows"]
     samples=collections.defaultdict(list)
     unknown=0
     for row in rows:
@@ -31,7 +33,7 @@ def main():
     fail=sum(r["occurrences"] for r in results if not r["passAA"])
     total=sum(r["occurrences"] for r in results)
     out={"unique_pairs":len(keys),"measured_occurrences":total,"passAA_occurrences":total-fail,"failAA_occurrences":fail,"unknown_background_samples":unknown,"results":results,"receipts":receipts}
-    (REPORT/"actual_contrast.json").write_text(json.dumps(out,ensure_ascii=True,indent=2),encoding="utf-8")
+    (REPORT/("actual_contrast.json" if phase=="after" else "nav_contrast.json")).write_bytes(json.dumps(out,ensure_ascii=True,indent=2).encode("utf-8"))
     print(json.dumps({k:v for k,v in out.items() if k not in ("results","receipts")}))
     for f in sorted((r for r in results if not r["passAA"]),key=lambda r:-r["occurrences"]):
         print(json.dumps(f,ensure_ascii=True)[:700])
