@@ -4,6 +4,13 @@ from pathlib import Path
 from .core import answer,enc,check,sha
 
 ROOT=Path(__file__).resolve().parents[1]
+CACHE_SCHEMA="nol-v2-cache-env/1"
+def cache_environment():
+    from v3.envfp import fingerprint
+    return fingerprint()["sha256"]
+def cache_receipt(environment):
+    """Opt-in operational receipt; default stdout retains cross-backend parity."""
+    return dict(cache_schema=CACHE_SCHEMA,environment_sha256=environment) if os.getenv("NOL_CACHE_RECEIPT")=="1" else {}
 def commands(root=ROOT):
     return {'python':[sys.executable,'-I',root/'v2/core.py'],'js':['node',root/'v2/core.cjs'],
             'rust':[root/'.git/build/release/nol-v2.exe'],'cpp':[root/'.git/bin/core.exe']}
@@ -93,20 +100,26 @@ class Project:
         cache=self.path('run.json')
         def run(cold=False):
             t=time.perf_counter_ns()
+            environment=cache_environment()
             if not cold and cache.exists():
                 record=read(cache)
-                if record['lock']==digest:
+                if record.get('cache_schema')==CACHE_SCHEMA and record.get('environment_sha256')==environment and record['lock']==digest:
                     check(sha(enc(record['rows']))==record['sha'],'CORRUPT')
-                    return record['rows'],time.perf_counter_ns()-t,True
+                    check(record['cache_integrity_sha256']==sha(enc([CACHE_SCHEMA,environment,digest,record['sha']])),'CORRUPT')
+                    check(cache_environment()==environment,'ENVIRONMENT_CHANGED')
+                    return record['rows'],time.perf_counter_ns()-t,True,environment
             values=batch([dict(op='run',node=n) for n in rows])
-            write(cache,dict(lock=digest,rows=values,sha=sha(enc(values))))
-            return values,time.perf_counter_ns()-t,False
+            check(cache_environment()==environment,'ENVIRONMENT_CHANGED')
+            result_sha=sha(enc(values))
+            write(cache,dict(lock=digest,rows=values,sha=result_sha,cache_schema=CACHE_SCHEMA,environment_sha256=environment,cache_integrity_sha256=sha(enc([CACHE_SCHEMA,environment,digest,result_sha]))))
+            return values,time.perf_counter_ns()-t,False,environment
         if cmd=='run':
-            values,ns,hit=run()
-            return dict(results=values,cache_hit=hit,elapsed_ns=ns)
-        a,t,_=run(True)
-        b,u,hit=run()
-        return dict(before_ns=t,after_ns=u,reused=len(b) if hit else 0,**call('bench',before=a,after=b))
+            values,ns,hit,environment=run()
+            return dict(results=values,cache_hit=hit,elapsed_ns=ns,**cache_receipt(environment))
+        a,t,_,environment=run(True)
+        b,u,hit,warm_environment=run()
+        check(environment==warm_environment,'ENVIRONMENT_CHANGED')
+        return dict(before_ns=t,after_ns=u,reused=len(b) if hit else 0,**cache_receipt(environment),**call('bench',before=a,after=b))
 
 @contextlib.contextmanager
 def exclusive(project):

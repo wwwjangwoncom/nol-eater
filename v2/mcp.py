@@ -37,17 +37,21 @@ def serve():
                 else:
                     check(name=='nol_run' and set(args)<={'node_id','input','expected'})
                     check(args['node_id'] in exposed and isinstance(args['input'],dict) and 'op' not in args['input'])
-                key=sha(enc([name,args]))
+                environment=cache_environment()
+                key=sha(enc([CACHE_SCHEMA,environment,name,args]))
                 hit=key in cache
                 if not hit:
                     if len(cache)>=256:cache.pop(next(iter(cache)))
-                    if name=='nol_sha':cache[key]=call('mcp',**args)
+                    if name=='nol_sha':candidate=call('mcp',**args)
                     else:
                         value=call(args['node_id'],**args['input'])
                         output=sha(enc(value))
                         check(args.get('expected',output)==output,'HASH_MISMATCH')
-                        cache[key]=dict(value=value,output_sha256=output)
-                result=dict(content=[dict(type='text',text=enc(dict(cache[key],cache_hit=hit)))],isError=False)
+                        candidate=dict(value=value,output_sha256=output)
+                    check(cache_environment()==environment,'ENVIRONMENT_CHANGED')
+                    cache[key]=candidate
+                check(cache_environment()==environment,'ENVIRONMENT_CHANGED')
+                result=dict(content=[dict(type='text',text=enc(dict(cache[key],cache_hit=hit,**cache_receipt(environment))))],isError=False)
             else:raise LookupError()
             out=dict(result=result)
         except Exception as e:
