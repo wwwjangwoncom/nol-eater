@@ -4,7 +4,7 @@ No external model invocation from normal automated tests; separately measured ca
 import base64, hashlib, json, pathlib, sys, tempfile, unittest
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
-from src.ide.innovations import InnovationService, save_once, sha
+from src.ide.innovations import InnovationService, save_once, sha, css_declarations, unique_color_source
 from src.cli.repo_dag import make_source
 
 class InnovationServiceTests(unittest.TestCase):
@@ -16,8 +16,8 @@ class InnovationServiceTests(unittest.TestCase):
     def write(self,path,body):
         p=self.root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body,encoding='utf-8',newline='\n')
     def test_approval_and_state_fail_closed(self):
-        for p in ({'task_id':'mail-triage','approved':False},{'task_id':'arbitrary-command','approved':True},{'task_id':'mail-triage','approved':True,'prompt':'private'}):
-            self.assertEqual(self.s.dispatch('ai-capture',p)['status'],'REJECT')
+        for p in ({'task_id':'mail-triage','approved':False,'overage_disabled_confirmed':True},{'task_id':'mail-triage','approved':True},{'task_id':'mail-triage','approved':True,'overage_disabled_confirmed':False},{'task_id':'arbitrary-command','approved':True},{'task_id':'mail-triage','approved':True,'prompt':'private'}):
+            d=self.s.dispatch('ai-capture',p);self.assertEqual(d['status'],'REJECT');self.assertEqual(d['runtime_llm_calls'],0)
         self.assertEqual(list(self.state.glob('capture-*')),[])
         self.assertEqual(self.s.dispatch('ai-reuse',{'capture_id':'../secret'})['status'],'REJECT')
         self.assertEqual(self.s.dispatch('ai-reuse',{'capture_id':'0'*64})['status'],'REJECT')
@@ -33,13 +33,24 @@ class InnovationServiceTests(unittest.TestCase):
         self.assertEqual(self.s.dispatch('impact',{'paths':['../escape.py']})['status'],'REJECT')
     def test_real_design_violation_and_saved_fix(self):
         self.write('index.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fixture</title><link rel="stylesheet" href="styles.css"></head><body><main><h1>Static fixture</h1><p>Sample visible text</p><button type="button">Continue</button></main></body></html>')
-        self.write('styles.css','html,body{background-color:#ffffff;color:#ffffff;font-size:16px;line-height:1.5;} button{color:#ffffff;background-color:#000000;border:0;min-height:32px;min-width:80px;appearance:none;} button:focus-visible{outline-style:solid;outline-width:2px;outline-color:#000000;outline-offset:2px;}\n')
+        self.write('styles.css','html,body{background-color:#ffffff;color:#eee;font-size:16px;line-height:1.5;} button{color:#ffffff;background-color:#000000;border:0;min-height:32px;min-width:80px;appearance:none;} button:focus-visible{outline-style:solid;outline-width:2px;outline-color:#000000;outline-offset:2px;}\n')
         a=self.s.dispatch('design',{'path':'index.html','style_paths':['styles.css']})
         self.assertEqual(a['status'],'FAIL',a.get('diagnostics'));self.assertEqual(len(a['measurements']),10);self.assertTrue(any(x['code']=='contrast_AA_FAIL' and x['path']=='styles.css' and x['line']==1 for x in a['diagnostics']));self.assertEqual(a['network_calls'],0)
         self.write('styles.css','html,body{background-color:#ffffff;color:#000000;font-size:16px;line-height:1.5;} button{color:#ffffff;background-color:#000000;border:0;min-height:32px;min-width:80px;appearance:none;} button:focus-visible{outline-style:solid;outline-width:2px;outline-color:#000000;outline-offset:2px;}\n')
         b=self.s.dispatch('design',{'path':'index.html','style_paths':['styles.css']})
         self.assertEqual(b['status'],'PASS_STATIC',b.get('diagnostics'));self.assertEqual(len(b['measurements']),10);self.assertEqual(b['diagnostics'],[]);self.assertNotEqual(a['source_sha256'],b['source_sha256']);self.assertEqual(b['network_calls'],0);self.assertEqual(b['runtime_llm_calls'],0)
         png=base64.b64decode(b['preview_png_base64']);self.assertTrue(png.startswith(b'\x89PNG\r\n\x1a\n'));self.assertEqual(hashlib.sha256(png).hexdigest(),b['preview_sha256']);print('ACTUAL_DESIGN',json.dumps({'before':a['status'],'after':b['status'],'before_source':a['source_sha256'],'after_source':b['source_sha256'],'preview_sha256':b['preview_sha256'],'measurements':len(b['measurements']),'network_calls':b['network_calls'],'elapsed_ms':b['elapsed_ms']}))
+    def test_flat_css_and_unique_hex_source(self):
+        self.assertEqual(unique_color_source({'a.css':css_declarations('p{\n color:#EeE;\n background:#eeeeee;\n}')},'#eeeeee'),('a.css',2))
+        self.assertEqual(unique_color_source({'a.css':css_declarations('p{\n color:#eeef;\n}')},'#eeeeee'),('a.css',2))
+        self.assertIsNone(unique_color_source({'a.css':css_declarations('p{color:#eee} a{color:#eeeeee}')},'#eeeeee'))
+        self.assertIsNone(unique_color_source({'a.css':css_declarations('p{background:#eee}')},'#eeeeee'))
+        self.write('index.html','<html><head><link rel="stylesheet" href="styles.css"></head><body><p>fixture</p></body></html>')
+        for css in ('a{opacity:0;b{color:red}}','a{color:#eee','a{color:#eee}}','@media screen{a{color:red}}','a{color:#eee}broken','a{color}','a{color:#eee:bad}'):
+            with self.subTest(css=css):
+                self.write('styles.css',css)
+                r=self.s.dispatch('design',{'path':'index.html','style_paths':['styles.css']})
+                self.assertEqual(r['status'],'HOLD');self.assertEqual(r['measurements'],[]);self.assertIsNone(r['preview_png_base64']);self.assertEqual(r['network_calls'],0)
     def test_design_rejects_active_markup_and_external_css(self):
         self.write('index.html','<html><body><script>fetch("https://example.test/")</script></body></html>')
         self.assertEqual(self.s.dispatch('design',{'path':'index.html','style_paths':[]})['status'],'HOLD')

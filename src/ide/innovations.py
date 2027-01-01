@@ -185,8 +185,54 @@ def ai_plan(fixture, workspace):
     try:plan=json.loads(reply['result'])
     except (ValueError,TypeError,KeyError):raise Held('model_plan_non_json') from None
     require(plan==fixture,'model_plan_mismatch')
-    evidence={'provider':'Claude Code subscription','model':MODEL,'auth_method':'claude.ai','prompt_sha256':sha(prompt.encode()),'response_sha256':sha(canonical(reply)),'executable_sha256':executable_sha256,'init_sha256':sha(canonical(init)),'usage':usage,'elapsed_ms':elapsed,'authorized_synthetic':True,'scope':'isolated cwd, no built-in tools, no MCP, one turn, no generated code'}
+    evidence={'provider':'Claude Code subscription','model':MODEL,'auth_method':'claude.ai','prompt_sha256':sha(prompt.encode()),'response_sha256':sha(canonical(reply)),'executable_sha256':executable_sha256,'init_sha256':sha(canonical(init)),'usage':usage,'elapsed_ms':elapsed,'billing_status':'UNKNOWN_NOT_MACHINE_VERIFIED','quota_status':'UNKNOWN_NOT_MACHINE_VERIFIED','user_confirmed_overage_disabled':True,'authorized_synthetic':True,'scope':'isolated cwd, no built-in tools, no MCP, one turn, no generated code'}
     return plan,evidence
+
+
+# Conservative flat CSS subset. Every non-whitespace byte belongs to a rule;
+# nested constructs, strings, at-rules and incomplete rules are HOLD.
+_CSS_RULE = re.compile(r'\s*([^{};]+)\{([^{}]*)\}')
+_CSS_BAD = re.compile(r"""['"\\@<]|/\*|\burl\s*\(|expression\s*\(|javascript:|https?:""", re.I)
+_CSS_PROP = re.compile(r'(?:--nol-[a-z0-9-]+|[a-z-]+)\Z')
+_COLOR_HEX = re.compile(r'#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})\Z', re.I)
+
+def css_declarations(css):
+    if _CSS_BAD.search(css):raise BrowserHold('unsupported_css_construct')
+    pos=0;out=[];base_line=1
+    end=len(css.rstrip())
+    while pos<end:
+        m=_CSS_RULE.match(css,pos)
+        if not m or not m[1].strip():raise BrowserHold('unsupported_css_nested_or_unbalanced')
+        line_at=base_line+css.count('\n',pos,m.start(2))
+        for declaration in m[2].split(';'):
+            if declaration.strip():
+                prop,sep,value=declaration.partition(':')
+                prop=prop.strip().lower();value=value.strip()
+                if not sep or not value or ':' in value or not _CSS_PROP.fullmatch(prop):
+                    raise BrowserHold('malformed_css_declaration')
+                if not (prop.startswith('--nol-') or prop in SAFE_CSS):
+                    raise BrowserHold('unsupported_css_property')
+                line=line_at+declaration[:len(declaration)-len(declaration.lstrip())].count('\n')
+                out.append((line,prop,value))
+            line_at+=declaration.count('\n')
+        base_line+=css.count('\n',pos,m.end());pos=m.end()
+    return out
+
+def normal_hex(value):
+    if not isinstance(value,str):return None
+    value=re.sub(r'\s*!important\s*\Z','',value.strip(),flags=re.I).lower()
+    if not _COLOR_HEX.fullmatch(value):return None
+    digits=value[1:]
+    if len(digits) in (3,4):digits=''.join(c*2 for c in digits)
+    if len(digits)==8 and digits[-2:]=='ff':digits=digits[:6]
+    return '#'+digits
+
+def unique_color_source(declarations,target):
+    color=normal_hex(target)
+    if color is None:return None
+    matches=[(path,line) for path,rows in declarations.items() for line,prop,value in rows
+             if prop=='color' and normal_hex(value)==color]
+    return matches[0] if len(matches)==1 else None
 
 def node_result(n,payload):
     # Existing CLI's finite subprocess uses a fixed sanitized environment and no API keys.
@@ -208,10 +254,12 @@ class InnovationService:
         self.lock=threading.RLock();self.builder=Builder();self._seal_key=secrets.token_bytes(32);self._ai_attempted=False
 
     def dispatch(self,action,payload):
-        start=time.perf_counter()
+        start=time.perf_counter();attempted_ai=False
         try:
             with self.lock:
-                if action=='ai-capture':result=self.capture(payload)
+                if action=='ai-capture':
+                    attempted_ai=(not self._ai_attempted and type(payload) is dict and set(payload)=={'task_id','approved','overage_disabled_confirmed'} and payload.get('task_id')=='mail-triage' and payload.get('approved') is True and payload.get('overage_disabled_confirmed') is True)
+                    result=self.capture(payload)
                 elif action=='ai-reuse':result=self.reuse(payload)
                 elif action=='design':result=self.design(payload)
                 elif action=='impact':result=self.impact(payload)
@@ -224,13 +272,12 @@ class InnovationService:
             result={'status':'REJECT','reason':reason}
         except Exception:result={'status':'REJECT','reason':'innovation_contract_or_runtime_error'}
         # An approved AI attempt may have reached the provider before a failure; never report a fabricated zero.
-        attempted_ai=action=='ai-capture' and type(payload) is dict and payload.get('approved') is True
         result.setdefault('runtime_llm_calls',None if attempted_ai else 0)
         result.setdefault('elapsed_ms',round((time.perf_counter()-start)*1000,3))
         return result
 
     def capture(self,p):
-        keys(p,('task_id','approved'));require(p['task_id']=='mail-triage' and p['approved'] is True,'explicit_synthetic_approval_required')
+        keys(p,('task_id','approved','overage_disabled_confirmed'));require(p['task_id']=='mail-triage' and p['approved'] is True and p['overage_disabled_confirmed'] is True,'explicit_synthetic_and_overage_approval_required')
         if self._ai_attempted:raise Held('capture_attempt_already_used_use_reuse')
         self._ai_attempted=True
         fixture=next(f['plan'] for f in task.fixtures() if f['plan']['node_id']=='mail.triage_filter.v1')
@@ -245,7 +292,7 @@ class InnovationService:
         cid=sha(body);save_once(self.state/('capture-'+cid+'.json'),body)
         tag=hmac.new(self._seal_key,canonical([SCHEMA,cid,gid]),hashlib.sha256).hexdigest()
         save_once(self.state/('seal-'+cid+'.json'),{'capture_id':cid,'graph_id':gid,'hmac_sha256':tag})
-        return {'status':'CAPTURED','capture_id':cid,'model':evidence['model'],'provider':evidence['provider'],'usage':evidence['usage'],'plan_sha256':sha(plan),'node_reference':actual['reference'],'reference':actual['reference'],'graph_reference':{'id':gid,'version':graph['version'],'sha256':gid},'result_sha256':sha(expected),'receipt_sha256':cid,'verified_output':expected,'runtime_llm_calls':1,'generalization':'HOLD','execution_scope':'approved synthetic task, existing locked node, no generated code; session-scoped authenticated receipt'}
+        return {'status':'CAPTURED','capture_id':cid,'model':evidence['model'],'provider':evidence['provider'],'usage':evidence['usage'],'billing_status':evidence['billing_status'],'quota_status':evidence['quota_status'],'user_confirmed_overage_disabled':True,'plan_sha256':sha(plan),'node_reference':actual['reference'],'reference':actual['reference'],'graph_reference':{'id':gid,'version':graph['version'],'sha256':gid},'result_sha256':sha(expected),'receipt_sha256':cid,'verified_output':expected,'runtime_llm_calls':1,'generalization':'HOLD','execution_scope':'approved synthetic task, existing locked node, no generated code; session-scoped authenticated receipt'}
 
     def reuse(self,p):
         keys(p,('capture_id',));cid=p['capture_id'];require(type(cid) is str and HEX.fullmatch(cid),'invalid_capture_id')
@@ -285,14 +332,7 @@ class InnovationService:
         try:
             parser=Markup();parser.feed(text[path]);parser.close()
             # Disallow script/inline styles by Markup; allowlisted CSS only, no assets/imports.
-            for rel in styles:
-                css=text[rel]
-                if '\\' in css or '/*' in css or re.search(r'\burl\s*\(|@import\b|expression\s*\(',css,re.I):raise BrowserHold('unsupported_css_external_asset')
-                for block in re.findall(r'\{([^{}]*)\}',css):
-                    for declaration in block.split(';'):
-                        if declaration.strip():
-                            prop=declaration.split(':',1)[0].strip().lower()
-                            if not (prop.startswith('--nol-') or prop in SAFE_CSS):raise BrowserHold('unsupported_css_property')
+            declarations={rel:css_declarations(text[rel]) for rel in styles}
             if _sync_playwright is None:raise BrowserHold('browser_dependency_unavailable')
             with _sync_playwright() as pw:
                 cfg={'headless':True,'chromium_sandbox':True,'args':['--disable-background-networking','--disable-component-update','--no-first-run','--host-resolver-rules=MAP * ~NOTFOUND'],'proxy':{'server':'http://127.0.0.1:9'},'env':subscription_env()}
@@ -343,10 +383,10 @@ class InnovationService:
             for row in audited:
                 if row.get('passAA') is False:
                     fg=row.get('foreground','');bg=row.get('background','');where=path;line=None
-                    for rel in styles:
-                        match=next((i for i,t in enumerate(text[rel].splitlines(),1) if isinstance(fg,str) and fg.lower() in t.lower()),None)
-                        if match is not None:where=rel;line=match;break
-                    diag('contrast_AA_FAIL',f'Actual contrast {row.get("ratioExact",row.get("ratio"))}:1 for {fg} on {bg}; adjust foreground/background to required {row.get("requiredAA")}:1.',where,line)
+                    source=unique_color_source(declarations,fg)
+                    if source is not None:where,line=source
+                    else:where=None
+                    diag('contrast_AA_FAIL',f'Actual contrast {row.get("ratioExact",row.get("ratio"))}:1 for {fg} on {bg}; adjust foreground/background to required {row.get("requiredAA")}:1.' + (' Source line HOLD: no unique matching literal declaration.' if source is None else ''),where,line)
             unsupported=any(d['code'].startswith(('unknown','unsupported','unmeasured','no_explicit','keyboard')) for d in diagnostics)
             status='HOLD' if unsupported else 'FAIL' if diagnostics else 'PASS_STATIC'
             require(len(measurements)==2*len(WIDTHS),'incomplete_browser_measurements')

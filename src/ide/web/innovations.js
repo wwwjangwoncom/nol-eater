@@ -54,16 +54,16 @@ function show(p, r, keys) {
 export function mountInnovations(container, api) {
   const root = h('div', { class: 'nol-innovations', role: 'region', 'aria-label': 'NOL-EATER innovations' });
   let timer = 0;
-  const open = p => { try { Promise.resolve(api.openFile(p)).catch(() => {}); } catch (e) { /* ignore */ } };
+  const open = (p, line) => { try { Promise.resolve(api.openFile(p, Number.isInteger(line) && line > 0 ? {line, column:1} : undefined)).catch(() => {}); } catch (e) { /* ignore */ } };
   const ai = panel('AI mailbox triage'); ai.sec.id = 'innovation-ai-panel';
   const ok = h('input', { type: 'checkbox', id: 'innovation-ai-consent' });
   const cid = h('input', { type: 'text', autocomplete: 'off', id: 'innovation-capture-id' });
-  const AIK = ['model', 'provider', 'runtime_llm_calls', 'usage', 'capture_id', 'result_sha256', 'receipt_sha256', 'plan_sha256', 'node_reference', 'reference', 'graph_reference', 'verified_output'];
+  const AIK = ['model', 'provider', 'runtime_llm_calls', 'usage', 'billing_status', 'quota_status', 'capture_id', 'result_sha256', 'receipt_sha256', 'plan_sha256', 'node_reference', 'reference', 'graph_reference', 'verified_output'];
   const RK = ['equal', 'equality', 'runtime_llm_calls', 'capture_id', 'result_sha256', 'receipt_sha256', 'reference', 'verified_output'];
   const cap = btn('Capture with AI', () => {
     if (!ok.checked) { ai.st.textContent = 'HOLD: consent required before capture.'; ok.focus(); return; }
     run(ai, [cap, reuse, ok, cid], async () => {
-      const r = show(ai, await post(api, '/api/innovation/ai-capture', { task_id: 'mail-triage', approved: true }), AIK);
+      const r = show(ai, await post(api, '/api/innovation/ai-capture', { task_id: 'mail-triage', approved: true, overage_disabled_confirmed: true }), AIK);
       if (typeof r.capture_id === 'string') cid.value = r.capture_id;
     });
   });
@@ -73,7 +73,7 @@ export function mountInnovations(container, api) {
     run(ai, [cap, reuse, ok, cid], async () => { show(ai, await post(api, '/api/innovation/ai-reuse', { capture_id: id }), RK); });
   });
   cap.id='innovation-ai-capture'; reuse.id='innovation-ai-reuse';
-  ai.body.append(h('label', { class: 'nol-check' }, ok, ' I approve one subscribed Claude call using the bundled synthetic mailbox fixture, then verification of the existing locked node. No real mailbox content or generated code execution.'), field(ai, 'capture_id', cid), h('div', { class: 'nol-row' }, cap, reuse));
+  ai.body.append(h('label', { class: 'nol-check' }, ok, ' I confirm subscription overage is disabled and approve one subscribed Claude call on the bundled synthetic mailbox fixture. Billing and quota are not machine-verified. No real mailbox content or generated code execution.'), field(ai, 'capture_id', cid), h('div', { class: 'nol-row' }, cap, reuse));
   const dz = panel('Design preview'); dz.sec.id='innovation-design-panel';
   const html = h('input', { type: 'text', value: 'index.html', id:'innovation-design-html' });
   const css = h('textarea', { rows: '2', id:'innovation-design-css' });
@@ -87,7 +87,7 @@ export function mountInnovations(container, api) {
       for (const d of r.diagnostics) {
         const x = d && typeof d === 'object' ? d : { message: d };
         const loc = x.path ? str(x.path) + (x.line ? ':' + x.line : '') : '';
-        const where = !loc ? '' : typeof api?.openFile === 'function' ? h('button', { type: 'button', class: 'nol-link', text: loc, 'aria-label': 'Open ' + loc, onclick: () => open(x.path) }) : h('span', { text: loc });
+        const where = !loc ? '' : typeof api?.openFile === 'function' ? h('button', { type: 'button', class: 'nol-link', text: loc, 'aria-label': 'Open ' + loc, onclick: () => open(x.path, x.line) }) : h('span', { text: loc });
         ul.append(h('li', {}, h('code', { text: str(x.code ?? '') }), ' ', where, ' ', str(x.message ?? '')));
       }
       dz.out.append(ul);
