@@ -262,7 +262,21 @@ async function mountEditor() {
     $("syntax-overlay").hidden = true; $("line-gutter").hidden = true;
     code.append(host);
     state.ed = makeCodeMirrorFacade(mod, host);
+    host.querySelector(".cm-content")?.setAttribute("aria-describedby", "editor-keyboard-hint");
     document.querySelector(".skip-link")?.addEventListener("click", (e) => { e.preventDefault(); state.ed.focus(); });
+    // Explicit keyboard exit: Escape arms; only the very next key may be Tab, which moves to the Exit editor button.
+    let escArmed = false;
+    host.addEventListener("keydown", (e) => {
+      const armed = escArmed; escArmed = false;
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Escape") { escArmed = true; return; }
+      if (armed && e.key === "Tab" && !e.shiftKey) {
+        const b = $("exit-editor");
+        if (b && !b.hidden && !b.disabled) { e.preventDefault(); e.stopPropagation(); b.focus(); }
+      }
+    }, true);
+    host.addEventListener("focusout", () => { escArmed = false; });
+
     return true;
   } catch (err) {
     ta.dataset.testid = "editor-fallback"; ta.dataset.editor = "textarea-fallback";
@@ -971,6 +985,10 @@ function wire() {
   $("replace-one").addEventListener("click", () => { syncQuery(); state.ed.replaceOne(); });
   $("replace-all").addEventListener("click", () => { syncQuery(); state.ed.replaceAll(); });
 
+  $("exit-editor").addEventListener("click", () => {
+    const first = $("diagnostics-list").querySelector("button[data-line]");
+    (first || $("diagnostics-panel")).focus();
+  });
   $("diagnostics-list").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-line]"); if (!b) return;
     openFile(b.dataset.path, { line: Number(b.dataset.line), column: Number(b.dataset.column) });

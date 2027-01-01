@@ -325,6 +325,10 @@ select.field { inline-size: auto; }
 .cm-host { padding: 0; color: var(--nol-shell-text-primary); -webkit-text-fill-color: currentColor; background: var(--nol-shell-background); }
 .cm-host .cm-editor { height:100%; }
 .cm-host .cm-content, .cm-host .cm-line { -webkit-text-fill-color: currentColor; }
+.cm-host .cm-editor:focus-within { outline: var(--nol-spacing-01) solid var(--nol-shell-focus); outline-offset: calc(-1 * var(--nol-spacing-01)); }
+.cm-host .cm-content:focus-visible { outline: none; }
+#exit-editor { align-self: flex-start; flex: 0 0 auto; margin-block: var(--nol-spacing-01); margin-inline: var(--nol-spacing-03); }
+.editor-hint { margin: 0; padding-block: var(--nol-spacing-01); padding-inline: var(--nol-spacing-03); }
 
 .btn-primary:disabled { background: var(--nol-shell-layer-hover-01); color: var(--nol-shell-text-secondary); border-color: var(--nol-shell-border-strong-01); }
 

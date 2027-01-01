@@ -140,11 +140,13 @@
           <div id="line-gutter" class="gutter" aria-hidden="true"></div>
           <div class="code">
             <pre id="syntax-overlay" class="overlay" aria-hidden="true"></pre>
-            <textarea id="editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Code editor"></textarea>
+            <textarea id="editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Code editor" aria-describedby="editor-keyboard-hint"></textarea>
           </div>
         </div>
+        <button id="exit-editor" type="button" class="btn">Exit editor</button>
+        <p id="editor-keyboard-hint" class="label editor-hint">Tab indents. To leave the editor, press Escape then Tab: focus moves to the Exit editor button, and Enter on it moves focus to Diagnostics. Shift+Tab moves backward as usual.</p>
 
-        <section id="diagnostics-panel" class="panel" aria-labelledby="diag-title">
+        <section id="diagnostics-panel" class="panel" aria-labelledby="diag-title" tabindex="-1">
           <h2 id="diag-title" class="panel-title">Diagnostics</h2>
           <ul id="diagnostics-list" class="diag" aria-live="polite"></ul>
         </section>
