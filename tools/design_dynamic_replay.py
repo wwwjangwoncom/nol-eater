@@ -14,7 +14,7 @@ import design_gate as gate
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = Path(__file__).with_name("design_dynamic_profile.json")
-PROFILE_SHA = "9376e4e5ba5622574c0b662dbf3c0c435da05944e8eda2c4de6b70ff33181594"
+PROFILE_SHA = "985f2e94078bad91bc833d8f6cf39bca8f21be13208c28bf7058ddebf7717776"
 SVG_PROBE = Path(__file__).with_name("design_svg_contrast_probe.mjs")
 SVG_PROBE_SHA = "70d0bdaa07bb8134f083b84689b082530fe600596f0376d00568e029e4487544"
 ORIGIN = "http://nol-dynamic.invalid"

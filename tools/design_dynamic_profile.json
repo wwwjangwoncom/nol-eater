@@ -34,8 +34,8 @@
       "sha256": "536f71976bda6bfed1c7ae5374db1765fcd777345361054bf46216030fda7453"
     },
     "docs/demo/live_runner.mjs": {
-      "bytes": 42837,
-      "sha256": "81e16eaf2945a2e282ab300c89d7ca630dc00d4c12152e3d719961ff03ea584d"
+      "bytes": 42884,
+      "sha256": "37af1d4632d5a5053f206ef97b7d0883327d6e86a3235edeb890b99016ec4ae8"
     },
     "docs/demo/lod-ux.css": {
       "bytes": 4147,
@@ -83,5 +83,5 @@
     }
   },
   "schema": "nol.dynamic-reviewed-profile.v1",
-  "source_commit": "76409ff940f21ff6481a32af6d8830aada3a572d"
+  "source_commit": "5daf5b34b2797640c61a8f7f8d82a8cc3ed4e085"
 }
