@@ -6,7 +6,7 @@ import time
 NODE_ID = "composer.selected_count.v1"
 MAX_CASES = 5000
 MAX_STR_LEN = 1024
-_CASE_ID_RE = re.compile(r"^[A-Za-z0-9._:/-]{1,128}$")
+_CASE_ID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
 _ALLOWED_ROW_KEYS = frozenset({"case_id", "input_fingerprint", "changed_dependencies"})
 
 
@@ -32,14 +32,14 @@ def _validate_row(row: object, seen: set[str]) -> str:
     cid = row["case_id"]
     if type(cid) is not str or not _CASE_ID_RE.fullmatch(cid):
         raise ValueError("invalid case_id")
-    if cid in seen:
+    if cid.casefold() in seen:
         raise ValueError(f"duplicate case_id: {cid}")
     fingerprint=row["input_fingerprint"];deps=row["changed_dependencies"]
     if type(fingerprint) is not str or not re.fullmatch(r"[a-f0-9]{64}",fingerprint):
         raise ValueError("invalid input fingerprint")
     if type(deps) is not list or not 1<=len(deps)<=256 or not all(type(p) is str and 0<len(p)<=240 and p.isascii() for p in deps) or len(set(deps))!=len(deps):
         raise ValueError("invalid changed dependencies")
-    seen.add(cid)
+    seen.add(cid.casefold())
     return cid
 
 

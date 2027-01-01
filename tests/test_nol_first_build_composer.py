@@ -66,6 +66,9 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(proposal["missing"][0]["contract"]["role"],"tests.selected.count")
         code,blocked,_=call("compose-promote-run",{**r,"approved_promotion":False})
         self.assertEqual(code,2,blocked)
+        spoof={"name":"spoof","inputs":{"rows":c("array","selected_cases.v1","tests.selected"),"status":c("string","status.v1","tests.selection.status")},"outputs":r["outputs"],"values":{"rows":[],"status":"READY"},"approved_promotion":True}
+        code,blocked,_=call("compose-promote-run",spoof)
+        self.assertEqual(code,2,blocked);self.assertTrue("locked_selection_predecessor" in blocked["reason"] or "ambiguous_source" in blocked["reason"],blocked)
         code,out,wall=call("compose-promote-run",{**r,"approved_promotion":True})
         self.assertEqual(code,0,out);self.assertEqual(out["status"],"EXECUTED")
         self.assertEqual(out["execution"]["outputs"],{"count":1})
@@ -113,5 +116,8 @@ class ComposeTests(unittest.TestCase):
         role={"foo.loop.v1":{"inputs":{"x":["count","loop"]},"outputs":{"y":["count","loop"]}}}
         req={"name":"cycle","inputs":{},"outputs":{"out":c("number","count","loop")}}
         got=comp.compose(req,cat,role,lambda s:compile_source(s,cat),format_graph);self.assertIn("cycle",got["reason"])
+        ambiguous={**req,"inputs":{"external":c("number","count","loop")}}
+        got=comp.compose(ambiguous,cat,role,lambda s:compile_source(s,cat),format_graph);self.assertIn("ambiguous_source",got["reason"])
+        malformed={1:cat["foo.loop.v1"]};got=comp.compose(req,malformed,{1:role["foo.loop.v1"]},lambda s:compile_source(s,cat),format_graph);self.assertEqual(got["status"],"HOLD")
         cat["foo.loop.v1"]["effect"]="network";got=comp.compose(req,cat,role,lambda s:compile_source(s,cat),format_graph);self.assertIn("effect",got["reason"])
 if __name__=="__main__":unittest.main()

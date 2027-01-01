@@ -790,7 +790,7 @@ def ref_leaf(args):
     if len(raw)>2_000_000:fail('SCHEMA','Reference leaf input too large')
     return run(args[0],runtime._decode(raw))
 
-NOL_COMPOSER_PINS = {'nol_ref_composer': 'f4db9f582f1c57059ebfe8282df9832e8735572b6e69ad580cd4e1b85718bfb4', 'nol_ref_composer_host': 'afb3a0b95a2295f0d2efdfda046db45506a93a4f3b50e0fa94a2bd31def6012c', 'nol_composer_selected_count': '6ae8b2fc15479bd221fadf03e70ccc73441c123d89559fcbc5f310e4d0bad1f6'}
+NOL_COMPOSER_PINS = {'nol_ref_composer': '75fde8cc1fdedc0b8352012f8d6b138ca013180219e6a6fcfa66ebba6d98026c', 'nol_ref_composer_host': '3bf380977ed83e14195eb7bc62fcdd8c3cabd2576f979dce22b78c9d2632cb96', 'nol_composer_selected_count': 'af471e0e05dd37e8eaac803f0258c4e6f547e262feef3a555ce9b22819387949'}
 def ref_compose_command(action,args):
     import types
     if action=="compose-catalog":

@@ -54,6 +54,16 @@ def execute(action,request,composer,leaf,leaf_pin,modules,cat,runner,verify,veri
         roles[leaf.NODE_ID]=composer.PROMOTED_ROLE
         result=compose(newcat,roles)
         if result.get("status")!="COMPOSED":return result
+        # Promotion demonstrates a real geometric connection, not a caller-
+        # asserted READY status. Require both leaf ports from the same locked
+        # selection node; arbitrary external selected-case arrays are not proof.
+        graph=result["graph"]
+        leaf_alias=[a for a,p in graph["nodes"].items() if p["node_id"]==leaf.NODE_ID]
+        selection_alias=[a for a,p in graph["nodes"].items() if p["node_id"]=="dev.test_selection.v1"]
+        if len(leaf_alias)!=1 or len(selection_alias)!=1:return _hold("promotion_requires_locked_selection_predecessor")
+        want={(selection_alias[0]+".selected_cases",leaf_alias[0]+".selected_cases"),(selection_alias[0]+".status",leaf_alias[0]+".selection_status")}
+        got={(w["source"],w["to"]) for w in graph["wires"] if w["to"].startswith(leaf_alias[0]+".") and w["guard"] is None}
+        if got!=want:return _hold("promotion_requires_verified_selection_edges")
         identity={"node_id":leaf.NODE_ID,"version":"1.0.0","source_sha256":leaf_pin,"contract":newcat[leaf.NODE_ID],"semantic_roles":roles[leaf.NODE_ID],"evidence":evidence}
         identity_sha=_sha(identity)
         # Reuse the actual existing local capture ledger, in a temporary path only.

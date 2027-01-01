@@ -93,6 +93,7 @@ def _validate_catalog_and_roles(
         return "invalid_catalog_or_port_roles"
     if len(catalog) > MAX_NODES:
         return "catalog_bounds_exceeded"
+    if not all(type(k) is str for k in catalog) or not all(type(k) is str for k in port_roles):return "invalid_catalog_key"
     if set(catalog.keys()) != set(port_roles.keys()):
         return "port_roles_node_key_mismatch"
 
@@ -128,6 +129,7 @@ def _validate_catalog_and_roles(
             or not isinstance(in_roles, dict) or not isinstance(out_roles, dict)
         ):
             return f"invalid_port_maps:{node_id}"
+        if not all(type(k) is str for k in (*in_types,*out_types,*in_roles,*out_roles)):return "invalid_port_key"
         if set(in_types.keys()) != set(in_roles.keys()):
             return f"input_port_roles_mismatch:{node_id}"
         if set(out_types.keys()) != set(out_roles.keys()):
@@ -188,18 +190,13 @@ def compose(
         return _hold(req_res)
     req_name, req_inputs, req_outputs = req_res
 
-    semantic_contract_sha256 = _canonical_sha(
-        {"schema":"nol.first-build.contract.v1","catalog":catalog,"port_roles":port_roles,
-            "name": req_name,
-            "inputs": {k: {"type": v[0], "unit": v[1], "role": v[2]} for k, v in req_inputs.items()},
-            "outputs": {k: {"type": v[0], "unit": v[1], "role": v[2]} for k, v in req_outputs.items()},
-        }
-    )
-
     cat_res = _validate_catalog_and_roles(catalog, port_roles)
-    if isinstance(cat_res, str):
-        return _hold(cat_res, semantic_contract_sha256=semantic_contract_sha256)
-    norm_catalog, producers = cat_res
+    if isinstance(cat_res,str):return _hold(cat_res)
+    norm_catalog,producers=cat_res
+    try:
+        semantic_contract_sha256=_canonical_sha({"schema":"nol.first-build.contract.v1","catalog":norm_catalog,
+            "name":req_name,"inputs":req_inputs,"outputs":req_outputs})
+    except (TypeError,ValueError,OverflowError,RecursionError):return _hold("invalid_contract_payload")
 
     inputs_by_triple: dict[tuple[str, str, str], list[str]] = {}
     for in_name, triple in sorted(req_inputs.items()):
@@ -231,6 +228,10 @@ def compose(
 
         for port, triple in sorted(spec["inputs"].items()):
             ext_matches = inputs_by_triple.get(triple, [])
+            prod_matches = producers.get(triple, [])
+            if ext_matches and prod_matches:
+                visiting.remove(node_id)
+                return f"ambiguous_source:{node_id}.{port}"
             if len(ext_matches) > 1:
                 visiting.remove(node_id)
                 return f"ambiguous_input:{node_id}.{port}:{ext_matches}"
@@ -339,7 +340,7 @@ def compose(
     except Exception as exc:
         return _hold("compiler_roundtrip_error", semantic_contract_sha256=semantic_contract_sha256)
 
-    if recompiled != graph or reformatted != formatted:
+    if type(graph) is not dict or type(graph.get("graph_sha256")) is not str or not _SHA256_RE.fullmatch(graph["graph_sha256"]) or recompiled != graph or reformatted != formatted:
         return _hold("roundtrip_mismatch", semantic_contract_sha256=semantic_contract_sha256)
 
     unused_inputs = sorted(set(req_inputs.keys()) - used_inputs)
@@ -349,16 +350,8 @@ def compose(
         "source": formatted,
         "source_sha256": _sha256_text(formatted),
         "semantic_contract_sha256": semantic_contract_sha256,
-        "nodes": [
-            {
-                "alias": aliases[node_id],
-                "node_id": node_id,
-                "version": norm_catalog[node_id]["version"],
-                "source_sha256": norm_catalog[node_id]["source_sha256"],
-            }
-            for node_id in sorted_nodes
-        ],
-        "edges": edges,
+        "nodes":[{"alias":alias,**pin} for alias,pin in sorted(graph["nodes"].items())],
+        "edges":[w["source"]+">"+w["to"] for w in graph["wires"]],
         "unused_inputs": unused_inputs,
         "runtime_llm_calls": 0,
         "external_actions": 0,
