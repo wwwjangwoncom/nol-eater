@@ -1,14 +1,26 @@
 import json,os,pathlib,subprocess,sys,tempfile,time,unittest,urllib.request,urllib.error
 ROOT=pathlib.Path(__file__).resolve().parents[1]
+_CATEGORIES=("PermissionError","ValueError","ModuleNotFoundError","ImportError","SyntaxError","FileNotFoundError","OSError","KeyError","TypeError")
+def launch_diagnostic(p,line):
+    """Sanitized: exit code and recognized exception category only; never raw output."""
+    if p.poll() is None:p.terminate()
+    try:_,err=p.communicate(timeout=10)
+    except subprocess.TimeoutExpired:p.kill();_,err=p.communicate(timeout=10)
+    cat=next((c for c in _CATEGORIES if c in (err or "")),"unrecognized")
+    return f"IDE launch line {'blank' if not line.strip() else 'invalid'}; exit_code={p.returncode}; exception_category={cat}"
+def read_launch(p):
+    line=p.stdout.readline()
+    try:return json.loads(line)
+    except ValueError:raise AssertionError(launch_diagnostic(p,line)) from None
 class HTTPProof(unittest.TestCase):
     def test_real_loopback(self):
         with tempfile.TemporaryDirectory() as tmp:
-            w=pathlib.Path(tmp);(w/"a.py").write_text("print(1)\n",encoding="utf8")
+            w=pathlib.Path(tmp).resolve();(w/"a.py").write_text("print(1)\n",encoding="utf8")
             def git(*a):return subprocess.run(["git",*a],cwd=w,check=True,capture_output=True,text=True)
             git("init");git("config","user.name","Synthetic");git("config","user.email","synthetic@example.test");git("add","a.py");git("commit","-m","initial")
             p=subprocess.Popen([sys.executable,"-B",str(ROOT/"nol.py"),"ide",str(w),"--port","0","--allow-shell","--no-browser"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding="utf8")
             try:
-                launch=json.loads(p.stdout.readline());url=launch["url"].rstrip("/")
+                launch=read_launch(p);url=launch["url"].rstrip("/")
                 def call(path,body=None,token=None,origin=True):
                     headers={}
                     if token:headers["X-NOL-Session"]=token
@@ -67,4 +79,16 @@ class HTTPProof(unittest.TestCase):
                 (w/"new.py").write_text("pass",encoding="utf8");self.assertTrue(any(x["path"]=="new.py" for x in call("/api/search?q=new.py",token=token)[1]["results"]))
             finally:
                 p.terminate();p.wait(timeout=10);p.stdout.close();p.stderr.close()
+class WorkspaceSymlinkFixture(unittest.TestCase):
+    def test_symlink_ancestor_rejected_resolved_owned_temp_accepted(self):
+        sys.path.insert(0,str(ROOT))
+        try:from src.ide.workspace import Workspace
+        finally:sys.path.remove(str(ROOT))
+        with tempfile.TemporaryDirectory() as tmp:
+            base=pathlib.Path(tmp).resolve();real=base/"real";(real/"sub").mkdir(parents=True)
+            link=base/"link"
+            try:link.symlink_to(real,target_is_directory=True)
+            except (OSError,NotImplementedError):self.skipTest("symlink privilege unavailable")
+            with self.assertRaises(PermissionError):Workspace(link/"sub")
+            Workspace(real/"sub")
 if __name__=="__main__":unittest.main()
