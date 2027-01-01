@@ -93,6 +93,99 @@ class TestDirectRefGeometry(unittest.TestCase):
 
     def _unpack_codec(self,blob):
         return self.codec.unpack_graph(blob,self.cat,None,None,direct_validator=self.p.validate_graph_ir)["graph"]
+    def test_compact_geometry_ops_v1_equivalence_and_negatives(self):
+        roles = ["repo.graph_index.v1"]
+        pin_sha256 = host.compact_pin_sha256(roles, self.cat)
+        compact_ops = {
+            "schema": "nol.geometry.ops.v1",
+            "roles": roles,
+            "pin_sha256": pin_sha256,
+            "ops": [
+                ["i", "prior", "array"],
+                ["n", "n0", 0],
+                ["w", "$prior", "n0.files"],
+                ["e", "graph", "n0.graph_sha256"],
+            ],
+        }
+        base_req = {
+            "base": None,
+            "expected_graph_sha256": None,
+            "name": "many",
+            "action": "run",
+            "input": {"prior": LEAF_FILES},
+        }
+
+        compact_req = copy.deepcopy(base_req)
+        compact_req["compact"] = compact_ops
+
+        verbose_req = copy.deepcopy(base_req)
+        verbose_req["ops"] = self._base_ops()
+
+        compact_res = self._exec(compact_req)
+        verbose_res = self._exec(verbose_req)
+
+        self.assertEqual(compact_res["graph"], verbose_res["graph"])
+        self.assertEqual(compact_res["result"]["output_sha256"], verbose_res["result"]["output_sha256"])
+        if "graph_sha256" in compact_res and "graph_sha256" in verbose_res:
+            self.assertEqual(compact_res["graph_sha256"], verbose_res["graph_sha256"])
+        packs=[]
+        for req in (compact_req,verbose_req):
+            r=copy.deepcopy(req);del r["input"];r["action"]="pack"
+            with patch.object(self.p,"compile_source",side_effect=_raise_text_sentinel):
+                packs.append(self._exec(r)["package_sha256"])
+        self.assertEqual(packs[0],packs[1])
+
+        # Negative 1: changed pin
+        bad_pin = copy.deepcopy(compact_req)
+        bad_pin["compact"]["pin_sha256"] = "0" * 64
+        with self.assertRaises((ValueError,TypeError)):
+            self._exec(bad_pin)
+
+        # Negative 2: bool role index
+        bad_bool_role = copy.deepcopy(compact_req)
+        bad_bool_role["compact"]["ops"][1] = ["n", "n0", False]
+        with self.assertRaises((ValueError,TypeError)):
+            self._exec(bad_bool_role)
+
+        # Negative 3: mixed verbose + compact
+        bad_mixed = copy.deepcopy(compact_req)
+        bad_mixed["ops"]=self._base_ops()
+        with self.assertRaises((ValueError,TypeError)):
+            self._exec(bad_mixed)
+
+        # Negative 4: unused role
+        bad_unused_role = copy.deepcopy(compact_req)
+        unused_roles = ["repo.graph_index.v1", "dev.test_selection.v1"]
+        bad_unused_role["compact"]["roles"] = unused_roles
+        bad_unused_role["compact"]["pin_sha256"] = host.compact_pin_sha256(unused_roles, self.cat)
+        with self.assertRaises((ValueError,TypeError)):
+            self._exec(bad_unused_role)
+
+        # Negative 5: duplicate op
+        bad_dup = copy.deepcopy(compact_req)
+        bad_dup["compact"]["ops"].append(["n", "n0", 0])
+        with self.assertRaises((ValueError,TypeError)):
+            self._exec(bad_dup)
+
+        # Negative 6: null explicit guard
+        bad_null_guard = copy.deepcopy(compact_req)
+        bad_null_guard["compact"]["ops"].append(["w", "$prior", "n0.files", None])
+        with self.assertRaises((ValueError,TypeError)):
+            self._exec(bad_null_guard)
+
+        base=compact_res["graph"]
+        larger={"base":base,"expected_graph_sha256":base["graph_sha256"],"action":"validate","compact":copy.deepcopy(compact_ops)}
+        larger["compact"]["ops"]=[["n","n1",0],["w","$prior","n1.files"]]
+        attached=self._exec(larger)["graph"]
+        detached={"base":attached,"expected_graph_sha256":attached["graph_sha256"],"action":"validate","compact":{"schema":"nol.geometry.ops.v1","roles":[],"pin_sha256":host.compact_pin_sha256([],self.cat),"ops":[["W","$prior","n1.files"],["N","n1"]]}}
+        self.assertEqual(self._exec(detached)["graph"],base)
+        self.assertIn("n1",attached["nodes"])
+        stale=copy.deepcopy(detached);stale["expected_graph_sha256"]="0"*64
+        with self.assertRaises(ValueError):self._exec(stale)
+        with self.assertRaises(ValueError):host.compact_pin_sha256([roles[0],roles[0]],self.cat)
+        self.assertNotIn("n1",base["nodes"])
+
+
     def test_parity_with_explicit_text_source_and_nolg_v1_v2_under_parser_sentinel(self):
         old_src = "\n".join(
             [

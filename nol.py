@@ -896,7 +896,7 @@ def ref_proof_module():
         exec(compile(text,str(file),'exec'),m.__dict__);_REF_PROOF_MODULE=m
         return m
 
-NOL_ARTIFACT_PINS = {'nol_ref_artifact': '1cfc75fdf971812baeea0671baff218cc707f720447e9b0a3b1c5f1c4a016ac6', 'nol_ref_artifact_host': '2f2658b2e8ab38a1b6e27fa85731eff906c1824be2e5ee32c84360de8cc6b85b', 'nol_ref_geometry': 'b81a3491ca7abc9ae4c43c05fff5c7079f7bbdccab2469511ff2edf6e37b49c7'}
+NOL_ARTIFACT_PINS = {'nol_ref_artifact': '1cfc75fdf971812baeea0671baff218cc707f720447e9b0a3b1c5f1c4a016ac6', 'nol_ref_artifact_host': '2f2658b2e8ab38a1b6e27fa85731eff906c1824be2e5ee32c84360de8cc6b85b', 'nol_ref_geometry': '4c8cbe6fe92f6e24ceb7b1b4b84c802cd3deef3a50e3d39863f8918a38ef2ace'}
 def ref_artifact_modules():
     import types
     def verify():
@@ -913,12 +913,16 @@ def ref_artifact_modules():
     return result,verify
 
 def ref_geometry_command(args):
-    if args!=["--input","-"]:fail("USAGE","nol ref geometry --input -")
+    if args not in (["--input","-"],["--roles","-"]):fail("USAGE","nol ref geometry --input - | --roles -")
     modules=ref_modules();parser=modules["nol_ref_parser"];runtime=modules["nol_ref_runtime"]
     try:
         raw=sys.stdin.buffer.read(2_000_001)
         if len(raw)>2_000_000:raise ValueError("geometry request bound")
         req=runtime._decode(raw)
+        if args==["--roles","-"]:
+            loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded)
+            artifacts,verify_artifacts=ref_artifact_modules();verify_artifacts()
+            return {"status":"READY","roles":req,"pin_sha256":artifacts["nol_ref_geometry"].compact_pin_sha256(req,cat),"runtime_llm_calls":0,"external_actions":0}
         if type(req) is not dict:raise ValueError("geometry request required")
         child_graphs=req.pop("attachments",[])
         if type(child_graphs) is not list or len(child_graphs)>8:raise ValueError("geometry attachments bound")

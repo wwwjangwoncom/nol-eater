@@ -302,11 +302,181 @@ def _family_ops(op, parser):
             }
 
 
+def compact_pin_sha256(roles, catalog):
+    import hashlib
+    import json
+
+    if not isinstance(catalog, dict):
+        raise GraphAuthoringError("catalog must be a dict")
+    if not isinstance(roles, list) or len(roles) > _MAX_OPS:
+        raise GraphAuthoringError("compact roles must be a bounded list")
+
+    seen = set()
+    records = {}
+    for role in roles:
+        _require_non_empty_str(role, "role")
+        if role in seen:
+            raise GraphAuthoringError(f"duplicate compact role: {role}")
+        seen.add(role)
+        entry = catalog.get(role)
+        if type(entry) is not dict:
+            raise GraphAuthoringError(f"unknown compact role: {role}")
+        if entry.get("effect") != "pure_det":
+            raise GraphAuthoringError(f"compact role effect must be pure_det: {role}")
+        _require_non_empty_str(entry.get("version"), "version")
+        pin=_require_non_empty_str(entry.get("source_sha256"), "source_sha256")
+        if len(pin)!=64 or any(c not in "0123456789abcdef" for c in pin):raise GraphAuthoringError("invalid role source pin")
+        records[role] = entry
+
+    try:
+        canonical = json.dumps(
+            {"schema":"nol.geometry.ops.roles.v1","roles": roles, "records": records},
+            sort_keys=True,
+            ensure_ascii=True,
+            allow_nan=False,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        raise GraphAuthoringError("compact catalog record is not canonical JSON") from exc
+
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def expand_compact(request, catalog):
+    if not isinstance(request, dict):
+        raise GraphAuthoringError("request must be a dict")
+    if "compact" not in request:
+        return dict(request)
+    if "ops" in request:
+        raise GraphAuthoringError("cannot combine ops and compact")
+
+    allowed_top = {"base", "expected_graph_sha256", "name", "action", "input", "compact"}
+    unknown = set(request.keys()) - allowed_top
+    if unknown:
+        raise GraphAuthoringError(f"unknown request keys: {sorted(unknown)}")
+
+    compact = request["compact"]
+    if type(compact) is not dict:
+        raise GraphAuthoringError("compact must be a dict")
+    if set(compact.keys()) != {"schema", "roles", "pin_sha256", "ops"}:
+        raise GraphAuthoringError("invalid compact keys")
+    if compact["schema"] != "nol.geometry.ops.v1":
+        raise GraphAuthoringError("invalid compact schema")
+
+    roles = compact["roles"]
+    pin_sha256 = _require_non_empty_str(compact["pin_sha256"], "pin_sha256")
+    expected_pin = compact_pin_sha256(roles, catalog)
+    if pin_sha256 != expected_pin:
+        raise GraphAuthoringError("compact pin_sha256 mismatch")
+
+    compact_ops = compact["ops"]
+    if not isinstance(compact_ops, list) or len(compact_ops) > _MAX_OPS:
+        raise GraphAuthoringError("compact ops must be a bounded list")
+
+    expanded_ops = []
+    next_role_idx = 0
+    role_count = len(roles)
+
+    for raw in compact_ops:
+        if type(raw) is not list or not raw:
+            raise GraphAuthoringError("compact op must be a non-empty list")
+        tag = raw[0]
+        arity = len(raw)
+
+        if tag == "n":
+            if arity != 3:
+                raise GraphAuthoringError("invalid arity for compact op n")
+            alias = _require_non_empty_str(raw[1], "alias")
+            idx = raw[2]
+            if type(idx) is not int or idx < 0 or idx >= role_count:
+                raise GraphAuthoringError("invalid compact role index")
+            if idx == next_role_idx:
+                next_role_idx += 1
+            elif idx > next_role_idx:
+                raise GraphAuthoringError("compact role index out of first-use order")
+            node_id = roles[idx]
+            entry = catalog[node_id]
+            expanded_ops.append({
+                "op": "add_node",
+                "alias": alias,
+                "node_id": node_id,
+                "version": entry["version"],
+                "source_sha256": entry["source_sha256"],
+            })
+        elif tag == "i":
+            if arity != 3:
+                raise GraphAuthoringError("invalid arity for compact op i")
+            expanded_ops.append({
+                "op": "add_input",
+                "name": _require_non_empty_str(raw[1], "name"),
+                "type": _require_non_empty_str(raw[2], "type"),
+            })
+        elif tag == "I":
+            if arity != 2:
+                raise GraphAuthoringError("invalid arity for compact op I")
+            expanded_ops.append({
+                "op": "remove_input",
+                "name": _require_non_empty_str(raw[1], "name"),
+            })
+        elif tag == "N":
+            if arity != 2:
+                raise GraphAuthoringError("invalid arity for compact op N")
+            expanded_ops.append({
+                "op": "remove_node",
+                "alias": _require_non_empty_str(raw[1], "alias"),
+            })
+        elif tag == "w":
+            if arity not in (3, 4):
+                raise GraphAuthoringError("invalid arity for compact op w")
+            guard = _require_non_empty_str(raw[3], "guard") if arity == 4 else None
+            expanded_ops.append({
+                "op": "connect",
+                "source": _require_non_empty_str(raw[1], "source"),
+                "to": _require_non_empty_str(raw[2], "to"),
+                "guard": guard,
+            })
+        elif tag == "W":
+            if arity not in (3, 4):
+                raise GraphAuthoringError("invalid arity for compact op W")
+            guard = _require_non_empty_str(raw[3], "guard") if arity == 4 else None
+            expanded_ops.append({
+                "op": "disconnect",
+                "source": _require_non_empty_str(raw[1], "source"),
+                "to": _require_non_empty_str(raw[2], "to"),
+                "guard": guard,
+            })
+        elif tag == "e":
+            if arity != 3:
+                raise GraphAuthoringError("invalid arity for compact op e")
+            expanded_ops.append({
+                "op": "emit",
+                "name": _require_non_empty_str(raw[1], "name"),
+                "source": _require_non_empty_str(raw[2], "source"),
+            })
+        elif tag == "E":
+            if arity != 2:
+                raise GraphAuthoringError("invalid arity for compact op E")
+            expanded_ops.append({
+                "op": "remove_emit",
+                "name": _require_non_empty_str(raw[1], "name"),
+            })
+        else:
+            raise GraphAuthoringError(f"unknown compact op: {tag!r}")
+
+    if next_role_idx != role_count:
+        raise GraphAuthoringError("unused compact role")
+
+    expanded = {k: v for k, v in request.items() if k != "compact"}
+    expanded["ops"] = expanded_ops
+    return expanded
+
 def execute(request, registry, parser, codec, runtime):
     """Execute a graph-first authoring request atomically without mutating inputs."""
     request=runtime._decode(runtime._encode(request))
-    base, expected_sha, name, ops, action, payload = _validate_request(request)
     catalog = registry.catalog()
+    compact = "compact" in request
+    request=expand_compact(request,catalog)
+    base, expected_sha, name, ops, action, payload = _validate_request(request)
 
     if base is None:
         if expected_sha is not None:
@@ -367,6 +537,7 @@ def execute(request, registry, parser, codec, runtime):
         "external_actions": 0,
     }
 
+    if compact:response["transport_schema"]="nol.geometry.ops.v1"
     if action == "run":
         response["result"] = registry.run(graph,payload)
     elif action == "pack":
