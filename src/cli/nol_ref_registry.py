@@ -8,6 +8,7 @@ import time
 from threading import RLock
 
 from .nol_ref_parser import compile_source, format_graph, canonical, NolDiagnostic
+from .nol_ref_sealed import SealedResults, _REGISTRY_CAPABILITY
 from .nol_ref_runtime import (
     run_graph, RefCache, _encode, _decode, _sha, _fields, _require,
     _requested, _demand_key,
@@ -22,6 +23,7 @@ class GraphRegistry:
         self._refs = {}
         self._cache = RefCache()
         self._requests = RefCache()
+        self._sealed = SealedResults()
         self._lock = RLock()
 
     def attach(self, child, version='1.0.0'):
@@ -60,6 +62,7 @@ class GraphRegistry:
                 raise NolDiagnostic('E_UNKNOWN_NODE', 'graph reference not attached')
             ref = self._refs.pop(node_id)
             self._requests = RefCache()
+            self._sealed.revoke_all();self._sealed=SealedResults()
         return {'node_id': node_id, 'version': ref['spec']['version'],
                 'source_sha256': ref['graph']['graph_sha256'], 'status': 'DETACHED_REFERENCE_ONLY'}
 
@@ -74,6 +77,20 @@ class GraphRegistry:
         if self._verify_sources is not None: self._verify_sources()
         return run_graph(graph,payload,self.catalog(),self._execute_verified,cache=self._cache,
                          requested_outputs=requested_outputs,parallel_workers=parallel_workers,parallel_safe=parallel_safe)
+
+    def run_and_seal(self, graph, payload, requested_outputs=None):
+        _require(self._verify_sources is not None,'Trusted source verification required')
+        with self._lock:
+            receipt=self.run(graph,payload,requested_outputs)
+            return receipt,self._sealed._issue(receipt,capability=_REGISTRY_CAPABILITY)
+
+    def reuse_sealed(self, handle, expected_graph_sha256, expected_input_sha256, requested_outputs):
+        with self._lock:
+            return self._sealed.reuse(handle,expected_graph_sha256,expected_input_sha256,requested_outputs)
+
+    def revoke_sealed(self):
+        with self._lock:
+            self._sealed.revoke_all();self._sealed=SealedResults()
 
     def execute(self, node_id, payload, requested_outputs=None):
         if self._verify_sources is not None: self._verify_sources()
