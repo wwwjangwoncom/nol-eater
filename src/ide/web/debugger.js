@@ -35,7 +35,7 @@ export function mountDebugger(container,api){
   const cmdBtns=new Map();
   for(const [cmd,label] of CMDS){const b=attrs(el('button','nol-btn',label),{type:'button'});b.addEventListener('click',()=>sendCommand(cmd));cmdBtns.set(cmd,b);cmdBar.append(b);}
   const consent=el('div','nol-check');consent.append(trust,trustLabel);
-  root.append(el('h2','','Python debugger'),pathLabel,pathInput,describeBtn,pin,consent,bpLabel,bpInput,launchBtn,cmdBar,statusEl,errEl,heading,list);
+  root.append(el('h2','','Debugger'),pathLabel,pathInput,describeBtn,pin,consent,bpLabel,bpInput,launchBtn,cmdBar,statusEl,errEl,heading,list);
   container.replaceChildren(root);
 
   const active=()=>!!session&&!TERMINAL.has(status);
@@ -44,7 +44,7 @@ export function mountDebugger(container,api){
   function stopTimers(){gen++;if(timer!==null){clearTimeout(timer);timer=null;}}
   function update(){
     const cur=pathInput.value.trim();
-    const ok=!!desc&&desc.req===cur;
+    const ok=!!desc&&desc.req===cur&&desc.ready;
     pathInput.disabled=busy||active();
     describeBtn.disabled=busy||active();
     trust.disabled=!ok||busy||active();
@@ -55,7 +55,7 @@ export function mountDebugger(container,api){
   function renderPin(){
     pin.replaceChildren();
     if(!desc){pin.append(el('p','nol-muted','No source pinned. Describe the script first.'));return;}
-    const rows=[['Entry script',desc.path],['SHA-256',desc.sha],['Status',desc.status]];
+    const rows=[['Backend',desc.backend],['Entry script',desc.path],['SHA-256',desc.sha],['Status',desc.status]];
     for(const [k,v] of rows){const row=el('div','nol-pin-row');row.append(el('span','nol-muted',k+': '),el('code','nol-code',v));pin.append(row);}
     pin.append(el('p','nol-note','Only saved entry script bytes are pinned. Unsaved edits, imports and other files are not pinned.'));
     if(desc.warning){const det=el('details');det.append(el('summary','','Execution safety'),el('p','nol-note',desc.warning));pin.append(det);}
@@ -74,6 +74,7 @@ export function mountDebugger(container,api){
     li.append(head);
     if(typeof ev.cleanup_confirmed==='boolean')li.append(el('p','nol-note',(ev.cleanup_confirmed?'Cleanup confirmed: ':'Cleanup HOLD: ')+strScope(ev.cleanup_scope)));
     if(ev.error!=null&&ev.error!==''){li.append(el('p','nol-error',prim(ev.error&&typeof ev.error==='object'?ev.error.message:ev.error)));}
+    if(typeof ev.reason==='string'&&ev.reason)li.append(el('p','nol-note',ev.reason.slice(0,120)));
     if(Array.isArray(ev.stack)&&ev.stack.length){
       const ul=attrs(el('ul','nol-list'),{'aria-label':'Stack'});
       for(const f of ev.stack.slice(0,MAX_ITEMS)){
@@ -116,15 +117,15 @@ export function mountDebugger(container,api){
       if(!mounted)return;
       if(pathInput.value.trim()!==path)return;
       if(!r||typeof r.source_sha256!=='string'||!r.source_sha256||typeof r.path!=='string'||!r.path)throw new Error('Invalid describe response.');
-      desc={req:path,path:r.path,sha:r.source_sha256,status:String(r.status==null?'unknown':r.status),warning:String(r.warning||'')};
+      desc={req:path,path:r.path,sha:r.source_sha256,status:String(r.status==null?'unknown':r.status),warning:String(r.warning||''),backend:String(r.backend==='external'?'CodeLLDB (operator configured)':r.backend==='node'?'Node Inspector DAP':r.backend||'python'),ready:r.provider_ready!==false,hold:String(r.provider_hold||'provider_unavailable')};
       await api.openFile(r.path,{line:1,column:1});
-      setStatus('Source pinned. Review it, confirm trust, then launch.');
+      setStatus(desc.ready?'Source pinned. Review it, confirm trust, then launch.':'HOLD: '+desc.hold);
     }catch(e){if(!mounted)return;desc=null;setError('Describe failed: '+msgOf(e));setStatus('');}
     finally{if(mounted){busy=false;renderPin();update();}}
   });
 
   launchBtn.addEventListener('click',async()=>{
-    if(busy||active()||!desc||!trust.checked||desc.req!==pathInput.value.trim())return;
+    if(busy||active()||!desc||!desc.ready||!trust.checked||desc.req!==pathInput.value.trim())return;
     const bps=parseBps(bpInput.value);
     if(!bps){setError('Breakpoints must be unique positive integers (max '+MAX_BP+').');return;}
     const d=desc;

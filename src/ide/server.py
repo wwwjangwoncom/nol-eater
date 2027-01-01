@@ -122,6 +122,9 @@ class Server(ThreadingHTTPServer):
         self.terminal=Terminal(self.root,allow_shell)
         from debugger import DebuggerService
         self.debugger=DebuggerService(self.root);self.debugger_enabled=allow_shell
+        from multi_dap import MultiDAPService
+        self.multi_debugger=MultiDAPService(self.root)
+        self.debugger_lock=threading.RLock();self.debugger_sessions={}
         self.innovation=None;self.innovation_lock=threading.RLock();self.state=tempfile.TemporaryDirectory(prefix="nol-ide-state-")
         self.session_recovery=None;self.session_recovery_lock=threading.RLock()
         self.project_search=None;self.project_tests=None;self.project_tools_lock=threading.RLock()
@@ -137,6 +140,35 @@ class Server(ThreadingHTTPServer):
     def _build_index(self):
         try:self.workspace.rescan()
         finally:self.indexing=False
+    def dispatch_debugger(self,action,body):
+        with self.debugger_lock:
+            if action in {'describe','launch'}:
+                suffix=pathlib.Path(body.get('path','')).suffix.lower()
+                service=self.debugger if suffix=='.py' else self.multi_debugger
+                if action=='launch':
+                    for candidate in (self.debugger,self.multi_debugger):
+                        with candidate.lock:
+                            session=candidate.session
+                            if session and (not session.done or session.state in {'HOLD','stopping'}):
+                                return {'ok':False,'status':'REJECT','error':'closed_or_busy'}
+            else:
+                service=self.debugger_sessions.get(body.get('session_id'))
+                if service is None:return {'ok':False,'status':'REJECT','error':'unknown_session'}
+            result=service.dispatch(action,body)
+            if action=='launch' and result.get('ok') and result.get('session_id'):
+                # Only the current session per service remains addressable.
+                self.debugger_sessions={sid:owner for sid,owner in self.debugger_sessions.items() if owner is not service}
+                self.debugger_sessions[result['session_id']]=service
+            if service is self.debugger:result.setdefault('backend','python')
+            return result
+    def server_close(self):
+        try:
+            if getattr(self,'debugger',None):self.debugger.close()
+        finally:
+            try:
+                if getattr(self,'multi_debugger',None):self.multi_debugger.close()
+            finally:super().server_close()
+
 class Handler(BaseHTTPRequestHandler):
     def setup(self):
         self.request.settimeout(15);super().setup()
@@ -234,7 +266,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif path in {"/api/debugger/describe","/api/debugger/launch","/api/debugger/poll","/api/debugger/command"}:
                     action=path.rsplit("/",1)[-1]
                     if action=="launch" and not self.server.debugger_enabled:raise PermissionError("Debugger launch requires --allow-shell and explicit trusted-script approval")
-                    result=self.server.debugger.dispatch(action,b)
+                    result=self.server.dispatch_debugger(action,b)
                 elif path in {"/api/extensions/list","/api/extensions/connect","/api/extensions/verify","/api/extensions/run","/api/extensions/disconnect"}:
                     from extensions import ExtensionService
                     with self.server.extension_lock:
