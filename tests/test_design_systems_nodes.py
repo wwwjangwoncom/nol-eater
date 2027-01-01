@@ -39,7 +39,7 @@ def ok(cond, message):
 
 def cli(*args, expected=0):
     p = subprocess.run([sys.executable, "-B", str(ROOT / "nol.py"), *args], cwd=ROOT,
-                       env={**os.environ, "PATH": ""}, capture_output=True, text=True, timeout=30)
+                       env={**os.environ, "PATH": ""}, capture_output=True, text=True, encoding="utf-8", timeout=30)
     data = json.loads(p.stdout)
     assert p.returncode == expected, (args, p.returncode, p.stdout[:500], p.stderr[:500])
     return data
@@ -81,7 +81,7 @@ def test_registry_and_bundle():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     ok(mod.MANIFEST_SHA256 == sha(DATA / "manifest.json"), "bundle manifest pin")
-    manifest = json.loads((DATA / "manifest.json").read_text())
+    manifest = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
     on_disk = {p.relative_to(DATA).as_posix() for p in DATA.rglob("*") if p.is_file() and p.name != "manifest.json"}
     ok(on_disk == set(manifest["files"]), "bundle files exactly match manifest")
     for rel, meta in manifest["files"].items():
@@ -102,7 +102,7 @@ def test_registry_and_bundle():
 
 def test_fixtures_and_determinism():
     for node, name in NODES.items():
-        payload = json.loads((FIX / name).read_text())
+        payload = json.loads((FIX / name).read_text(encoding="utf-8"))
         a = run_node(node, payload)
         b = run_node(node, payload)
         va = value_of(a)
@@ -111,7 +111,7 @@ def test_fixtures_and_determinism():
 
 
 def test_source_search():
-    v = value_of(run_node("design.source_search.v1", json.loads((FIX / "source_search.json").read_text())))
+    v = value_of(run_node("design.source_search.v1", json.loads((FIX / "source_search.json").read_text(encoding="utf-8"))))
     ok(v["total_matches"] == 29 and v["returned"] == 3 and len(v["matches"]) == 3, "fixture counts")
     ok(v["matches"][0]["url"] == "https://m3.material.io/components/all-buttons", "top match")
     ok(all(m["url"].startswith("https://") for m in v["matches"]), "https urls")
@@ -139,7 +139,7 @@ def test_rule_lookup():
     for alias, base in [("관리자 페이지", "ant-design"), ("Jira", "atlassian"), ("팀즈", "fluent-2"), ("flutter", "material-3"), ("아이폰 앱", "apple-hig")]:
         v = value_of(run_node("design.rule_lookup.v1", {"purpose": alias}))
         ok(v["matched"] and v["baseSystem"] == base, "alias " + alias)
-    f = value_of(run_node("design.rule_lookup.v1", json.loads((FIX / "rule_lookup.json").read_text())))
+    f = value_of(run_node("design.rule_lookup.v1", json.loads((FIX / "rule_lookup.json").read_text(encoding="utf-8"))))
     ok(f["baseSystem"] == "ant-design" and f["systemStatus"] == "verified", "fixture rule")
     plat = value_of(run_node("design.rule_lookup.v1", {"purpose": "zzz-unknown", "platform": "ios"}))
     ok(plat["matched"] and plat["baseSystem"] == "apple-hig", "platform inference")
@@ -214,7 +214,7 @@ def test_token_lookup():
 
 
 def test_component_select():
-    f = value_of(run_node("design.component_select.v1", json.loads((FIX / "component_select.json").read_text())))
+    f = value_of(run_node("design.component_select.v1", json.loads((FIX / "component_select.json").read_text(encoding="utf-8"))))
     ok(f["matches"][0]["id"] == "text-field" and f["total_matches"] == 12 and f["rolesDetected"] == ["input"], "fixture component")
     ok(len(f["antiPatterns"]) >= 3, "antiPatterns present")
     ko = value_of(run_node("design.component_select.v1", {"need": "탭", "system": "atlassian", "limit": 3}))
@@ -233,7 +233,7 @@ def test_component_select():
 
 
 def test_a11y_audit():
-    v = value_of(run_node("design.a11y_audit.v1", json.loads((FIX / "a11y_audit.json").read_text())))
+    v = value_of(run_node("design.a11y_audit.v1", json.loads((FIX / "a11y_audit.json").read_text(encoding="utf-8"))))
     pairs = {p["id"]: p for p in v["colorPairs"]}
     ok(pairs["ant-white-on-primary"]["ratio"] == 4.1 and pairs["ant-white-on-primary"]["passAA"] is False, "ant primary fails AA normal text")
     ok(pairs["black-on-white"]["ratio"] == 21.0 and pairs["black-on-white"]["passAA"] and pairs["black-on-white"]["passAAA"], "21:1 passes AAA")
@@ -259,7 +259,7 @@ def test_a11y_audit():
 
 
 def test_responsive_audit():
-    f = value_of(run_node("design.responsive_audit.v1", json.loads((FIX / "responsive_audit.json").read_text())))
+    f = value_of(run_node("design.responsive_audit.v1", json.loads((FIX / "responsive_audit.json").read_text(encoding="utf-8"))))
     ok(f["breakpoint"]["name"] == "md" and f["overall"] == "PASS" and len(f["findings"]) == 5, "carbon md fixture")
     ok(all(x["status"] == "PASS" for x in f["findings"]), "all carbon md checks pass")
     bad = value_of(run_node("design.responsive_audit.v1", {"system": "ibm-carbon", "viewportWidth": 800, "layout": {"columns": 16, "gutterPx": 20, "marginPx": 32}}))
@@ -300,7 +300,7 @@ def test_suite_reference_only():
     ok(all(n["kind"] == "leaf-node-reference" and n["detachable"] for n in v["nodes"]), "leaf reference flags")
     ok(set(v) <= {"node", "schema", "suite_kind", "action", "detachable", "nodes", "graph", "detachPolicy", "dataBundle", "extra_llm_calls", "result_sha256"}, "suite carries no duplicated logic data")
     ok(v["dataBundle"]["manifest_sha256"] == sha(DATA / "manifest.json") and len(v["dataBundle"]["systems"]) == 6, "suite bundle ref")
-    plan = value_of(run_node("design.system_suite.v1", json.loads((FIX / "system_suite.json").read_text())))
+    plan = value_of(run_node("design.system_suite.v1", json.loads((FIX / "system_suite.json").read_text(encoding="utf-8"))))
     ok(len(plan["steps"]) == 6 and [s["node"] for s in plan["steps"]] == leaf, "plan order")
     for step in plan["steps"]:
         env = run_node(step["node"], step["exampleInput"])
