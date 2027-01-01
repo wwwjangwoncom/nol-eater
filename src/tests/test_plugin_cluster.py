@@ -108,6 +108,31 @@ class PluginTest(unittest.TestCase):
         self.cli(*[("0"*64 if x==self.pin else x) for x in self.add_args()],success=False)
         self.assertFalse((self.root/host.STATE_FILE).exists())
         self.assertRaises(ValueError,m.validate,self.s,trust(self.s),[GRANTS[0]])
+    def test_privilege_deny_fixture_and_minimal_env(self):
+        for caps in (["network"],["file"],["process"],[""],None,"",{}):
+            s=copy.deepcopy(self.s);s["nodes"][1]["capabilities"]=caps
+            with self.subTest(caps=caps),self.assertRaises(ValueError):m.validate(s,trust(s),GRANTS)
+        s=copy.deepcopy(self.s);s["nodes"][0]["permissions"]=["file"]
+        with self.assertRaises(ValueError):m.validate(s,trust(s),GRANTS)
+        for grants in (GRANTS+["local.extra.v1"],GRANTS+[GRANTS[0]],GRANTS[:1],[],"all"):
+            with self.subTest(grants=grants),self.assertRaises(ValueError):m.validate(self.s,trust(self.s),grants)
+        self.assertEqual(m.describe(m.NODE)["capabilities"],{"file":False,"network":False,"process":False})
+        result=m.validate(self.s,trust(self.s),GRANTS)
+        with patch.object(host.subprocess,"run") as denied:
+            for grants in (GRANTS[:1],[],GRANTS+[GRANTS[0]]):
+                with self.assertRaises(ValueError): host.execute(result,'{"a":1}',grants)
+            denied.assert_not_called()
+        seen=[]
+        real=subprocess.run
+        def spy(argv,**kw):
+            seen.append(kw);return real(argv,**kw)
+        with patch.dict(os.environ,{"NOL_TEST_SECRET":"canary","PYTHONPATH":"x","PATH":"y"}),patch.object(host.subprocess,"run",spy):
+            host.execute(result,'{"a":1}',GRANTS)
+        self.assertEqual(len(seen),2)
+        for kw in seen:
+            self.assertFalse(kw["shell"])
+            self.assertLessEqual(set(kw["env"]),{"SystemRoot","WINDIR","PYTHONUTF8","PYTHONIOENCODING"})
+            self.assertNotIn("canary",json.dumps(kw["env"]))
     def test_signed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import Encoding,PublicFormat

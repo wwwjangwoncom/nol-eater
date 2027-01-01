@@ -2,6 +2,7 @@ from v2.host import call, safe, read, raw, check
 import hashlib, time, sys, os, orjson
 from v2.host import batch, sha
 from types import MappingProxyType
+from .envfp import fingerprint
 
 
 def encode_graph(doc):
@@ -113,6 +114,9 @@ class Graph:
             k: safe(root, n["file"]) for k, n in self.nodes.items() if "file" in n
         }
         self.values = {}
+        self._execution_env = None
+        self._verified_environment_nodes = set()
+        self.last_execution_receipt = None
         self.sources = {}
         for k, p in self.files.items():
             raw_bytes = source_bytes(p)
@@ -166,7 +170,9 @@ class Graph:
         return [sorted(by_layer[li]) for li in sorted(by_layer)]
 
     def execute(self, dirty=None):
-        full = dirty is None
+        environment_sha256 = fingerprint()["sha256"]
+        env_changed = self._execution_env is not None and self._execution_env != environment_sha256
+        full = dirty is None or env_changed
         if full:
             work_layers = self._layers
         else:
@@ -227,7 +233,15 @@ class Graph:
                 )
                 staged.update(zip(keys, values))
             done.extend(keys)
+        check(fingerprint()["sha256"] == environment_sha256, "ENVIRONMENT_CHANGED")
         self.values.update(staged)
+        self._execution_env = environment_sha256
+        if env_changed: self._verified_environment_nodes.clear()
+        reused_verified=len(self._verified_environment_nodes.difference(done))
+        self._verified_environment_nodes.difference_update(done)
+        for k in done:
+            if all(d in self._verified_environment_nodes for d in self.nodes[k]["deps"]): self._verified_environment_nodes.add(k)
+        self.last_execution_receipt = dict(environment_sha256=environment_sha256, executed=len(done), reused=len(self.nodes)-len(done), environment_changed=env_changed, reused_current_environment=reused_verified, reused_unknown_environment=len(self.nodes)-len(done)-reused_verified, executed_with_unknown_dependencies=sum(k not in self._verified_environment_nodes for k in done), environment_scope="CURRENT_RUNTIME_NOT_RESTORED_PROVENANCE")
         return done
 
     def poll(self):
@@ -242,7 +256,7 @@ class Graph:
                 self.sources[k] = raw_bytes
                 self.nodes[k]["value"] = value
         if not previous:
-            return []
+            return self.execute([])
         try:
             return self.execute(previous)
         except Exception:

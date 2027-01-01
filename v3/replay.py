@@ -14,7 +14,7 @@ def snapshot(path, out):
         data["hash_version"] = g.hash_version
     h = call("lock", manifest=data)
     write(out / (h + ".json"), data)
-    return dict(sha256=h, values=g.values)
+    return dict(sha256=h, values=g.values, execution_environment=g.last_execution_receipt)
 
 
 def replay(path, *ids):
@@ -26,4 +26,4 @@ def replay(path, *ids):
     g.values = data["values"].copy()
     done = g.execute(ids or None)
     check(g.values == data["values"], "DIVERGED")
-    return dict(sha256=path.stem, rerun=done, values=g.values)
+    return dict(sha256=path.stem, rerun=done, values=g.values, execution_environment=g.last_execution_receipt)
