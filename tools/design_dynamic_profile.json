@@ -22,12 +22,12 @@
       "sha256": "8499984412763688a9c888b065588e2fca418afa72aeee11e532fe92ae2363e5"
     },
     "docs/demo/demo.css": {
-      "bytes": 26029,
-      "sha256": "f009bd6695b1b5c119108bc01a8d1f97edce955b62f6650a1d1054cb760c6e32"
+      "bytes": 26469,
+      "sha256": "4bbdb9d8cd4c7d0f4e1d90e0fc51243c15e5f9571d1fd26433e775c47f0688c9"
     },
     "docs/demo/demo_v2.mjs": {
-      "bytes": 32184,
-      "sha256": "ae2e277f8329ee977260336bbff53c62c79df87958fd513dd6e1828ea5c6bf48"
+      "bytes": 35629,
+      "sha256": "ba979346ea3c5e1e45994aa8cd9e2e852daba2a50fb17c03026171cd27659ea6"
     },
     "docs/demo/index.html": {
       "bytes": 9387,
@@ -83,5 +83,5 @@
     }
   },
   "schema": "nol.dynamic-reviewed-profile.v1",
-  "source_commit": "5daf5b34b2797640c61a8f7f8d82a8cc3ed4e085"
+  "source_commit": "f8f9b4b435dc15ee7734cfbc059d249e990756ad"
 }
