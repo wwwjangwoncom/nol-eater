@@ -33,7 +33,9 @@ GRANTS=sorted(m.TOOLS)
 class PluginTest(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(prefix="nol-plugin-test-")
-        self.root=Path(self.tmp.name)
+        # tempfile may return the OS-owned /var alias on macOS; resolve only
+        # this trusted, newly created fixture root, never a caller-supplied path.
+        self.root=Path(self.tmp.name).resolve(strict=True)
         self.s=sample()
         self.pin=m.sha(m.payload(self.s))
         self.file=self.root/"manifest.json"
@@ -54,6 +56,17 @@ class PluginTest(unittest.TestCase):
         return ["run","sample","--pin",self.pin,"--input-text",text,"--grant",GRANTS[0],"--grant",GRANTS[1]]
     def attach(self):
         return self.cli(*self.add_args())
+    def test_canonical_fixture_root_and_alias_rejected(self):
+        self.assertEqual(host.safe_path(self.root,directory=True),self.root)
+        real=self.root/"real-dir";real.mkdir()
+        alias=self.root/"alias-dir"
+        try:alias.symlink_to(real,target_is_directory=True)
+        except OSError:self.skipTest("directory symlink privilege unavailable")
+        with self.assertRaisesRegex(ValueError,"symlink or reparse"):
+            host.safe_path(alias,directory=True)
+        p=subprocess.run([sys.executable,"-I","-B","-X","utf8",str(ROOT/"src/cli/plugin_host.py"),"--state-dir",str(alias),"list"],capture_output=True,encoding="utf8")
+        self.assertNotEqual(p.returncode,0)
+        self.assertFalse((real/host.STATE_FILE).exists())
     def test_cli_lifecycle_actual_tools(self):
         a=self.attach()
         self.assertTrue(self.cli("list")["clusters"][0]["attached"])
