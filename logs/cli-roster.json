@@ -1,10 +1,215 @@
 {
-  "schema_version": "1.0.0",
-  "observed_at_utc": "2027-01-01T10:06:30Z",
-  "scope": "Windows PC, standard PATH discovery plus installed npm Codex CLI package; no credentials accessed, no account change, no inference requests made by this roster audit.",
-  "base_commit": "7db4de6bb21df52cb623bd064dd82685f019be15",
+  "schema_version": "1.1.0",
+  "observed_at_utc": "2027-01-01T11:54:08Z",
+  "scope": "Windows PC; official subscription CLI metadata; no inference, no account changes, no secret access",
+  "base_commit": "a355e8b915415ba6acd40da5164457359ad659d1",
   "provider_model_listing_not_proof_of_successful_invocation": true,
   "cli": [
+    {
+      "name": "Claude Code",
+      "command": "claude",
+      "version": "2.1.334",
+      "availability": "AUTHENTICATED_MODEL_ALIAS_UNVERIFIED",
+      "auth_status": "loggedIn=true; authMethod=claude.ai; apiProvider=firstParty",
+      "commands": [
+        {
+          "command": "claude --version",
+          "exit_code": 0
+        },
+        {
+          "command": "claude auth status",
+          "exit_code": 0
+        },
+        {
+          "command": "claude --help",
+          "exit_code": 0
+        }
+      ],
+      "models": [],
+      "documented_aliases": [
+        "fable",
+        "opus",
+        "sonnet"
+      ],
+      "quota": null,
+      "note": "Aliases from installed help are not live account model enumeration. No installed CLI model-list or quota command was advertised; actual invocation separately records resolved model and exit."
+    },
+    {
+      "name": "Codex",
+      "command": "codex",
+      "version": "0.178.0",
+      "availability": "READY",
+      "auth_status": "Logged in using ChatGPT",
+      "commands": [
+        {
+          "command": "codex --version",
+          "exit_code": 0
+        },
+        {
+          "command": "codex login status",
+          "exit_code": 0
+        },
+        {
+          "command": "codex app-server --stdio: initialize, initialized, model/list(limit=100, includeHidden=false), account/rateLimits/read",
+          "exit_code": 0,
+          "result": "model/list 9 nonhidden models, nextCursor null; account/rateLimits/read succeeded"
+        }
+      ],
+      "models": [
+        {
+          "id": "gpt-6.3-astra",
+          "label": "GPT-6.3-Astra",
+          "isDefault": true,
+          "defaultReasoningEffort": "low",
+          "reasoningEfforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra",
+            "persistent"
+          ],
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gpt-6.2-astra",
+          "label": "GPT-6.2-Astra",
+          "isDefault": false,
+          "defaultReasoningEffort": "low",
+          "reasoningEfforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "label": "GPT-6.2-Sol",
+          "isDefault": false,
+          "defaultReasoningEffort": "low",
+          "reasoningEfforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gpt-6.1-terra",
+          "label": "GPT-6.1 Terra",
+          "isDefault": false,
+          "defaultReasoningEffort": "low",
+          "reasoningEfforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gpt-6.1-sol",
+          "label": "GPT-6.1-Sol",
+          "isDefault": false,
+          "defaultReasoningEffort": "low",
+          "reasoningEfforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gpt-6-astra",
+          "label": "GPT-6-Astra",
+          "isDefault": false,
+          "defaultReasoningEffort": "low",
+          "reasoningEfforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gpt-6-sol",
+          "label": "GPT-6-Sol",
+          "isDefault": false,
+          "defaultReasoningEffort": "medium",
+          "reasoningEfforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gpt-6-luna",
+          "label": "GPT-6-Luna",
+          "isDefault": false,
+          "defaultReasoningEffort": "medium",
+          "reasoningEfforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        },
+        {
+          "id": "gpt-5.6-luna",
+          "label": "GPT-5.6-Luna",
+          "isDefault": false,
+          "defaultReasoningEffort": "medium",
+          "reasoningEfforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "availability": "LISTED",
+          "actual_invocation": "NOT_TESTED_BY_ROSTER"
+        }
+      ],
+      "usage": [
+        {
+          "group": "codex",
+          "remaining_five_hour_percent": 78,
+          "five_hour_reset_unix": 1798819099,
+          "remaining_weekly_percent": 94,
+          "weekly_reset_unix": 1799370754
+        }
+      ]
+    },
     {
       "name": "Antigravity",
       "command": "agy",
@@ -14,18 +219,6 @@
       "commands": [
         {
           "command": "agy --version",
-          "exit_code": 0
-        },
-        {
-          "command": "agy --help",
-          "exit_code": 0
-        },
-        {
-          "command": "agy models --help",
-          "exit_code": 0
-        },
-        {
-          "command": "agy usage --help",
           "exit_code": 0
         },
         {
@@ -182,90 +375,18 @@
           "group": "Gemini Models",
           "remaining_weekly_percent": 89,
           "weekly_reset_utc": "2027-01-04T00:36:57Z",
-          "remaining_five_hour_percent": 99,
+          "remaining_five_hour_percent": 98,
           "five_hour_reset_utc": "2027-01-01T15:01:05Z"
         },
         {
           "group": "Claude and GPT models",
-          "remaining_weekly_percent": 100,
-          "weekly_reset_utc": null,
-          "remaining_five_hour_percent": 100,
-          "five_hour_reset_utc": null
+          "remaining_weekly_percent": 97,
+          "weekly_reset_utc": "2027-01-08T10:08:08Z",
+          "remaining_five_hour_percent": 94,
+          "five_hour_reset_utc": "2027-01-01T15:08:08Z"
         }
-      ],
-      "note": "One shared quota group can be listed even if individual model invocation is not established; no GPT model was returned by the model listing."
-    },
-    {
-      "name": "Claude Code",
-      "command": "claude",
-      "version": "2.1.334",
-      "availability": "BLOCKED_AUTH",
-      "auth_status": "loggedIn=false; authMethod=none; apiProvider=firstParty",
-      "commands": [
-        {
-          "command": "claude --version",
-          "exit_code": 0
-        },
-        {
-          "command": "claude auth status",
-          "exit_code": 1
-        }
-      ],
-      "models": [],
-      "quota": null,
-      "note": "No authenticated model or quota proof. Do not use paid API fallback or re-authenticate without authorization."
-    },
-    {
-      "name": "Codex",
-      "command": "codex",
-      "version": "0.178.0 (installed npm metadata; not executable verification)",
-      "availability": "BLOCKED_LAUNCHER",
-      "auth_status": "UNVERIFIED",
-      "commands": [
-        {
-          "command": "Get-Command codex",
-          "result": "NOT_PATH"
-        },
-        {
-          "command": "node [installed npm @openai/codex]/bin/codex.js --version",
-          "exit_code": 1,
-          "error": "Missing optional dependency @openai/codex-win32-x64"
-        },
-        {
-          "command": "[installed optional binary] codex.exe --version",
-          "exit_code": 1,
-          "result": "No version output; stopped after not responding."
-        },
-        {
-          "command": "Get-AppxPackage -Name '*Codex*'",
-          "exit_code": 1,
-          "result": "ACCESS_DENIED"
-        }
-      ],
-      "models": [],
-      "quota": null,
-      "note": "No model or auth claim. Do not attempt to bypass sandbox or reinstall."
+      ]
     }
   ],
-  "other_path_discovery": {
-    "command": "Get-Command for each named executable",
-    "not_found": [
-      "antigravity",
-      "gemini",
-      "copilot",
-      "opencode",
-      "aider",
-      "qwen",
-      "kimi",
-      "cursor-agent",
-      "ollama"
-    ],
-    "non_inference_helpers_found": [
-      "gh",
-      "node",
-      "python"
-    ]
-  },
-  "recommendation": "For available-model routing choose listed Antigravity models with independent roles and record actual invocation receipt; direct Claude and Codex remain blocked. Model listing is not a guarantee of execution, billing, or future availability.",
-  "privacy": "No account IDs, computer names, full user paths, credentials, secret values or chat histories are included."
+  "privacy": "No account IDs, user paths, machine IDs, authentication material or chat histories."
 }
