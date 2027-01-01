@@ -39,7 +39,6 @@ jobs:
       - run: python -B -X utf8 tests/test_ide_project_search_snapshot.py
       - run: python -B -X utf8 tests/test_ide_snapshot_query_node.py
       - run: python -B -X utf8 tests/test_ide_node_fabric.py
-      - run: python -B -X utf8 tests/test_ide_node_fabric_acceptance.py -v
       - run: python -B -X utf8 tests/ide/test_ide_node_fabric_browser.py -v
       - run: python -B -X utf8 tests/test_ide_project_snapshot_browser.py
       - run: python -B -X utf8 tests/ide/test_ide_keyboard_focus.py
@@ -75,6 +74,8 @@ jobs:
         run: python -B tools/ide_dap_ci_fixture.py --dest verification/lsp-tools/codelldb --github-env
       - run: rustc --version
       - run: rustup which rustfmt
+      - name: Require all fabric roles and actual pinned Pyright/Rustfmt through the host
+        run: python -B -X utf8 -c "import os,pathlib,subprocess,sys; env=dict(os.environ,NOL_REQUIRE_ACTUAL_FABRIC_TOOLS='1',NOL_LSP_PYRIGHT_TARBALL=str(pathlib.Path('verification/lsp-tools/pyright-1.1.414.tgz').resolve())); sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/test_ide_node_fabric_acceptance.py','-v'],env=env))"
       - run: python -B -X utf8 tests/test_ide_multi_dap.py -v
       - run: python -B -X utf8 -m unittest discover -s tests -p test_ide_node_dap_bridge.py -v
       - run: python -B -X utf8 tests/test_ide_multilang_debugger_browser.py

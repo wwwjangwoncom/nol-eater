@@ -78,6 +78,8 @@ class Acceptance(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         print(json.dumps({"registered_roles":len(cls._registered_roles),"actual_observed_roles":len(cls._observed_roles),"unexercised_in_this_http_suite":sorted(cls._registered_roles-cls._observed_roles)}))
+        if os.getenv("NOL_REQUIRE_ACTUAL_FABRIC_TOOLS")=="1":
+            if cls._observed_roles!=cls._registered_roles:raise AssertionError("incomplete observed fabric role inventory")
 
     def setUp(self):
         temp = tempfile.TemporaryDirectory(dir=Path(tempfile.gettempdir()).resolve(strict=True))
@@ -95,6 +97,9 @@ class Acceptance(unittest.TestCase):
             tar=Path(os.getenv("NOL_LSP_PYRIGHT_TARBALL",str(Path.home()/"nol-lsp-tools-pyright-1.1.414"/"pyright-1.1.414.tgz")))
             node=shutil.which("node")
             if node and tar.is_file():self.pyright=(node,str(tar.resolve(strict=True)))
+        if os.getenv("NOL_REQUIRE_ACTUAL_FABRIC_TOOLS")=="1":
+            if self._testMethodName=="test_actual_rustfmt_preview_or_explicit_hold":self.assertIsNotNone(self.rustfmt,"actual pinned Rustfmt required")
+            if self._testMethodName=="test_actual_lsp_provider_roles":self.assertIsNotNone(self.pyright,"actual pinned Pyright required")
         options=(None,None,None,None,self.rustfmt) if self.rustfmt else ((self.pyright[0],self.pyright[1],None,None,None) if self.pyright else None)
         s = self.server = Server(self.root, 0, allow_shell=shell,lsp_options=options)
         s.terminal.timeout_s = 12
