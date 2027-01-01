@@ -1,5 +1,5 @@
 # NOL locked reference graph language (v1)
- 
+
 NOL @R is an additive, deterministic reference-graph form. Existing NOL AST/VM/native arithmetic and @G body-based geometry remain unchanged.
 
 Run the actual six-node selfhost fixture, without a model call:
