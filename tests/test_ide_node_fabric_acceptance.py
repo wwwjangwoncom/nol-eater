@@ -1,0 +1,330 @@
+"""Prospective HTTP acceptance. Missing fabric is a failure, never a skip."""
+import ast
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+
+IDE = Path(__file__).resolve().parents[1] / "src/ide"
+sys.path.insert(0, str(IDE))
+from server import Server
+
+MARK = "privateCanary76321"
+FILE = "private76321.txt"
+SCRIPT = "probe76321.py"
+TEST = "test_probe76321.py"
+SOURCE = "print('execution76321')\n"
+GET = "tree file search language lsp diagnostics terminal/poll terminal/capabilities session-state"
+POST = "file terminal/start terminal/cancel"
+GROUPS = {
+    "project-snapshot": "build search refresh verify clear",
+    "project": "search preview apply undo",
+    "project-tests": "discover run poll cancel",
+    "debugger": "describe launch poll",
+    "extensions": "list connect verify run disconnect",
+    "innovation": "ai-capture ai-reuse design impact",
+}
+ACTIONS = {
+    "git": "status stage unstage diff staged_diff commit switch branch branch-create",
+    "debugger/command": "continue step_in step_over stop",
+    "session-state": "save clear",
+    "language": "format definition",
+    "lsp": "status definition references completion diagnostics rename_preview refresh",
+}
+READ = "GET file"
+WRITE = "POST file"
+
+
+def inventory():
+    ops = {"GET " + p for p in GET.split()} | {"POST " + p for p in POST.split()}
+    ops.update(f"POST {p}/{a}" for p, group in GROUPS.items() for a in group.split())
+    ops.update(f"POST {p} {a}" for p, group in ACTIONS.items() for a in group.split())
+    return ops | {"POST ai-capture", "POST ai-reuse"}
+
+
+def syntax(name):
+    return list(ast.walk(ast.parse((IDE / name).read_text(encoding="utf-8-sig"))))
+
+
+def test_source_inventory():
+    nodes = syntax("server.py")
+    routes = {n.value[5:] for n in nodes if isinstance(n, ast.Constant)
+              and isinstance(n.value, str) and n.value.startswith("/api/") and not n.value.endswith("/")}
+    snapshots = next(ast.literal_eval(n.comparators[0]) for n in nodes if isinstance(n, ast.Compare)
+                     and isinstance(n.left, ast.Name) and n.left.id == "action"
+                     and isinstance(n.ops[0], ast.NotIn) and isinstance(n.comparators[0], ast.Set))
+    routes.update("project-snapshot/" + a for a in snapshots)
+    assert routes - {"session", "fabric"} == {op.split()[1] for op in inventory()}
+    commands = next(n.value for n in syntax("workspace.py") if isinstance(n, ast.Assign)
+                    and any(isinstance(t, ast.Name) and t.id == "commands" for t in n.targets))
+    assert {k.value for k in commands.keys} == {a.removesuffix("-create") for a in ACTIONS["git"].split()}
+    for route, module in (("language", nodes), ("session-state", nodes), ("lsp", syntax("lsp_client.py"))):
+        assert set(ACTIONS[route].split()) <= {n.value for n in module if isinstance(n, ast.Constant)}
+
+
+class Acceptance(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(dir=Path(tempfile.gettempdir()).resolve(strict=True))
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve(strict=True)
+        self.file = self.root / FILE
+        self.file.write_bytes(MARK.encode())
+        shell = self._testMethodName in {"test_processes", "test_debugger"}
+        s = self.server = Server(self.root, 0, allow_shell=shell)
+        s.terminal.timeout_s = 12
+        self.addCleanup(s.state.cleanup)
+        self.addCleanup(s.server_close)
+        self.addCleanup(s.terminal.close)
+        thread = threading.Thread(target=s.serve_forever, args=(0.05,), daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(s.shutdown)
+        self.wait(lambda: not s.indexing)
+        self.private = [s.token, str(self.root), self.root.name, MARK, FILE, SCRIPT, TEST,
+                        "execution76321", "replacement76321", "broken76321.nol", "commit76321"]
+
+    def wait(self, check):
+        end = time.monotonic() + 25
+        while time.monotonic() < end:
+            if result := check():
+                return result
+            time.sleep(.1)
+        self.fail("bounded operation timed out")
+
+    def http(self, route, body=None, *, node=None, auth=True, foreign=False, codes=(200,)):
+        s = self.server
+        headers = {"Origin": "http://localhost" if foreign else s.origin, "Content-Type": "application/json"}
+        if auth:
+            headers["X-NOL-Session"] = s.token
+        if node:
+            headers["X-NOL-Node"] = node
+        conn = http.client.HTTPConnection(*s.server_address, timeout=25)
+        try:
+            conn.request("GET" if body is None else "POST", "/api/" + route,
+                         None if body is None else json.dumps(body), headers)
+            response = conn.getresponse()
+            self.assertIn(response.status, codes, "unexpected HTTP status %d" % response.status)
+            self.assertEqual(response.getheader("Cache-Control"), "no-store")
+            return json.loads(response.read())
+        finally:
+            conn.close()
+
+    def graph(self):
+        data = self.http("fabric")
+        serialized = json.dumps(data, ensure_ascii=False).replace("\\\\", "\\")
+        self.assertFalse(any(secret in serialized for secret in self.private), "private graph leak")
+        registry = {}
+        self.assertEqual(data["nodes"], data["manifest"])
+        for row in data["nodes"]:
+            key = " ".join(filter(None, (row["method"], row["route"].removeprefix("/api/"), row.get("variant"))))
+            self.assertNotIn(key, registry)
+            self.assertTrue(bool(re.fullmatch(r"[\w.-]+@1\.0\.0#[0-9a-f]{64}", row["address"])))
+            self.assertEqual(row["address"].split("@")[0],row["node_id"])
+            contract={k:v for k,v in row.items() if k!="address"}
+            digest=hashlib.sha256(json.dumps(contract,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode("ascii")).hexdigest()
+            self.assertEqual(row["address"],row["node_id"]+"@1.0.0#"+digest)
+            for file,pin in row["sources"].items():
+                self.assertEqual(hashlib.sha256((IDE/file).read_bytes()).hexdigest(),pin)
+            self.assertIsInstance(row["inputs"],dict);self.assertIn("http_status",row["outputs"])
+            registry[key] = (row["address"], row["effect"])
+        # Aliases deliberately share canonical operation nodes, not duplicate nodes.
+        for alias in ("ai-capture", "ai-reuse"):
+            registry["POST " + alias]=registry["POST innovation/"+alias]
+        self.assertEqual(set(registry),inventory())
+        edges=data["edges"]
+        self.assertEqual(data["counts"]["registered"],len(data["nodes"]))
+        self.assertEqual(data["counts"]["retained"],len(edges));self.assertEqual(data["counts"]["edges"],len(edges))
+        self.assertEqual(data["counts"]["invoked"],data["counts"]["retained"]+data["counts"]["evicted"])
+        self.assertEqual(len({e["sequence"] for e in edges}),len(edges))
+        for e in edges:
+            self.assertEqual(e["relation"],"invoked") # observed operation, not inferred dataflow
+            self.assertEqual(e["session"],data["session"])
+            self.assertIn((e["address"],e["effect"]),registry.values())
+            self.assertRegex(e["input_commitment"],r"^[0-9a-f]{64}$")
+            if e["output_commitment"] is not None:self.assertRegex(e["output_commitment"],r"^[0-9a-f]{64}$")
+        return registry, edges, edges
+
+    def witnessed(self, *ops):
+        registry, events, _ = self.graph()
+        for op in ops:
+            self.assertTrue(any(e["address"] == registry[op][0] for e in events), "missing invocation edge for " + op)
+        return registry, events
+
+    def test_static_source_inventory(self):
+        test_source_inventory()
+        from node_fabric import NodeFabric
+        first=self.http("fabric");second=NodeFabric(IDE).view()
+        self.assertEqual(first["nodes"],second["nodes"])
+        self.assertNotEqual(first["session"],second["session"])
+        self.assertEqual(second["edges"],[])
+
+    def test_registry_and_reads(self):
+        reg, before, _ = self.graph()
+        roles = [READ, WRITE, "GET terminal/poll", "POST terminal/start"]
+        self.assertEqual(len({reg[k][1] for k in roles}), 4)
+        canonical = {k for k in reg if not k.startswith("POST ai-")}
+        self.assertEqual(len({reg[k][0].split("@")[0] for k in canonical}), len(canonical))
+        for alias in ("ai-capture", "ai-reuse"):
+            self.assertTrue(reg["POST " + alias] == reg["POST innovation/" + alias])
+        route = "file?path=" + FILE
+        for header in (None, reg[READ][0]):
+            result = self.http(route, node=header)
+            self.assertTrue(result["text"] == MARK)
+        after, events = self.witnessed(READ)
+        self.assertTrue(after == reg)
+        old = {e["sequence"] for e in before}
+        reads = [e for e in events if e["address"] == reg[READ][0] and e["sequence"] not in old]
+        self.assertEqual(len(reads), 2)
+        self.assertEqual(reads[0]["input_commitment"],reads[1]["input_commitment"])
+        digest = reads[0]["output_commitment"]
+        self.assertTrue(bool(re.fullmatch("[0-9a-f]{64}", digest)) and reads[1]["output_commitment"] == digest)
+        body = dict(path=FILE, text="replacement76321", expected_sha256=result["sha256"])
+        for header in (reg[READ][0], "unknown@1.0.0#" + "0"*64, reg[WRITE][0].split("#")[0] + "#" + "0"*64):
+            self.http("file", body, node=header, codes=(400, 403, 409))
+            self.assertTrue(self.file.read_bytes() == MARK.encode())
+        after_reject=self.graph()[1];self.assertEqual(len(after_reject),len(events))
+        self.http("file",{**body,"text":123},codes=(400,403));self.assertEqual(self.file.read_bytes(),MARK.encode())
+        self.http("file", body, node=reg[WRITE][0])
+        self.assertTrue(self.file.read_bytes() == body["text"].encode())
+        self.http(route)
+        stable, events = self.witnessed(READ, WRITE)
+        self.assertTrue(stable == reg)
+        self.assertTrue(any(e["address"] == reg[READ][0] and e["output_commitment"] != digest for e in events))
+
+    def test_guard(self):
+        for route in ("fabric", "file?path=" + FILE):
+            self.http(route, auth=False, codes=(401, 403))
+            self.http(route, foreign=True, codes=(403,))
+        self.http("file?path=..%2Foutside", codes=(400, 403))
+        body = dict(path=FILE, text="", expected_sha256=hashlib.sha256(MARK.encode()).hexdigest())
+        self.http("file", body, foreign=True, codes=(403,))
+        self.http("file", body, auth=False, codes=(401, 403))
+        self.assertTrue(self.file.read_bytes() == MARK.encode())
+        self.http("unknown", {}, codes=(400, 404))
+        for route in ACTIONS:
+            self.http(route, {"action": "unknown"}, codes=(400, 404))
+
+    def test_project(self):
+        snap = self.http("project-snapshot/build", dict(trusted_workspace=True))
+        query = dict(query=MARK, snapshot_id=snap["snapshot_id"])
+        hits = self.http("project-snapshot/search", query)["matches"]
+        self.assertTrue(len(hits) == 1 and hits[0]["path"] == FILE)
+        self.assertEqual(self.http("project-snapshot/verify", dict(query, hit=hits[0]))["status"], "OK")
+        found = self.http("project/search", dict(query=MARK))
+        self.assertTrue(found["complete"] and len(found["matches"]) == 1)
+        preview = self.http("project/preview", dict(query=MARK, replacement="replacement76321"))
+        plan = dict(approved=True, plan_sha256=preview["plan_sha256"])
+        self.assertTrue(self.file.read_bytes() == MARK.encode())
+        for operation, content in (("apply", "replacement76321"), ("undo", MARK)):
+            self.assertEqual(self.http("project/" + operation, plan)["status"], "OK")
+            self.assertTrue(self.file.read_bytes() == content.encode())
+        self.witnessed(*("POST " + p for p in ("project-snapshot/build", "project-snapshot/search",
+                       "project-snapshot/verify", "project/search", "project/preview", "project/apply", "project/undo")))
+
+    def test_processes(self):
+        (self.root / SCRIPT).write_bytes(SOURCE.encode())
+        (self.root / TEST).write_bytes(b"import unittest\nclass Probe(unittest.TestCase):\n def test_ok(self): pass\n")
+        args = [sys.executable, "-I", "-B", SCRIPT]
+        command = subprocess.list2cmdline(args) if os.name == "nt" else shlex.join(args)
+        self.private.extend([command, sys.executable])
+        self.assertTrue(self.http("terminal/capabilities")["enabled"])
+        job = self.http("terminal/start", dict(command=command))
+        def finished(route, body=None):
+            r = self.http(route, body)
+            return r if r["done"] else None
+        result = self.wait(lambda: finished("terminal/poll?id=" + job["id"]))
+        self.assertTrue(result["exit_code"] == 0 and result["output"].strip() == "execution76321")
+        tests = self.http("project-tests/discover", {})["tests"]
+        self.assertTrue(any(t["path"] == TEST and t["name"] == "Probe.test_ok" for t in tests))
+        run = self.http("project-tests/run", dict(path=TEST, approved=True))
+        done = self.wait(lambda: finished("project-tests/poll", dict(id=run["id"], cursor=0)))
+        self.assertEqual(done["status"], "PASS")
+        self.witnessed("POST terminal/start", "GET terminal/poll", "POST project-tests/discover",
+                       "POST project-tests/run", "POST project-tests/poll")
+
+    def test_git(self):
+        env = {k:v for k,v in os.environ.items() if not k.upper().startswith("GIT_")}
+        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        for args in (("init", "--template="), ("config", "user.name", "Fixture"),
+                     ("config", "user.email", "fixture@example.invalid")):
+            self.assertEqual(subprocess.run(["git", *args], cwd=self.root, env=env,
+                                            capture_output=True, timeout=10).returncode, 0)
+        def git(action, **extra):
+            r = self.http("git", dict(action=action, **extra))
+            self.assertEqual(r["exit_code"], 0)
+            return r["output"]
+        self.assertTrue(FILE in git("status", paths=[FILE]))
+        git("stage", paths=[FILE])
+        self.assertTrue(MARK in git("staged_diff", paths=[FILE]))
+        git("commit", paths=[FILE], message="commit76321")
+        self.assertFalse(git("status", paths=[FILE]))
+        self.file.write_bytes(b"replacement76321")
+        self.assertTrue(MARK in git("diff", paths=[FILE]))
+        git("branch", branch="probe76321")
+        self.assertTrue("probe76321" in git("branch"))
+        self.witnessed(*("POST git " + a for a in "status stage staged_diff commit diff branch-create branch".split()))
+
+    def test_extension(self):
+        base = dict(extension_id="ext.sha_only", pin="471b705f391b92be249525c5d1121db2b28f64c5dfe68465fbbdba862d4d24f3")
+        consent = dict(base, approved=True, grants=["local.text_sha256.v1"])
+        for action, body in (("connect", consent), ("verify", base), ("run", dict(consent, input_text=MARK)),
+                             ("disconnect", dict(base, approved=True))):
+            r = self.http("extensions/" + action, body)
+            self.assertEqual(r["status"], "OK")
+            if action == "run":
+                self.assertTrue(hashlib.sha256(MARK.encode()).hexdigest() in r["output"])
+                self.assertEqual((r["external_network_calls"], r["extra_llm_calls"]), (0, 0))
+        self.witnessed(*("POST extensions/" + a for a in ("connect", "verify", "run", "disconnect")))
+
+    def test_debugger(self):
+        (self.root / SCRIPT).write_bytes(SOURCE.encode())
+        desc = self.http("debugger/describe", dict(path=SCRIPT))
+        self.assertTrue(desc["ok"])
+        launch = dict(path=SCRIPT, source_sha256=desc["source_sha256"], breakpoints=[], approved=False)
+        self.assertEqual(self.http("debugger/launch", launch)["status"], "HOLD")
+        sid = self.http("debugger/launch", dict(launch, approved=True))["session_id"]
+        self.wait(lambda: self.http("debugger/poll", dict(session_id=sid))["status"] == "finished")
+        self.witnessed("POST debugger/describe", "POST debugger/launch", "POST debugger/poll")
+
+    def test_language_and_denials(self):
+        (self.root / "broken76321.nol").write_bytes(MARK.encode())
+        self.http("debugger/launch", {}, codes=(403,))
+        for route in ("ai-capture", "innovation/ai-capture"):
+            denied = self.http(route, dict(task_id="mail-triage", approved=False, overage_disabled_confirmed=False))
+            self.assertIn(denied["status"], ("HOLD", "REJECT"))
+            self.assertEqual(denied["runtime_llm_calls"], 0)
+        self.assertEqual(self.http("lsp")["status"], "HOLD")
+        self.assertEqual(self.http("lsp", dict(action="definition",path="broken76321.nol",line=1,column=1))["status"], "HOLD")
+        self.http("language?path=broken76321.nol")
+        diag = self.http("diagnostics?path=broken76321.nol")
+        self.assertTrue(diag["status"] == "ERROR" and diag["diagnostics"])
+        _, events=self.witnessed("GET language", "GET diagnostics", "GET lsp", "POST lsp definition", "POST ai-capture")
+        self.assertEqual(len({e["address"] for e in events if e["node_id"]=="ide.post.innovation.ai-capture.v1"}),1)
+
+    def test_design_and_impact(self):
+        samples=IDE.parents[1]/"examples"/"ide-v1-sample"
+        import shutil
+        for name in ("index.html","styles.css"):
+            shutil.copyfile(samples/name,self.root/name)
+        design=self.http("innovation/design",dict(path="index.html",style_paths=["styles.css"]))
+        self.assertEqual(design["status"],"PASS_STATIC")
+        self.assertEqual(design["runtime_llm_calls"],0)
+        sys.path.insert(0,str(IDE.parent/"cli"))
+        from repo_dag import make_source
+        (self.root/"a.py").write_text(make_source("python",1,[]),encoding="utf8")
+        impact=self.http("innovation/impact",dict(paths=["a.py"]))
+        self.assertEqual(impact["status"],"PASS")
+        self.witnessed("POST innovation/design","POST innovation/impact")
+
+if __name__=="__main__":unittest.main(verbosity=2)
+
+
