@@ -14,7 +14,7 @@ class ActualRefCLI(unittest.TestCase):
             p=Path(d)/'formatted.nol';p.write_text(f['formatted_source'],encoding='utf-8',newline='\n')
             code,r=call(['ref','run','--source',str(p),'--input','-'],INPUT.read_bytes());self.assertEqual(code,0);self.assertEqual(r['graph_sha256'],c['graph_sha256']);self.assertEqual(len(r['executed_aliases']),6);self.assertEqual(r['runtime_llm_calls'],0);self.assertEqual(r['outputs']['qa']['status'],'HOLD')
         code,n=call(['ref','run','--source',str(ROOT/'examples/nol-ref/parent.nol'),'--attach',str(SAMPLE),'--input','-'],INPUT.read_bytes())
-        self.assertEqual(code,0,n);self.assertEqual(n['executed_aliases'],['selfhost']);self.assertEqual(len(n['nested_graph_receipts']['selfhost']['executed_aliases']),6);self.assertEqual(n['outputs'],{'parity':True})
+        self.assertEqual(code,0,n);self.assertEqual(n['executed_aliases'],['selfhost']);self.assertEqual(n['nested_graph_receipts']['selfhost']['executed_aliases'],['build','delta']);self.assertEqual(n['nested_graph_receipts']['selfhost']['dormant_aliases'],['catalog','index','qa','select']);self.assertEqual(n['outputs'],{'parity':True})
         print('ACTUAL_NOL_CLI',c['graph_sha256'],r['output_sha256'],n['output_sha256'])
     def test_exact_integer_and_invalid_ref(self):
         d=json.loads(INPUT.read_bytes());d['as_of']=0.0
@@ -43,11 +43,11 @@ class ActualRefCLI(unittest.TestCase):
         from src.cli.nol_ref_registry import GraphRegistry
         c=catalog(nol.automation_registry());g=compile_source(SAMPLE.read_text(),c);reg=GraphRegistry(c,nol.run)
         ref=reg.attach(g);p=compile_source((ROOT/'examples/nol-ref/parent.nol').read_text(),reg.catalog());data=json.loads(INPUT.read_bytes())
-        r=run_graph(p,data,reg.catalog(),reg.execute);self.assertEqual(len(r['nested_graph_receipts']['selfhost']['executed_aliases']),6)
+        r=run_graph(p,data,reg.catalog(),reg.execute);self.assertEqual(r['nested_graph_receipts']['selfhost']['executed_aliases'],['build','delta'])
         self.assertEqual(reg.detach(ref['node_id'])['source_sha256'],g['graph_sha256'])
         with self.assertRaises(ValueError):run_graph(p,data,reg.catalog(),reg.execute)
         self.assertEqual(reg.attach(g),ref);r2=run_graph(p,data,reg.catalog(),reg.execute)
-        self.assertEqual(r2['output_sha256'],r['output_sha256']);self.assertEqual(len(r2['nested_graph_receipts']['selfhost']['cached_aliases']),6);self.assertEqual(len(p['nodes']),1)
+        self.assertEqual(r2['output_sha256'],r['output_sha256']);self.assertEqual(r2['nested_graph_receipts']['selfhost']['cached_aliases'],['build','delta']);self.assertEqual(len(p['nodes']),1)
     def test_legacy_run_unchanged(self):
         code,r=call(['run','demo.add_one.v1','--input','{"version":"1.0.0","value":41}']);self.assertEqual(code,0);self.assertEqual(r['result']['value'],42);self.assertEqual(r['result_sha256'],'73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049')
 if __name__=='__main__':unittest.main(verbosity=2)

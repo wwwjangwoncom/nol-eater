@@ -705,7 +705,7 @@ def plugin_host_command(args):
 
 
 # Additive locked NOL @R reference language. Existing @G/VM/native and run ABI stay unchanged.
-NOL_REF_PINS = {'nol_ref_parser': '05b053795d97672958cd037a6a529ca35fbdae7a4c79dc563d0fba038bf77284', 'nol_ref_catalog': '0f0cb52a45de9d08cd29b142a429922fc751eed99fd0e573aff62bd39c1249dc', 'nol_ref_runtime': '61ebbe29ad2c0f1769e4134662262af424f78c3516a74b8815f56310a671843d', 'nol_ref_registry': '1415ac28cf9b0141d239e0145a3651e12108a333131d44b5229438e6e1f4c778'}
+NOL_REF_PINS = {'nol_ref_parser': '05b053795d97672958cd037a6a529ca35fbdae7a4c79dc563d0fba038bf77284', 'nol_ref_catalog': '0f0cb52a45de9d08cd29b142a429922fc751eed99fd0e573aff62bd39c1249dc', 'nol_ref_parallel': '0e3bf34caec8c3b4d1b54290f56d671d33053dab9061c9f9964b1c68b43769c4', 'nol_ref_runtime': 'f73c67920c53a8e1f80631afd919af0d8e854bca538ecb793d67e177db715168', 'nol_ref_registry': 'a42e68da317f3ac7686a0c04910faffeb880b3c954ee50969bde42ee4ca37bd8'}
 _REF_LOCK=threading.RLock()
 _REF_VERIFIED_MODULES=None
 def ref_modules():
@@ -746,6 +746,46 @@ def _ref_analyze_locked(text):
     except parser.NolDiagnostic as e:
         return {"status":"HOLD","error":{"code":e.code,"message":e.message,"line":e.line,"column":e.column},"runtime_llm_calls":0}
 
+def ref_session_runner(loaded, allowed):
+    # Registry already verified each source before compiling this immutable session.
+    # Compare exact source bytes again at the graph boundary; no reusable filesystem
+    # proof from stat/mtime, and no repeated module import on each deterministic leaf.
+    def verify():
+        for node_id in allowed:
+            module,pin=loaded[node_id];file=Path(module.__file__)
+            if file.is_symlink() or not file.is_file() or sha(file.read_bytes().decode('utf-8').replace('\r\n','\n'))!=pin:
+                fail('INTEGRITY','Reference leaf source SHA mismatch')
+    def execute(node_id, data):
+        if node_id not in allowed:fail('UNSUPPORTED','Unknown reference session leaf')
+        bounded_automation_input(data)
+        start=time.perf_counter()
+        try:
+            value=loaded[node_id][0].run(node_id,data)
+            canonical=json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
+        except (ValueError,TypeError,OverflowError,RecursionError,KeyError):
+            fail('SCHEMA','Invalid bounded automation input')
+        return dict(node_id=node_id,result={'type':'object','value':value},result_sha256=sha(canonical),duration_ms=round((time.perf_counter()-start)*1000,3),backend='python-automation-reference-session',extra_llm_calls=0)
+    verify()
+    return execute,verify
+
+def ref_parallel_execute_node(node_id, payload):
+    modules=ref_modules();runtime=modules['nol_ref_runtime']
+    if node_id not in modules['nol_ref_catalog'].PORTS:fail('UNSUPPORTED','Unknown parallel reference leaf')
+    raw=runtime._encode(payload)
+    if len(raw)>2_000_000:fail('SCHEMA','Reference leaf input too large')
+    p=subprocess.run([sys.executable,'-B',str(ROOT/'nol.py'),'ref-leaf',node_id],input=raw,capture_output=True,timeout=30,shell=False)
+    if p.returncode or len(p.stdout)>4*1024*1024:fail('INTEGRITY','Parallel reference leaf failed')
+    result=runtime._decode(p.stdout)
+    if result.get('node_id')!=node_id or result.get('extra_llm_calls')!=0:fail('INTEGRITY','Parallel leaf receipt mismatch')
+    return result
+
+def ref_leaf(args):
+    modules=ref_modules();runtime=modules['nol_ref_runtime']
+    if len(args)!=1 or args[0] not in modules['nol_ref_catalog'].PORTS:fail('UNSUPPORTED','Unknown parallel reference leaf')
+    raw=sys.stdin.buffer.read(2_000_001)
+    if len(raw)>2_000_000:fail('SCHEMA','Reference leaf input too large')
+    return run(args[0],runtime._decode(raw))
+
 def ref_command(args):
     if not args or args[0] not in ("compile","format","run"):
         fail("USAGE","nol ref compile|format|run --source file.nol [--attach child.nol] [--input -]")
@@ -753,9 +793,9 @@ def ref_command(args):
     if len(rest)%2:fail("USAGE","Reference command expects option/value pairs")
     for flag,value in zip(rest[::2],rest[1::2]):
         if flag=="--attach":attached.append(value)
-        elif flag in ("--source","--input") and flag not in opts:opts[flag]=value
+        elif flag in ("--source","--input","--workers") and flag not in opts:opts[flag]=value
         else:fail("USAGE","Unknown or duplicate reference option")
-    if "--source" not in opts or ("--input" in opts)!=(action=="run") or len(attached)>8:
+    if "--source" not in opts or ("--input" in opts)!=(action=="run") or len(attached)>8 or ("--workers" in opts and action!="run"):
         fail("USAGE","Reference command source/input mismatch")
     modules=ref_modules();parser=modules["nol_ref_parser"]
     def source(path):
@@ -765,7 +805,9 @@ def ref_command(args):
         if len(raw)>parser.MAX_BYTES or (before.st_ino,before.st_size,before.st_mtime_ns)!=(after.st_ino,after.st_size,after.st_mtime_ns):fail("INTEGRITY","Reference source changed")
         return raw.decode("utf-8","strict")
     try:
-        cat=modules["nol_ref_catalog"].catalog(automation_registry());registry=modules["nol_ref_registry"].GraphRegistry(cat,run)
+        workers=int(opts.get("--workers","1"))
+        if not 1<=workers<=8:raise ValueError("invalid workers")
+        loaded=automation_registry();cat=modules["nol_ref_catalog"].catalog(loaded);runner,verify=ref_session_runner(loaded,cat);registry=modules["nol_ref_registry"].GraphRegistry(cat,ref_parallel_execute_node if workers>1 else runner,verify_sources=verify)
         for child in attached:registry.attach(parser.compile_source(source(child),cat))
         text=source(opts["--source"]);g=parser.compile_source(text,registry.catalog())
         if action in ("compile","format"):
@@ -774,7 +816,7 @@ def ref_command(args):
         else:
             raw=sys.stdin.buffer.read(2_000_001) if opts["--input"]=="-" else opts["--input"].encode("utf-8")
             if len(raw)>2_000_000:fail("JSON","Reference input too large")
-            result=modules["nol_ref_runtime"].run_graph(g,modules["nol_ref_runtime"]._decode(raw.decode("utf-8","strict")),registry.catalog(),registry.execute)
+            result=modules["nol_ref_runtime"].run_graph(g,modules["nol_ref_runtime"]._decode(raw.decode("utf-8","strict")),registry.catalog(),registry.execute,parallel_workers=workers,parallel_safe=workers>1)
         result["source_sha256"]=sha(text);result["reference_runtime_sha256"]=sha(json.dumps(NOL_REF_PINS,sort_keys=True,separators=(",",":")))
         return result
     except parser.NolDiagnostic as e:
@@ -783,6 +825,7 @@ def ref_command(args):
         return {"status":"HOLD","error":{"code":"E_REF_INPUT","message":"Reference input or registry unavailable","line":1,"column":1},"runtime_llm_calls":0}
 
 def main(args):
+    if args and args[0]=='ref-leaf':return ref_leaf(args[1:])
     if args and args[0]=='ref':return ref_command(args[1:])
     if args == ["list"]:
         return dict(registry_sha256=PIN, universe=UNIVERSE, nodes=[describe(n) for n in registry()])
