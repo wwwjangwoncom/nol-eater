@@ -2,6 +2,9 @@ import pathlib,sys,os,subprocess,tempfile,json,time,hashlib,re
 from playwright.sync_api import sync_playwright,expect
 REPO=pathlib.Path(__file__).resolve().parents[1]
 IDE=REPO/'src'/'ide'
+MOD='Meta' if sys.platform=='darwin' else 'Control'
+DOC_START='Meta+ArrowUp' if sys.platform=='darwin' else 'Control+Home'
+DOC_END='Meta+ArrowDown' if sys.platform=='darwin' else 'Control+End'
 SERVER='''
 import sys,pathlib,json
 sys.path.insert(0,sys.argv[1])
@@ -31,7 +34,7 @@ def launch_browser(pw):
 def by_label(page,pattern):
  return page.get_by_role('button',name=re.compile(pattern,re.I))
 with tempfile.TemporaryDirectory(prefix='nol-recovery-fixture-') as temp:
- base=pathlib.Path(temp);workspace=base/'workspace';workspace.mkdir();state=base/'private-state';state.mkdir(mode=0o700)
+ base=pathlib.Path(temp).resolve();workspace=base/'workspace';workspace.mkdir();state=base/'private-state';state.mkdir(mode=0o700)
  a=workspace/'a.txt';b=workspace/'b.txt';text(a,'alpha alpha alpha\n');text(b,'original beta\n'+''.join(f'line {i}\n' for i in range(1,180)))
  a0=a.read_bytes();b0=b.read_bytes();a_sha=hashlib.sha256(a0).hexdigest();b_sha=hashlib.sha256(b0).hexdigest()
  procs=[]
@@ -42,8 +45,8 @@ with tempfile.TemporaryDirectory(prefix='nol-recovery-fixture-') as temp:
    page=browser.new_page(viewport={'width':1280,'height':900});page.goto(url);page.locator('#open-workspace').click()
    page.locator('#file-tree button[data-path="a.txt"]').click();ed=page.locator('[data-testid=editor-content]');expect(ed).to_contain_text('alpha alpha alpha')
    recovery=page.get_by_role('checkbox',name=re.compile('session recovery|recover session|remember session',re.I));expect(recovery).not_to_be_checked();recovery.check()
-   ed.click();page.keyboard.press('Control+Home');[page.keyboard.press('Shift+ArrowRight') for _ in range(5)];page.keyboard.press('Control+d');expect(page.locator('#language-status')).to_contain_text('2 selections');page.keyboard.type('draft-a')
-   page.locator('#file-tree button[data-path="b.txt"]').click();expect(ed).to_contain_text('original beta');ed.click();page.keyboard.press('Control+End');page.keyboard.type('draft-b')
+   ed.click();page.keyboard.press(DOC_START);[page.keyboard.press('Shift+ArrowRight') for _ in range(5)];page.keyboard.press(MOD+'+d');expect(page.locator('#language-status')).to_contain_text('2 selections');page.keyboard.type('draft-a')
+   page.locator('#file-tree button[data-path="b.txt"]').click();expect(ed).to_contain_text('original beta');ed.click();page.keyboard.press(DOC_END);page.keyboard.type('draft-b')
    page.locator('#sidebar-size').select_option('large');page.locator('#terminal-size').select_option('small');page.locator('#theme-toggle').check()
    page.locator('#editor-tabs button[data-path="a.txt"]').click();expect(ed).to_contain_text('draft-a draft-a')
    # Wait for actual backend revision including both dirty drafts; no assumption about UI timer.
