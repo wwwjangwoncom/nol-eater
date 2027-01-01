@@ -31,11 +31,35 @@ jobs:
       - run: python -B -X utf8 tests/ide/test_innovation_service.py
       - run: python -B -X utf8 tests/test_ide_v1_design_registry.py
       - run: python -B -X utf8 tests/test_git_push_transport_preflight.py
+      - run: python -B -X utf8 tests/test_ide_session_restore.py
+      - run: python -B -X utf8 tests/test_ide_project_search.py
+      - run: python -B -X utf8 tests/test_ide_project_tests.py
+      - run: python -B -X utf8 tests/ide/test_debugger_service.py
+      - run: python -B -X utf8 tests/ide/test_extension_service.py
+      - run: python -B -X utf8 tests/test_ide_session_restore_browser.py
+      - run: python -B -X utf8 tests/test_ide_project_tools_browser.py
+      - run: python -B -X utf8 tests/ide/test_debugger_browser.py --out verification/ide-v1-debugger
+      - run: python -B -X utf8 tests/ide/test_ide_extension_browser.py --out verification/ide-v1-extensions
+      - name: Fetch pinned upstream Pyright archive for actual local LSP proof
+        run: |
+          python -c "from pathlib import Path; Path('verification/lsp-tools').mkdir(parents=True,exist_ok=True)"
+          npm pack pyright@1.1.414 --ignore-scripts --pack-destination verification/lsp-tools
+      - name: Actual pinned Pyright LSP tests
+        run: python -B -X utf8 -c "import shutil,subprocess,sys; sys.exit(subprocess.call([sys.executable,'-B','-X','utf8','tests/test_ide_lsp.py','--live',shutil.which('node'),'verification/lsp-tools/pyright-1.1.414.tgz']))"
+      - name: Actual expanded 30-state source-bound dynamic visual gate
+        run: python -B -X utf8 tests/ide/test_ide_v11_design_replay.py --out verification/ide-v1-expanded-visual --lsp-pyright-tarball verification/lsp-tools/pyright-1.1.414.tgz
+      - name: Actual sustained 1000-operation editor workload
+        run: python -B -X utf8 tests/ide/test_ide_sustained_workload.py --out verification/ide-v1-sustained --cycles 100
       - name: Actual local IDE replay; hosted CI excludes subscribed live AI
         run: python -B -X utf8 tools/ide_v1_design_registry.py replay --project . --out verification/ide-v1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ide-v1-${{ matrix.os }}
-          path: verification/ide-v1/
+          path: |
+            verification/ide-v1/
+            verification/ide-v1-debugger/
+            verification/ide-v1-extensions/
+            verification/ide-v1-expanded-visual/
+            verification/ide-v1-sustained/
           if-no-files-found: warn
